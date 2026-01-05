@@ -315,62 +315,64 @@ Widget _buildAssetImageSection(
 }
 
  Widget _buildUserField(String userName) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        RichText(
-          text: TextSpan(
-            text: 'User ',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 14,
-              color: AppColors.textGreyColor,
-            ),
-            children: const [
-              TextSpan(text: '*', style: TextStyle(color: Colors.red)),
-            ],
-          ),
-        ),
-        8.height,
-        CustomTextField(
-          hintText: userName,
-          readOnly: true,
-          suffixIcon: Icon(
-            Icons.search,
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      RichText(
+        text: TextSpan(
+          text: 'User ',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 14,
             color: AppColors.textGreyColor,
           ),
+          children: const [
+            TextSpan(text: '*', style: TextStyle(color: Colors.red)),
+          ],
         ),
-      ],
-    );
-  }
+      ),
+      8.height,
+      CustomTextField(
+        hintText: userName,
+        readOnly: true,
+        border: true, 
+        suffixIcon: Icon(
+          Icons.search,
+          color: AppColors.textGreyColor,
+        ),
+      ),
+    ],
+  );
+}
 
   Widget _buildAssetTypeField(String assetTypeName) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        RichText(
-          text: TextSpan(
-            text: 'Asset Type ',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 14,
-              color: AppColors.textGreyColor,
-            ),
-            children: const [
-              TextSpan(text: '*', style: TextStyle(color: Colors.red)),
-            ],
-          ),
-        ),
-        8.height,
-        CustomTextField(
-          hintText: assetTypeName,
-          readOnly: true,
-          suffixIcon: Icon(
-            Icons.search,
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      RichText(
+        text: TextSpan(
+          text: 'Asset Type ',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 14,
             color: AppColors.textGreyColor,
           ),
+          children: const [
+            TextSpan(text: '*', style: TextStyle(color: Colors.red)),
+          ],
         ),
-      ],
-    );
-  }
+      ),
+      8.height,
+      CustomTextField(
+        hintText: assetTypeName,
+        readOnly: true,
+        border: true, 
+        suffixIcon: Icon(
+          Icons.search,
+          color: AppColors.textGreyColor,
+        ),
+      ),
+    ],
+  );
+}
 
 Widget _buildNotesField(
   NewAssetManagerActionController controller, {
@@ -387,46 +389,45 @@ Widget _buildNotesField(
         ),
       ),
       8.height,
-      Opacity(
-        opacity: isReadOnly ? 0.6 : 1.0,
-        child: Container(
-          constraints: const BoxConstraints(
-            minHeight: 100,
-            maxHeight: 200,
+      Container(
+        constraints: const BoxConstraints(
+          minHeight: 100,
+          maxHeight: 200,
+        ),
+        decoration: BoxDecoration(
+          border: Border.all(
+            color: AppColors.greyTextColor,
+            width: 1.2,
           ),
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: AppColors.textGreyColor.withOpacity(0.3),
-                width: 1,
-              ),
-            ),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: TextFormField(
+          controller: controller.notesController,
+          maxLines: null,
+          readOnly: isReadOnly,
+          enabled: !isReadOnly,
+          style: AppTextStyle.mediumNormalText.copyWith(
+            color: AppColors.white,
+            fontSize: 14,
           ),
-          child: TextFormField(
-            controller: controller.notesController,
-            maxLines: null,
-            readOnly: isReadOnly,
-            enabled: !isReadOnly,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
+          decoration: InputDecoration(
+            hintText: 'Notes',
+            hintStyle: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.textGreyColor,
               fontSize: 14,
             ),
-            decoration: InputDecoration(
-              hintText: 'Notes',
-              hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor,
-                fontSize: 14,
-              ),
-              border: OutlineInputBorder(borderSide: BorderSide(color: AppColors.textGreyColor)),
-              contentPadding: const EdgeInsets.symmetric(vertical: 12),
-            ),
+            border: InputBorder.none,
+            enabledBorder: InputBorder.none,
+            focusedBorder: InputBorder.none,
+            errorBorder: InputBorder.none,
+            focusedErrorBorder: InputBorder.none,
+            contentPadding: const EdgeInsets.all(12),
           ),
         ),
       ),
     ],
   );
 }
-
 Widget _buildAssignedDateField(
   NewAssetManagerActionController controller, {
   bool isReadOnly = false,
@@ -447,36 +448,37 @@ Widget _buildAssignedDateField(
         ),
       ),
       8.height,
-      IgnorePointer(
-        ignoring: isReadOnly,
-        child: AbsorbPointer(
-          absorbing: isReadOnly,
-          child: Opacity(
-            opacity: isReadOnly ? 0.6 : 1.0,
-            child: GestureDetector(
-              onTap: isReadOnly ? null : () async {
-                final DateTime? pickedDate =
-                    await CalendarHelper.showCustomCalendar(
-                  context: context,
-                  initialDate: DateTime.now(),
-                  firstDate: DateTime.now(),
-                  lastDate: DateTime.now(),
-                );
-                if (pickedDate != null) {
-                  controller.setAssignedDate(pickedDate);
-                }
-              },
-              child: CustomTextField(
-                controller: controller.assignedDateController,
-                hintText: 'Select date',
-                readOnly: true,
-                enabled: !isReadOnly,
-                suffixIcon: Icon(
-                  Icons.calendar_today,
-                  color: isReadOnly 
-                      ? AppColors.textGreyColor.withOpacity(0.5)
-                      : AppColors.textGreyColor,
-                ),
+      Container(
+        padding:const EdgeInsets.only(left: 5),
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColors.textGreyColor.withOpacity(0.5)),
+          borderRadius: BorderRadius.circular(8)
+        ),
+        child: GestureDetector(
+          onTap: isReadOnly ? null : () async {
+            final DateTime? pickedDate =
+                await CalendarHelper.showCustomCalendar(
+              context: context,
+              initialDate: DateTime.now(),
+              firstDate: DateTime.now(),
+              lastDate: DateTime.now(),
+            );
+            if (pickedDate != null) {
+              controller.setAssignedDate(pickedDate);
+            }
+          },
+          child: AbsorbPointer(
+            child: CustomTextField(
+              controller: controller.assignedDateController,
+              hintText: 'Select date',
+              readOnly: true,
+              border: true, 
+              enabled: !isReadOnly,
+              suffixIcon: Icon(
+                Icons.calendar_today,
+                color: isReadOnly 
+                    ? AppColors.textGreyColor.withOpacity(0.5)
+                    : AppColors.textGreyColor,
               ),
             ),
           ),
@@ -598,27 +600,27 @@ Widget _buildAssetDropdown(
       absorbing: isReadOnly,
       child: Opacity(
         opacity: isReadOnly ? 0.6 : 1.0,
-        child: TitleDropdown(
-          title: index == 0 ? null : 'Asset ${index + 1}',
-          isDence: true,
-          textStyle: AppTextStyle.largeNormalText.copyWith(
-            color: AppColors.textGreyColor,
-            fontSize: 14,
-          ),
-          items: dropdownItems,
-          selectedValue: selectedValue,
-          onChanged: isReadOnly ? null : (value) {
-            controller.selectAsset(index, value, quantity);
-          },
-          hintTextColor: AppColors.white,
-          hintText: "Select Unique Identifier",
-          validator: isReadOnly ? null : (value) {
-            if (value == null) {
-              return "Asset Selection is required";
-            }
-            return null;
-          },
-          autovalidateMode: AutovalidateMode.onUserInteraction,
+    child: TitleDropdown(
+      title: index == 0 ? null : 'Asset ${index + 1}',
+      isDence: true,
+      textStyle: AppTextStyle.largeNormalText.copyWith(
+        color: AppColors.textGreyColor,
+        fontSize: 14,
+      ),
+      items: dropdownItems,
+      selectedValue: selectedValue,
+      onChanged: isReadOnly ? null : (value) {
+        controller.selectAsset(index, value, quantity);
+      },
+      hintTextColor: AppColors.white,
+      hintText: "Select Unique Identifier",
+      validator: isReadOnly ? null : (value) {
+        if (value == null) {
+          return "Asset Selection is required";
+        }
+        return null;
+      },
+      autovalidateMode: AutovalidateMode.onUserInteraction,
         ),
       ),
     ),

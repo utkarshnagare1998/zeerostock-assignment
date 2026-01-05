@@ -53,9 +53,7 @@ class ReturnManagerActionController extends GetxController {
       return;
     }
     
-    if (this.requestId == requestId && hasExistingData && !isLoadingReturnData) {
-      return;
-    }
+
     
     if (this.requestId != requestId) {
       clearData();
@@ -67,15 +65,13 @@ class ReturnManagerActionController extends GetxController {
     update([returnManagerActionKey]);
 
     try {
-            final requestDetails = newAssetsController.selectedAssetDetails;
+      final requestDetails = newAssetsController.selectedAssetDetails;
       final requestStatus = requestDetails?.status.toLowerCase() ?? '';
-      final isInProgress = requestStatus == 'in_progress' || requestStatus == 'inprogress';
       
       await loadUniqueIdentifiers();
       
-      if (isInProgress || requestDetails != null) {
-        await loadReturnData();
-      }
+      await loadReturnData(forceReload: true);
+      
       
     } catch (e, stackTrace) {
       LoggerService.error('Stack trace: $stackTrace');
@@ -104,14 +100,12 @@ class ReturnManagerActionController extends GetxController {
 
       if (response != null && response.detail != null) {
         final detail = response.detail;
-        returnRequestStatus = detail.status;
+        returnRequestStatus = detail.status.toLowerCase().trim();
         hasExistingData = true;
         
-        reasonController.clear();
-        assetConditionController.clear();
+        reasonController.text = detail.reason?.toString().trim() ?? '';
+        assetConditionController.text = detail.condition?.trim() ?? '';
         
-        reasonController.text = detail.reason?.toString() ?? '';
-        assetConditionController.text = detail.condition ?? '';
         
         if (detail.asset.isNotEmpty) {
           selectedAssetIds = detail.asset.map((asset) => asset.id).toList();
@@ -246,7 +240,25 @@ class ReturnManagerActionController extends GetxController {
     }
   }
 
-  void addAssetField() {
+  void onAssetSelected(int index, String? value, int maxQuantity) {
+    if (value != null) {
+      selectedAssetIds[index] = value;
+
+      final isLastField = index == selectedAssetIds.length - 1;
+      final canAddMore = selectedAssetIds.length < maxQuantity;
+      
+      if (isLastField && canAddMore) {
+        selectedAssetIds.add(null);
+      }
+      
+      update([returnManagerActionKey]);
+    }
+  }
+
+  void addAssetField({int? maxQuantity}) {
+    if (maxQuantity != null && selectedAssetIds.length >= maxQuantity) {
+      return;
+    }
     selectedAssetIds.add(null);
     update([returnManagerActionKey]);
   }
@@ -306,12 +318,14 @@ class ReturnManagerActionController extends GetxController {
 
       if (response["success"] == true) {
         hideLoadingDialog();
-        isSaving = false;
+        returnRequestStatus = "in_progress";
+        hasExistingData = true;
         
         await newAssetsController.getAssetRequestDetails(requestId!);
         
         await loadReturnData(forceReload: true);
         
+        isSaving = false;
         update([returnManagerActionKey]);
         ToastServices.success('Success',
             response["message"] ?? 'Return request saved successfully');
