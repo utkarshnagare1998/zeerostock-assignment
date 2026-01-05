@@ -169,83 +169,94 @@ void setAsset(int index, String? assetId) {
   }
 
   Future<void> loadAssetUsers({bool loadAll = false}) async {
-    try {
-      if (hasLoadedAllTechnicians && !loadAll && allTechnicianItems.isNotEmpty) {
-        technicianDropdownItems = allTechnicianItems.take(20).toList();
-        update([repairManagerActionKey]);
-        return;
-      }
-
-      if (hasLoadedAllTechnicians && loadAll && allTechnicianItems.isNotEmpty) {
-        technicianDropdownItems = allTechnicianItems;
-        update([repairManagerActionKey]);
-        return;
-      }
-
-      isLoading = true;
+  try {
+    if (hasLoadedAllTechnicians && !loadAll && allTechnicianItems.isNotEmpty) {
+      technicianDropdownItems = allTechnicianItems.take(20).toList();
       update([repairManagerActionKey]);
-      
-      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      if (clientId == null) {
-        isLoading = false;
-        update([repairManagerActionKey]);
-        LoggerService.error('Client ID is null');
-        return;
-      }
+      return;
+    }
 
-      LoggerService.info('Loading technicians for client: $clientId (loadAll: $loadAll)');
+    if (hasLoadedAllTechnicians && loadAll && allTechnicianItems.isNotEmpty) {
+      technicianDropdownItems = allTechnicianItems;
+      update([repairManagerActionKey]);
+      return;
+    }
 
-      assetUserResponseModel = await _assetRepo.getAllAssetUsers(
-        clientId: clientId,
-      );
-
-      allTechnicianItems.clear();
-      technicianDropdownItems.clear();
-      
-      if (assetUserResponseModel?.data != null && assetUserResponseModel!.data.isNotEmpty) {
-      
-        for (final user in assetUserResponseModel!.data) {
-          final firstName = user.firstName ?? '';
-          final lastName = user.lastName ?? '';
-          final fullName = '$firstName $lastName'.trim();
-          final userId = user.id;
-
-          if (fullName.isNotEmpty && userId.isNotEmpty) {
-            allTechnicianItems.add({
-              "id": userId,
-              "name": fullName,
-              "enable": true,
-            });
-          }
-        }
-
-        if (loadAll) {
-          technicianDropdownItems = allTechnicianItems;
-          hasLoadedAllTechnicians = true;
-        } else {
-          technicianDropdownItems = allTechnicianItems.take(20).toList();
-        }
-      } else {
-        technicianDropdownItems.clear();
-        allTechnicianItems.clear();
-      }
-    } catch (e) {
-      ToastServices.error('Error', 'Failed to load users: $e');
-      technicianDropdownItems.clear();
-      allTechnicianItems.clear();
-    } finally {
+    isLoading = true;
+    update([repairManagerActionKey]);
+    
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    if (clientId == null) {
       isLoading = false;
       update([repairManagerActionKey]);
-      update();
+      LoggerService.error('Client ID is null');
+      return;
     }
+
+    LoggerService.info('Loading technicians for client: $clientId (loadAll: $loadAll)');
+
+    assetUserResponseModel = await _assetRepo.getAllAssetUsers(
+      clientId: clientId,
+    );
+
+    allTechnicianItems.clear();
+    technicianDropdownItems.clear();
+    
+    if (assetUserResponseModel?.data != null && assetUserResponseModel!.data.isNotEmpty) {
+      
+      for (final user in assetUserResponseModel!.data) {
+        final firstName = (user.firstName ?? '').trim();
+        final lastName = (user.lastName ?? '').trim();
+        final userId = user.id;
+
+        String fullName;
+        if (firstName.isNotEmpty && lastName.isNotEmpty) {
+          fullName = '$firstName $lastName';
+        } else if (firstName.isNotEmpty) {
+          fullName = firstName;
+        } else if (lastName.isNotEmpty) {
+          fullName = lastName;
+        } else {
+          fullName = user.email.isNotEmpty ? user.email : 'User ${userId.substring(0, 8)}';
+        }
+
+        if (userId.isNotEmpty) {
+          allTechnicianItems.add({
+            "id": userId,
+            "name": fullName,
+            "enable": true,
+          });
+        }
+      }
+
+
+      if (loadAll) {
+        technicianDropdownItems = allTechnicianItems;
+        hasLoadedAllTechnicians = true;
+      } else {
+        technicianDropdownItems = allTechnicianItems.take(20).toList();
+      }
+          } else {
+      technicianDropdownItems.clear();
+      allTechnicianItems.clear();
+    }
+    } catch (e) {
+    ToastServices.error('Error', 'Failed to load users: $e');
+    technicianDropdownItems.clear();
+    allTechnicianItems.clear();
+  } finally {
+    isLoading = false;
+    update([repairManagerActionKey]);
+    update();
   }
+}
 
   Future<void> loadAllTechnicians() async {
     if (!hasLoadedAllTechnicians) {
       await loadAssetUsers(loadAll: true);
     }
   }
-  Future<void> loadRepairData({bool forceReload = false}) async {
+ Future<void> loadRepairData({bool forceReload = false}) async {
   final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
   if (clientId == null || requestId == null) {
     return;
@@ -341,73 +352,85 @@ void setAsset(int index, String? assetId) {
 
       update([repairManagerActionKey]);
     } else {
+      // NO repair detail exists yet
       final requestDetails = newAssetsController.selectedAssetDetails;
       if (requestDetails != null) {
-        final requestStatus = requestDetails.status.toLowerCase().trim();
+        final requestStatus = requestDetails.status.toString().toLowerCase().trim();
         
         if (requestStatus == 'repaired' && requestDetails.allocations.isNotEmpty) {
           repairRequestStatus = requestStatus;
           hasExistingData = false;
-                    final allocationAssetIds = requestDetails.allocations
-              .map((allocation) => allocation.assetId)
-              .toList();
-selectedAssetIds = allocationAssetIds.isNotEmpty 
-    ? allocationAssetIds.cast<String?>() 
-    : [];          if (selectedAssetIds.isNotEmpty) {
-            selectedAssetId = selectedAssetIds.first;
-          }
 
-          final Map<String, Map<String, dynamic>> uniqueAssets = {};
-
-          for (var item in uniqueIdentifierDropdownItems) {
-            final id = item['id']?.toString();
-            if (id != null) {
-              uniqueAssets[id] = item;
+        } else {
+          repairRequestStatus = null; 
+          hasExistingData = false; 
+          
+          if (requestDetails.allocations.isNotEmpty) {
+            final allocationAssetIds = requestDetails.allocations
+                .map((allocation) => allocation.assetId)
+                .toList();
+            selectedAssetIds = allocationAssetIds.isNotEmpty 
+                ? allocationAssetIds.cast<String?>() 
+                : [null];
+                
+            if (selectedAssetIds.isNotEmpty) {
+              selectedAssetId = selectedAssetIds.first;
             }
-          }
 
-          for (var allocation in requestDetails.allocations) {
-            final assetId = allocation.assetId;
-            final asset = allocation.asset;
+            final Map<String, Map<String, dynamic>> uniqueAssets = {};
 
-            if (!uniqueAssets.containsKey(assetId) && asset != null) {
-              String uniqueIdentifier;
-              if (asset.uniqueIdentifier.isNotEmpty) {
-                uniqueIdentifier = asset.uniqueIdentifier.trim();
-              } else if (asset.serialNumber.isNotEmpty) {
-                uniqueIdentifier = asset.serialNumber.trim();
-              } else {
-                uniqueIdentifier = assetId;
+            for (var item in uniqueIdentifierDropdownItems) {
+              final id = item['id']?.toString();
+              if (id != null) {
+                uniqueAssets[id] = item;
               }
-
-              uniqueAssets[assetId] = {
-                "id": assetId,
-                "name": uniqueIdentifier,
-                "enable": true,
-                "categoryId": asset.assetCategory.assetCategoryId,
-                "assetName": asset.assetCategory.name ?? '',
-              };
             }
-          }
 
-          uniqueIdentifierDropdownItems = uniqueAssets.values.toList();
+            for (var allocation in requestDetails.allocations) {
+              final assetId = allocation.assetId;
+              final asset = allocation.asset;
+
+              if (!uniqueAssets.containsKey(assetId) && asset != null) {
+                String uniqueIdentifier;
+                if (asset.uniqueIdentifier.isNotEmpty) {
+                  uniqueIdentifier = asset.uniqueIdentifier.trim();
+                } else if (asset.serialNumber!.isNotEmpty) {
+                  uniqueIdentifier = asset.serialNumber!.trim();
+                } else {
+                  uniqueIdentifier = assetId;
+                }
+
+                uniqueAssets[assetId] = {
+                  "id": assetId,
+                  "name": uniqueIdentifier,
+                  "enable": true,
+                  "categoryId": asset.assetCategory.assetCategoryId,
+                  "assetName": asset.assetCategory.name ?? '',
+                };
+              }
+            }
+
+            uniqueIdentifierDropdownItems = uniqueAssets.values.toList();
+          }
 
           if (requestDetails.description != null &&
               requestDetails.description.toString().trim().isNotEmpty) {
             issueDescriptionController.text = requestDetails.description.toString();
           }
-
-          update([repairManagerActionKey]);
         }
       } else {
         hasExistingData = false;
         repairData = null;
-        update([repairManagerActionKey]);
+        repairRequestStatus = null;
       }
+      
+      update([repairManagerActionKey]);
     }
   } catch (e) {
     LoggerService.error('Error loading repair data: $e');
     hasExistingData = false;
+    repairData = null;
+    repairRequestStatus = null;
     update([repairManagerActionKey]);
   }
 }
@@ -418,7 +441,7 @@ selectedAssetIds = allocationAssetIds.isNotEmpty
     }
 
     final assetcategoryId = requestDetails.items.first.assetCategory.assetCategoryId;
-    if (assetcategoryId.isEmpty) {
+    if (assetcategoryId.toString().isEmpty) {
       return;
     }
 
@@ -439,7 +462,7 @@ selectedAssetIds = allocationAssetIds.isNotEmpty
     try {
       LoggerService.info('Loading unique identifiers for asset category: $assetcategoryId');
       assetAllocationResponseModel = await _assetRepo.getAssetAllocationsByRequestId(
-        assetCategoryId: assetcategoryId,
+        assetCategoryId: assetcategoryId.toString(),
         clientId: clientId,
         page: 1,
         limit: 100,

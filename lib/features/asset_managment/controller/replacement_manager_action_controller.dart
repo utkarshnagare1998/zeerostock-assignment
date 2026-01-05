@@ -43,6 +43,7 @@ class ReplacementManagerActionController extends GetxController {
   List<Map<String, dynamic>> allocationAssetDropdownItems = [];
   DateTime? selectedAssignedDate;
   File? selectedImageFile;
+  String? allocationImageUrl;
 
   bool isSaving = false;
   bool isLoadingReplacementData = false;
@@ -92,7 +93,7 @@ class ReplacementManagerActionController extends GetxController {
       
       final requestDetails = newAssetsController.selectedAssetDetails;
       if (requestDetails != null && !hasExistingData) {
-        final requestStatus = requestDetails.status.toLowerCase().trim();
+        final requestStatus = requestDetails.status.toString().toLowerCase().trim();
         if (requestStatus == 'replaced') {
           hasExistingData = true;
           replacementRequestStatus = 'replaced';
@@ -124,10 +125,9 @@ Future<void> loadAllocationData() async {
     try {
       final firstAllocation = requestDetails.allocations.first;
       if (firstAllocation is Map<String, dynamic>) {
-        allocationId = firstAllocation['_id']?.toString() ?? 
-                       firstAllocation['id']?.toString();
+        allocationId = firstAllocation.id.toString() ?? '';
       } else {
-        allocationId = (firstAllocation as dynamic).id?.toString();
+        allocationId = (firstAllocation as dynamic).id?.toString() ?? '';
       }
     } catch (e) {
       LoggerService.error('Error extracting allocation ID: $e');
@@ -154,11 +154,10 @@ Future<void> loadAllocationData() async {
       allocationDetailData = response;
       
       try {
-        if (response.data.notes != null) {
-          notesController.text = response.data.notes ?? '';
-        }
+        notesController.text = response.data.notes?.toString().trim() ?? '';
       } catch (e) {
         LoggerService.error('Error setting notes: $e');
+        notesController.text = '';
       }
       
       try {
@@ -172,25 +171,42 @@ Future<void> loadAllocationData() async {
       }
       
       try {
+        if (response.data.presignedImageUrl != null && 
+            response.data.presignedImageUrl.toString().trim().isNotEmpty &&
+            response.data.presignedImageUrl.toString().trim() != 'null') {
+          allocationImageUrl = response.data.presignedImageUrl.toString();
+        } else if (response.data.imageUrl != null && 
+                   response.data.imageUrl.toString().trim().isNotEmpty &&
+                   response.data.imageUrl.toString().trim() != 'null') {
+          allocationImageUrl = response.data.imageUrl.toString();
+        }
+      } catch (e) {
+        LoggerService.error('Error setting image URL: $e');
+      }
+      
+      // Handle asset with null safety
+      try {
         if (response.data.asset != null) {
           allocationSelectedAssetIds = [response.data.asset!.id];
           
           String uniqueIdentifier = '';
-          if (response.data.asset!.uniqueIdentifier != null && 
-              response.data.asset!.uniqueIdentifier.isNotEmpty) {
-            uniqueIdentifier = response.data.asset!.uniqueIdentifier;
-          } else if (response.data.asset!.serialNumber != null) {
-            uniqueIdentifier = response.data.asset!.serialNumber?.toString() ?? response.data.asset!.id;
+          final uid = response.data.asset!.uniqueIdentifier?.toString().trim() ?? '';
+          final serial = response.data.asset!.serialNumber?.toString().trim() ?? '';
+          
+          if (uid.isNotEmpty && uid != 'null') {
+            uniqueIdentifier = uid;
+          } else if (serial.isNotEmpty && serial != 'null') {
+            uniqueIdentifier = serial;
           } else {
-            uniqueIdentifier = response.data.asset!.id;
+            uniqueIdentifier = response.data.asset!.id ?? '';
           }
           
           allocationAssetDropdownItems = [{
-            "id": response.data.asset!.id,
+            "id": response.data.asset!.id ?? '',
             "name": uniqueIdentifier,
             "enable": true,
-            "categoryId": response.data.asset!.category?.assetCategoryId ?? "",
-            "assetName": response.data.asset!.category?.name ?? '',
+            "categoryId": response.data.asset!.category?.assetCategoryId?.toString() ?? "",
+            "assetName": response.data.asset!.category?.name?.toString() ?? '',
           }];
         } else {
           if (allocationSelectedAssetIds.isEmpty) {
@@ -231,7 +247,7 @@ Future<void> loadAllocationAssets({
   final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
   
   final payload = <String, dynamic>{
-    if (assetCategoryId.isNotEmpty) 'asset_category_id': assetCategoryId,
+    if (assetCategoryId.toString().isNotEmpty) 'asset_category_id': assetCategoryId,
     'is_active': isActive ?? true,
     'status': status ?? "available",
   };
@@ -251,7 +267,7 @@ Future<void> loadAllocationAssets({
 
       for (var asset in response) {
         final assetCatId = asset['asset_category_id']?.toString() ?? "";
-        if (assetCategoryId.isNotEmpty && assetCatId != assetCategoryId) {
+        if (assetCategoryId.toString().isNotEmpty && assetCatId != assetCategoryId) {
           continue;
         }
 
@@ -417,7 +433,7 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
   try {
     final requestDetails = newAssetsController.selectedAssetDetails;
     if (requestDetails != null) {
-      final requestStatus = requestDetails.status.toLowerCase().trim();
+      final requestStatus = requestDetails.status.toString().toLowerCase().trim();
       if (requestStatus == 'replaced') {
         if (requestDetails.allocations.isNotEmpty) {
           replacementRequestStatus = requestStatus;
@@ -431,7 +447,7 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
                 .map((allocation) {
                   try {
                     if (allocation is Map<String, dynamic>) {
-                      return allocation['asset_id']?.toString();
+                      return allocation.assetId.toString();
                     } else {
                       return (allocation as dynamic).assetId?.toString();
                     }
@@ -467,11 +483,11 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
                 dynamic asset;
                 
                 if (allocation is Map<String, dynamic>) {
-                  assetId = allocation['asset_id']?.toString();
-                  asset = allocation['asset'];
+                  assetId = allocation.toString();
+                  asset = allocation.asset;
                 } else {
-                  assetId = (allocation as dynamic).assetId?.toString();
-                  asset = (allocation as dynamic).asset;
+                  assetId = (allocation).assetId.toString();
+                  asset = (allocation).asset;
                 }
 
                 if (asset != null && assetId != null && !uniqueAssets.containsKey(assetId)) {
@@ -593,7 +609,7 @@ void addAssetField({int? maxQuantity}) {
     try {
       assetAllocationResponseModel =
           await _assetRepo.getAssetAllocationsByRequestId(
-              assetCategoryId: assetcategoryId,
+              assetCategoryId: assetcategoryId.toString(),
               clientId: clientId,
               page: 1,
               limit: 100,
@@ -931,7 +947,7 @@ Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allo
       }
 
       final assetCategoryId = requestDetails.items.first.assetCategory.assetCategoryId;
-      if (assetCategoryId.isEmpty) {
+      if (assetCategoryId.toString().isEmpty) {
         ToastServices.error('Error', 'Asset category ID not found');
         return false;
       }
@@ -950,7 +966,7 @@ Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allo
       final DateFormat dateFormatter = DateFormat('yyyy-MM-dd');
       final assignedDateStr = dateFormatter.format(selectedAssignedDate!);
 
-      final requestStatus = requestDetails.status.toLowerCase();
+      final requestStatus = requestDetails.status.toString().toLowerCase();
       final isUpdate = requestStatus == 'allocated' || requestStatus == 'replaced';
 
       final Map<String, dynamic> assignAllocationData = {
@@ -1002,6 +1018,7 @@ Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allo
     replacementRequestStatus = null;
     hasExistingData = false;
     repairData = null;
+    allocationImageUrl = null;
     allocationDetailData = null;
     dataLoadKey = 0;
     update([replacementManagerActionKey]);

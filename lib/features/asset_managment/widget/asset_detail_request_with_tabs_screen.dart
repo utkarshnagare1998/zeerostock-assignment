@@ -110,104 +110,109 @@ class _AssetRequestDetailWithTabsScreenState
 
         return Scaffold(
           backgroundColor: AppColors.backgroundColor,
-          body: Column(
-            children: [
-              Container(
-                color: AppColors.parentBgColor,
-                child: SafeArea(
-                  bottom: false,
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(20.0),
-                        child: Row(
-                          children: [
-                            InkWell(
-                              onTap: () => LocalStorageKeyStrings
-                                  .appNavKey.currentContext
-                                  ?.pop(),
-                              child: const Icon(
-                                Icons.arrow_back_outlined,
-                                color: AppColors.white,
-                                size: 22,
+          body: Padding(
+          padding:  EdgeInsets.only(
+                        bottom:  MediaQuery.of(context).padding.top,
+                      ),
+            child: Column(
+              children: [
+                Container(
+                  color: AppColors.parentBgColor,
+                  child: SafeArea(
+                    bottom: false,
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(20.0),
+                          child: Row(
+                            children: [
+                              InkWell(
+                                onTap: () => LocalStorageKeyStrings
+                                    .appNavKey.currentContext
+                                    ?.pop(),
+                                child: const Icon(
+                                  Icons.arrow_back_outlined,
+                                  color: AppColors.white,
+                                  size: 22,
+                                ),
                               ),
-                            ),
-                            12.width,
-                            Expanded(
-                              child: GetBuilder<NewAssetsController>(
-                                id: newAssetsController.assetDetailsKey,
-                                builder: (detailsController) {
-                                  final requestDetails =
-                                      detailsController.selectedAssetDetails;
-
-                                  String requestName = '';
-                                  if (requestDetails != null &&
-                                      requestDetails.items.isNotEmpty) {
-                                    final category =
-                                        requestDetails.items.first.assetCategory;
-                                    final name = category.name ?? '';
-                                    final subType = category.subType ?? '';
-
-                                    if (name.isNotEmpty && subType.isNotEmpty) {
-                                      requestName = ' - $name - $subType';
-                                    } else if (name.isNotEmpty) {
-                                      requestName = ' - $name';
+                              12.width,
+                              Expanded(
+                                child: GetBuilder<NewAssetsController>(
+                                  id: newAssetsController.assetDetailsKey,
+                                  builder: (detailsController) {
+                                    final requestDetails =
+                                        detailsController.selectedAssetDetails;
+            
+                                    String requestName = '';
+                                    if (requestDetails != null &&
+                                        requestDetails.items.isNotEmpty) {
+                                      final category =
+                                          requestDetails.items.first.assetCategory;
+                                      final name = category.name ?? '';
+                                      final subType = category.subType ?? '';
+            
+                                      if (name.isNotEmpty && subType.isNotEmpty) {
+                                        requestName = ' - $name - $subType';
+                                      } else if (name.isNotEmpty) {
+                                        requestName = ' - $name';
+                                      }
                                     }
-                                  }
-
-                                  return Text(
-                                    'Asset Request Details$requestName',
-                                    style:
-                                        AppTextStyle.mediumNormalText.copyWith(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.white,
-                                    ),
-                                  );
-                                },
+            
+                                    return Text(
+                                      'Asset Request Details$requestName',
+                                      style:
+                                          AppTextStyle.mediumNormalText.copyWith(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.white,
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
-                            ),
+                            ],
+                          ),
+                        ),
+                        TabBar(
+                          controller: _tabController,
+                          indicatorColor: AppColors.white,
+                          indicatorWeight: 3,
+                          labelColor: AppColors.white,
+                          unselectedLabelColor: AppColors.white.withOpacity(0.6),
+                          labelStyle: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          unselectedLabelStyle:
+                              AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.normal,
+                          ),
+                          tabs: [
+                            const Tab(text: 'Request Details'),
+                            const Tab(text: 'Workflow'),
+                            if (showManagerAction)
+                              const Tab(text: 'Manager Action'),
                           ],
                         ),
-                      ),
-                      TabBar(
-                        controller: _tabController,
-                        indicatorColor: AppColors.white,
-                        indicatorWeight: 3,
-                        labelColor: AppColors.white,
-                        unselectedLabelColor: AppColors.white.withOpacity(0.6),
-                        labelStyle: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        unselectedLabelStyle:
-                            AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 14,
-                          fontWeight: FontWeight.normal,
-                        ),
-                        tabs: [
-                          const Tab(text: 'Request Details'),
-                          const Tab(text: 'Workflow'),
-                          if (showManagerAction)
-                            const Tab(text: 'Manager Action'),
-                        ],
-                      ),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: [
+                      _buildRequestDetailsTab(),
+                      _buildWorkflowTab(),
+                      if (showManagerAction)
+                        _buildManagerActionTab(),
                     ],
                   ),
                 ),
-              ),
-              Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: [
-                    _buildRequestDetailsTab(),
-                    _buildWorkflowTab(),
-                    if (showManagerAction)
-                      _buildManagerActionTab(),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -299,13 +304,13 @@ class _AssetRequestDetailWithTabsScreenState
                         request.items.first.assetCategory.name ?? 'N/A'),
                   _buildDetailRow(
                       'Priority',
-                      request.priority.isNotEmpty
-                          ? _formatStatus(request.priority)
+                      request.priority.toString().isNotEmpty
+                          ? _formatStatus(request.priority.toString())
                           : 'N/A'),
                   _buildDetailRow(
                       'Request Type',
-                      request.requestType.isNotEmpty
-                          ? _formatStatus(request.requestType)
+                      request.requestType.toString().isNotEmpty
+                          ? _formatStatus(request.requestType.toString())
                           : 'N/A'),
                   if (request.items.isNotEmpty)
                     _buildDetailRow(
@@ -1084,8 +1089,7 @@ Widget _buildApproverRow(Approver approver, bool showActionButtons, Level level)
     ),
   );
 }
-
-Widget _buildAllocatedItemsSection(List<dynamic> allocations) {
+Widget _buildAllocatedItemsSection(List allocations) {
   return Container(
     width: double.infinity,
     padding: const EdgeInsets.all(16),
@@ -1114,35 +1118,20 @@ Widget _buildAllocatedItemsSection(List<dynamic> allocations) {
         ),
         const Divider(color: AppColors.textGreyColor, height: 20),
         ...allocations.map((allocation) {
-          final allocationMap = allocation as Map<String, dynamic>;
+          final asset = allocation.asset;
+          final assetCategory = asset.assetCategory;
           
-          final asset = allocationMap['asset'] as Map<String, dynamic>?;
-          final assetCategory = asset?['asset_category'] as Map<String, dynamic>?;
-          
-          final assetName = assetCategory?['name']?.toString() ?? 'N/A';
-          final status = allocationMap['status']?.toString() ?? 'Unknown';
-          final serialNumber = asset?['serial_number']?.toString() ?? 'N/A';
-          final uniqueIdentifier = asset?['unique_identifier']?.toString() ?? 'N/A';
+          final assetName = assetCategory.name ?? 'N/A';
+          final status = allocation.status;
+          final serialNumber = asset.serialNumber ?? 'N/A';
+          final uniqueIdentifier = asset.uniqueIdentifier;
           
           String? createdAtStr;
           String? updatedAtStr;
           
           try {
-            final createdAt = allocationMap['created_at'];
-            if (createdAt != null) {
-              final str = createdAt.toString();
-              if (str.isNotEmpty && str != 'null') {
-                createdAtStr = str;
-              }
-            }
-            
-            final updatedAt = allocationMap['updated_at'];
-            if (updatedAt != null) {
-              final str = updatedAt.toString();
-              if (str.isNotEmpty && str != 'null') {
-                updatedAtStr = str;
-              }
-            }
+            createdAtStr = allocation.assignedDate.toString();
+            updatedAtStr = allocation.returnDate?.toString();
           } catch (e) {
             createdAtStr = null;
             updatedAtStr = null;
@@ -1198,7 +1187,7 @@ Widget _buildAllocatedItemsSection(List<dynamic> allocations) {
                 if (createdAtStr != null)
                   _buildItemDetailRow('Assigned Date', _formatDate(createdAtStr)),
                 if (updatedAtStr != null)
-                  _buildItemDetailRow('Updated Date', _formatDate(updatedAtStr)),
+                  _buildItemDetailRow('Return Date', _formatDate(updatedAtStr)),
                 _buildItemDetailRow('Asset Status', status),
               ],
             ),

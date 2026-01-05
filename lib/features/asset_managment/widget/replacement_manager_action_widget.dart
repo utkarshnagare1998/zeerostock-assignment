@@ -134,7 +134,7 @@ final isReadOnly = isReplaced;
                               Expanded(
                                 child: _buildReplacementSection(
                                   ctrl, 
-                                  assetTypeName, 
+                                  assetTypeName.toString(), 
                                   item.quantity, 
                                   isReadOnly, 
                                   hasReplacementData, 
@@ -827,7 +827,6 @@ DateTime? _getAssignedDate(List allocations) {
       ],
     );
   }
-
 Widget _buildAllocationAssetsField(
   ReplacementManagerActionController controller, 
   List allocations, 
@@ -837,7 +836,7 @@ Widget _buildAllocationAssetsField(
   final hasAllocations = allocations.isNotEmpty;
   
   final hasAllocationData = controller.allocationSelectedAssetIds
-      .any((id) => id != null && id.isNotEmpty) &&
+      .any((id) => id != null && id.toString().trim().isNotEmpty) &&
       controller.selectedAssignedDate != null;
   
   return Column(
@@ -866,23 +865,36 @@ Widget _buildAllocationAssetsField(
       
       if (isReadOnly && hasAllocations)
         ...allocations.map((allocation) {
-          String uniqueIdentifier = '';
+          String uniqueIdentifier = 'Unknown';
           try {
             if (allocation is Map<String, dynamic>) {
                final asset = allocation['asset'];
                if (asset != null) {
-                 final uid = asset['unique_identifier']?.toString() ?? '';
-                 final serial = asset['serial_number']?.toString() ?? '';
-                 final id = asset['id']?.toString() ?? '';
-                 uniqueIdentifier = uid.isNotEmpty ? uid : (serial.isNotEmpty ? serial : id);
+                 final uid = asset['unique_identifier']?.toString().trim() ?? '';
+                 final serial = asset['serial_number']?.toString().trim() ?? '';
+                 final id = asset['id']?.toString().trim() ?? '';
+                 
+                 if (uid.isNotEmpty && uid != 'null') {
+                   uniqueIdentifier = uid;
+                 } else if (serial.isNotEmpty && serial != 'null') {
+                   uniqueIdentifier = serial;
+                 } else if (id.isNotEmpty && id != 'null') {
+                   uniqueIdentifier = id;
+                 }
                }
             } else {
                final asset = allocation.asset;
-               uniqueIdentifier = asset.uniqueIdentifier.isNotEmpty
-              ? asset.uniqueIdentifier
-              : asset.serialNumber.isNotEmpty
-                  ? asset.serialNumber
-                  : asset.id;
+               final uid = asset?.uniqueIdentifier?.toString().trim() ?? '';
+               final serial = asset?.serialNumber?.toString().trim() ?? '';
+               final id = asset?.id?.toString().trim() ?? '';
+               
+               if (uid.isNotEmpty && uid != 'null') {
+                 uniqueIdentifier = uid;
+               } else if (serial.isNotEmpty && serial != 'null') {
+                 uniqueIdentifier = serial;
+               } else if (id.isNotEmpty && id != 'null') {
+                 uniqueIdentifier = id;
+               }
             }
           } catch (e) {
             LoggerService.error('Error extracting asset identifier: $e');
@@ -900,17 +912,21 @@ Widget _buildAllocationAssetsField(
       
       else if (hasAllocationData && !isReadOnly)
         ...controller.allocationSelectedAssetIds
-            .where((id) => id != null && id.isNotEmpty)
+            .where((id) => id != null && id.toString().trim().isNotEmpty)
             .map((selectedId) {
           final assetData = controller.allocationAssetDropdownItems.firstWhere(
             (item) => item['id']?.toString() == selectedId,
             orElse: () => {'name': selectedId},
           );
           
+          final assetName = assetData['name']?.toString().trim() ?? 
+                           selectedId?.toString().trim() ?? 
+                           'Unknown Asset';
+          
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: CustomTextField(
-              hintText: assetData['name']?.toString() ?? selectedId ?? '',
+              hintText: assetName,
               readOnly: true,
               border: true,
               suffixIcon: const Icon(
@@ -924,7 +940,8 @@ Widget _buildAllocationAssetsField(
       else if (!isReadOnly && !hasAllocationData)
         Column(
           children: [
-            if (controller.isLoadingReplacementData && controller.allocationAssetDropdownItems.isEmpty)
+            if (controller.isLoadingReplacementData && 
+                controller.allocationAssetDropdownItems.isEmpty)
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                 decoration: BoxDecoration(
@@ -1045,8 +1062,12 @@ Widget _buildAllocationAssetsField(
               }).toList(),
             
             if (controller.allocationAssetDropdownItems.isNotEmpty &&
-                controller.allocationSelectedAssetIds.where((id) => id != null && id.isNotEmpty).length < quantity &&
-                controller.allocationSelectedAssetIds.where((id) => id != null && id.isNotEmpty).length > 0)
+                controller.allocationSelectedAssetIds.where((id) => 
+                  id != null && id.toString().trim().isNotEmpty
+                ).length < quantity &&
+                controller.allocationSelectedAssetIds.where((id) => 
+                  id != null && id.toString().trim().isNotEmpty
+                ).length > 0)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Container(
@@ -1068,7 +1089,7 @@ Widget _buildAllocationAssetsField(
                       8.width,
                       Expanded(
                         child: Text(
-                          'Please select ${quantity - controller.allocationSelectedAssetIds.where((id) => id != null && id.isNotEmpty).length} more asset(s) for allocation',
+                          'Please select ${quantity - controller.allocationSelectedAssetIds.where((id) => id != null && id.toString().trim().isNotEmpty).length} more asset(s) for allocation',
                           style: AppTextStyle.mediumNormalText.copyWith(
                             fontSize: 12,
                             color: AppColors.white,
@@ -1277,90 +1298,158 @@ Widget _buildAllocationAssetDropdown(
   );
 }
 
-  Widget _buildAssetImageSection(ReplacementManagerActionController controller) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Asset Image (Optional)',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 14,
-            color: AppColors.textGreyColor,
-          ),
+ Widget _buildAssetImageSection(ReplacementManagerActionController controller) {
+  final hasExistingImage = controller.allocationImageUrl != null && 
+                           controller.allocationImageUrl!.isNotEmpty;
+  final hasNewImage = controller.selectedImageFile != null;
+  
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        'Asset Image (Optional)',
+        style: AppTextStyle.mediumNormalText.copyWith(
+          fontSize: 14,
+          color: AppColors.textGreyColor,
         ),
-        8.height,
-        GestureDetector(
-          onTap: () async {
-            await controller.pickImage(context);
-          },
-          child: Container(
-            width: double.infinity,
-            height: 150,
-            decoration: BoxDecoration(
-              color: AppColors.cardBackgroundColor,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: AppColors.textGreyColor.withOpacity(0.3),
-              ),
+      ),
+      8.height,
+      GestureDetector(
+        onTap: () async {
+          await controller.pickImage(context);
+        },
+        child: Container(
+          width: double.infinity,
+          height: 150,
+          decoration: BoxDecoration(
+            color: AppColors.cardBackgroundColor,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: AppColors.textGreyColor.withOpacity(0.3),
             ),
-            child: controller.selectedImageFile != null
-                ? Stack(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(8),
-                        child: Image.file(
-                          controller.selectedImageFile!,
-                          width: double.infinity,
-                          height: 150,
-                          fit: BoxFit.cover,
-                        ),
+          ),
+          child: hasNewImage
+              ? Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: Image.file(
+                        controller.selectedImageFile!,
+                        width: double.infinity,
+                        height: 150,
+                        fit: BoxFit.cover,
                       ),
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: GestureDetector(
-                          onTap: () {
-                            controller.clearImage();
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              color: Colors.red,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.close,
-                              color: Colors.white,
-                              size: 20,
-                            ),
+                    ),
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: GestureDetector(
+                        onTap: () {
+                          controller.clearImage();
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.close,
+                            color: Colors.white,
+                            size: 20,
                           ),
                         ),
                       ),
-                    ],
-                  )
-                : Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.upload_file,
-                        size: 40,
-                        color: AppColors.textGreyColor,
-                      ),
-                      8.height,
-                      Text(
-                        'Upload Image',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 14,
+                    ),
+                  ],
+                )
+              : hasExistingImage
+                  ? Stack(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.network(
+                            controller.allocationImageUrl!,
+                            width: double.infinity,
+                            height: 150,
+                            fit: BoxFit.cover,
+                            loadingBuilder: (context, child, loadingProgress) {
+                              if (loadingProgress == null) return child;
+                              return Center(
+                                child: CircularProgressIndicator(
+                                  value: loadingProgress.expectedTotalBytes != null
+                                      ? loadingProgress.cumulativeBytesLoaded /
+                                          loadingProgress.expectedTotalBytes!
+                                      : null,
+                                  color: AppColors.parentBgColor,
+                                ),
+                              );
+                            },
+                            errorBuilder: (context, error, stackTrace) {
+                              return Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.broken_image,
+                                    size: 40,
+                                    color: AppColors.textGreyColor,
+                                  ),
+                                  8.height,
+                                  Text(
+                                    'Failed to load image',
+                                    style: AppTextStyle.mediumNormalText.copyWith(
+                                      fontSize: 12,
+                                      color: AppColors.textGreyColor,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                        ),
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.parentBgColor.withOpacity(0.8),
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            child: Text(
+                              'Tap to change',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 10,
+                                color: AppColors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.upload_file,
+                          size: 40,
                           color: AppColors.textGreyColor,
                         ),
-                      ),
-                    ],
-                  ),
-          ),
+                        8.height,
+                        Text(
+                          'Upload Image',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 14,
+                            color: AppColors.textGreyColor,
+                          ),
+                        ),
+                      ],
+                    ),
         ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
+}
 }
 
 

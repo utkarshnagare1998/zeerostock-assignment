@@ -84,14 +84,14 @@ class RetiredManagerActionController extends GetxController {
           final allocationData = requestDetails!.allocations.first;
           
           if (allocationData is Map<String, dynamic>) {
-            final assetData = allocationData['asset'];
+            final assetData = allocationData.asset;
             
             if (assetData != null && assetData is Map<String, dynamic>) {
               
-              final categoryData = assetData['asset_category'];
+              final categoryData = assetData.assetCategory;
               if (categoryData != null && categoryData is Map<String, dynamic>) {
-                assetCategoryName = categoryData['name']?.toString() ?? '';
-                final subType = categoryData['sub_type']?.toString() ?? '';
+                assetCategoryName = categoryData.name.toString() ?? '';
+                final subType = categoryData.subType.toString() ?? '';
                 
                 if (subType.isNotEmpty && subType != 'null') {
                   assetCategoryName += ' - $subType';
@@ -106,7 +106,7 @@ class RetiredManagerActionController extends GetxController {
         }
       }
         final item = requestDetails!.items.first;
-        assetCategoryName = item.assetCategory.name;
+        assetCategoryName = item.assetCategory.name.toString();
         
         if (item.assetCategory.subType != null && 
             item.assetCategory.subType.toString().isNotEmpty &&
@@ -114,7 +114,46 @@ class RetiredManagerActionController extends GetxController {
           assetCategoryName += ' - ${item.assetCategory.subType}';
         }
         
-    
+        if (uniqueIdentifier.isEmpty && requestDetails!.allocations.isNotEmpty) {
+          try {
+            final allocationData = requestDetails!.allocations.first;
+            
+            if (allocationData is Map<String, dynamic>) {
+              final assetData = allocationData.asset;
+              
+              if (assetData != null && assetData is Map<String, dynamic>) {
+                String? uniqueId = assetData.uniqueIdentifier.toString();
+                String? serialNumber = assetData.serialNumber.toString();
+                String? assetId = assetData.id.toString();
+                
+                if (uniqueId != null && uniqueId.isNotEmpty && uniqueId != 'null') {
+                  uniqueIdentifier = uniqueId;
+                } else if (serialNumber != null && serialNumber.isNotEmpty && serialNumber != 'null') {
+                  uniqueIdentifier = serialNumber;
+                } else if (assetId != null) {
+                  uniqueIdentifier = assetId;
+                }
+              }
+            } else {
+              dynamic asset = allocationData.asset;
+              if (asset != null) {
+                String? uniqueId = asset.uniqueIdentifier;
+                String? serialNumber = asset.serialNumber;
+                String? assetId = asset.id;
+                
+                if (uniqueId != null && uniqueId.isNotEmpty && uniqueId != 'null') {
+                  uniqueIdentifier = uniqueId;
+                } else if (serialNumber != null && serialNumber.isNotEmpty && serialNumber != 'null') {
+                  uniqueIdentifier = serialNumber;
+                } else if (assetId != null) {
+                  uniqueIdentifier = assetId;
+                }
+              }
+            }
+          } catch (e) {
+            LoggerService.error('Error extracting unique identifier from main response: $e');
+          }
+        }
       
       await loadExistingRetiredData(clientId);
       
@@ -214,12 +253,12 @@ Future<void> loadExistingRetiredData(String clientId) async {
       try {
         for (var allocation in requestDetails!.allocations) {
           if (allocation is Map<String, dynamic>) {
-            String? assetId = allocation['asset_id']?.toString();
+            String? assetId = allocation.assetId.toString();
             
             if (assetId == null || assetId.isEmpty) {
-              final assetData = allocation['asset'];
+              final assetData = allocation.asset;
               if (assetData != null && assetData is Map<String, dynamic>) {
-                assetId = assetData['id']?.toString();
+                assetId = assetData.id.toString();
               }
             }
             

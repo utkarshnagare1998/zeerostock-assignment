@@ -44,28 +44,28 @@ class Datum {
     String id;
     Title title;
     String firstName;
-    dynamic middleName;
+    String? middleName;
     String lastName;
     String email;
     String phone;
     Status status;
-    Gender gender;
-    DateTime? dateOfBirth;
+    String? gender;
+    dynamic dateOfBirth;
     int loginAttempts;
     dynamic lockedUntil;
     DateTime? lastLoginAt;
-    String? profileImage;
-    PersonalDetails? personalDetails;
-    List<FamilyInformation>? familyInformation;
+    dynamic profileImage;
+    dynamic personalDetails;
+    dynamic familyInformation;
     List<EmergencyContact>? emergencyContact;
     bool? securitySettings;
     dynamic customFields;
-    List<NotificationSetting> notificationSettings;
+    List<NotificationSetting>? notificationSettings;
     bool isDeleted;
     dynamic deviceId;
-    String countryCode;
+    String? countryCode;
     String? createdBy;
-    String updatedBy;
+    String? updatedBy;
     DateTime datumCreatedAt;
     DateTime datumUpdatedAt;
     DateTime createdAt;
@@ -116,18 +116,18 @@ class Datum {
         email: json["email"],
         phone: json["phone"],
         status: statusValues.map[json["status"]]!,
-        gender: genderValues.map[json["gender"]]!,
-        dateOfBirth: json["date_of_birth"] == null ? null : DateTime.parse(json["date_of_birth"]),
+        gender: json["gender"],
+        dateOfBirth: json["date_of_birth"],
         loginAttempts: json["login_attempts"],
         lockedUntil: json["locked_until"],
         lastLoginAt: json["last_login_at"] == null ? null : DateTime.parse(json["last_login_at"]),
         profileImage: json["profile_image"],
-        personalDetails: json["personal_details"] == null ? null : PersonalDetails.fromJson(json["personal_details"]),
-        familyInformation: json["family_information"] == null ? [] : List<FamilyInformation>.from(json["family_information"]!.map((x) => FamilyInformation.fromJson(x))),
+        personalDetails: json["personal_details"],
+        familyInformation: json["family_information"],
         emergencyContact: json["emergency_contact"] == null ? [] : List<EmergencyContact>.from(json["emergency_contact"]!.map((x) => EmergencyContact.fromJson(x))),
         securitySettings: json["security_settings"],
         customFields: json["custom_fields"],
-        notificationSettings: List<NotificationSetting>.from(json["notification_settings"].map((x) => NotificationSetting.fromJson(x))),
+        notificationSettings: json["notification_settings"] == null ? [] : List<NotificationSetting>.from(json["notification_settings"]!.map((x) => NotificationSetting.fromJson(x))),
         isDeleted: json["is_deleted"],
         deviceId: json["device_id"],
         countryCode: json["country_code"],
@@ -150,18 +150,18 @@ class Datum {
         "email": email,
         "phone": phone,
         "status": statusValues.reverse[status],
-        "gender": genderValues.reverse[gender],
-        "date_of_birth": "${dateOfBirth!.year.toString().padLeft(4, '0')}-${dateOfBirth!.month.toString().padLeft(2, '0')}-${dateOfBirth!.day.toString().padLeft(2, '0')}",
+        "gender": gender,
+        "date_of_birth": dateOfBirth,
         "login_attempts": loginAttempts,
         "locked_until": lockedUntil,
         "last_login_at": lastLoginAt?.toIso8601String(),
         "profile_image": profileImage,
-        "personal_details": personalDetails?.toJson(),
-        "family_information": familyInformation == null ? [] : List<dynamic>.from(familyInformation!.map((x) => x.toJson())),
+        "personal_details": personalDetails,
+        "family_information": familyInformation,
         "emergency_contact": emergencyContact == null ? [] : List<dynamic>.from(emergencyContact!.map((x) => x.toJson())),
         "security_settings": securitySettings,
         "custom_fields": customFields,
-        "notification_settings": List<dynamic>.from(notificationSettings.map((x) => x.toJson())),
+        "notification_settings": notificationSettings == null ? [] : List<dynamic>.from(notificationSettings!.map((x) => x.toJson())),
         "is_deleted": isDeleted,
         "device_id": deviceId,
         "country_code": countryCode,
@@ -214,56 +214,6 @@ class EmergencyContact {
     };
 }
 
-class FamilyInformation {
-    String relation;
-    String name;
-    String email;
-    String phoneNo;
-    bool smsNotification;
-    bool whatsappNotification;
-    bool emailNotification;
-
-    FamilyInformation({
-        required this.relation,
-        required this.name,
-        required this.email,
-        required this.phoneNo,
-        required this.smsNotification,
-        required this.whatsappNotification,
-        required this.emailNotification,
-    });
-
-    factory FamilyInformation.fromJson(Map<String, dynamic> json) => FamilyInformation(
-        relation: json["relation"],
-        name: json["name"],
-        email: json["email"],
-        phoneNo: json["phone_no"],
-        smsNotification: json["sms_notification"],
-        whatsappNotification: json["whatsapp_notification"],
-        emailNotification: json["email_notification"],
-    );
-
-    Map<String, dynamic> toJson() => {
-        "relation": relation,
-        "name": name,
-        "email": email,
-        "phone_no": phoneNo,
-        "sms_notification": smsNotification,
-        "whatsapp_notification": whatsappNotification,
-        "email_notification": emailNotification,
-    };
-}
-
-enum Gender {
-    FEMALE,
-    MALE
-}
-
-final genderValues = EnumValues({
-    "Female": Gender.FEMALE,
-    "Male": Gender.MALE
-});
-
 class NotificationSetting {
     bool sms;
     bool whatsapp;
@@ -288,54 +238,6 @@ class NotificationSetting {
     };
 }
 
-class PersonalDetails {
-    String house;
-    String village;
-    String street;
-    String locality;
-    String city;
-    String state;
-    String country;
-    String zipcode;
-    String bloodGroup;
-
-    PersonalDetails({
-        required this.house,
-        required this.village,
-        required this.street,
-        required this.locality,
-        required this.city,
-        required this.state,
-        required this.country,
-        required this.zipcode,
-        required this.bloodGroup,
-    });
-
-    factory PersonalDetails.fromJson(Map<String, dynamic> json) => PersonalDetails(
-        house: json["house"],
-        village: json["village"],
-        street: json["street"],
-        locality: json["locality"],
-        city: json["city"],
-        state: json["state"],
-        country: json["country"],
-        zipcode: json["zipcode"],
-        bloodGroup: json["blood_group"],
-    );
-
-    Map<String, dynamic> toJson() => {
-        "house": house,
-        "village": village,
-        "street": street,
-        "locality": locality,
-        "city": city,
-        "state": state,
-        "country": country,
-        "zipcode": zipcode,
-        "blood_group": bloodGroup,
-    };
-}
-
 enum Status {
     ACTIVE
 }
@@ -356,9 +258,9 @@ final titleValues = EnumValues({
 
 class UserLocationDepartment {
     String id;
-    String? locationId;
+    String locationId;
     String departmentId;
-    UserLocationDepartmentLocation? location;
+    UserLocationDepartmentLocation location;
     Department department;
 
     UserLocationDepartment({
@@ -373,7 +275,7 @@ class UserLocationDepartment {
         id: json["id"],
         locationId: json["location_id"],
         departmentId: json["department_id"],
-        location: json["location"] == null ? null : UserLocationDepartmentLocation.fromJson(json["location"]),
+        location: UserLocationDepartmentLocation.fromJson(json["location"]),
         department: Department.fromJson(json["department"]),
     );
 
@@ -381,7 +283,7 @@ class UserLocationDepartment {
         "id": id,
         "location_id": locationId,
         "department_id": departmentId,
-        "location": location?.toJson(),
+        "location": location.toJson(),
         "department": department.toJson(),
     };
 }
@@ -445,7 +347,7 @@ class UserMapping {
     String roleId;
     Status status;
     WorkType workType;
-    String? profileImage;
+    dynamic profileImage;
     String employeeId;
     dynamic position;
     DateTime joiningDate;
@@ -456,14 +358,15 @@ class UserMapping {
     bool isRemote;
     bool isMachinePunch;
     bool isIpAddressBased;
-    String designation;
+    String? designation;
     dynamic deviceId;
     dynamic attendanceId;
     dynamic bufferWorkingHours;
-    EmployeeType employeeType;
-    dynamic contractualType;
-    String createdBy;
-    String updatedBy;
+    Type employeeType;
+    Type? contractualType;
+    DateTime? contractualEndDate;
+    String? createdBy;
+    String? updatedBy;
     DateTime createdAt;
     DateTime updatedAt;
     bool isDeleted;
@@ -496,6 +399,7 @@ class UserMapping {
         required this.bufferWorkingHours,
         required this.employeeType,
         required this.contractualType,
+        required this.contractualEndDate,
         required this.createdBy,
         required this.updatedBy,
         required this.createdAt,
@@ -529,8 +433,9 @@ class UserMapping {
         deviceId: json["device_id"],
         attendanceId: json["attendance_id"],
         bufferWorkingHours: json["buffer_working_hours"],
-        employeeType: employeeTypeValues.map[json["employee_type"]]!,
-        contractualType: json["contractual_type"],
+        employeeType: typeValues.map[json["employee_type"]]!,
+        contractualType: typeValues.map[json["contractual_type"]]!,
+        contractualEndDate: json["contractual_end_date"] == null ? null : DateTime.parse(json["contractual_end_date"]),
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
         createdAt: DateTime.parse(json["created_at"]),
@@ -564,8 +469,9 @@ class UserMapping {
         "device_id": deviceId,
         "attendance_id": attendanceId,
         "buffer_working_hours": bufferWorkingHours,
-        "employee_type": employeeTypeValues.reverse[employeeType],
-        "contractual_type": contractualType,
+        "employee_type": typeValues.reverse[employeeType],
+        "contractual_type": typeValues.reverse[contractualType],
+        "contractual_end_date": "${contractualEndDate!.year.toString().padLeft(4, '0')}-${contractualEndDate!.month.toString().padLeft(2, '0')}-${contractualEndDate!.day.toString().padLeft(2, '0')}",
         "created_by": createdBy,
         "updated_by": updatedBy,
         "created_at": createdAt.toIso8601String(),
@@ -723,7 +629,7 @@ final orgnTypeValues = EnumValues({
 });
 
 class PrimaryContact {
-    Name name;
+    PrimaryContactName name;
     String phoneNumber;
     Email email;
 
@@ -734,13 +640,13 @@ class PrimaryContact {
     });
 
     factory PrimaryContact.fromJson(Map<String, dynamic> json) => PrimaryContact(
-        name: nameValues.map[json["name"]]!,
+        name: primaryContactNameValues.map[json["name"]]!,
         phoneNumber: json["phone_number"],
         email: emailValues.map[json["email"]]!,
     );
 
     Map<String, dynamic> toJson() => {
-        "name": nameValues.reverse[name],
+        "name": primaryContactNameValues.reverse[name],
         "phone_number": phoneNumber,
         "email": emailValues.reverse[email],
     };
@@ -754,12 +660,12 @@ final emailValues = EnumValues({
     "contact@defaultclient.com": Email.CONTACT_DEFAULTCLIENT_COM
 });
 
-enum Name {
+enum PrimaryContactName {
     ADMIN_CONTACT
 }
 
-final nameValues = EnumValues({
-    "Admin Contact": Name.ADMIN_CONTACT
+final primaryContactNameValues = EnumValues({
+    "Admin Contact": PrimaryContactName.ADMIN_CONTACT
 });
 
 class PrimaryInfo {
@@ -830,12 +736,14 @@ final shortNameValues = EnumValues({
     "TBC": ShortName.TBC
 });
 
-enum EmployeeType {
+enum Type {
+    C,
     P
 }
 
-final employeeTypeValues = EnumValues({
-    "P": EmployeeType.P
+final typeValues = EnumValues({
+    "C": Type.C,
+    "P": Type.P
 });
 
 class Managers {
@@ -864,8 +772,8 @@ class Managers {
 
 class Role {
     String id;
-    String name;
-    String shortCode;
+    RoleName name;
+    ShortCode shortCode;
     String? description;
     bool isSystem;
 
@@ -879,20 +787,44 @@ class Role {
 
     factory Role.fromJson(Map<String, dynamic> json) => Role(
         id: json["id"],
-        name: json["name"],
-        shortCode: json["short_code"],
+        name: roleNameValues.map[json["name"]]!,
+        shortCode: shortCodeValues.map[json["short_code"]]!,
         description: json["description"],
         isSystem: json["is_system"],
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "name": name,
-        "short_code": shortCode,
+        "name": roleNameValues.reverse[name],
+        "short_code": shortCodeValues.reverse[shortCode],
         "description": description,
         "is_system": isSystem,
     };
 }
+
+enum RoleName {
+    ACCOUNT,
+    ADMIN,
+    CRM_AGENT
+}
+
+final roleNameValues = EnumValues({
+    "Account": RoleName.ACCOUNT,
+    "Admin": RoleName.ADMIN,
+    "CRM Agent": RoleName.CRM_AGENT
+});
+
+enum ShortCode {
+    AC,
+    AM,
+    CA
+}
+
+final shortCodeValues = EnumValues({
+    "AC": ShortCode.AC,
+    "AM": ShortCode.AM,
+    "CA": ShortCode.CA
+});
 
 class UserShift {
     String shiftId;
@@ -936,12 +868,12 @@ class Shift {
 
 enum ShiftType {
     GENERAL_SHIFT,
-    SHIFT_TYPE_GENERAL_SHIFT
+    SHIFT_CHECK
 }
 
 final shiftTypeValues = EnumValues({
     "General Shift": ShiftType.GENERAL_SHIFT,
-    "general shift": ShiftType.SHIFT_TYPE_GENERAL_SHIFT
+    "shift check": ShiftType.SHIFT_CHECK
 });
 
 enum WorkType {

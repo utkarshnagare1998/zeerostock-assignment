@@ -91,7 +91,7 @@ Widget build(BuildContext context) {
                 ? '${assetCategory.name} - ${assetCategory.subType}'
                 : assetCategory.name;
 
-            final requestStatus = requestDetails.status.toLowerCase().trim();
+            final requestStatus = requestDetails.status.toString().toLowerCase().trim();
             final returnStatus = ctrl.returnRequestStatus?.toLowerCase().trim() ?? '';
             
             final isInProgress = requestStatus == 'in_progress' || 
@@ -121,7 +121,7 @@ Widget build(BuildContext context) {
                     ),
                     30.height,
 
-                    _buildAssetTypeField(assetTypeName),
+                    _buildAssetTypeField(assetTypeName.toString()),
                     20.height,
                     _buildAssetsField(ctrl, item.quantity, isReadOnly),
                     20.height,
@@ -202,27 +202,19 @@ Widget _buildUniqueIdentifierDropdown(
     );
   }).toList();
 
-  return Container(
-    decoration: BoxDecoration(
-      border: Border.all(
-        color: AppColors.greyTextColor,
-        width: 1.2,
-      ),
-      borderRadius: BorderRadius.circular(8),
-    ),
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+  return IgnorePointer(
     child: TitleDropdown(
       title: null,
       isDence: true,
       textStyle: AppTextStyle.largeNormalText.copyWith(
-        color: AppColors.textGreyColor,
+        color: isReadOnly ? AppColors.textGreyColor : AppColors.white, // Optional: gray out text
         fontSize: 14,
       ),
       items: availableItems.isEmpty 
           ? controller.uniqueIdentifierDropdownItems 
           : availableItems,
       selectedValue: validSelectedValue,
-      onChanged: isReadOnly ? null : (value) {
+      onChanged: isReadOnly ? null : (value) { 
         if (value != null) {
           final requestDetails = newAssetsController.selectedAssetDetails;
           final quantity = requestDetails?.items.first.quantity ?? 1;
