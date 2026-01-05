@@ -37,7 +37,6 @@ class Request {
     User user;
     List<Item> items;
     List<dynamic> allocations;
-    List<Detail> details;
 
     Request({
         required this.assetRequestId,
@@ -57,7 +56,6 @@ class Request {
         required this.user,
         required this.items,
         required this.allocations,
-            required this.details,
     });
 
     factory Request.fromJson(Map<String, dynamic> json) => Request(
@@ -78,7 +76,6 @@ class Request {
         user: User.fromJson(json["user"]),
         items: List<Item>.from(json["items"].map((x) => Item.fromJson(x))),
         allocations: List<dynamic>.from(json["allocations"].map((x) => x)),
-         details: List<Detail>.from(json["details"].map((x) => Detail.fromJson(x))),
     );
 
     Map<String, dynamic> toJson() => {
@@ -99,52 +96,8 @@ class Request {
         "user": user.toJson(),
         "items": List<dynamic>.from(items.map((x) => x.toJson())),
         "allocations": List<dynamic>.from(allocations.map((x) => x)),
-          "details": List<dynamic>.from(details.map((x) => x.toJson())),
     };
 }
-class Detail {
-    Asset asset;
-
-    Detail({
-        required this.asset,
-    });
-
-    factory Detail.fromJson(Map<String, dynamic> json) => Detail(
-        asset: Asset.fromJson(json["asset"]),
-    );
-
-    Map<String, dynamic> toJson() => {
-        "asset": asset.toJson(),
-    };
-}
-class Asset {
-    String id;
-    dynamic serialNumber;
-    String status;
-    String uniqueIdentifier;
-
-    Asset({
-        required this.id,
-        required this.serialNumber,
-        required this.status,
-        required this.uniqueIdentifier,
-    });
-
-    factory Asset.fromJson(Map<String, dynamic> json) => Asset(
-        id: json["id"],
-        serialNumber: json["serial_number"],
-        status: json["status"],
-        uniqueIdentifier: json["unique_identifier"],
-    );
-
-    Map<String, dynamic> toJson() => {
-        "id": id,
-        "serial_number": serialNumber,
-        "status": status,
-        "unique_identifier": uniqueIdentifier,
-    };
-}
-
 
 class Item {
     String id;

@@ -684,11 +684,30 @@ Widget _buildAllocationSection(
   final userName = '${user.firstName} ${user.lastName}'.trim();
   
   final hasAllocations = allocations.isNotEmpty;
-  final displayAssetType = hasAllocations 
-      ? (allocations.first.asset.assetCategory.subType.isNotEmpty
-          ? '${allocations.first.asset.assetCategory.name} - ${allocations.first.asset.assetCategory.subType}'
-          : allocations.first.asset.assetCategory.name)
-      : assetTypeName;
+  String displayAssetType = assetTypeName;
+
+  if (hasAllocations) {
+    try {
+      final firstAllocation = allocations.first;
+      if (firstAllocation is Map<String, dynamic>) {
+        final asset = firstAllocation['asset'];
+        if (asset != null) {
+          final assetCategory = asset['asset_category'];
+          if (assetCategory != null) {
+             final name = assetCategory['name']?.toString() ?? '';
+             final subType = assetCategory['sub_type']?.toString() ?? '';
+             displayAssetType = subType.isNotEmpty ? '$name - $subType' : name;
+          }
+        }
+      } else {
+         displayAssetType = firstAllocation.asset.assetCategory.subType.isNotEmpty
+            ? '${firstAllocation.asset.assetCategory.name} - ${firstAllocation.asset.assetCategory.subType}'
+            : firstAllocation.asset.assetCategory.name;
+      }
+    } catch (e) {
+      LoggerService.error('Error getting asset type from allocation: $e');
+    }
+  }
   
   return Container(
     padding: const EdgeInsets.all(16.0),
@@ -724,13 +743,29 @@ Widget _buildAllocationSection(
         _buildAllocationAssetsField(controller, allocations, item.quantity, isReadOnly),
         20.height,
 
-        _buildAssignedDateField(controller, hasAllocations ? allocations.first.assignedDate : null, isReadOnly),
+        _buildAssignedDateField(controller, _getAssignedDate(allocations), isReadOnly),
         20.height,
 
         _buildNotesField(controller, isReadOnly),
       ],
     ),
   );
+}
+
+DateTime? _getAssignedDate(List allocations) {
+  if (allocations.isEmpty) return null;
+  try {
+    final first = allocations.first;
+    if (first is Map<String, dynamic>) {
+      final dateStr = first['assigned_date']?.toString();
+      if (dateStr != null) return DateTime.parse(dateStr);
+    } else {
+      return first.assignedDate;
+    }
+  } catch (e) {
+    return null;
+  }
+  return null;
 }
 
   Widget _buildUserField(String userName) {
@@ -831,12 +866,27 @@ Widget _buildAllocationAssetsField(
       
       if (isReadOnly && hasAllocations)
         ...allocations.map((allocation) {
-          final asset = allocation.asset;
-          final uniqueIdentifier = asset.uniqueIdentifier.isNotEmpty
+          String uniqueIdentifier = '';
+          try {
+            if (allocation is Map<String, dynamic>) {
+               final asset = allocation['asset'];
+               if (asset != null) {
+                 final uid = asset['unique_identifier']?.toString() ?? '';
+                 final serial = asset['serial_number']?.toString() ?? '';
+                 final id = asset['id']?.toString() ?? '';
+                 uniqueIdentifier = uid.isNotEmpty ? uid : (serial.isNotEmpty ? serial : id);
+               }
+            } else {
+               final asset = allocation.asset;
+               uniqueIdentifier = asset.uniqueIdentifier.isNotEmpty
               ? asset.uniqueIdentifier
               : asset.serialNumber.isNotEmpty
                   ? asset.serialNumber
                   : asset.id;
+            }
+          } catch (e) {
+            LoggerService.error('Error extracting asset identifier: $e');
+          }
           
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),

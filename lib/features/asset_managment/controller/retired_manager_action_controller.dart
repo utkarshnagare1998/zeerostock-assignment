@@ -114,12 +114,7 @@ class RetiredManagerActionController extends GetxController {
           assetCategoryName += ' - ${item.assetCategory.subType}';
         }
         
-       if (requestDetails!.details.first.asset.uniqueIdentifier != null && 
-         requestDetails!.details.first.asset.uniqueIdentifier.toString().trim().isNotEmpty &&
-          requestDetails!.details.first.asset.uniqueIdentifier.toString().trim() != 'null') {
-      uniqueIdentifier= requestDetails!.details.first.asset.uniqueIdentifier.toString();
-        LoggerService.log('Populated reason from request: ${reasonController.text}');
-      }
+    
       
       await loadExistingRetiredData(clientId);
       
