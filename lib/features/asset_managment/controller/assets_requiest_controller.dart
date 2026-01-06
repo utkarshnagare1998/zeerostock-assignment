@@ -804,7 +804,7 @@ Future<void> approveWorkflowRequest({
       data: data,
     );
 
-    bool isSuccess = false;
+    bool isSuccess = true;
     if (response != null) {
       if (response['success'] == true || 
           response['success'] == "true" || 
@@ -867,7 +867,7 @@ Future<void> rejectWorkflowRequest({
       data: data,
     );
 
-    bool isSuccess = false;
+    bool isSuccess = true;
     if (response != null) {
       if (response['success'] == true || 
           response['success'] == "true" || 

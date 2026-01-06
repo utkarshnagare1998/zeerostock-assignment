@@ -961,14 +961,13 @@ Widget _buildApproverRow(Approver approver, bool showActionButtons, Level level)
                     SizedBox(
                       height: 36,
                       child: ElevatedButton.icon(
-                        onPressed: () async {
+                        onPressed: () {
                           assetcontroller.showRejectDialog(
                             context: context,
                             clientId: widget.request!,
                             approverId: approver.id,
                             requestId: widget.requestId,
                           );
-                          await _refreshWorkflowData();
                         },
                         icon: const Icon(Icons.cancel, size: 16),
                         label: const Text(
