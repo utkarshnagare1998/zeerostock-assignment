@@ -14,7 +14,6 @@ import 'package:office_book_app/features/asset_managment/controller/replacement_
 import 'package:office_book_app/features/asset_managment/view/add_allocation_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/add_checkout_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/assets_requiest_screen.dart';
-import 'package:office_book_app/features/asset_managment/widget/repair_manager_action_widget.dart';
 import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
 import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
@@ -24,6 +23,7 @@ import 'package:office_book_app/features/holiday_calendar/controller/holiday_cal
 import 'package:office_book_app/features/holiday_calendar/view/holiday_screen.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/view/hoste_fees_screen.dart';
+import 'package:office_book_app/features/hostel_attendance/controller/hostel_attendance_screen.dart';
 import 'package:office_book_app/features/leave/view/leave_types_screen.dart';
 import 'package:office_book_app/features/login/controller/forgot_controller.dart';
 import 'package:office_book_app/features/login/view/forgot_password_screen.dart';
@@ -70,6 +70,7 @@ import '../../features/hostel/getpass/model/getpass_response_model.dart';
 import '../../features/hostel/getpass/view/create_gatepass_screen.dart';
 import '../../features/hostel/getpass/view/gate_pass_request_screen.dart';
 import '../../features/hostel/getpass/view/gatepass_screen.dart';
+import '../../features/hostel_attendance/view/hostel_attendance_screen.dart';
 import '../../features/leave/controller/leave_controller.dart';
 import '../../features/leave/view/leave_screen.dart';
 import '../../features/leave/widget/apply_leave_widget.dart';
@@ -637,6 +638,15 @@ GoRoute(
         pageBuilder: (context, state) {
           Get.lazyPut<TripDetailsController>(() => TripDetailsController());
           return hcCustomTransitionPage( TripDetailsScreen());
+        },
+      ),
+
+     // Hostel Attendance Screen 
+       GoRoute(
+        path: AppRoutes.hostelAttendanceScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<HostelAttendanceScreenController>(() => HostelAttendanceScreenController());
+          return hcCustomTransitionPage( const HostelAttendanceScreen());
         },
       ),
 
