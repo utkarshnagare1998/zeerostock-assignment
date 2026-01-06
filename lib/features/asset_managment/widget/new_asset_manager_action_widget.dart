@@ -86,7 +86,7 @@ Widget build(BuildContext context) {
         );
       }
 
-      final requestType = requestDetails.requestType.toLowerCase().trim();
+      final requestType = (requestDetails.requestType ?? '').toLowerCase().trim();
       if (requestType == 'repair') {
         return RepairManagerActionWidget(
           requestId: widget.requestId,
@@ -133,16 +133,18 @@ Widget build(BuildContext context) {
       String userName;
       if (isReadOnly && controller.allocationData != null) {
         final allocationUser = controller.allocationData!.data.user;
-        userName = '${allocationUser.firstName} ${allocationUser.lastName}'.trim();
+        userName = '${allocationUser.firstName ?? ''} ${allocationUser.lastName ?? ''}'.trim();
+        if (userName.isEmpty) userName = 'Unknown User';
       } else {
         final user = requestDetails.user;
-        userName = '${user.firstName} ${user.lastName}'.trim();
+        userName = '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim();
+        if (userName.isEmpty) userName = 'Unknown User';
       }
       
       final assetCategory = item.assetCategory;
-      final assetTypeName = assetCategory.subType.isNotEmpty
-          ? '${assetCategory.name} - ${assetCategory.subType}'
-          : assetCategory.name;
+      final assetTypeName = (assetCategory.subType?.toString() ?? '').isNotEmpty
+    ? '${assetCategory.name ?? 'Unknown'} - ${assetCategory.subType}'
+    : (assetCategory.name ?? 'Unknown');
 
       return SingleChildScrollView(
         padding: const EdgeInsets.all(20.0),
@@ -448,38 +450,31 @@ Widget _buildAssignedDateField(
         ),
       ),
       8.height,
-      Container(
-        padding:const EdgeInsets.only(left: 5),
-        decoration: BoxDecoration(
-          border: Border.all(color: AppColors.textGreyColor.withOpacity(0.5)),
-          borderRadius: BorderRadius.circular(8)
-        ),
-        child: GestureDetector(
-          onTap: isReadOnly ? null : () async {
-            final DateTime? pickedDate =
-                await CalendarHelper.showCustomCalendar(
-              context: context,
-              initialDate: DateTime.now(),
-              firstDate: DateTime.now(),
-              lastDate: DateTime.now(),
-            );
-            if (pickedDate != null) {
-              controller.setAssignedDate(pickedDate);
-            }
-          },
-          child: AbsorbPointer(
-            child: CustomTextField(
-              controller: controller.assignedDateController,
-              hintText: 'Select date',
-              readOnly: true,
-              border: true, 
-              enabled: !isReadOnly,
-              suffixIcon: Icon(
-                Icons.calendar_today,
-                color: isReadOnly 
-                    ? AppColors.textGreyColor.withOpacity(0.5)
-                    : AppColors.textGreyColor,
-              ),
+      GestureDetector(
+        onTap: isReadOnly ? null : () async {
+          final DateTime? pickedDate =
+              await CalendarHelper.showCustomCalendar(
+            context: context,
+            initialDate: DateTime.now(),
+            firstDate: DateTime.now(),
+            lastDate: DateTime.now(),
+          );
+          if (pickedDate != null) {
+            controller.setAssignedDate(pickedDate);
+          }
+        },
+        child: AbsorbPointer(
+          child: CustomTextField(
+            controller: controller.assignedDateController,
+            hintText: 'Select date',
+            readOnly: true,
+            border: true, 
+            enabled: !isReadOnly,
+            suffixIcon: Icon(
+              Icons.calendar_today,
+              color: isReadOnly 
+                  ? AppColors.textGreyColor.withOpacity(0.5)
+                  : AppColors.textGreyColor,
             ),
           ),
         ),
@@ -726,7 +721,9 @@ Widget _buildAssetDropdown(
 
           _buildVerticalInfoField(
             label: 'User',
-            value: '${allocation.user.firstName} ${allocation.user.lastName}',
+            value: '${allocation.user.firstName ?? ''} ${allocation.user.lastName ?? ''}'.trim().isEmpty 
+                ? 'Unknown User' 
+                : '${allocation.user.firstName ?? ''} ${allocation.user.lastName ?? ''}'.trim(),
             isRequired: true,
           ),
           16.height,
@@ -740,16 +737,17 @@ Widget _buildAssetDropdown(
 
           _buildVerticalInfoField(
             label: 'Asset Type',
-            value: allocation.asset.category.subType.isNotEmpty
-                ? '${allocation.asset.category.name} - ${allocation.asset.category.subType}'
-                : allocation.asset.category.name,
+ value: (allocation.asset.category.subType != null && 
+        allocation.asset.category.subType!.trim().isNotEmpty)
+    ? '${allocation.asset.category.name ?? ''} - ${allocation.asset.category.subType}'
+    : (allocation.asset.category.name ?? 'N/A'),
             isRequired: true,
           ),
           16.height,
 
           _buildVerticalInfoField(
             label: 'Assets (Quantity: 1)',
-            value: allocation.asset.uniqueIdentifier.isNotEmpty
+            value: (allocation.asset.uniqueIdentifier != null && allocation.asset.uniqueIdentifier!.isNotEmpty)
                 ? allocation.asset.uniqueIdentifier
                 : allocation.asset.serialNumber ?? 'N/A',
             isRequired: true,
@@ -776,12 +774,12 @@ Widget _buildAssetDropdown(
               ),
             ),
             child: Text(
-              allocation.notes.isNotEmpty
-                  ? allocation.notes
-                  : 'No notes provided',
+              (allocation.notes != null && allocation.notes!.isNotEmpty)
+                  ? allocation.notes.toString()
+                  : 'No notes provided'.toString(),
               style: AppTextStyle.mediumNormalText.copyWith(
                 fontSize: 14,
-                color: allocation.notes.isNotEmpty
+                color: (allocation.notes != null && allocation.notes!.isNotEmpty)
                     ? AppColors.white
                     : AppColors.textGreyColor,
                 height: 1.5,

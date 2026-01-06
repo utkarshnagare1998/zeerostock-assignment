@@ -63,10 +63,16 @@ class NewAssetManagerActionController extends GetxController {
   }
 
 void initializeData(String requestId) async {
-  
   if (this.requestId != requestId) {
     clearData();
     allocationData = null;
+  } else {
+    notesController.clear();
+    assignedDateController.clear();
+    selectedAssignedDate = null;
+    selectedImageFile = null; 
+    selectedAssets = [];
+    assetDropdownItems = [];
   }
 
   this.requestId = requestId;
@@ -88,7 +94,7 @@ void initializeData(String requestId) async {
       update([managerActionKey]);
       return;
     }
-      }
+  }
 
   if (requestDetails.items.isEmpty) {
     update([managerActionKey]);
@@ -103,18 +109,14 @@ void initializeData(String requestId) async {
 
     if (allocations.isNotEmpty) {
       try {
-        final allocationMap = allocations.first as Map<String, dynamic>;
+        final allocationMap = allocations.first;
         
-        if (allocationMap['assigned_date'] != null) {
-          selectedAssignedDate = DateTime.parse(allocationMap['assigned_date'].toString());
+        if (allocationMap.assignedDate != null) {
+          selectedAssignedDate = DateTime.parse(allocationMap.assignedDate.toString());
           final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
           assignedDateController.text = dateFormatter.format(selectedAssignedDate!);
         }
-        
-        if (allocationMap['notes'] != null && 
-            allocationMap['notes'].toString().trim().isNotEmpty) {
-          notesController.text = allocationMap['notes'].toString().trim();
-        }
+
       } catch (e) {
         LoggerService.error('Error occur to allocation data: $e');
       }
@@ -129,8 +131,8 @@ void initializeData(String requestId) async {
     final allocationAssetIds = allocations
         .map((allocation) {
           try {
-            final allocationMap = allocation as Map<String, dynamic>;
-            return allocationMap['asset_id']?.toString();
+            final allocationMap = allocation;
+            return allocationMap.assetId.toString();
           } catch (e) {
             LoggerService.error('Error extracting asset_id: $e');
             return null;
@@ -156,15 +158,17 @@ void initializeData(String requestId) async {
           final assetId = allocationMap['asset_id']?.toString();
           final asset = allocationMap['asset'] as Map<String, dynamic>?;
 
-          if (assetId != null && !uniqueAssets.containsKey(assetId) && asset != null) {
+          if (assetId != null && asset != null) {
             final assetCategory = asset['asset_category'] as Map<String, dynamic>?;
             
             String displayName;
-            if (asset['unique_identifier']?.toString().isNotEmpty == true) {
-              displayName = asset['unique_identifier'].toString();
-            } else if (asset['serial_number']?.toString().isNotEmpty == true && 
-                       asset['serial_number'].toString() != 'null') {
-              displayName = asset['serial_number'].toString();
+            final uniqueId = asset['unique_identifier']?.toString() ?? '';
+            final serialNo = asset['serial_number']?.toString() ?? '';
+            
+            if (uniqueId.isNotEmpty && uniqueId != 'null') {
+              displayName = uniqueId;
+            } else if (serialNo.isNotEmpty && serialNo != 'null') {
+              displayName = serialNo;
             } else {
               displayName = assetId;
             }
@@ -176,15 +180,20 @@ void initializeData(String requestId) async {
               "assetName": assetCategory?['name']?.toString() ?? '',
               "assetRequestId": requestId,
             };
-                      }
+          }
         } catch (e) {
           LoggerService.error('Error processing allocation: $e');
         }
       }
 
       assetDropdownItems = uniqueAssets.values.toList();
-      selectedAssets = allocationAssetIds;
       
+      selectedAssets = allocationAssetIds.where((id) => id != null).cast<String?>().toList();
+      
+      if (selectedAssets.isEmpty) {
+        selectedAssets = [null];
+      }
+        
       update([managerActionKey]);
     });
   } else {
@@ -208,7 +217,7 @@ void initializeData(String requestId) async {
     final asset = allocationData!.data.asset;
         String uniqueIdentifier;
     
-    if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.trim().isNotEmpty) {
+    if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.isNotEmpty) {
       uniqueIdentifier = asset.uniqueIdentifier.trim();
     } else if (asset.serialNumber != null && 
                asset.serialNumber.toString().trim().isNotEmpty && 
@@ -530,8 +539,8 @@ Future<void> fetchAllocationData() async {
     String? allocationId;
     
     if (firstAllocation is Map<String, dynamic>) {
-      allocationId = firstAllocation['_id']?.toString() ?? 
-                     firstAllocation['id']?.toString();
+      allocationId = firstAllocation.id.toString() ?? 
+                     firstAllocation.id.toString();
       LoggerService.log('Extracted allocation ID from map: $allocationId');
     } else {
       try {

@@ -66,7 +66,7 @@ class ReturnManagerActionController extends GetxController {
 
     try {
       final requestDetails = newAssetsController.selectedAssetDetails;
-      final requestStatus = requestDetails?.status.toLowerCase() ?? '';
+      final requestStatus = requestDetails?.status.toString().toLowerCase() ?? '';
       
       await loadUniqueIdentifiers();
       
@@ -164,7 +164,7 @@ class ReturnManagerActionController extends GetxController {
     }
 
     final assetcategoryId = requestDetails.items.first.assetCategory.assetCategoryId;
-    if (assetcategoryId.isEmpty) {
+    if (assetcategoryId.toString().isEmpty) {
       LoggerService.error('Asset category ID is empty');
       return;
     }
@@ -188,7 +188,7 @@ class ReturnManagerActionController extends GetxController {
     try {
       LoggerService.info('Loading unique identifiers for asset category: $assetcategoryId');
       assetAllocationResponseModel = await _assetRepo.getAssetAllocationsByRequestId(
-        assetCategoryId: assetcategoryId,
+        assetCategoryId: assetcategoryId.toString(),
         clientId: clientId,
         page: 1,
         limit: 100,
@@ -299,16 +299,11 @@ class ReturnManagerActionController extends GetxController {
     try {
       final Map<String, dynamic> data = {
         "asset_request_id": requestId,
-        "asset_ids": selectedAssets, 
-        "description": "",
-        "estimate_time": "",
-        "estimate_cost": "0",
-        "parts_required": [],
+        "asset_id": selectedAssets, 
         "condition": assetConditionController.text.trim(),
-        "warranty_status": "unknown",
         "assigned_to": "",
         "reason": reasonController.text.trim(),
-        "status": "in_progress"
+        "request_type": "return"
       };
 
       final response = await _managerActionRepo.repairAssetRequestDetail(

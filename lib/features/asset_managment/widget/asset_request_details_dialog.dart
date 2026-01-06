@@ -97,7 +97,7 @@ class AssetRequestDetailsDialog {
         status: req.status.toString() ?? '-',
         createdAt: DateTimeConversion.formatDateTimeWithIST(req.createdAt),
         updatedAt: DateTimeConversion.formatDateTimeWithIST(req.updatedAt),
-        assignedAt: DateTimeConversion.formatDateTimeWithIST(req.assignedDate),
+        assignedAt: DateTimeConversion.formatDateTimeWithIST(req.createdAt),
         approvers: const [],
         requestId: req.assetRequestId,
       ),
