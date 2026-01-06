@@ -266,7 +266,16 @@ Widget _buildTechnicianField(
     }
   }
 
-  final items = controller.technicianDropdownItems;
+  final items = controller.technicianDropdownItems.isEmpty
+      ? [
+          {
+            "id": "",
+            "name": "No technicians available",
+            "enable": false,
+          }
+        ]
+      : controller.technicianDropdownItems;
+
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -278,54 +287,11 @@ Widget _buildTechnicianField(
         ),
       ),
       8.height,
-      items.isEmpty
-          ? Container(
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-              decoration: BoxDecoration(
-                color: AppColors.cardBackgroundColor,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppColors.textGreyColor.withOpacity(0.3),
-                ),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.info_outline,
-                    size: 16,
-                    color: AppColors.textGreyColor,
-                  ),
-                  8.width,
-                  Text(
-                    'No technicians available',
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 14,
-                      color: AppColors.textGreyColor,
-                    ),
-                  ),
-                ],
-              ),
-            )
-          : isReadOnly
-              ? AbsorbPointer(
-                  child: Opacity(
-                    opacity: 0.6,
-                    child: TitleDropdown(
-                      title: null,
-                      isDence: true,
-                      textStyle: AppTextStyle.largeNormalText.copyWith(
-                        color: AppColors.textGreyColor,
-                        fontSize: 14,
-                      ),
-                      items: items,
-                      selectedValue: validSelectedValue,
-                      onChanged: null,
-                      hintTextColor: AppColors.white,
-                      hintText: "Search name",
-                    ),
-                  ),
-                )
-              : TitleDropdown(
+      isReadOnly
+          ? AbsorbPointer(
+              child: Opacity(
+                opacity: 0.6,
+                child: TitleDropdown(
                   title: null,
                   isDence: true,
                   textStyle: AppTextStyle.largeNormalText.copyWith(
@@ -334,14 +300,29 @@ Widget _buildTechnicianField(
                   ),
                   items: items,
                   selectedValue: validSelectedValue,
-                  onChanged: (value) {
-                    if (value != null) {
-                      controller.setTechnician(value);
-                    }
-                  },
+                  onChanged: null,
                   hintTextColor: AppColors.white,
                   hintText: "Search name",
                 ),
+              ),
+            )
+          : TitleDropdown(
+              title: null,
+              isDence: true,
+              textStyle: AppTextStyle.largeNormalText.copyWith(
+                color: AppColors.textGreyColor,
+                fontSize: 14,
+              ),
+              items: items,
+              selectedValue: validSelectedValue,
+              onChanged: (value) {
+                if (value != null && controller.technicianDropdownItems.isNotEmpty) {
+                  controller.setTechnician(value);
+                }
+              },
+              hintTextColor: AppColors.white,
+              hintText: "Search name",
+            ),
     ],
   );
 }

@@ -4,12 +4,16 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/asset_managment/controller/new_assets_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/repair_manager_action_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/replacement_manager_action_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/return_manager_action_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../controller/assets_requiest_controller.dart';
 import '../controller/new_asset_manager_action_controller.dart';
+import '../controller/retired_manager_action_controller.dart';
 import '../model/asset_request_details_model.dart';
 import '../model/workflow_trigger_response_model.dart';
 import 'new_asset_manager_action_widget.dart';
@@ -54,28 +58,45 @@ class _AssetRequestDetailWithTabsScreenState
   }
 }
 
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+ @override
+void initState() {
+  super.initState();
+  _tabController = TabController(length: 3, vsync: this);
+  
+  _tabController.addListener(() {
+    final showManagerAction = managerController.areAllLevelsCompleted();
+    if (!showManagerAction && _tabController.index == 2) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _tabController.animateTo(1);
+        }
+      });
+    }
     
-    _tabController.addListener(() {
-      final showManagerAction = managerController.areAllLevelsCompleted();
-      if (!showManagerAction && _tabController.index == 2) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            _tabController.animateTo(1);
-          }
-        });
-      }
     if (_tabController.indexIsChanging) {
       expandedLevels.clear();
       assetcontroller.update([assetcontroller.assetsKey]);
+      
+      if (_tabController.previousIndex == 2) {
+        try {
+          final retiredController = Get.find<RetiredManagerActionController>();
+          retiredController.clearData();
+           final replacementController = Get.find<ReplacementManagerActionController>();
+          replacementController.clearData();
+           final returnController = Get.find<ReturnManagerActionController>();
+          returnController.clearData();
+           final  repairController= Get.find<RepairManagerActionController>();
+          repairController.clearData();
+           final newController = Get.find<NewAssetManagerActionController>();
+          newController.clearData();
+        } catch (e) {
+        }
+      }
     }
-    });
-    
-    _fetchData();
-  }
+  });
+  
+  _fetchData();
+}
 
   void _fetchData() async {
     // Clear previous details to ensure fresh data is loaded
@@ -94,12 +115,27 @@ class _AssetRequestDetailWithTabsScreenState
     }
   }
 
-  @override
-  void dispose() {
-    _tabController.dispose();
-    assetcontroller.clearWorkflowData();
-    super.dispose();
+ @override
+void dispose() {
+  _tabController.dispose();
+  assetcontroller.clearWorkflowData();
+  
+  try {
+    final retiredController = Get.find<RetiredManagerActionController>();
+    retiredController.clearData();
+     final replacementController = Get.find<ReplacementManagerActionController>();
+          replacementController.clearData();
+           final returnController = Get.find<ReturnManagerActionController>();
+          returnController.clearData();
+           final  repairController= Get.find<RepairManagerActionController>();
+          repairController.clearData();
+           final newController = Get.find<NewAssetManagerActionController>();
+          newController.clearData();
+  } catch (e) {
   }
+  
+  super.dispose();
+}
 
   @override
   Widget build(BuildContext context) {
