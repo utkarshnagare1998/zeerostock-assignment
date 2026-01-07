@@ -3,6 +3,9 @@ import 'package:get/get.dart';
 import 'package:office_book_app/features/hostel/getpass/controller/gatepass_draggable_fab_controller.dart';
 import 'package:office_book_app/features/hostel/getpass/widgets/gatepass_draggable_filter_fab.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:get_storage/get_storage.dart';
+import '../../../../utils/constants/local_storage_key_strings.dart';
+import '../../../payement_gateway/widget/payment_bottom_sheet.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
@@ -10,6 +13,7 @@ import '../../../../utils/date_conversion.dart';
 import '../../../../utils/pagination/pagination_widget.dart';
 import '../../../../utils/themes/app_text_style.dart';
 import '../../../../utils/widgets/backgourn_image_widget.dart';
+import 'package:intl/intl.dart';
 import '../../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -113,10 +117,24 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                                     request.returnDate.toString())
                                 : "N/A";
 
-                            final returnedDate = request.returnedDate != null
-                                ? DateTimeConversion.formatDateString(
-                                    request.returnedDate.toString())
+                            final outDate = request.outDate != null
+                                ? DateTimeConversion.formatDateTimeString(request.outDate.toString())
                                 : null;
+
+                            final returnedDate = request.returnedDate != null
+                                ? DateTimeConversion.formatDateTimeString(request.returnedDate.toString())
+                                : null;
+
+                            bool isReturnedLate = false;
+                            if (request.returnedDate != null && request.startDate != null) {
+                                final returned = request.returnedDate!.toLocal();
+                                final start = request.startDate!.toLocal();
+                                
+                                final returnedDay = DateTime(returned.year, returned.month, returned.day);
+                                final startDay = DateTime(start.year, start.month, start.day);
+
+                                isReturnedLate = returnedDay.isAfter(startDay);
+                            }
 
                             final bool isApproved =
                                 request.status?.toLowerCase() == "approved";
@@ -142,9 +160,20 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                             final bool hasUserActed = controller.hasUserAlreadyActed(
                                 request.gatepassApprovalId);
 
+                            bool isDateValid = false;
+                            if (request.startDate != null) {
+                              final start = request.startDate!.toLocal();
+                              final now = DateTime.now();
+                              final today = DateTime(now.year, now.month, now.day);
+                              final requestDate = DateTime(start.year, start.month, start.day);
+                              
+                              isDateValid = !requestDate.isBefore(today);
+                            }
+
                             final bool shouldShowButtons = showApprovalButtons && 
                                 !hasUserActed && 
-                                (canApprove || canReject);
+                                (canApprove || canReject) &&
+                                isDateValid;
 
                             return GatepassRequestContainerWidget(
                               firstname: request.gatepassUser?.firstName ??
@@ -155,6 +184,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                               status: request.status ?? "",
                               startDate: startDate,
                               returnDate: returnDate,
+                              outDate: outDate,
                               returnedDate: returnedDate,
                               fineAmount: request.fineAmount ?? 0,
                               showApprovalButtons: shouldShowButtons,
@@ -180,6 +210,43 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                                       );
                                     }
                                   : () {},
+                              canShowOut: isApproved &&
+                                  (request.fineAmount == null || request.fineAmount == 0) &&
+                                  request.startDate != null &&
+                                  request.startDate!.year == DateTime.now().year &&
+                                  request.startDate!.month == DateTime.now().month &&
+                                  request.startDate!.day == DateTime.now().day,
+                              canShowIn: request.status?.toLowerCase() == "out",
+                              isReturnedLate: isReturnedLate,
+                              onOut: () => _showStatusUpdateDialog(
+                                  context, request.gatepassId.toString(), "out"),
+                              onIn: () => _showStatusUpdateDialog(
+                                  context, request.gatepassId.toString(), "in"),
+                              onPay: (request.fineAmount != null && request.fineAmount! > 0)
+                                  ? () {
+                                      PaymentBottomSheet.show(
+                                        context: context,
+                                        clientId: GetStorage().read(LocalStorageKeyStrings.clientId) ?? '',
+                                        templateId: '',
+                                        feesDetailsId: '',
+                                        installmentId: '',
+                                        academicSessionId: '',
+                                        amount: (request.fineAmount ?? 0).toDouble(),
+                                        referenceId: request.gatepassId.toString(),
+                                        userId:  GetStorage().read(LocalStorageKeyStrings.loggedInUserId) ?? '',
+                                        receivedBy: GetStorage().read(LocalStorageKeyStrings.loggedInUserId) ?? '',
+                                        returnUrl: '',
+                                        installment: null,
+                                        template: null,
+                                        type: 'hostel',
+                                        requestedBy: GetStorage().read(LocalStorageKeyStrings.loggedInUserId) ?? '',
+                                        subtype: 'gatepass',
+                                        paymentMode: 'upi',
+                                      ).then((_) {
+                                        controller.refreshGatepassRequests();
+                                      });
+                                    }
+                                  : null,
                             );
                           },
                         );
@@ -483,6 +550,252 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
           },
         );
       },
+    );
+  }
+  void _showStatusUpdateDialog(BuildContext context, String gatepassId, String status) {
+    DateTime selectedDateTime = DateTime.now();
+
+    final isCheckOut = status == 'out';
+    final String actionText = isCheckOut ? "Check Out" : "Check In";
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) {
+          return AlertDialog(
+            backgroundColor: AppColors.cardBackgroundColor,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            title: Row(   
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  actionText,
+                  style: AppTextStyle.mediumHeader.copyWith(color: AppColors.white),
+                ),
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.close,
+                      color: AppColors.white,
+                      size: 20,
+                    ),
+                  ),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                ),
+              ],
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: "Date ",
+                        style: AppTextStyle.hintStyle.copyWith(
+                          color: AppColors.textGreyColor,
+                          fontSize: 16,
+                        ),
+                      ),
+                      TextSpan(
+                        text: "*",
+                        style: AppTextStyle.hintStyle.copyWith(
+                          color: AppColors.redColorDark,
+                          fontSize: 19,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                6.height,
+                InkWell(
+                  onTap: () async {
+                    final date = await showDatePicker(
+                      context: context,
+                      initialDate: selectedDateTime,
+                      firstDate: DateTime.now(),
+                      lastDate: DateTime.now().add(const Duration(days: 365)),
+                      builder: (BuildContext context, Widget? child) {
+                        return Theme(
+                          data: ThemeData.dark().copyWith(
+                            colorScheme: const ColorScheme.dark(
+                              primary: Color(0xFFCDDC39), // Lime color
+                              surface: Color(0xFF263238), // Dark Blue Grey
+                              onSurface: Colors.white,
+                              onPrimary: Colors.black,
+                            ),
+                            dialogTheme: const DialogThemeData(
+                              backgroundColor: Color(0xFF263238),
+                            ),
+                            textButtonTheme: TextButtonThemeData(
+                              style: TextButton.styleFrom(
+                                foregroundColor: Color(0xFFCDDC39),
+                              ),
+                            ),
+                          ),
+                          child: child!,
+                        );
+                      },
+                    );
+                    if (date != null) {
+                      setState(() {
+                        selectedDateTime = DateTime(
+                          date.year,
+                          date.month,
+                          date.day,
+                          selectedDateTime.hour,
+                          selectedDateTime.minute,
+                        );
+                      });
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppColors.textGreyColor.withOpacity(0.4),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          DateTimeConversion.formatDateString(selectedDateTime.toString()),
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const Icon(Icons.calendar_today, color: AppColors.textGreyColor),
+                      ],
+                    ),
+                  ),
+                ),
+                8.height,
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: "Time ",
+                        style: AppTextStyle.hintStyle.copyWith(
+                          color: AppColors.textGreyColor,
+                          fontSize: 16,
+                        ),
+                      ),
+                      TextSpan(
+                        text: "*",
+                        style: AppTextStyle.hintStyle.copyWith(
+                          color: AppColors.redColorDark,
+                          fontSize: 19,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                8.height,
+                InkWell(
+                  onTap: () async {
+                    final time = await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay.fromDateTime(selectedDateTime),
+                      builder: (BuildContext context, Widget? child) {
+                        return Theme(
+                          data: ThemeData.dark().copyWith(
+                            colorScheme: const ColorScheme.dark(
+                              primary: Color(0xFFCDDC39), // Lime color
+                              surface: Color(0xFF263238), // Dark Blue Grey
+                              onSurface: Colors.white,
+                              onPrimary: Colors.black,
+                            ),
+                            dialogTheme: const DialogThemeData(
+                              backgroundColor: Color(0xFF263238),
+                            ),
+                            textButtonTheme: TextButtonThemeData(
+                              style: TextButton.styleFrom(
+                                foregroundColor: Color(0xFFCDDC39),
+                              ),
+                            ),
+                          ),
+                          child: child!,
+                        );
+                      },
+                    );
+                    if (time != null) {
+                      setState(() {
+                        selectedDateTime = DateTime(
+                          selectedDateTime.year,
+                          selectedDateTime.month,
+                          selectedDateTime.day,
+                          time.hour,
+                          time.minute,
+                        );
+                      });
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppColors.textGreyColor.withOpacity(0.4),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          DateFormat('hh:mm a').format(selectedDateTime),
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const Icon(Icons.access_time, color: AppColors.textGreyColor),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            actions: [
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.parentBgColor,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                onPressed: () async {
+                  Map<String, dynamic> data = {
+                    'action': isCheckOut ? 'hostel_out' : 'hostel_in',
+                    'date': selectedDateTime.toUtc().toIso8601String(),
+                    'time': selectedDateTime.toUtc().toIso8601String(),
+                  };
+                  final success = await gatepassRequestController.updateGatepassStatus(
+                    gatepassId: gatepassId,
+                    data: data,
+                  );
+                  if (success && context.mounted) {
+                    Navigator.pop(context);
+                  }
+                },
+                child: Text(actionText, style: const TextStyle(color: AppColors.white)),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
