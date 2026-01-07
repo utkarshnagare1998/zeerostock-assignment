@@ -553,70 +553,71 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
     );
   }
   void _showStatusUpdateDialog(BuildContext context, String gatepassId, String status) {
-    DateTime selectedDateTime = DateTime.now();
+    final ValueNotifier<DateTime> selectedDateTimeNotifier = ValueNotifier(DateTime.now());
 
     final isCheckOut = status == 'out';
     final String actionText = isCheckOut ? "Check Out" : "Check In";
 
     showDialog(
       context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) {
-          return AlertDialog(
-            backgroundColor: AppColors.cardBackgroundColor,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            title: Row(   
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  actionText,
-                  style: AppTextStyle.mediumHeader.copyWith(color: AppColors.white),
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.close,
-                      color: AppColors.white,
-                      size: 20,
-                    ),
-                  ),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-              ],
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.cardBackgroundColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              actionText,
+              style: AppTextStyle.mediumHeader.copyWith(color: AppColors.white),
             ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: "Date ",
-                        style: AppTextStyle.hintStyle.copyWith(
-                          color: AppColors.textGreyColor,
-                          fontSize: 16,
-                        ),
-                      ),
-                      TextSpan(
-                        text: "*",
-                        style: AppTextStyle.hintStyle.copyWith(
-                          color: AppColors.redColorDark,
-                          fontSize: 19,
-                        ),
-                      ),
-                    ],
-                  ),
+            IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.1),
+                  shape: BoxShape.circle,
                 ),
-                6.height,
-                InkWell(
+                child: const Icon(
+                  Icons.close,
+                  color: AppColors.white,
+                  size: 20,
+                ),
+              ),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: "Date ",
+                    style: AppTextStyle.hintStyle.copyWith(
+                      color: AppColors.textGreyColor,
+                      fontSize: 16,
+                    ),
+                  ),
+                  TextSpan(
+                    text: "*",
+                    style: AppTextStyle.hintStyle.copyWith(
+                      color: AppColors.redColorDark,
+                      fontSize: 19,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            6.height,
+            ValueListenableBuilder<DateTime>(
+              valueListenable: selectedDateTimeNotifier,
+              builder: (context, selectedDateTime, child) {
+                return InkWell(
                   onTap: () async {
                     final date = await showDatePicker(
                       context: context,
@@ -646,15 +647,13 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                       },
                     );
                     if (date != null) {
-                      setState(() {
-                        selectedDateTime = DateTime(
-                          date.year,
-                          date.month,
-                          date.day,
-                          selectedDateTime.hour,
-                          selectedDateTime.minute,
-                        );
-                      });
+                      selectedDateTimeNotifier.value = DateTime(
+                        date.year,
+                        date.month,
+                        date.day,
+                        selectedDateTime.hour,
+                        selectedDateTime.minute,
+                      );
                     }
                   },
                   child: Container(
@@ -681,30 +680,35 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                       ],
                     ),
                   ),
-                ),
-                8.height,
-                RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: "Time ",
-                        style: AppTextStyle.hintStyle.copyWith(
-                          color: AppColors.textGreyColor,
-                          fontSize: 16,
-                        ),
-                      ),
-                      TextSpan(
-                        text: "*",
-                        style: AppTextStyle.hintStyle.copyWith(
-                          color: AppColors.redColorDark,
-                          fontSize: 19,
-                        ),
-                      ),
-                    ],
+                );
+              },
+            ),
+            8.height,
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: "Time ",
+                    style: AppTextStyle.hintStyle.copyWith(
+                      color: AppColors.textGreyColor,
+                      fontSize: 16,
+                    ),
                   ),
-                ),
-                8.height,
-                InkWell(
+                  TextSpan(
+                    text: "*",
+                    style: AppTextStyle.hintStyle.copyWith(
+                      color: AppColors.redColorDark,
+                      fontSize: 19,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            8.height,
+            ValueListenableBuilder<DateTime>(
+              valueListenable: selectedDateTimeNotifier,
+              builder: (context, selectedDateTime, child) {
+                return InkWell(
                   onTap: () async {
                     final time = await showTimePicker(
                       context: context,
@@ -732,15 +736,13 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                       },
                     );
                     if (time != null) {
-                      setState(() {
-                        selectedDateTime = DateTime(
-                          selectedDateTime.year,
-                          selectedDateTime.month,
-                          selectedDateTime.day,
-                          time.hour,
-                          time.minute,
-                        );
-                      });
+                      selectedDateTimeNotifier.value = DateTime(
+                        selectedDateTime.year,
+                        selectedDateTime.month,
+                        selectedDateTime.day,
+                        time.hour,
+                        time.minute,
+                      );
                     }
                   },
                   child: Container(
@@ -767,34 +769,35 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                       ],
                     ),
                   ),
-                ),
-              ],
+                );
+              },
             ),
-            actions: [
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.parentBgColor,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                ),
-                onPressed: () async {
-                  Map<String, dynamic> data = {
-                    'action': isCheckOut ? 'hostel_out' : 'hostel_in',
-                    'date': selectedDateTime.toUtc().toIso8601String(),
-                    'time': selectedDateTime.toUtc().toIso8601String(),
-                  };
-                  final success = await gatepassRequestController.updateGatepassStatus(
-                    gatepassId: gatepassId,
-                    data: data,
-                  );
-                  if (success && context.mounted) {
-                    Navigator.pop(context);
-                  }
-                },
-                child: Text(actionText, style: const TextStyle(color: AppColors.white)),
-              ),
-            ],
-          );
-        },
+          ],
+        ),
+        actions: [
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.parentBgColor,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: () async {
+              final selectedDateTime = selectedDateTimeNotifier.value;
+              Map<String, dynamic> data = {
+                'action': isCheckOut ? 'hostel_out' : 'hostel_in',
+                'date': selectedDateTime.toUtc().toIso8601String(),
+                'time': selectedDateTime.toUtc().toIso8601String(),
+              };
+              final success = await gatepassRequestController.updateGatepassStatus(
+                gatepassId: gatepassId,
+                data: data,
+              );
+              if (success && context.mounted) {
+                Navigator.pop(context);
+              }
+            },
+            child: Text(actionText, style: const TextStyle(color: AppColors.white)),
+          ),
+        ],
       ),
     );
   }
