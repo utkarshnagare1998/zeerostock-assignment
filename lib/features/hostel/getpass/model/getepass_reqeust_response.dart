@@ -57,13 +57,15 @@ class AppliedFilters {
 
 class Gatepass {
     String? gatepassApprovalId;
+    String? action;
     String? gatepassId;
     String? clientId;
     String? gatepassRequester;
     String? reason;
     DateTime? startDate;
     DateTime? returnDate;
-    dynamic returnedDate;
+    DateTime? outDate;
+    DateTime? returnedDate;
     String? status;
     int? fineAmount;
     dynamic fineCancelReason;
@@ -78,6 +80,7 @@ class Gatepass {
         this.reason,
         this.startDate,
         this.returnDate,
+        this.outDate,
         this.returnedDate,
         this.status,
         this.fineAmount,
@@ -94,7 +97,8 @@ class Gatepass {
         reason: json["reason"],
         startDate: json["start_date"] == null ? null : DateTime.parse(json["start_date"]),
         returnDate: json["return_date"] == null ? null : DateTime.parse(json["return_date"]),
-        returnedDate: json["returned_date"],
+        outDate: json["out_time"] == null ? null : DateTime.parse(json["out_time"]),
+        returnedDate: json["returned_date"] == null ? null : DateTime.parse(json["returned_date"]),
         status: json["status"],
         fineAmount: json["fine_amount"],
         fineCancelReason: json["fine_cancel_reason"],
@@ -110,7 +114,8 @@ class Gatepass {
         "reason": reason,
         "start_date": startDate?.toIso8601String(),
         "return_date": returnDate?.toIso8601String(),
-        "returned_date": returnedDate,
+        "out_time": outDate?.toIso8601String(),
+        "returned_date": returnedDate?.toIso8601String(),
         "status": status,
         "fine_amount": fineAmount,
         "fine_cancel_reason": fineCancelReason,

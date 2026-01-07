@@ -12,12 +12,19 @@ class GatepassRequestContainerWidget extends StatelessWidget {
   final String startDate;
   final String returnDate;
   final String? returnedDate;
+  final String? outDate;
   final int fineAmount;
   final bool showApprovalButtons;
   final bool isApproved;
   final bool isRejected;
   final VoidCallback onApprove;
   final VoidCallback onReject;
+  final VoidCallback? onOut;
+  final VoidCallback? onIn;
+  final bool? canShowOut;
+  final bool? canShowIn;
+  final bool isReturnedLate;
+  final VoidCallback? onPay;
 
   const GatepassRequestContainerWidget({
     super.key,
@@ -28,16 +35,26 @@ class GatepassRequestContainerWidget extends StatelessWidget {
     required this.startDate,
     required this.returnDate,
     this.returnedDate,
+    this.outDate,
     required this.fineAmount,
     required this.showApprovalButtons,
     required this.isApproved,
     required this.isRejected,
     required this.onApprove,
     required this.onReject,
+    this.onOut,
+    this.onIn,
+    this.canShowOut = false,
+    this.canShowIn = false,
+    this.isReturnedLate = false,
+    this.onPay,
   });
 
   @override
   Widget build(BuildContext context) {
+    final displayStatus = fineAmount > 0 ? "LATE" : status;
+    final statusColor = fineAmount > 0 ? Colors.red : _getStatusColor();
+
     return Container(
       margin: const EdgeInsets.only(bottom: 15),
       padding: const EdgeInsets.all(16),
@@ -68,21 +85,70 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                   ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: _getStatusColor().withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: _getStatusColor(), width: 1),
-                ),
-                child: Text(
-                  status.toUpperCase(),
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 12,
-                    color: _getStatusColor(),
-                    fontWeight: FontWeight.w600,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                   Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: statusColor.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: statusColor, width: 1),
+                    ),
+                    child: Text(
+                      displayStatus.toUpperCase(),
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 12,
+                        color: statusColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
-                ),
+                  if (fineAmount > 0) ...[
+                    8.width,
+                    SizedBox(
+                      height: 28,
+                      child: ElevatedButton(
+                        onPressed: onPay,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.red,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          minimumSize: Size.zero, 
+                        ),
+                        child: Text(
+                          "Pay",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 12,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+
+                  if (canShowOut == true) ...[
+                    8.width,
+                    IconButton(
+                      onPressed: onOut,
+                      icon: const Icon(Icons.edit, color: AppColors.parentBgColor, size: 20),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  ],
+                  if (canShowIn == true) ...[
+                    8.width,
+                    IconButton(
+                      onPressed: onIn,
+                      icon: const Icon(Icons.login_rounded, color: Colors.green, size: 20),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                    ),
+                  ],
+                ],
               ),
             ],
           ),
@@ -97,11 +163,16 @@ class GatepassRequestContainerWidget extends StatelessWidget {
           8.height,
           _buildInfoRow('Return Date:', returnDate),
           
+          if (outDate != null) ...[
+            8.height,
+            _buildInfoRow('Out Date/Time:', outDate!),
+          ],
+
           // Returned date (if available)
           if (returnedDate != null) ...[
             8.height,
-            _buildInfoRow('Returned Date:', returnedDate!, 
-                color: isApproved ? AppColors.parentBgColor : Colors.red),
+            _buildInfoRow('Returned Date/Time:', returnedDate!, 
+                color: isReturnedLate ? Colors.red : AppColors.white),
           ],
           
           // Fine amount (if any)
@@ -368,8 +439,8 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                               _buildDetailRow(
                                 icon: Icons.info_outline_rounded,
                                 label: 'Status',
-                                value: status,
-                                valueColor: _getStatusColor(),
+                                value: fineAmount > 0 ? "LATE" : status,
+                                valueColor: fineAmount > 0 ? Colors.red : _getStatusColor(),
                               ),
                               if (returnedDate != null) ...[
                                 16.height,
@@ -518,7 +589,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 100,
+          width: 130,
           child: Text(
             label,
             style: AppTextStyle.mediumNormalText.copyWith(
@@ -550,6 +621,10 @@ class GatepassRequestContainerWidget extends StatelessWidget {
         return Colors.red;
       case 'pending':
         return AppColors.orange;
+         case 'out':
+        return Colors.red;
+         case 'in':
+        return Colors.green;
       default:
         return AppColors.greyTextColor;
     }

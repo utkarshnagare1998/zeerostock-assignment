@@ -35,6 +35,11 @@ abstract class IGatepassRepo {
     required String gatepassId,
     required Map<String, dynamic> data,
   });
+   Future<bool> updateAttendanceGatepass({
+    required String clientId,
+    required String gatepassId,
+    required Map<String, dynamic> data,
+  });
 
   Future<bool> deleteGatepass({
     required String clientId,
@@ -178,6 +183,27 @@ class GatepassRepo implements IGatepassRepo {
     } catch (e) {
       LoggerService.error("Unexpected Error: $e");
       throw 'Failed to delete gatepass';
+    }
+  }
+  @override
+  Future<bool> updateAttendanceGatepass({
+    required String clientId,
+    required String gatepassId,
+    required Map<String, dynamic> data,
+  }) async {
+    try {
+      await _service.putRequest(
+        "${EndPoint.getAllGatepassesUrl}$clientId/gatepass/$gatepassId/attendance",
+        body: data,
+      );
+      return true;
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
+      LoggerService.error("API Error: $errorMessage");
+      throw errorMessage;
+    } catch (e) {
+      LoggerService.error("Unexpected Error: $e");
+      throw 'Failed to update gatepass';
     }
   }
 }
