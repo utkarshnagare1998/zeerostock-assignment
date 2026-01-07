@@ -32,12 +32,9 @@ class _RetiredManagerActionWidgetState
     super.initState();
     controller = Get.find<RetiredManagerActionController>();
 
-    if (!_isInitialized) {
-      _isInitialized = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         controller.initializeData(widget.requestId);
       });
-    }
   }
 
   @override
