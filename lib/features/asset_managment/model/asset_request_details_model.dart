@@ -9,8 +9,8 @@ class AssetRequestDetailsModel {
     });
 
     factory AssetRequestDetailsModel.fromJson(Map<String, dynamic> json) => AssetRequestDetailsModel(
-        message: json["message"] ?? '',
-        request: json["request"] != null ? Request.fromJson(json["request"]) : Request.fromJson({}),
+        message: json["message"],
+        request: Request.fromJson(json["request"]),
     );
 
     Map<String, dynamic> toJson() => {
@@ -59,23 +59,23 @@ class Request {
     });
 
     factory Request.fromJson(Map<String, dynamic> json) => Request(
-        assetRequestId: json["asset_request_id"] ?? '',
-        clientId: json["client_id"] ?? '',
-        userId: json["user_id"] ?? '',
-        requestType: json["request_type"] ?? '',
+        assetRequestId: json["asset_request_id"],
+        clientId: json["client_id"],
+        userId: json["user_id"],
+        requestType: json["request_type"],
         description: json["description"],
-        status: json["status"] ?? '',
-        priority: json["priority"] ?? '',
+        status: json["status"],
+        priority: json["priority"],
         resolutionNotes: json["resolution_notes"],
         totalEstimatedCost: json["total_estimated_cost"],
-        requesterId: json["requester_id"] ?? '',
-        createdBy: json["created_by"] ?? '',
-        updatedBy: json["updated_by"] ?? '',
-        createdAt: json["created_at"] != null ? DateTime.parse(json["created_at"]) : DateTime.now(),
-        updatedAt: json["updated_at"] != null ? DateTime.parse(json["updated_at"]) : DateTime.now(),
-        user: json["user"] != null ? User.fromJson(json["user"]) : User.fromJson({"id": "", "first_name": "", "last_name": "", "email": "", "phone": ""}),
-        items: json["items"] != null ? List<Item>.from(json["items"].map((x) => Item.fromJson(x))) : [],
-        allocations: json["allocations"] != null ? List<Allocation>.from(json["allocations"].map((x) => Allocation.fromJson(x))) : [],
+        requesterId: json["requester_id"],
+        createdBy: json["created_by"],
+        updatedBy: json["updated_by"],
+        createdAt: DateTime.parse(json["created_at"]),
+        updatedAt: DateTime.parse(json["updated_at"]),
+        user: User.fromJson(json["user"]),
+        items: List<Item>.from(json["items"].map((x) => Item.fromJson(x))),
+        allocations: List<Allocation>.from(json["allocations"].map((x) => Allocation.fromJson(x))),
     );
 
     Map<String, dynamic> toJson() => {
@@ -117,12 +117,12 @@ class Allocation {
     });
 
     factory Allocation.fromJson(Map<String, dynamic> json) => Allocation(
-        id: json["id"] ?? '',
-        assetId: json["asset_id"] ?? '',
-        assignedDate: json["assigned_date"] != null ? DateTime.parse(json["assigned_date"]) : DateTime.now(),
+        id: json["id"],
+        assetId: json["asset_id"],
+        assignedDate: DateTime.parse(json["assigned_date"]),
         returnDate: json["return_date"],
-        status: json["status"] ?? '',
-        asset: json["asset"] != null ? Asset.fromJson(json["asset"]) : Asset.fromJson({"id": "", "serial_number": "", "status": "", "unique_identifier": "", "asset_category": {"asset_category_id": "", "name": "", "code": "", "sub_type": ""}}),
+        status: json["status"],
+        asset: Asset.fromJson(json["asset"]),
     );
 
     Map<String, dynamic> toJson() => {
@@ -137,7 +137,7 @@ class Allocation {
 
 class Asset {
     String id;
-    String serialNumber;
+    String? serialNumber;
     String status;
     String uniqueIdentifier;
     AssetCategory assetCategory;
@@ -151,11 +151,11 @@ class Asset {
     });
 
     factory Asset.fromJson(Map<String, dynamic> json) => Asset(
-        id: json["id"] ?? '',
-        serialNumber: json["serial_number"] ?? '',
-        status: json["status"] ?? '',
-        uniqueIdentifier: json["unique_identifier"] ?? '',
-        assetCategory: json["asset_category"] != null ? AssetCategory.fromJson(json["asset_category"]) : AssetCategory.fromJson({"asset_category_id": "", "name": "", "code": "", "sub_type": ""}),
+        id: json["id"],
+        serialNumber: json["serial_number"],
+        status: json["status"],
+        uniqueIdentifier: json["unique_identifier"],
+        assetCategory: AssetCategory.fromJson(json["asset_category"]),
     );
 
     Map<String, dynamic> toJson() => {
@@ -171,7 +171,7 @@ class AssetCategory {
     String assetCategoryId;
     String name;
     String code;
-    String subType;
+    dynamic subType;
 
     AssetCategory({
         required this.assetCategoryId,
@@ -181,10 +181,10 @@ class AssetCategory {
     });
 
     factory AssetCategory.fromJson(Map<String, dynamic> json) => AssetCategory(
-        assetCategoryId: json["asset_category_id"] ?? '',
-        name: json["name"] ?? '',
-        code: json["code"] ?? '',
-        subType: json["sub_type"] ?? '',
+        assetCategoryId: json["asset_category_id"],
+        name: json["name"],
+        code: json["code"],
+        subType: json["sub_type"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -213,12 +213,12 @@ class Item {
     });
 
     factory Item.fromJson(Map<String, dynamic> json) => Item(
-        id: json["id"] ?? '',
-        requestId: json["request_id"] ?? '',
-        quantity: json["quantity"] ?? 0,
+        id: json["id"],
+        requestId: json["request_id"],
+        quantity: json["quantity"],
         estimatedUnitCost: json["estimated_unit_cost"],
         estimatedTotalCost: json["estimated_total_cost"],
-        assetCategory: json["asset_category"] != null ? AssetCategory.fromJson(json["asset_category"]) : AssetCategory.fromJson({"asset_category_id": "", "name": "", "code": "", "sub_type": ""}),
+        assetCategory: AssetCategory.fromJson(json["asset_category"]),
     );
 
     Map<String, dynamic> toJson() => {
@@ -234,6 +234,7 @@ class Item {
 class User {
     String id;
     String firstName;
+    dynamic middleName;
     String lastName;
     String email;
     String phone;
@@ -241,22 +242,25 @@ class User {
     User({
         required this.id,
         required this.firstName,
+        required this.middleName,
         required this.lastName,
         required this.email,
         required this.phone,
     });
 
     factory User.fromJson(Map<String, dynamic> json) => User(
-        id: json["id"] ?? '',
-        firstName: json["first_name"] ?? '',
-        lastName: json["last_name"] ?? '',
-        email: json["email"] ?? '',
-        phone: json["phone"] ?? '',
+        id: json["id"],
+        firstName: json["first_name"],
+        middleName: json["middle_name"],
+        lastName: json["last_name"],
+        email: json["email"],
+        phone: json["phone"],
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
         "first_name": firstName,
+        "middle_name": middleName,
         "last_name": lastName,
         "email": email,
         "phone": phone,

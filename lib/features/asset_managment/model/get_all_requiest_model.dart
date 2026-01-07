@@ -268,79 +268,37 @@ final statusValues = EnumValues({
 
 class User {
     String id;
-    FirstName firstName;
-    LastName lastName;
-    Email email;
-    Phone phone;
+    String firstName;
+    String? middleName;
+    String lastName;
+    String email;
+    String phone;
 
     User({
         required this.id,
         required this.firstName,
+        required this.middleName,
         required this.lastName,
         required this.email,
         required this.phone,
     });
 
-    factory User.fromJson(Map<String, dynamic> json) {
-      // Handle firstName - can be enum, string, or null
-      FirstName firstName;
-      if (json["first_name"] == null) {
-        firstName = FirstName.DHANASHRI;
-      } else if (json["first_name"] is String) {
-        final nameStr = json["first_name"] as String;
-        firstName = firstNameValues.map[nameStr] ?? FirstName.DHANASHRI;
-      } else {
-        firstName = firstNameValues.map[json["first_name"]] ?? FirstName.DHANASHRI;
-      }
-      
-      // Handle lastName - can be enum, string, or null
-      LastName lastName;
-      if (json["last_name"] == null) {
-        lastName = LastName.GHUGE;
-      } else if (json["last_name"] is String) {
-        final nameStr = json["last_name"] as String;
-        lastName = lastNameValues.map[nameStr] ?? LastName.GHUGE;
-      } else {
-        lastName = lastNameValues.map[json["last_name"]] ?? LastName.GHUGE;
-      }
-      
-      // Handle email - can be enum, string, or null
-      Email email;
-      if (json["email"] == null) {
-        email = Email.DHANASHRI_1_BAAPCOMPANY_COM;
-      } else if (json["email"] is String) {
-        final emailStr = json["email"] as String;
-        email = emailValues.map[emailStr] ?? Email.DHANASHRI_1_BAAPCOMPANY_COM;
-      } else {
-        email = emailValues.map[json["email"]] ?? Email.DHANASHRI_1_BAAPCOMPANY_COM;
-      }
-      
-      // Handle phone - can be enum, string, or null
-      Phone phone;
-      if (json["phone"] == null) {
-        phone = Phone.THE_70208048771;
-      } else if (json["phone"] is String) {
-        final phoneStr = json["phone"] as String;
-        phone = phoneValues.map[phoneStr] ?? Phone.THE_70208048771;
-      } else {
-        phone = phoneValues.map[json["phone"]] ?? Phone.THE_70208048771;
-      }
-      
-      return User(
-        id: json["id"] ?? '',
-        firstName: firstName,
-        lastName: lastName,
-        email: email,
-        phone: phone,
-      );
-    }
+    factory User.fromJson(Map<String, dynamic> json) => User(
+        id: json["id"],
+        firstName: json["first_name"],
+        middleName: json["middle_name"],
+        lastName: json["last_name"],
+        email: json["email"],
+        phone: json["phone"],
+    );
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "first_name": firstNameValues.reverse[firstName],
-        "last_name": lastNameValues.reverse[lastName],
-        "email": emailValues.reverse[email],
-        "phone": phoneValues.reverse[phone],
+        "first_name": firstName,
+        "middle_name": middleName,
+        "last_name": lastName,
+        "email": email,
+        "phone": phone,
     };
 }
 
@@ -354,25 +312,8 @@ final emailValues = EnumValues({
     "rao.ghuge@gmail.com": Email.RAO_GHUGE_GMAIL_COM
 });
 
-enum FirstName {
-    DHANASHRI,
-    RAO
-}
 
-final firstNameValues = EnumValues({
-    "Dhanashri": FirstName.DHANASHRI,
-    "Rao": FirstName.RAO
-});
 
-enum LastName {
-    GHUGE,
-    GUNJAL
-}
-
-final lastNameValues = EnumValues({
-    "Ghuge": LastName.GHUGE,
-    "Gunjal": LastName.GUNJAL
-});
 
 enum Phone {
     THE_70208048771,

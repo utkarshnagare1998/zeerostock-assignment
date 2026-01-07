@@ -50,18 +50,38 @@ class AllocatedAssetCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                ElevatedButton(
-                  onPressed: onAllocate,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
+              // Allocate Button 
+
+                // ElevatedButton(
+                //   onPressed: onAllocate,
+                //   style: ElevatedButton.styleFrom(
+                //     backgroundColor: Colors.green,
+                //     padding:
+                //         const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                //     minimumSize: Size.zero,
+                //     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                //     shape: RoundedRectangleBorder(
+                //         borderRadius: BorderRadius.circular(8)),
+                //   ),
+                //   child: Text("Allocate", style: AppTextStyle.largeNormalText.copyWith(fontSize: 12,color: AppColors.whiteColor)),
+                // ),
+
+
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: _getStatusBorderColor(asset.status).withOpacity(0.1),
+                    border: Border.all(color: _getStatusBorderColor(asset.status)),
+                    borderRadius: BorderRadius.circular(15),
                   ),
-                  child: Text("Allocate", style: AppTextStyle.largeNormalText.copyWith(fontSize: 12,color: AppColors.whiteColor)),
+                  child: Text(
+                    asset.status,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 12,
+                      color: _getStatusTextColor(asset.status),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -75,14 +95,14 @@ class AllocatedAssetCard extends StatelessWidget {
               _buildInfoRow( "Quantity", asset.quantity.toString()),
 
             // Status with badge color
-            _buildStatusRow(asset.status, ),
+            //_buildStatusRow(asset.status, ),
 
             // Priority with colored text
             _buildPriorityRow(asset.priority),
             
             // Request Type
             if (asset.requestType != null && asset.requestType!.isNotEmpty)
-              _buildInfoRow( "Request Type", asset.requestType!),
+              _buildInfoRow( "Request Type", asset.requestType!.toLowerCase()),
           ],
         ),
       ),
@@ -211,5 +231,32 @@ class AllocatedAssetCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+
+  Color _getStatusBorderColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'approved':
+        return Colors.green;
+      case 'pending':
+        return Colors.orange;
+      case 'rejected':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  Color _getStatusTextColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'approved':
+        return Colors.green;
+      case 'pending':
+        return Colors.orange;
+      case 'rejected':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
   }
 }

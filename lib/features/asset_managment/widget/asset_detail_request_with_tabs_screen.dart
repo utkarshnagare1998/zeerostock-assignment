@@ -4,12 +4,16 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/asset_managment/controller/new_assets_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/repair_manager_action_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/replacement_manager_action_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/return_manager_action_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../controller/assets_requiest_controller.dart';
 import '../controller/new_asset_manager_action_controller.dart';
+import '../controller/retired_manager_action_controller.dart';
 import '../model/asset_request_details_model.dart';
 import '../model/workflow_trigger_response_model.dart';
 import 'new_asset_manager_action_widget.dart';
@@ -38,26 +42,69 @@ class _AssetRequestDetailWithTabsScreenState
   final NewAssetManagerActionController managerController =
       Get.find<NewAssetManagerActionController>();
 
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-    
-    _tabController.addListener(() {
-      final showManagerAction = managerController.areAllLevelsCompleted();
-      if (!showManagerAction && _tabController.index == 2) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) {
-            _tabController.animateTo(1);
-          }
-        });
-      }
-    });
-    
-    _fetchData();
+      Future<void> _refreshWorkflowData() async {
+  if (widget.request != null) {
+    await assetcontroller.getWorkflowTriggerData(
+      clientId: widget.request!,
+      triggerId: widget.requestId,
+    );
   }
 
+  newAssetsController.clearAssetDetails();
+  await newAssetsController.getAssetRequestDetails(widget.requestId);
+
+  if (managerController.areAllLevelsCompleted()) {
+     managerController.initializeData(widget.requestId);
+  }
+}
+
+ @override
+void initState() {
+  super.initState();
+  _tabController = TabController(length: 3, vsync: this);
+  
+  _tabController.addListener(() {
+    final showManagerAction = managerController.areAllLevelsCompleted();
+    if (!showManagerAction && _tabController.index == 2) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _tabController.animateTo(1);
+        }
+      });
+    }
+    
+    if (_tabController.indexIsChanging) {
+      expandedLevels.clear();
+      assetcontroller.update([assetcontroller.assetsKey]);
+      
+      if (_tabController.previousIndex == 2) {
+        try {
+          final retiredController = Get.find<RetiredManagerActionController>();
+          retiredController.clearData();
+           final replacementController = Get.find<ReplacementManagerActionController>();
+          replacementController.clearData();
+           final returnController = Get.find<ReturnManagerActionController>();
+          returnController.clearData();
+           final  repairController= Get.find<RepairManagerActionController>();
+          repairController.clearData();
+           final newController = Get.find<NewAssetManagerActionController>();
+          newController.clearData();
+        } catch (e) {
+        }
+      }
+    }
+  });
+  
+  _fetchData();
+}
+
   void _fetchData() async {
+    // Clear previous details to ensure fresh data is loaded
+    newAssetsController.clearAssetDetails();
+    
+    // Wait a bit to ensure the UI updates after clearing
+    await Future.delayed(const Duration(milliseconds: 100));
+    
     await newAssetsController.getAssetRequestDetails(widget.requestId);
 
     if (widget.request != null) {
@@ -68,12 +115,27 @@ class _AssetRequestDetailWithTabsScreenState
     }
   }
 
-  @override
-  void dispose() {
-    _tabController.dispose();
-    assetcontroller.clearWorkflowData();
-    super.dispose();
+ @override
+void dispose() {
+  _tabController.dispose();
+  assetcontroller.clearWorkflowData();
+  
+  try {
+    final retiredController = Get.find<RetiredManagerActionController>();
+    retiredController.clearData();
+     final replacementController = Get.find<ReplacementManagerActionController>();
+          replacementController.clearData();
+           final returnController = Get.find<ReturnManagerActionController>();
+          returnController.clearData();
+           final  repairController= Get.find<RepairManagerActionController>();
+          repairController.clearData();
+           final newController = Get.find<NewAssetManagerActionController>();
+          newController.clearData();
+  } catch (e) {
   }
+  
+  super.dispose();
+}
 
   @override
   Widget build(BuildContext context) {
@@ -84,104 +146,109 @@ class _AssetRequestDetailWithTabsScreenState
 
         return Scaffold(
           backgroundColor: AppColors.backgroundColor,
-          body: Column(
-            children: [
-              Container(
-                color: AppColors.parentBgColor,
-                child: SafeArea(
-                  bottom: false,
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(20.0),
-                        child: Row(
-                          children: [
-                            InkWell(
-                              onTap: () => LocalStorageKeyStrings
-                                  .appNavKey.currentContext
-                                  ?.pop(),
-                              child: const Icon(
-                                Icons.arrow_back_outlined,
-                                color: AppColors.white,
-                                size: 22,
+          body: Padding(
+          padding:  EdgeInsets.only(
+                        bottom:  MediaQuery.of(context).padding.top,
+                      ),
+            child: Column(
+              children: [
+                Container(
+                  color: AppColors.parentBgColor,
+                  child: SafeArea(
+                    bottom: false,
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(20.0),
+                          child: Row(
+                            children: [
+                              InkWell(
+                                onTap: () => LocalStorageKeyStrings
+                                    .appNavKey.currentContext
+                                    ?.pop(),
+                                child: const Icon(
+                                  Icons.arrow_back_outlined,
+                                  color: AppColors.white,
+                                  size: 22,
+                                ),
                               ),
-                            ),
-                            12.width,
-                            Expanded(
-                              child: GetBuilder<NewAssetsController>(
-                                id: newAssetsController.assetDetailsKey,
-                                builder: (detailsController) {
-                                  final requestDetails =
-                                      detailsController.selectedAssetDetails;
-
-                                  String requestName = '';
-                                  if (requestDetails != null &&
-                                      requestDetails.items.isNotEmpty) {
-                                    final category =
-                                        requestDetails.items.first.assetCategory;
-                                    final name = category.name ?? '';
-                                    final subType = category.subType ?? '';
-
-                                    if (name.isNotEmpty && subType.isNotEmpty) {
-                                      requestName = ' - $name - $subType';
-                                    } else if (name.isNotEmpty) {
-                                      requestName = ' - $name';
+                              12.width,
+                              Expanded(
+                                child: GetBuilder<NewAssetsController>(
+                                  id: newAssetsController.assetDetailsKey,
+                                  builder: (detailsController) {
+                                    final requestDetails =
+                                        detailsController.selectedAssetDetails;
+            
+                                    String requestName = '';
+                                    if (requestDetails != null &&
+                                        requestDetails.items.isNotEmpty) {
+                                      final category =
+                                          requestDetails.items.first.assetCategory;
+                                      final name = category.name ?? '';
+                                      final subType = category.subType ?? '';
+            
+                                      if (name.isNotEmpty && subType.isNotEmpty) {
+                                        requestName = ' - $name - $subType';
+                                      } else if (name.isNotEmpty) {
+                                        requestName = ' - $name';
+                                      }
                                     }
-                                  }
-
-                                  return Text(
-                                    'Asset Request Details$requestName',
-                                    style:
-                                        AppTextStyle.mediumNormalText.copyWith(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.white,
-                                    ),
-                                  );
-                                },
+            
+                                    return Text(
+                                      'Asset Request Details$requestName',
+                                      style:
+                                          AppTextStyle.mediumNormalText.copyWith(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.white,
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
-                            ),
+                            ],
+                          ),
+                        ),
+                        TabBar(
+                          controller: _tabController,
+                          indicatorColor: AppColors.white,
+                          indicatorWeight: 3,
+                          labelColor: AppColors.white,
+                          unselectedLabelColor: AppColors.white.withOpacity(0.6),
+                          labelStyle: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          unselectedLabelStyle:
+                              AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.normal,
+                          ),
+                          tabs: [
+                            const Tab(text: 'Request Details'),
+                            const Tab(text: 'Workflow'),
+                            if (showManagerAction)
+                              const Tab(text: 'Manager Action'),
                           ],
                         ),
-                      ),
-                      TabBar(
-                        controller: _tabController,
-                        indicatorColor: AppColors.white,
-                        indicatorWeight: 3,
-                        labelColor: AppColors.white,
-                        unselectedLabelColor: AppColors.white.withOpacity(0.6),
-                        labelStyle: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        unselectedLabelStyle:
-                            AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 14,
-                          fontWeight: FontWeight.normal,
-                        ),
-                        tabs: [
-                          const Tab(text: 'Request Details'),
-                          const Tab(text: 'Workflow'),
-                          if (showManagerAction)
-                            const Tab(text: 'Manager Action'),
-                        ],
-                      ),
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: [
+                      _buildRequestDetailsTab(),
+                      _buildWorkflowTab(),
+                      if (showManagerAction)
+                        _buildManagerActionTab(),
                     ],
                   ),
                 ),
-              ),
-              Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: [
-                    _buildRequestDetailsTab(),
-                    _buildWorkflowTab(),
-                    if (showManagerAction)
-                      _buildManagerActionTab(),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -273,13 +340,13 @@ class _AssetRequestDetailWithTabsScreenState
                         request.items.first.assetCategory.name ?? 'N/A'),
                   _buildDetailRow(
                       'Priority',
-                      request.priority.isNotEmpty
-                          ? _formatStatus(request.priority)
+                      request.priority.toString().isNotEmpty
+                          ? _formatStatus(request.priority.toString())
                           : 'N/A'),
                   _buildDetailRow(
                       'Request Type',
-                      request.requestType.isNotEmpty
-                          ? _formatStatus(request.requestType)
+                      request.requestType.toString().isNotEmpty
+                          ? _formatStatus(request.requestType.toString())
                           : 'N/A'),
                   if (request.items.isNotEmpty)
                     _buildDetailRow(
@@ -386,10 +453,10 @@ class _AssetRequestDetailWithTabsScreenState
                   ],
                 ),
 
-              if (request.allocations.isNotEmpty) ...[
-                _buildAllocatedItemsSection(request.allocations),
-                20.height,
-              ],
+             if (request.allocations != null && request.allocations.isNotEmpty) ...[
+  _buildAllocatedItemsSection(request.allocations),
+  20.height,
+],
             ],
           ),
         );
@@ -616,18 +683,21 @@ Widget _buildWorkflowLevelCard(Level level, bool isLast, int levelIndex) {
               if (isExpanded && level.approvers.isNotEmpty) ...[
                 const Divider(color: AppColors.textGreyColor, height: 24),
                 ...level.approvers.map((approver) {
-                  bool isCurrentUserApprover =
-                      approver.approvedBy.id == currentUserId;
+                  final currentUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+                  bool isCurrentUserApprover = approver.approvedBy.id == currentUserId;
                   
                   final levelStatusPending = level.status.toLowerCase() == 'pending';
                   final approverStatusPending = approver.status.toLowerCase() == 'pending';
                   
+                  final hasRejectedApprovers = level.approvers.any(
+                    (a) => a.status.toLowerCase() == 'rejected'
+                  );
+   
                   bool canShowButtons = (isPending || levelStatusPending) && 
-                      isCurrentUserApprover &&
-                      approverStatusPending &&
-                      !isRejected &&
-                      !isNotStarted &&
-                      (approver.canApprove == true);
+                                       approverStatusPending &&
+                                       isCurrentUserApprover && 
+                                       approver.canApprove == true &&
+                                       !hasRejectedApprovers;
 
                   return _buildApproverRow(approver, canShowButtons, level);
                 }).toList(),
@@ -669,12 +739,57 @@ String _getActualLevelStatus(
     return 'completed';
   }
 
-  if (currentIndex == 0) {
-    bool hasPendingApprovers = currentLevel.approvers
-        .any((approver) => approver.status.toLowerCase() == 'pending');
+  bool hasPendingApprovers = currentLevel.approvers
+      .any((approver) => approver.status.toLowerCase() == 'pending');
 
-    if (hasPendingApprovers) {
+  if (hasPendingApprovers) {
+    if (currentIndex == 0) {
       return 'pending';
+    }
+    
+    if (currentIndex > 0) {
+      Level previousLevel = allLevels[currentIndex - 1];
+      
+      bool previousRejected = previousLevel.approvers
+          .any((approver) => approver.status.toLowerCase() == 'rejected');
+      
+      if (previousRejected) {
+        return 'not started';
+      }
+      
+      bool previousCompleted =
+          previousLevel.status.toLowerCase() == 'completed' ||
+              previousLevel.approvers.every((approver) =>
+                  approver.status.toLowerCase() == 'approved' ||
+                  approver.status.toLowerCase() == 'completed');
+      
+      if (previousCompleted) {
+        return 'pending';
+      }
+    }
+  }
+
+  if (currentLevel.status.toLowerCase() == 'pending') {
+    if (currentIndex == 0) {
+      return 'pending';
+    }
+    
+    if (currentIndex > 0) {
+      Level previousLevel = allLevels[currentIndex - 1];
+      bool previousRejected = previousLevel.approvers
+          .any((approver) => approver.status.toLowerCase() == 'rejected');
+      
+      if (!previousRejected) {
+        bool previousCompleted =
+            previousLevel.status.toLowerCase() == 'completed' ||
+                previousLevel.approvers.every((approver) =>
+                    approver.status.toLowerCase() == 'approved' ||
+                    approver.status.toLowerCase() == 'completed');
+        
+        if (previousCompleted) {
+          return 'pending';
+        }
+      }
     }
   }
 
@@ -694,14 +809,7 @@ String _getActualLevelStatus(
                 approver.status.toLowerCase() == 'approved' ||
                 approver.status.toLowerCase() == 'completed');
 
-    if (previousCompleted) {
-      bool hasPendingApprovers = currentLevel.approvers
-          .any((approver) => approver.status.toLowerCase() == 'pending');
-
-      if (hasPendingApprovers) {
-        return 'pending';
-      }
-    } else {
+    if (!previousCompleted) {
       return 'not started';
     }
   }
@@ -742,6 +850,16 @@ String _getActualLevelStatus(
             ),
           );
         }
+         if (widget.requestId.isEmpty || widget.request == null) {
+        return Center(
+          child: Text(
+            'Invalid request data',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.textGreyColor,
+            ),
+          ),
+        );
+      }
 
         return NewAssetManagerActionWidget(
           requestId: widget.requestId,
@@ -750,10 +868,8 @@ String _getActualLevelStatus(
       },
     );
   }
-Widget _buildApproverRow(
-    Approver approver, bool showActionButtons, Level level) {
-  final fullName =
-      "${approver.approvedBy.firstName} ${approver.approvedBy.lastName}";
+Widget _buildApproverRow(Approver approver, bool showActionButtons, Level level) {
+  final fullName = '${approver.levelApprover.approverUser.firstName} ${approver.levelApprover.approverUser.lastName}';
   final approverName = '${approver.approvedBy.firstName} ${approver.approvedBy.lastName}';
   final leavelApprover = level.recipientType.name;
   final isApproved = approver.status.toLowerCase() == 'approved';
@@ -761,10 +877,13 @@ Widget _buildApproverRow(
   final isPending = approver.status.toLowerCase() == 'pending';
 
   String? rejectionReason;
-  if (approver.reason != null &&
-      approver.reason.toString().trim().isNotEmpty) {
+  if (approver.reason != null && approver.reason.toString().trim().isNotEmpty) {
     rejectionReason = approver.reason.toString();
   }
+  
+  bool canShowButtons = isPending && 
+                       approver.canApprove == true &&
+                       !level.approvers.any((a) => a.status.toLowerCase() == 'rejected');
 
   return Container(
     margin: const EdgeInsets.only(bottom: 12),
@@ -824,11 +943,10 @@ Widget _buildApproverRow(
 
           ],
         ),
-   10.height,
+        10.height,
         Row(
           children: [
-            
-            if (showActionButtons) ...[
+            if (canShowButtons) ...[
               8.width,
               Flexible(
                 child: Wrap(
@@ -839,12 +957,23 @@ Widget _buildApproverRow(
                     SizedBox(
                       height: 36,
                       child: ElevatedButton.icon(
-                        onPressed: () {
-                          assetcontroller.approveWorkflowRequest(
+                        onPressed: () async {
+                          showDialog(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (context) => const Center(
+                              child: CircularProgressIndicator(
+                                color: AppColors.parentBgColor,
+                              ),
+                            ),
+                          );
+                          await assetcontroller.approveWorkflowRequest(
                             clientId: widget.request!,
                             approverId: approver.id,
                             requestId: widget.requestId,
                           );
+                          if (context.mounted) Navigator.of(context).pop();
+                          await _refreshWorkflowData();
                         },
                         icon: const Icon(Icons.check_circle, size: 16),
                         label: const Text(
@@ -913,7 +1042,7 @@ Widget _buildApproverRow(
               ),
               8.width,
               Text(
-                  "Approved By :",
+                isApproved ? "Approved By :" : "Rejected By :",
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 13,
                   color: _getStatusColor(approver.status),
@@ -921,7 +1050,6 @@ Widget _buildApproverRow(
                 ),
               ),               
               8.width,
-                
               Text(
                 approverName,
                 style: AppTextStyle.mediumNormalText.copyWith(
@@ -929,16 +1057,18 @@ Widget _buildApproverRow(
                   color: AppColors.white,
                 ),
               ),
-                8.width,
-                
+              8.width,
             ],
           ),
           Row(
             children: [
-                 Text("Date Information :",style: AppTextStyle.mediumNormalText.copyWith(
+              Text(
+                "Date Information :",
+                style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 12,
                   color: AppColors.white,
-                  ),),
+                ),
+              ),
               6.width,
               Text(
                 _formatDate(approver.updatedAt.toString()),
@@ -951,9 +1081,7 @@ Widget _buildApproverRow(
           ),
         ],
 
-        if (isRejected &&
-            rejectionReason != null &&
-            rejectionReason != 'null') ...[
+        if (isRejected && rejectionReason != null && rejectionReason != 'null') ...[
           12.height,
           Container(
             width: double.infinity,
@@ -996,100 +1124,114 @@ Widget _buildApproverRow(
     ),
   );
 }
-
-  Widget _buildAllocatedItemsSection(List<Allocation> allocations) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            spreadRadius: 1,
-            blurRadius: 5,
-            offset: const Offset(0, 2),
+Widget _buildAllocatedItemsSection(List allocations) {
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: AppColors.cardBackgroundColor,
+      borderRadius: BorderRadius.circular(12),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.1),
+          spreadRadius: 1,
+          blurRadius: 5,
+          offset: const Offset(0, 2),
+        ),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Allocated Items (${allocations.length})',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: AppColors.white,
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Allocated Items (${allocations.length})',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: AppColors.white,
+        ),
+        const Divider(color: AppColors.textGreyColor, height: 20),
+        ...allocations.map((allocation) {
+          final asset = allocation.asset;
+          final assetCategory = asset.assetCategory;
+          
+          final assetName = assetCategory.name ?? 'N/A';
+          final status = allocation.status;
+          final serialNumber = asset.serialNumber ?? 'N/A';
+          final uniqueIdentifier = asset.uniqueIdentifier;
+          
+          String? createdAtStr;
+          String? updatedAtStr;
+          
+          try {
+            createdAtStr = allocation.assignedDate.toString();
+            updatedAtStr = allocation.returnDate?.toString();
+          } catch (e) {
+            createdAtStr = null;
+            updatedAtStr = null;
+          }
+          
+          return Container(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.backgroundColor,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: AppColors.textGreyColor.withOpacity(0.3),
+              ),
             ),
-          ),
-          const Divider(color: AppColors.textGreyColor, height: 20),
-          ...allocations.map((allocation) {
-            return Container(
-              margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.backgroundColor,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppColors.textGreyColor.withOpacity(0.3),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        assetName,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: _getStatusColor(status).withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        status.toUpperCase(),
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 11,
+                          color: _getStatusColor(status),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          allocation.asset.assetCategory.name,
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.white,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: _getStatusColor(allocation.status)
-                              .withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          allocation.status.toUpperCase(),
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 11,
-                            color: _getStatusColor(allocation.status),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const Divider(color: AppColors.textGreyColor, height: 16),
-                  _buildItemDetailRow(
-                      'Serial Number', allocation.asset.serialNumber),
-                  _buildItemDetailRow(
-                      'Unique ID', allocation.asset.uniqueIdentifier),
-                  _buildItemDetailRow(
-                      'Assigned Date', _formatDate(allocation.assignedDate.toString())),
-                  if (allocation.returnDate != null)
-                    _buildItemDetailRow(
-                        'Return Date', allocation.returnDate.toString()),
-                  _buildItemDetailRow('Asset Status', allocation.asset.status),
-                ],
-              ),
-            );
-          }).toList(),
-        ],
-      ),
-    );
-  }
+                const Divider(color: AppColors.textGreyColor, height: 16),
+                _buildItemDetailRow('Serial Number', serialNumber),
+                _buildItemDetailRow('Unique ID', uniqueIdentifier),
+                if (createdAtStr != null)
+                  _buildItemDetailRow('Assigned Date', _formatDate(createdAtStr)),
+                if (updatedAtStr != null)
+                  _buildItemDetailRow('Return Date', _formatDate(updatedAtStr)),
+                _buildItemDetailRow('Asset Status', status),
+              ],
+            ),
+          );
+        }).toList(),
+      ],
+    ),
+  );
+}
 
   Widget _buildItemDetailRow(String label, String value) {
     return Padding(
@@ -1191,10 +1333,17 @@ Widget _buildApproverRow(
     );
   }
 
- String _formatDate(String? isoDate) {
-  if (isoDate == null) return '--';
-  return DateFormat('MM/dd/yyyy, hh:mm a')
-      .format(DateTime.parse(isoDate).toLocal());
+String _formatDate(String? isoDate) {
+  if (isoDate == null || isoDate.isEmpty || isoDate == 'null') {
+    return 'N/A';
+  }
+  
+  try {
+    return DateFormat('MM/dd/yyyy')
+        .format(DateTime.parse(isoDate).toLocal());
+  } catch (e) {
+    return 'Invalid Date';
+  }
 }
 
   Color _getStatusColor(String? status) {

@@ -133,7 +133,7 @@ class Datum {
 
 class Asset {
     String status;
-    dynamic serialNumber;
+    String serialNumber;
     String uniqueIdentifier;
     DateTime createdAt;
     DateTime updatedAt;
@@ -172,7 +172,7 @@ class AssetCategory {
     String name;
     String code;
     bool isActive;
-    String subType;
+    dynamic subType;
 
     AssetCategory({
         required this.assetCategoryId,

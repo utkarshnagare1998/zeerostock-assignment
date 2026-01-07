@@ -22,14 +22,14 @@ class RepairAssetRequestDetailResponse {
 class Detail {
     String id;
     String assetRequestId;
-    String description;
-    String warrantyStatus;
-    List<String> partsRequired;
-    DateTime estimateTime;
-    String assignedTo;
+    dynamic description;
+    dynamic warrantyStatus;
+    dynamic partsRequired;
+    dynamic estimateTime;
+    dynamic assignedTo;
     String assetId;
-    String estimateCost;
-    String condition;
+    dynamic estimateCost;
+    dynamic condition;
     String status;
     dynamic reason;
     String createdBy;
@@ -38,7 +38,7 @@ class Detail {
     DateTime updatedAt;
     AssetRequest assetRequest;
     List<Asset> asset;
-    AssignedUser assignedUser;
+    dynamic assignedUser;
 
     Detail({
         required this.id,
@@ -67,8 +67,8 @@ class Detail {
         assetRequestId: json["asset_request_id"],
         description: json["description"],
         warrantyStatus: json["warranty_status"],
-        partsRequired: List<String>.from(json["parts_required"].map((x) => x)),
-        estimateTime: DateTime.parse(json["estimate_time"]),
+        partsRequired: json["parts_required"],
+        estimateTime: json["estimate_time"],
         assignedTo: json["assigned_to"],
         assetId: json["asset_id"],
         estimateCost: json["estimate_cost"],
@@ -81,7 +81,7 @@ class Detail {
         updatedAt: DateTime.parse(json["updated_at"]),
         assetRequest: AssetRequest.fromJson(json["asset_request"]),
         asset: List<Asset>.from(json["asset"].map((x) => Asset.fromJson(x))),
-        assignedUser: AssignedUser.fromJson(json["assigned_user"]),
+        assignedUser: json["assigned_user"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -89,8 +89,8 @@ class Detail {
         "asset_request_id": assetRequestId,
         "description": description,
         "warranty_status": warrantyStatus,
-        "parts_required": List<dynamic>.from(partsRequired.map((x) => x)),
-        "estimate_time": estimateTime.toIso8601String(),
+        "parts_required": partsRequired,
+        "estimate_time": estimateTime,
         "assigned_to": assignedTo,
         "asset_id": assetId,
         "estimate_cost": estimateCost,
@@ -103,16 +103,16 @@ class Detail {
         "updated_at": updatedAt.toIso8601String(),
         "asset_request": assetRequest.toJson(),
         "asset": List<dynamic>.from(asset.map((x) => x.toJson())),
-        "assigned_user": assignedUser.toJson(),
+        "assigned_user": assignedUser,
     };
 }
 
 class Asset {
     String id;
-    dynamic serialNumber;
+    String serialNumber;
     String uniqueIdentifier;
     String categoryName;
-    String categorySubType;
+    dynamic categorySubType;
     List<dynamic> media;
 
     Asset({
@@ -189,10 +189,10 @@ class AssignedUser {
     });
 
     factory AssignedUser.fromJson(Map<String, dynamic> json) => AssignedUser(
-        id: json["id"],
-        firstName: json["first_name"],
-        lastName: json["last_name"],
-        email: json["email"],
+        id: json["id"] ?? '',
+        firstName: json["first_name"] ?? '',
+        lastName: json["last_name"] ?? '',
+        email: json["email"] ?? '',
     );
 
     Map<String, dynamic> toJson() => {

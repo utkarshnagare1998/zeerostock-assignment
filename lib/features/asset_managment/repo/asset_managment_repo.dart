@@ -34,7 +34,6 @@ abstract class IAssetRepo {
     required String clientId,
     int page = 1,
     int limit = 100,
-    required String userId,
     String? status,
   });
 }
@@ -138,7 +137,6 @@ class AssetRepo implements IAssetRepo {
   Future<AssetAllocationResponseModel?> getAssetAllocationsByRequestId({
     required String assetCategoryId,
     required String clientId,
-    required String userId,
     String? status,
     int page = 1,
     int limit = 100,
@@ -148,7 +146,6 @@ class AssetRepo implements IAssetRepo {
         'page': page,
         'limit': limit,
         'asset_category_id': assetCategoryId,
-        'user_id':userId,
         'status':status
       };
 
