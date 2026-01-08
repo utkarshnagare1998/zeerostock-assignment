@@ -13,6 +13,7 @@ class AddAssetCheckoutCard extends StatelessWidget {
   final String? description;
   final DateTime? validTill;
   final DateTime validFrom;
+  final String? userName;
 
   const AddAssetCheckoutCard({
     super.key,
@@ -22,6 +23,7 @@ class AddAssetCheckoutCard extends StatelessWidget {
     this.uniqueIdentifier,
     this.validTill,
     required this.validFrom,
+    this.userName,
   });
 
   @override
@@ -45,14 +47,13 @@ class AddAssetCheckoutCard extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.all(14.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
                     assetName,
                     style: AppTextStyle.mediumNormalText.copyWith(
                       fontSize: 19,
@@ -62,111 +63,135 @@ class AddAssetCheckoutCard extends StatelessWidget {
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: controller.getStatusColor(status).withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: controller.getStatusColor(status),
-                      width: 1,
+                  10.height,
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: 'Unique Identifier:\n',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.white,
+                          ),
+                        ),
+                        TextSpan(
+                          text: uniqueIdentifier ?? '--',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.textGreyColor,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  child: Text(
-                    controller.getFormattedAssetStatus(status),
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: controller.getStatusColor(status),
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            5.height,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'Unique Identifier : ',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.white, 
+                  10.height,
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: 'Valid From:\n',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.white,
+                          ),
                         ),
-                      ),
-                      TextSpan(
-                        text: uniqueIdentifier,
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.textGreyColor, 
+                        TextSpan(
+                          text: controller.formatDate(validFrom),
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.textGreyColor,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            10.height,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'Valid Till :\n',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.white, 
-                        ),
-                      ),
-                      TextSpan(
-                        text: validTill != null
-                            ? controller.formatDate(validTill!)
-                            : '--',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.textGreyColor, 
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                   RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'Valid From :\n',
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.white, 
-                    ),
-                  ),
-                  TextSpan(
-                    text: controller.formatDate(validFrom),
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.textGreyColor,
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
-              ],
+          Spacer(),
+            
+Expanded(
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Align(
+        alignment: Alignment.centerLeft,
+        child: Container(
+          padding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: controller.getStatusColor(status).withOpacity(0.1),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: controller.getStatusColor(status),
+              width: 1,
             ),
-         
-            5.height,
+          ),
+          child: Text(
+            controller.getFormattedAssetStatus(status),
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: controller.getStatusColor(status),
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+            ),
+          ),
+        ),
+      ),
+      10.height,
+      RichText(
+        text: TextSpan(
+          children: [
+            TextSpan(
+              text: 'User Name:\n',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                color: AppColors.white,
+              ),
+            ),
+            TextSpan(
+              text: userName ?? '--',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                color: AppColors.textGreyColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+      10.height,
+      RichText(
+        text: TextSpan(
+          children: [
+            TextSpan(
+              text: 'Valid Till:\n',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                color: AppColors.white,
+              ),
+            ),
+            TextSpan(
+              text: validTill != null
+                  ? controller.formatDate(validTill!)
+                  : '--',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                color: AppColors.textGreyColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  ),
+),
           ],
         ),
       ),

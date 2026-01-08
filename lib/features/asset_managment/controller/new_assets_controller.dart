@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -58,6 +59,15 @@ List<Map<String, String>> get requestTypeDropdownItems =>
   final TextEditingController resolutionNotesController =
       TextEditingController();
   final TextEditingController quantityController = TextEditingController(text: "1");
+  final TextEditingController searchController = TextEditingController();
+  Timer? _debounce;
+
+  void onSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      getAllAssetCategories(search: query);
+    });
+  }
 
   // Lists
   List<asset_request.Request> assetRequestList = [];
@@ -88,6 +98,8 @@ List<Map<String, String>> get requestTypeDropdownItems =>
     descriptionController.clear();
     resolutionNotesController.clear();
     quantityController.dispose();
+    searchController.dispose();
+    _debounce?.cancel();
     update([assetRequestKey]);
     super.dispose();
   }
@@ -128,7 +140,7 @@ List<Map<String, String>> get requestTypeDropdownItems =>
       priorityList.map((p) => {"id": p, "name": p}).toList();
 
 
-  Future<void> getAllAssetCategories() async {
+  Future<void> getAllAssetCategories({String? search}) async {
     try {
       isLoading = true;
       currentPage = 1;
@@ -137,10 +149,17 @@ List<Map<String, String>> get requestTypeDropdownItems =>
       update([assetRequestKey]);
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      final Map<String,dynamic> myOwnData = {'exclude_request_type':'purchase','type': 'myown'};
+      final Map<String, dynamic> myOwnData = {
+        'exclude_request_type': 'purchase',
+        'type': 'myown',
+        if (search != null && search.isNotEmpty) 'k': search
+      };
 
       final response = await _assetRepo.assetRequests(
-          clientId: clientId, page: currentPage, limit: pageSize, data: myOwnData);
+          clientId: clientId,
+          page: currentPage,
+          limit: pageSize,
+          data: myOwnData);
 
       if (response != null) {
         assetRequestResponse = response;
@@ -216,9 +235,15 @@ List<Map<String, String>> get requestTypeDropdownItems =>
       final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       final nextPage = currentPage + 1;
 
-      final Map<String,dynamic> myOwnData = {'type': 'myown'};
+      final Map<String, dynamic> myOwnData = {
+        'type': 'myown',
+        if (searchController.text.isNotEmpty) 'k': searchController.text
+      };
       final response = await _assetRepo.assetRequests(
-          clientId: clientId, page: nextPage, limit: pageSize, data: myOwnData);
+          clientId: clientId,
+          page: nextPage,
+          limit: pageSize,
+          data: myOwnData);
 
       if (response != null && response.requests != null) {
         if (response.requests!.isNotEmpty) {

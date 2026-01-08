@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/asset_managment/controller/asset_checkout_controller.dart';
 import 'package:office_book_app/features/asset_managment/widget/checkout_details_screen.dart';
+import 'package:office_book_app/features/notice_board/widget/search_widget.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
@@ -55,12 +56,8 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
     });
 
     _tabController.addListener(() {
-      if (!_tabController.indexIsChanging) {
-        return;
-      }
-
-      LoggerService.log("Tab changed to index: ${_tabController.index}");
-
+      setState(() {});
+      
       if (_tabController.index == 1) {
         final AssetCheckoutController checkoutController =
             Get.find<AssetCheckoutController>();
@@ -90,7 +87,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
     final List<Tab> tabs = [
       Tab(
         child: Text(
-          'Asset Request',
+          'Asset Requests',
           style: AppTextStyle.mediumNormalText.copyWith(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -100,7 +97,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
       ),
       Tab(
         child: Text(
-          'Checkout Request',
+          'Checkout Requests',
           style: AppTextStyle.mediumNormalText.copyWith(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -141,6 +138,21 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                   webHeight: 0.2,
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: SearchTextField(
+                    controller: _tabController.index == 0
+                        ? controller.searchController
+                        : checkoutController.searchController,
+                    hintText: _tabController.index == 0
+                        ? 'Search Asset Requests...'
+                        : 'Search Checkout Requests...',
+                    onChanged: _tabController.index == 0
+                        ? controller.onSearchChanged
+                        : checkoutController.onSearchChanged,
+                  ),
+                ),
+                10.height,
                 // TabBar
                 Container(
                   margin: const EdgeInsets.symmetric(
@@ -320,7 +332,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           PrimaryElevatedButton(
-            label: "Checkout Request",
+            label: "Add Checkout",
             onPressed: () async {
               await LocalStorageKeyStrings.appNavKey.currentContext
                   ?.push(AppRoutes.addCheckoutScreen);
@@ -397,6 +409,9 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                             uniqueIdentifier: checkout.asset.uniqueIdentifier,
                             validFrom: checkout.validFrom,
                             validTill: checkout.validTill,
+                            userName: checkout.user.firstName != null
+                          ? "${checkout.user.firstName} ${checkout.user.lastName ?? ''}".trim()
+                          : '-',
                           ),
                         ),
                       );

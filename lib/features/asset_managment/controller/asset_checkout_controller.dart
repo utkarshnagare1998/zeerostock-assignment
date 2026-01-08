@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
@@ -25,6 +26,15 @@ class AssetCheckoutController extends GetxController {
   final TextEditingController startDateController = TextEditingController();
   final TextEditingController returnDateController = TextEditingController();
   final TextEditingController uniqueIdentifierController = TextEditingController();
+  final TextEditingController searchController = TextEditingController();
+  Timer? _debounce;
+
+  void onSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      getAllAssetCheckoutRequest(search: query);
+    });
+  }
 
   Map<String, String> checkoutIdByName = {};
   Map<String, Datum> checkoutDataById = {}; 
@@ -85,7 +95,7 @@ class AssetCheckoutController extends GetxController {
   }
 
   String formatDate(DateTime date) {
-    return DateFormat('dd-MM-yyyy').format(date);
+    return DateFormat('MM-dd-yyyy').format(date);
   }
 
   // Set start date
@@ -108,7 +118,7 @@ class AssetCheckoutController extends GetxController {
     update([createFormKey]);
   }
 
-  Future<void> getAllAssetCheckoutRequest() async {
+  Future<void> getAllAssetCheckoutRequest({String? search}) async {
     try {
       isLoading = true;
       currentPage = 1;
@@ -117,11 +127,14 @@ class AssetCheckoutController extends GetxController {
       update([assetCheckoutKey]);
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      final Map<String, dynamic>? data =
+          (search != null && search.isNotEmpty) ? {'k': search} : null;
 
       final response = await checkoutRepo.getAllCheckoutRequest(
         clientId: clientId,
         page: currentPage,
         limit: pageSize,
+        data: data,
       );
 
       if (response != null) {
@@ -159,10 +172,15 @@ class AssetCheckoutController extends GetxController {
       final nextPage = currentPage + 1;
 
 
+      final Map<String, dynamic>? data = (searchController.text.isNotEmpty)
+          ? {'k': searchController.text}
+          : null;
+
       final response = await checkoutRepo.getAllCheckoutRequest(
         clientId: clientId,
         page: nextPage,
         limit: pageSize,
+        data: data,
       );
 
       if (response != null && response.data != null) {

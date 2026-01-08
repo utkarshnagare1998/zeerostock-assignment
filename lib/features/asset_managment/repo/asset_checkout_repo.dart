@@ -18,6 +18,7 @@ abstract class INewAssetCheckoutRepo {
     required String clientId,
     int page = 1,
     int limit = 10,
+    Map<String, dynamic>? data,
   });
   Future<GetCheckoutRequestNames?> getAssetCheckoutNames(
       {required String clientId, required int page, required int limit , required String userId , String? status});
@@ -70,11 +71,13 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
     required String clientId,
     int page = 1,
     int limit = 10,
+    Map<String, dynamic>? data,
   }) async {
     try {
       Map<String, dynamic> requestData = {
         'page': page,
         'limit': limit,
+        if (data != null) ...data,
       };
       LoggerService.log("API Request - Data: $requestData");
 
