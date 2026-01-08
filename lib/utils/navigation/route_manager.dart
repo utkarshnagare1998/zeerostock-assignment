@@ -523,10 +523,12 @@ GoRoute(
         Get.lazyPut<ReturnManagerActionController>(() => ReturnManagerActionController());
         Get.lazyPut<ReplacementManagerActionController>(() => ReplacementManagerActionController());
         Get.lazyPut<RetiredManagerActionController>(() => RetiredManagerActionController());
+    Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
 
     return AssetRequestDetailWithTabsScreen(
       requestId: extra?['requestId'] as String? ?? '',
       request: extra?['request'] as String?,
+      isCheckout: extra?['isCheckout'] as bool? ?? false,
     );
   },
 ),
@@ -603,7 +605,7 @@ GoRoute(
           pageBuilder: (context, state) {
             Get.lazyPut<NewAssetsController>(() => NewAssetsController());
                         Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
-
+      Get.lazyPut<AddAllocationController>(() => AddAllocationController());
             return hcCustomTransitionPage(const NewAssetsScreen());
           }),
       GoRoute(

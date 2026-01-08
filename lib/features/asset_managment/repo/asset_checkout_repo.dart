@@ -8,6 +8,7 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/get_all_checkout_requests.dart';
 import '../model/get_allocation_qauntity_model.dart';
 import '../model/get_asset_category_model.dart';
+import '../model/get_checkout_by_id_response.dart';
 import '../model/get_checkout_requests_names.dart';
 
 abstract class INewAssetCheckoutRepo {
@@ -18,17 +19,21 @@ abstract class INewAssetCheckoutRepo {
     int page = 1,
     int limit = 10,
   });
-   Future<GetCheckoutRequestNames?> getAssetCheckoutNames(
+  Future<GetCheckoutRequestNames?> getAssetCheckoutNames(
       {required String clientId, required int page, required int limit , required String userId , String? status});
 
-   Future<AssetRequestDetailsModel?> getAssetDetailsData({required String clientId , required String requestId});
-   Future<GetAllocationQauntityResponseModel> getAllocationQuantityDetails({required String clientId , required String asstesTypeId});
-   Future<AssetCategoryResponceModel?> getAssetCategoryDetails({required String clientId , required String assetTypeId});
+  Future<AssetRequestDetailsModel?> getAssetDetailsData(
+      {required String clientId, required String requestId});
+  Future<GetAllocationQauntityResponseModel> getAllocationQuantityDetails(
+      {required String clientId, required String asstesTypeId});
+  Future<AssetCategoryResponceModel?> getAssetCategoryDetails(
+      {required String clientId, required String assetTypeId});
+  Future<GetCheckoutsByIdResponse?> getCheckoutbyCheckoutId(
+      {required String clientId, required String checkoutId});
 }
 
-
 class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
-   static final _instance = NewAssetCheckoutRepo._internal();
+  static final _instance = NewAssetCheckoutRepo._internal();
   NewAssetCheckoutRepo._internal();
   factory NewAssetCheckoutRepo() => _instance;
 
@@ -84,9 +89,9 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
       return null;
     }
   }
-  
+
   @override
-   @override
+  @override
   Future<GetCheckoutRequestNames?> getAssetCheckoutNames(
       {required String clientId, required int page, required int limit , required String userId , String? status}) async {
     try {
@@ -102,7 +107,7 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
 
   @override
   Future<AssetRequestDetailsModel?> getAssetDetailsData(
-    {required String clientId, required String requestId}) async {
+      {required String clientId, required String requestId}) async {
     try {
       final response = await _service.getRequest(
         "/auth/api/asset-request/client/$clientId/request/$requestId",
@@ -123,7 +128,7 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
       rethrow;
     }
   }
-    @override
+  @override
   Future<AssetCategoryResponceModel?> getAssetCategoryDetails({required String clientId , required String assetTypeId}) async {
     try {
       Map<String, dynamic> data = { 'asset_category_id': assetTypeId,"status": "available"};
@@ -134,5 +139,18 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
     } catch (e) {
       return null;
     }
+  }
 
-}}
+  @override
+  Future<GetCheckoutsByIdResponse?> getCheckoutbyCheckoutId(
+      {required String clientId, required String checkoutId}) async {
+    try {
+      final response = await _service.getRequest(
+        "/auth/api/asset-checkout/client/$clientId/checkout/$checkoutId",
+      );
+      return GetCheckoutsByIdResponse.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+}

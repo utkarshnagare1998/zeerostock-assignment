@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/asset_managment/controller/asset_checkout_controller.dart';
@@ -276,71 +277,14 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
     margin: const EdgeInsets.only(bottom: 10),
     child: InkWell(
       onTap: () async {
-        showLoadingDialog();
-        
-        final details = await controller.getAssetRequestDetails(
-          assetRequest.assetRequestId ?? '',
+        final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+        context.push(
+          AppRoutes.assetRequestDetailWithTabsScreen,
+          extra: {
+            'requestId': assetRequest.assetRequestId ?? '',
+            'request': clientId,
+          },
         );
-        
-        hideLoadingDialog();
-        
-        if (details != null && context.mounted) {
-          context.push(
-            AppRoutes.assetRequestDetailsScreen,
-            extra: {
-              'assetName': details.items.isNotEmpty 
-                  ? (details.items.first.assetCategory.name ?? 'Unknown')
-                  : 'Unknown', 
-              'priority': details.priority ?? 'low',
-              'requestType': details.requestType ?? 'new',
-              'status': details.status ?? 'pending',
-              'description': details.description ?? '--',
-              'createdAt': details.createdAt ?? DateTime.now(),
-              'updatedAt': details.updatedAt ?? DateTime.now(),
-              'assignedAt': details.allocations.isNotEmpty
-                  ? details.allocations.first.assignedDate
-                  : null,
-              'requestedBy': details.user != null 
-                  ? '${details.user.firstName ?? ''} ${details.user.lastName ?? ''}'.trim()
-                  : '--',
-              'firstName': details.user?.firstName ?? '--',
-              'lastName': details.user?.lastName ?? '--',
-              'email': details.user?.email ?? '--',
-              'phone': details.user?.phone ?? '--',
-              'resolutionNotes': details.resolutionNotes ?? '--',
-              'quantity': details.items.isNotEmpty 
-                  ? (details.items.first.quantity ?? 0)
-                  : 0,
-              'categorySubType': details.items.isNotEmpty 
-                  ? details.items.first.assetCategory.subType 
-                  : null,
-              'allocatedItems': details.allocations.isNotEmpty
-                  ? details.allocations.map((allocation) => {
-                        'allocationId': allocation.id ?? '',
-                        'assetId': allocation.assetId ?? '',
-                        'assetCategory': allocation.asset?.assetCategory?.name ?? 'Unknown',
-                        'serialNumber': allocation.asset?.serialNumber ?? '--',
-                        'uniqueIdentifier': allocation.asset?.uniqueIdentifier ?? '--',
-                        'assignedDate': allocation.assignedDate ?? DateTime.now(),
-                        'assignedDateFormatted': DateFormat('dd/MM/yyyy')
-                            .format(allocation.assignedDate ?? DateTime.now()),
-                        'returnDate': allocation.returnDate,
-                        'returnDateFormatted': allocation.returnDate != null 
-                            ? DateFormat('dd/MM/yyyy').format(allocation.returnDate!)
-                            : null,
-                        'allocationStatus': allocation.status ?? 'unknown',
-                        'assetStatus': allocation.asset?.status ?? 'unknown',
-                        'assetCode': allocation.asset?.assetCategory?.code ?? '--',
-                        'assetSubType': allocation.asset?.assetCategory?.subType,
-                      }).toList()
-                  : [],
-            },
-          );
-        } else {
-          if (context.mounted) {
-            ToastServices.error('Error', 'Failed to load asset details');
-          }
-        }
       },
       child: AddNewAssetCard(
         assetName: assetRequest.items.isNotEmpty
@@ -432,37 +376,15 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                         margin: const EdgeInsets.only(bottom: 10),
                         child: InkWell(
                           onTap: () {
-                            context.push(
-                              AppRoutes.checkoutDetailsScreen,
-                              extra: {
-                                'assetName': checkout
-                                                .asset.assetCategory.subType !=
-                                            null &&
-                                        checkout.asset.assetCategory.subType!
-                                            .isNotEmpty
-                                    ? '${checkout.asset.assetCategory.name} - ${checkout.asset.assetCategory.subType}'
-                                    : checkout.asset.assetCategory.name,
-                                'assetCategory':
-                                    checkout.asset.assetCategory.name,
-                                'status': checkout.status ?? 'Unknown',
-                                'employeeName':
-                                    '${checkout.user?.firstName ?? ''} ${checkout.user?.lastName ?? ''}'
-                                        .trim(),  
-                                'email': checkout.user?.email ?? '--',
-                                'phone': checkout.user?.phone ?? '--',
-                                'serialNumber':
-                                    checkout.asset.serialNumber ?? '--',
-                                'uniqueIdentifier':
-                                    checkout.asset.uniqueIdentifier,
-                                'assetCode':
-                                    checkout.asset.assetCategory.code ?? '--',
-                                'createdDate':
-                                    checkout.createdAt ?? DateTime.now(),
-                                'validFrom': checkout.validFrom,
-                                'validTill': checkout.validTill,
-                                'description': checkout.description,
-                              },
-                            );
+                            final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+                             context.push(
+                                AppRoutes.assetRequestDetailWithTabsScreen,
+                                extra: {
+                                  'requestId': checkout.id,
+                                  'request': clientId,
+                                  'isCheckout': true,
+                                },
+                              );
                           },
                           child: AddAssetCheckoutCard(
                             assetName: checkout.asset.assetCategory.subType !=

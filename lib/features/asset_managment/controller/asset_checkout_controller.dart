@@ -12,6 +12,7 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/get_all_checkout_requests.dart';
 import '../model/get_checkout_requests_names.dart' as CheckoutNames;
+import '../model/get_checkout_by_id_response.dart' as checkout_details;
 
 class AssetCheckoutController extends GetxController {
   // Widget Keys
@@ -53,6 +54,10 @@ class AssetCheckoutController extends GetxController {
 
   GetAllCheckoutRequest? assetCheckoutResponse;
   Datum? data;
+
+  checkout_details.Data? selectedCheckoutDetails;
+  bool isLoadingDetails = false;
+
 
   List<Map<String, dynamic>> get getAssetCheckoutList {
     if (checkoutIdByName.isEmpty) {
@@ -293,6 +298,38 @@ class AssetCheckoutController extends GetxController {
     }
   }
 
+  Future<void> getCheckoutRequestDetails(String requestId) async {
+    try {
+      isLoadingDetails = true;
+      selectedCheckoutDetails = null;
+      update([assetCheckoutKey]);
+
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      if (clientId == null) {
+         isLoadingDetails = false;
+         update([assetCheckoutKey]);
+         return;
+      }
+
+      final response = await checkoutRepo.getCheckoutbyCheckoutId(
+        clientId: clientId,
+        checkoutId: requestId,
+      );
+      
+      if (response != null && response.success!) {
+        selectedCheckoutDetails = response.data;
+      }
+      
+      isLoadingDetails = false;
+      update([assetCheckoutKey]);
+      
+    } catch (e) {
+      isLoadingDetails = false;
+      update([assetCheckoutKey]);
+      LoggerService.log("Error getting checkout details: $e");
+    }
+  }
+
   void clearData() {
     selectedCheckoutId = null;
     selectedCheckoutName = null;
@@ -303,6 +340,7 @@ class AssetCheckoutController extends GetxController {
     selectedStartDate = null;
     selectedReturnDate = null;
     formSubmitted = false;
+    selectedCheckoutDetails = null;
   }
 
     Color getStatusColor(String? status) {

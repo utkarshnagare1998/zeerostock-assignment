@@ -23,6 +23,8 @@ import '../widget/asset_draggable_filter_fad.dart';
 import '../widget/assets_alloketed.dart';
 import '../widget/assets_requiest_pending_widget.dart';
 import '../widget/assets_pending.dart';
+import '../controller/asset_checkout_controller.dart';
+import '../widget/add_asset_checkout_card.dart';
 
 class AssetRequestScreen extends StatefulWidget with BackNavigationHandler {
   const AssetRequestScreen({super.key});
@@ -31,22 +33,30 @@ class AssetRequestScreen extends StatefulWidget with BackNavigationHandler {
   State<AssetRequestScreen> createState() => _AssetRequestScreenState();
 }
 
-class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBindingObserver {
+class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   final AssetsController controller = Get.put(AssetsController());
   final AddAllocationController addAllocationController =
       Get.find<AddAllocationController>();
+  final AssetCheckoutController checkoutController = Get.put(AssetCheckoutController());
+  late TabController _tabController;
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(() {
+      setState(() {});
+    });
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.getSelectedStatus();
+      checkoutController.getAllAssetCheckoutRequest();
     });
   }
 
   @override
   void dispose() {
+    _tabController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -64,50 +74,113 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
-    return GetBuilder<AssetsController>(
-      id: controller.assetsKey,
-      builder: (controller) {
-        return PopScope(
-          canPop: false,
-          onPopInvoked: (bool didPop) async {
-            if (didPop) return;
-            bool shouldExit = await widget.handleBackPress(context);
-            if (shouldExit && context.mounted) {
-              Navigator.of(context).pop();
-            }
-          },
-          child: Scaffold(
-            backgroundColor: AppColors.backgroundColor,
-            body: Stack(
+    return PopScope(
+      canPop: false,
+      onPopInvoked: (bool didPop) async {
+        if (didPop) return;
+        bool shouldExit = await widget.handleBackPress(context);
+        if (shouldExit && context.mounted) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.backgroundColor,
+        body: Stack(
+          children: [
+            Column(
               children: [
-                Column(
-                  children: [
-                    const BackgroundImageWidget(
-                      mobileHeightFactor: 0.25,
-                      webHeight: 0.2,
-                      imagePath: AppImages.dashboardScreenBgImage,
-                    ),
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          top: 20,
-                          left: 20,
-                          right: 20,
-                          bottom: bottomPadding > 0 ? bottomPadding : 16,
-                        ),
-                        child: RefreshIndicator.adaptive(
-                          backgroundColor: AppColors.cardBackgroundColor,
-                          color: AppColors.parentBgColor,
-                          onRefresh: () async {
-                            await controller.getFilteredAssetRequests();
-                          },
-                          child: _buildUnifiedContent(controller),
+                const BackgroundImageWidget(
+                  mobileHeightFactor: 0.25,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
+                ),
+                
+                Expanded(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 20, left: 20, right: 20, bottom: 10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            TabBar(
+                              controller: _tabController,
+                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                              labelPadding: const EdgeInsets.symmetric(horizontal: 1),
+                              isScrollable: false,
+                              indicatorSize: TabBarIndicatorSize.tab,
+                              indicator: BoxDecoration(
+                                color: AppColors.parentBgColor,
+                                borderRadius: BorderRadius.circular(22),
+                              ),
+                              indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
+                              labelColor: AppColors.white,
+                              unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                              labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                              unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                              dividerColor: Colors.transparent,
+                              overlayColor: const MaterialStatePropertyAll(Colors.transparent),
+                              tabs: [
+                                Tab(
+                                  child: AnimatedBuilder(
+                                    animation: _tabController.animation!,
+                                    builder: (context, child) {
+                                      final isSelected = _tabController.index == 0;
+                                      return Container(
+                                        padding: const EdgeInsets.symmetric(vertical: 2),
+                                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(22),
+                                          border: Border.all(
+                                            width: 1.5,
+                                            color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                          ),
+                                        ),
+                                        child: const Center(child: Text('Asset Requests')),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                Tab(
+                                  child: AnimatedBuilder(
+                                    animation: _tabController.animation!,
+                                    builder: (context, child) {
+                                      final isSelected = _tabController.index == 1;
+                                      return Container(
+                                        padding: const EdgeInsets.symmetric(vertical: 2),
+                                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(22),
+                                          border: Border.all(
+                                            width: 1.5,
+                                            color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                          ),
+                                        ),
+                                        child: const Center(child: Text('Checkout Requests')),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
                       ),
-                    ),
-                  ],
+                      Expanded(
+                        child: TabBarView(
+                          controller: _tabController,
+                          children: [
+                            _buildAssetRequestsTab(controller, bottomPadding),
+                            _buildCheckoutRequestsTab(checkoutController, bottomPadding),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                Positioned(
+              ],
+            ),
+            Positioned(
                   top: 0,
                   left: 0,
                   right: 0,
@@ -129,11 +202,124 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                     ),
                   ),
                 ),
-                AssetDraggableFilterFab(
-                  onTap: () => _openFilterBottomSheet(context),
-                ),
-              ],
+            if (_tabController.index == 0)
+              AssetDraggableFilterFab(
+                onTap: () => _openFilterBottomSheet(context),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAssetRequestsTab(AssetsController controller, double bottomPadding) {
+    return GetBuilder<AssetsController>(
+      id: controller.assetsKey,
+      builder: (controller) {
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            bottom: bottomPadding > 0 ? bottomPadding : 16,
+          ),
+          child: RefreshIndicator.adaptive(
+            backgroundColor: AppColors.cardBackgroundColor,
+            color: AppColors.parentBgColor,
+            onRefresh: () async {
+              await controller.getFilteredAssetRequests();
+            },
+            child: _buildUnifiedContent(controller),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildCheckoutRequestsTab(AssetCheckoutController controller, double bottomPadding) {
+    return GetBuilder<AssetCheckoutController>(
+      id: controller.assetCheckoutKey,
+      builder: (controller) {
+        if (controller.isLoading) {
+          return const Center(
+            child: CircularProgressIndicator(
+              color: AppColors.parentBgColor,
             ),
+          );
+        }
+
+        if (controller.checkoutList.isEmpty && !controller.isLoading) {
+          return RefreshIndicator.adaptive(
+              backgroundColor: AppColors.cardBackgroundColor,
+              color: AppColors.parentBgColor,
+              onRefresh: () async {
+                await controller.getAllAssetCheckoutRequest();
+              },
+             child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: const DataNotFoundButtonWidget(
+                title: "No Checkout Requests Found",
+                buttonActive: false,
+              ),
+            ),
+          );
+        }
+
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            bottom: bottomPadding > 0 ? bottomPadding : 16,
+          ),
+          child: PaginationWidget(
+            totalRecords: controller.totalRecords,
+            itemCount: controller.checkoutList.length,
+            pageSize: controller.pageSize,
+            fetchData: (page, pageSize) => controller.fetchCheckoutRequests(page, pageSize),
+            shimmer: const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.parentBgColor,
+              ),
+            ),
+            noResultFound: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: const DataNotFoundButtonWidget(
+                title: "No Checkout Requests Found",
+                buttonActive: false,
+              ),
+            ),
+            itemBuilder: (context, index) {
+              final request = controller.checkoutList[index];
+              final categoryName = request.asset.assetCategory.name;
+              final subType = request.asset.assetCategory.subType;
+              final assetName = (subType != null && subType.isNotEmpty) 
+                  ? '$categoryName - $subType' 
+                  : categoryName;
+
+              return Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  child: InkWell(
+                    onTap: () {
+                      final clientId =
+                          GetStorage().read(LocalStorageKeyStrings.clientId);
+                      context.push(
+                        AppRoutes.assetRequestDetailWithTabsScreen,
+                        extra: {
+                          'requestId': request.id,
+                          'request': clientId,
+                          'isCheckout': true,
+                        },
+                      );
+                    },
+                    child: AddAssetCheckoutCard(
+                      assetName: assetName,
+                      uniqueIdentifier: request.asset.uniqueIdentifier,
+                      status: request.status,
+                      description: request.description,
+                      validTill: request.validTill,
+                      validFrom: request.validFrom,
+                    ),
+                  ));
+            },
           ),
         );
       },
