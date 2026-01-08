@@ -43,9 +43,26 @@ class HostelAttendanceRepo implements IHostelAttendanceRepo {
         path,
         queryParameters: queryParams,
       );
-      return HostelAttedanceDataModel.fromJson(response);
-    } catch (e) {
+      
+      LoggerService.log('Hostel students API response: $response');
+      
+      if (response == null) {
+        LoggerService.error('Hostel students API returned null response');
+        return null;
+      }
+      
+      if (response is! Map<String, dynamic>) {
+        LoggerService.error('Hostel students API response is not a Map: ${response.runtimeType}');
+        return null;
+      }
+      
+      final model = HostelAttedanceDataModel.fromJson(response);
+      LoggerService.log('Parsed model - data count: ${model.data?.length ?? 0}, total: ${model.total}');
+      
+      return model;
+    } catch (e, stackTrace) {
       LoggerService.error('Error fetching hostel students: $e');
+      LoggerService.error('Stack trace: $stackTrace');
       return null;
     }
   }

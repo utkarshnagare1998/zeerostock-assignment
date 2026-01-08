@@ -136,6 +136,13 @@ class HostelAttendanceController extends GetxController {
         clientId: clientId,
         queryParams: queryParams,
       );
+      
+      LoggerService.log('Controller received response: ${response != null ? "not null" : "null"}');
+      if (response != null) {
+        LoggerService.log('Response data: ${response.data?.length ?? 0} items');
+        LoggerService.log('Response total: ${response.total}');
+      }
+      
       final String dateStr = DateFormat('yyyy-MM-dd').format(selectedDate);
       final attendanceStatuses = await _repo.getHostelAttendanceStatuses(
         clientId: clientId,
@@ -144,19 +151,29 @@ class HostelAttendanceController extends GetxController {
         limit: limit ?? pageSize,
       );
 
-      if (response != null && response.data != null) {
-        if (isInitialLoad || isRefresh) {
-          allStudents = response.data!;
-          totalRecords = response.total ?? 0;
-          if (isRefresh) {
-            attendanceMap.clear();
-            originalAttendanceMap.clear();
-          }
+      if (response != null) {
+        final dataList = response.data ?? [];
+        
+        if (dataList.isEmpty) {
+          LoggerService.log('Response data is empty');
+          allStudents.clear();
+          filteredStudents.clear();
+          totalRecords = 0;
+          errorMessage = null;
+          _filterStudents();
         } else {
-          allStudents.addAll(response.data!);
-        }
+          if (isInitialLoad || isRefresh) {
+            allStudents = dataList;
+            totalRecords = response.total ?? dataList.length;
+            if (isRefresh) {
+              attendanceMap.clear();
+              originalAttendanceMap.clear();
+            }
+          } else {
+            allStudents.addAll(dataList);
+          }
 
-        for (var student in response.data!) {
+          for (var student in dataList) {
           final id = student.hostelAddmissionId ?? '';
           if (id.isNotEmpty) {
             final rawStatus =
@@ -177,12 +194,14 @@ class HostelAttendanceController extends GetxController {
               originalAttendanceMap[id] = normalized;
             }
           }
+          
+          _filterStudents();
+          errorMessage = null;
         }
-
-        _filterStudents();
-        errorMessage = null;
+        }
       } else {
-        errorMessage = "Failed to load students.";
+        LoggerService.error('Response is null - API call failed or returned null');
+        errorMessage = "Failed to load students. Please check your connection and try again.";
       }
     } catch (e) {
       print("Error fetching hostel students: $e");
