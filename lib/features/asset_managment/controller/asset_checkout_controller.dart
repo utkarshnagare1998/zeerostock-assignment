@@ -436,6 +436,51 @@ class AssetCheckoutController extends GetxController {
     }
   }
 
+  Future<bool> updateCheckoutRequest(String checkoutId, Map<String, dynamic> data) async {
+    try {
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+         bool success = await checkoutRepo.updateCheckoutRequest(
+        requestId: checkoutId,
+        clientId: clientId,
+        data: data,
+      );
+      
+      if (success) {
+        await getAllAssetCheckoutRequest();
+        ToastServices.success("Success", "Checkout request updated successfully");
+        return true;
+      } else {
+        ToastServices.error("Error", "Failed to update checkout request");
+        return false;
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Failed to update checkout request");
+      return false;
+    }
+  }
+  
+  Future<bool> deleteCheckoutRequest(String requestId) async {
+    try {
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+          
+      bool success = await checkoutRepo.deleteCheckoutRequest(
+        clientId: clientId,
+        requestId: requestId,
+      );
+      
+      if (success) {
+        await getAllAssetCheckoutRequest();
+        ToastServices.success("Success", "Checkout request deleted successfully");
+        return true;
+      } else {
+        ToastServices.error("Error", "Failed to delete checkout request");
+        return false;
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Failed to delete checkout request");
+      return false;
+    }
+  }
 
  
 }

@@ -20,6 +20,10 @@ abstract class INewAssetManagementRepo {
       {required String clientId,required int page ,required int limit });
   Future<Map<String, dynamic>> createRequest(
       {Map<String, dynamic> data, required String clientId});
+  Future<bool> updateAssetRequest(
+      {String? requestId, String? clientId, Map<String, dynamic>? data});
+  Future<bool> deleteAssetRequest(
+      {required String clientId, required String requestId});
 }
 
 class NewAssetManagementRepo implements INewAssetManagementRepo {
@@ -45,14 +49,14 @@ class NewAssetManagementRepo implements INewAssetManagementRepo {
         'offset': offset,
         if (data != null) ...data,
       };
-      
+
       LoggerService.log("API Request - URL: ${EndPoint.assetRequests}$clientId/requests");
       LoggerService.log("API Request - Data: $requestData");
-      
+
       final response = await _service.postRequest(
           '${EndPoint.assetRequests}$clientId/requests',
           body: requestData);
-      
+
       LoggerService.log("API Response: $response");
       return AssetRequestResponse.fromJson(response);
     } catch (e) {
@@ -102,4 +106,33 @@ class NewAssetManagementRepo implements INewAssetManagementRepo {
     }
   }
 
+  @override
+  Future<bool> updateAssetRequest(
+      {String? requestId, String? clientId, Map<String, dynamic>? data}) async {
+    try {
+      await _service.putRequest(
+          "/auth/api/asset-request/client/$clientId/request/$requestId",
+          body: data);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> deleteAssetRequest(
+      {required String clientId, required String requestId}) async {
+    try {
+      await _service.deleteRequest(
+          "/auth/api/asset-request/client/$clientId/request/$requestId");
+      return true;
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
+      LoggerService.error("API Error: $errorMessage");
+      throw errorMessage;
+    } catch (e) {
+      LoggerService.error("Unexpected Error: $e");
+      throw 'Failed to delete gatepass';
+    }
+  }
 }

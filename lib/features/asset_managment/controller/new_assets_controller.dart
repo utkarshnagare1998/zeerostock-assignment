@@ -50,6 +50,7 @@ class NewAssetsController extends GetxController {
   String? selectedPriority;
   String? selectedRequestType = 'new';
   int? selectedQuantity;
+  String? editingRequestId; 
 List<String> requestTypeList = ['new', 'return', 'replacement', 'repair', 'retired'];
 
 List<Map<String, String>> get requestTypeDropdownItems =>
@@ -589,6 +590,68 @@ List<Map<String, String>> get requestTypeDropdownItems =>
     } finally {
       isLoadingDetails = false;
       update([assetDetailsKey, listKey]);
+    }
+  }
+  
+  Future<bool> updateAssetRequest(String requestId, Map<String, dynamic> data) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+      
+      if (clientId == null || userId == null) {
+        ToastServices.error("Error", "Client or user ID not found");
+        return false;
+      }
+      
+      data['client_id'] = clientId;
+      data['requester_id'] = userId;
+      
+      bool success = await _assetRepo.updateAssetRequest(
+        requestId: requestId,
+        clientId: clientId,
+        data: data,
+      );
+      
+      if (success) {
+        await refreshData();
+        ToastServices.success("Success", "Asset request updated successfully");
+        return true;
+      } else {
+        ToastServices.error("Error", "Failed to update asset request");
+        return false;
+      }
+    } catch (e) {
+      LoggerService.log("Error updating asset request: $e");
+      ToastServices.error("Error", "Failed to update asset request");
+      return false;
+    }
+  }
+  
+  Future<bool> deleteAssetRequest(String requestId) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      
+      if (clientId == null) {
+        ToastServices.error("Error", "Client ID not found");
+        return false;
+      }
+      
+      bool success = await _assetRepo.deleteAssetRequest(
+        clientId: clientId,
+        requestId: requestId,
+      );
+      
+      if (success) {
+        await refreshData();
+        ToastServices.success("Success", "Asset request deleted successfully");
+        return true;
+      } else {
+        ToastServices.error("Error", "Failed to delete asset request");
+        return false;
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Failed to delete asset request");
+      return false;
     }
   }
 }

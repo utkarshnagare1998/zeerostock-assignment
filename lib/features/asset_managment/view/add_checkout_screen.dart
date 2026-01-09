@@ -22,9 +22,14 @@ import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../../utils/widgets/title_dropdown_widget/title_dropdown.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../model/asset_request_response.dart';
+import '../model/get_all_checkout_requests.dart' as checkout_model;
 
 class AddCheckoutScreen extends StatefulWidget with BackNavigationHandler {
-  const AddCheckoutScreen({super.key});
+  final String? checkoutId;
+  final bool isEditing;
+  final checkout_model.Datum? checkoutData; 
+  
+  const AddCheckoutScreen({super.key, this.checkoutId, this.isEditing = false, this.checkoutData});
 
   @override
   State<AddCheckoutScreen> createState() => _AddCheckoutScreenState();
@@ -42,9 +47,28 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
     
     _tabController.addListener(_handleTabSelection);
     
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      checkoutController.getCheckoutNames(1, 10, isRefresh: true);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await checkoutController.getCheckoutNames(1, 10, isRefresh: true);
+      
+      if (widget.isEditing && widget.checkoutData != null) {
+        _populateFormData();
+      }
     });
+  }
+  
+  void _populateFormData() {
+    if (widget.checkoutData != null) {
+      checkoutController.selectAssetCheckout(widget.checkoutData!.assetId);
+      checkoutController.reasonController.text = widget.checkoutData!.description ?? '';
+      checkoutController.uniqueIdentifierController.text = widget.checkoutData!.asset.uniqueIdentifier ?? '';
+      
+      if (widget.checkoutData!.validFrom != null) {
+        checkoutController.setStartDate(widget.checkoutData!.validFrom!);
+      }
+      if (widget.checkoutData!.validTill != null) {
+        checkoutController.setReturnDate(widget.checkoutData!.validTill!);
+      }
+    }
   }
   
   void _handleTabSelection() {
@@ -156,7 +180,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                               ),
                               20.height,
                               
-                             
+                            
                                 /// Start Date Field
                                  Row(
                                     children: [
@@ -215,7 +239,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                                   ),
                               20.height,
                               
-                             
+                            
                               
                               // Return Date Field
                                   Row(
@@ -234,7 +258,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                                   8.height,
                                   GestureDetector(
                                     onTap: () async {
-                                     
+                                    
                                       final DateTime? pickedDate =
                                           await CalendarHelper.showCustomCalendar(
                                         context: context,
@@ -264,8 +288,8 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                                     ),
                                   ),
                              20.height,
-                              
-                             
+                            
+                  
                   
                                  /// Reason Field
                                 Row(
@@ -288,7 +312,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                                         hintText: 'Enter reason',
                                         readOnly: false,
                                         maxLines: 4,
-                                   
+                                    
                                       ),
                               
                               25.height,
@@ -304,8 +328,8 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                                         builder: (controller) =>
                                             PrimaryElevatedButton(
                                           label: controller.isCreating
-                                              ? 'Applying...'
-                                              : 'Apply',
+                                              ? (widget.isEditing ? 'Updating...' : 'Applying...')
+                                              : (widget.isEditing ? 'Update' : 'Apply'),
                                           onPressed: controller.isCreating
                                               ? null
                                               : () {
@@ -326,8 +350,12 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                                                       return;
                                                     }
 
-                                                    controller
-                                                        .createCheckoutRequest();
+                                                    if (widget.isEditing && widget.checkoutId != null) {
+                                                      _updateCheckoutRequest(controller, widget.checkoutId!);
+                                                    } else {
+                                                      controller
+                                                          .createCheckoutRequest();
+                                                    }
                                                   }
                                                 },
                                           buttonColor: AppColors.parentBgColor,
@@ -371,7 +399,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  HcNormalAppbarWidget(title: 'Create Checkout Request'),
+                  HcNormalAppbarWidget(title: widget.isEditing ? 'Update Checkout Request' : 'Create Checkout Request'),
                 ],
               ),
             ),
@@ -380,4 +408,35 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
       ),
     );
   }
-}
+  
+  void _updateCheckoutRequest(AssetCheckoutController controller, String checkoutId) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      
+      if (clientId == null) {
+        ToastServices.error("Error", "Client ID not found");
+        return;
+      }
+      
+      final updateData = {
+        'asset_id': controller.selectedCheckoutId,
+        'client_id': clientId,
+        'description': controller.reasonController.text.trim(),
+        'valid_from': controller.selectedStartDate != null
+            ? DateFormat('yyyy-MM-dd').format(controller.selectedStartDate!)
+            : null,
+        'valid_till': controller.selectedReturnDate != null
+            ? DateFormat('yyyy-MM-dd').format(controller.selectedReturnDate!)
+            : null,
+      };
+
+      bool success = await controller.updateCheckoutRequest(checkoutId, updateData);
+      
+      if (success) {
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Failed to update checkout request: ${e.toString()}");
+    }
+  }
+} 

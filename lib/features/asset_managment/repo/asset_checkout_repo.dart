@@ -21,7 +21,11 @@ abstract class INewAssetCheckoutRepo {
     Map<String, dynamic>? data,
   });
   Future<GetCheckoutRequestNames?> getAssetCheckoutNames(
-      {required String clientId, required int page, required int limit , required String userId , String? status});
+      {required String clientId,
+      required int page,
+      required int limit,
+      required String userId,
+      String? status});
 
   Future<AssetRequestDetailsModel?> getAssetDetailsData(
       {required String clientId, required String requestId});
@@ -31,6 +35,10 @@ abstract class INewAssetCheckoutRepo {
       {required String clientId, required String assetTypeId});
   Future<GetCheckoutsByIdResponse?> getCheckoutbyCheckoutId(
       {required String clientId, required String checkoutId});
+  Future<bool> updateCheckoutRequest(
+      {String? requestId, String? clientId, Map<String, dynamic>? data});
+  Future<bool> deleteCheckoutRequest(
+      {required String clientId, required String requestId});
 }
 
 class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
@@ -154,6 +162,36 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
       return GetCheckoutsByIdResponse.fromJson(response);
     } catch (e) {
       return null;
+    }
+  }
+
+  @override
+  Future<bool> updateCheckoutRequest(
+      {String? requestId, String? clientId, Map<String, dynamic>? data}) async {
+    try {
+      await _service.putRequest(
+          "/auth/api/asset-checkout/client/$clientId/checkout/$requestId",
+          body: data);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> deleteCheckoutRequest(
+      {required String clientId, required String requestId}) async {
+    try {
+      await _service.deleteRequest(
+          "/auth/api/asset-checkout/client/$clientId/checkout/$requestId");
+      return true;
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
+      LoggerService.error("API Error: $errorMessage");
+      throw errorMessage;
+    } catch (e) {
+      LoggerService.error("Unexpected Error: $e");
+      throw 'Failed to delete gatepass';
     }
   }
 }
