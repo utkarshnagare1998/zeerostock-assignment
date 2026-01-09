@@ -444,10 +444,9 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
     final double screenHeight = MediaQuery.of(context).size.height;
     final double headerHeight = screenHeight * 0.17;
-
-    if (controller.selectedType != 'regularization') {
-      controller.resetToDefaultTab();
-    }
+    // if (controller.selectedType != 'regularization') {
+    //   controller.resetToDefaultTab();
+    // }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final LeaveRequestController leaveRequestController = Get.find<LeaveRequestController>();
@@ -883,16 +882,16 @@ TabBar(
                           label: 'Select all',
                         ),
                         const Spacer(),
-                        if (hasSelections)
-                          _buildApproveButton(
-                            selectedCount: selectedCount,
-                            onPressed: () async {
-                              final confirmed = await _showEnhancedApproveDialog(context, selectedCount);
-                              if (confirmed == true) {
-                                await controller.bulkApproveSelected();
-                              }
-                            },
-                          ),
+                        // if (hasSelections)
+                        //   _buildApproveButton(
+                        //     selectedCount: selectedCount,
+                        //     onPressed: () async {
+                        //       final confirmed = await _showEnhancedApproveDialog(context, selectedCount);
+                        //       if (confirmed == true) {
+                        //         await controller.bulkApproveSelected();
+                        //       }
+                        //     },
+                        //   ),
                       ],
                     ),
                   );
@@ -1224,7 +1223,7 @@ TabBar(
                                 controller.approveLeave(request.id, "cancelled");
                               }
                             : null,
-                        approvedBy: '${request.approvedBy?.firstName ?? ""} ${request.approvedBy?.lastName ?? ""}',
+                        // approvedBy: '${request.approvedBy?.firstName ?? ""} ${request.approvedBy?.lastName ?? ""}',
                         showSelection: showCheckbox,
                         isSelected: controller.isCardSelected(request.id ?? ''),
                         onSelectionChanged: (v) {
@@ -1233,14 +1232,14 @@ TabBar(
                             controller.toggleCardSelection(id, v ?? false);
                           }
                         },
-                        showViewButton: request.leaveAttachmentMapping.isNotEmpty &&
-                                (canApprove || canReject),
-                        onViewAttachment: request.leaveAttachmentMapping.isNotEmpty
-                            ? () {
+                        // showViewButton: request.leaveAttachmentMapping.isNotEmpty &&
+                        //         (canApprove || canReject),
+                        // onViewAttachment: request.leaveAttachmentMapping.isNotEmpty
+                        //     ? () {
                                
-                                controller.viewLeaveAttachment(request.leaveAttachmentMapping,context );
-                              }
-                            : null,
+                        //         controller.viewLeaveAttachment(request.leaveAttachmentMapping,context );
+                        //       }
+                        //     : null,
                       ),
                     );
                   },

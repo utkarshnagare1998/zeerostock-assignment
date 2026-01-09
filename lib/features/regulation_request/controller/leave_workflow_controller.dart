@@ -76,18 +76,20 @@ class LeaveWorkflowController extends GetxController {
     required Level level,
     required String status, 
     String? reason,
+    String? approverId,
   }) async {
-    String? approverId;
-    if (level.approvers != null) {
+    String? finalApproverId = approverId;
+    
+    if (finalApproverId == null && level.approvers != null) {
       for (var approver in level.approvers!) {
         if (approver.canApprove == true) {
-            approverId = approver.id;
+            finalApproverId = approver.id;
             break;
         }
       }
     }
 
-    if (approverId == null) {
+    if (finalApproverId == null) {
       Get.snackbar("Error", "No valid approver found for this level.");
       return;
     }
@@ -105,7 +107,7 @@ class LeaveWorkflowController extends GetxController {
 
     final success = await _repo.updateWorkflowApproverStatus(
       clientId: clientId, 
-      approverId: approverId, 
+      approverId: finalApproverId, 
       status: status,
       reason: reason,
     );
