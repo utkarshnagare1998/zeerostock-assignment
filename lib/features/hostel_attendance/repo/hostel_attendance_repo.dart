@@ -1,4 +1,5 @@
 import 'package:office_book_app/features/hostel_attendance/model/hostel_attendance_status_model.dart';
+import 'package:office_book_app/features/hostel_attendance/model/hostel_user_attendance_model.dart';
 import 'package:office_book_app/utils/logger_service.dart';
 
 import '../../../utils/dependency_locator.dart';
@@ -22,6 +23,12 @@ abstract class IHostelAttendanceRepo {
     required String attendanceDate,
     required int page,
     required int limit,
+  });
+
+  Future<UserHostelAttendanceModel?> getUserAttendance({
+    required String clientId,
+    required String userId,
+    required String monthYear,
   });
 }
 
@@ -150,6 +157,33 @@ class HostelAttendanceRepo implements IHostelAttendanceRepo {
     } catch (e) {
        LoggerService.error('Error fetching hostel attendance statuses: $e');
       return {};
+    }
+  }
+
+  @override
+  Future<UserHostelAttendanceModel?> getUserAttendance({
+    required String clientId,
+    required String userId,
+    required String monthYear,
+  }) async {
+    try {
+      // GET /auth/api/hostel/admissions/client/{client_id}/user-attendance/{user_id}
+      final String path = '${EndPoint.hostelAdmissionsUrl}$clientId/user-attendance/$userId';
+      final response = await _service.getRequest(
+        path,
+        queryParameters: {
+          'month': monthYear,
+        },
+      );
+
+      if (response == null || response is! Map<String, dynamic>) {
+        return null;
+      }
+
+      return UserHostelAttendanceModel.fromJson(response);
+    } catch (e) {
+      LoggerService.error('Error fetching user attendance: $e');
+      return null;
     }
   }
 }
