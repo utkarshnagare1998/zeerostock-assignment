@@ -175,19 +175,19 @@ class HostelAttendanceController extends GetxController {
             final rawStatus =
                 attendanceStatuses[userId] ?? student.hostelAttendance?.status;
 
-            if (rawStatus == null) continue;
+            if (rawStatus != null) {
+              final upper = rawStatus.toUpperCase();
+              String? normalized;
+              if (upper == 'P' || upper == 'PRESENT') {
+                normalized = 'P';
+              } else if (upper == 'A' || upper == 'ABSENT') {
+                normalized = 'A';
+              }
 
-            final upper = rawStatus.toUpperCase();
-            String? normalized;
-            if (upper == 'P' || upper == 'PRESENT') {
-              normalized = 'P';
-            } else if (upper == 'A' || upper == 'ABSENT') {
-              normalized = 'A';
-            }
-
-            if (normalized != null) {
-              attendanceMap[id] = normalized;
-              originalAttendanceMap[id] = normalized;
+              if (normalized != null) {
+                attendanceMap[id] = normalized;
+                originalAttendanceMap[id] = normalized;
+              }
             }
           }
         }
@@ -213,10 +213,42 @@ class HostelAttendanceController extends GetxController {
   }
 
   void _filterStudents() {
+    final selectedDateOnly = DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day,
+    );
+
     filteredStudents = allStudents.where((student) {
       final id = student.hostelAddmissionId ?? '';
       if (id.isEmpty) return false;
-      return attendanceMap.containsKey(id);
+
+      final onboardedDate = student.onboardedDate;
+      if (onboardedDate != null) {
+        final onboardedDateOnly = DateTime(
+          onboardedDate.year,
+          onboardedDate.month,
+          onboardedDate.day,
+        );
+
+        if (selectedDateOnly.isBefore(onboardedDateOnly)) {
+          return false;
+        }
+      }
+
+      final offboardedDate = student.offboardedDate;
+      if (offboardedDate != null) {
+        final offboardedDateOnly = DateTime(
+          offboardedDate.year,
+          offboardedDate.month,
+          offboardedDate.day,
+        );
+
+        if (selectedDateOnly.isAfter(offboardedDateOnly)) {
+          return false;
+        }
+      }
+      return true;
     }).toList();
     update();
   }
