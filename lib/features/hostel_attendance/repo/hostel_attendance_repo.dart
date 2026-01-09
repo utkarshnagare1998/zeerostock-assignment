@@ -109,13 +109,12 @@ class HostelAttendanceRepo implements IHostelAttendanceRepo {
       final Map<String, String> statusMap = {};
 
       if (response is Map<String, dynamic>) {
-
         final model = HostelAttedanceStatusDataModel.fromJson(response);
         final dateKey = attendanceDate; 
 
         for (final datum in model.data ?? <HostelAttendanceStatusDatum>[]) {
-          final hostelAdmissionId = datum.hostelAdmissionId;
-          if (hostelAdmissionId == null || hostelAdmissionId.isEmpty) {
+          final userId = datum.userId;
+          if (userId == null || userId.isEmpty) {
             continue;
           }
 
@@ -142,7 +141,7 @@ class HostelAttendanceRepo implements IHostelAttendanceRepo {
           }
 
           if (normalized != null) {
-            statusMap[hostelAdmissionId] = normalized;
+            statusMap[userId] = normalized;
           }
         }
       }

@@ -170,9 +170,10 @@ class HostelAttendanceController extends GetxController {
 
         for (var student in dataList) {
           final id = student.hostelAddmissionId ?? '';
-          if (id.isNotEmpty) {
+          final userId = student.userId ?? '';
+          if (id.isNotEmpty && userId.isNotEmpty) {
             final rawStatus =
-                attendanceStatuses[id] ?? student.hostelAttendance?.status;
+                attendanceStatuses[userId] ?? student.hostelAttendance?.status;
 
             if (rawStatus == null) continue;
 
@@ -199,13 +200,7 @@ class HostelAttendanceController extends GetxController {
         }
       }
 
-      if (allStudents.isEmpty) {
-        filteredStudents.clear();
-        errorMessage = null;
-      } else {
-        errorMessage = null;
-      }
-
+      // Filter students to only those that have matching attendance
       _filterStudents();
     } catch (e) {
       print("Error fetching hostel students: $e");
@@ -218,7 +213,11 @@ class HostelAttendanceController extends GetxController {
   }
 
   void _filterStudents() {
-    filteredStudents = List.from(allStudents);
+    filteredStudents = allStudents.where((student) {
+      final id = student.hostelAddmissionId ?? '';
+      if (id.isEmpty) return false;
+      return attendanceMap.containsKey(id);
+    }).toList();
     update();
   }
 
