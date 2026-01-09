@@ -1,0 +1,194 @@
+
+import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import '../model/hostel_attendance_response_model.dart';
+import '../repo/hostel_attendence_data_repo.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
+
+class HostelAttendanceDataController extends GetxController {
+
+  static const String attendanceKey = 'attendance_key';
+  static const String calendarKey = 'calendar_key';
+  
+  final HostelAttendenceDataRepo _repo = HostelAttendenceDataRepo();
+  
+  bool isLoading = false;
+  HostelAttendanceResponseModel? attendanceData;
+  String? errorMessage;
+
+  int currentMonth = DateTime.now().month;
+  int currentYear = DateTime.now().year;
+  DateTime focusedDate = DateTime.now();
+  
+  DateTime? firstAttendanceDate;
+
+  Future<void> initializeAttendance() async {
+    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    String? userAttendanceId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    
+    if (clientId != null && userAttendanceId != null) {
+      await fetchAttendanceData(clientId, userAttendanceId);
+    }
+  }
+
+  Future<void> fetchAttendanceData(String clientId, String userAttendanceId) async {
+    try {
+      isLoading = true;
+      errorMessage = null;
+      attendanceData = null;
+      firstAttendanceDate = null; 
+      update([attendanceKey, calendarKey]);
+
+      String monthParam = '${currentMonth.toString().padLeft(2, '0')}-$currentYear';
+
+      Map<String, dynamic> data = {
+        'month': monthParam,
+      };
+
+
+      final response = await _repo.getHostelAttendenceDetailsData(
+        clientId: clientId,
+        data: data
+      );
+
+
+      if (response != null && response.success) {
+        attendanceData = response;
+        if (attendanceData?.data.attendance != null && 
+            attendanceData!.data.attendance.isNotEmpty) {
+          try {
+            final sortedAttendance = List<Attendance>.from(attendanceData!.data.attendance)
+              ..sort((a, b) => a.attendanceDate.compareTo(b.attendanceDate));
+            firstAttendanceDate = sortedAttendance.first.attendanceDate;
+            
+          } catch (e, stackTrace) {
+            LoggerService.error("Stack trace: $stackTrace");
+            errorMessage = "Error processing attendance data";
+          }
+        } else {
+          firstAttendanceDate = null;
+          LoggerService.info("No attendance records found");
+        }
+        
+        if (errorMessage == null) {
+          errorMessage = null;
+        }
+      } else if (response != null && !response.success) {
+        errorMessage = response.message ?? "Failed to load hostel attendance data";
+      } else {
+        errorMessage = "Failed to load hostel attendance data";
+      }
+    } catch (e, stackTrace) {
+      errorMessage = "Error loading attendance: ${e.toString()}";
+      LoggerService.error("Stack trace: $stackTrace");
+    } finally {
+      isLoading = false;
+      update([attendanceKey, calendarKey]);
+    }
+  }
+
+  Status? getAttendanceStatus(DateTime date) {
+    if (attendanceData?.data.attendance == null) return null;
+
+    try {
+      final attendance = attendanceData!.data.attendance.firstWhere(
+        (a) => a.attendanceDate.year == date.year &&
+            a.attendanceDate.month == date.month &&
+            a.attendanceDate.day == date.day,
+      );
+      return attendance.status;
+    } catch (e) {
+      return null; 
+    }
+  }
+
+  bool isPresent(DateTime date) {
+    final status = getAttendanceStatus(date);
+    return status == Status.P;
+  }
+
+  bool isAbsent(DateTime date) {
+    final status = getAttendanceStatus(date);
+    return status == Status.A;
+  }
+
+  bool hasNoRecord(DateTime date) {
+    final status = getAttendanceStatus(date);
+    return status == null;
+  }
+  
+  bool isDateEnabled(DateTime date) {
+    return date.year == currentYear && date.month == currentMonth;
+  }
+  
+  int getTotalPresentDays() {
+    if (attendanceData?.data.attendance == null) return 0;
+    return attendanceData!.data.attendance
+        .where((a) => a.status == Status.P)
+        .length;
+  }
+
+  int getTotalAbsentDays() {
+    if (attendanceData?.data.attendance == null) return 0;
+    return attendanceData!.data.attendance
+        .where((a) => a.status == Status.A)
+        .length;
+  }
+
+  double getAttendancePercentage() {
+    if (attendanceData?.data.attendance == null ||
+        attendanceData!.data.attendance.isEmpty) {
+      return 0.0;
+    }
+    final total = attendanceData!.data.attendance.length;
+    final present = getTotalPresentDays();
+    return (present / total) * 100;
+  }
+
+  Future<void> previousMonth() async {
+    focusedDate = DateTime(currentYear, currentMonth - 1, 1);
+    currentMonth = focusedDate.month;
+    currentYear = focusedDate.year;
+    
+    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    String? userAttendanceId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    
+    if (clientId != null && userAttendanceId != null) {
+      await fetchAttendanceData(clientId, userAttendanceId);
+    } else {
+      update([calendarKey]);
+    }
+  }
+
+  Future<void> nextMonth() async {
+    focusedDate = DateTime(currentYear, currentMonth + 1, 1);
+    currentMonth = focusedDate.month;
+    currentYear = focusedDate.year;
+    
+    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    String? userAttendanceId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    
+    if (clientId != null && userAttendanceId != null) {
+      await fetchAttendanceData(clientId, userAttendanceId);
+    } else {
+      update([calendarKey]);
+    }
+  }
+
+  Future<void> refreshAttendance() async {
+    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    String? userAttendanceId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    
+    if (clientId != null && userAttendanceId != null) {
+      await fetchAttendanceData(clientId, userAttendanceId);
+    }
+  }
+
+  void resetToCurrentMonth() {
+    focusedDate = DateTime.now();
+    currentMonth = focusedDate.month;
+    currentYear = focusedDate.year;
+    update([calendarKey]);
+  }
+}

@@ -71,6 +71,8 @@ import '../../features/hostel/getpass/view/create_gatepass_screen.dart';
 import '../../features/hostel/getpass/view/gate_pass_request_screen.dart';
 import '../../features/hostel/getpass/view/gatepass_screen.dart';
 import '../../features/hostel_attendance/view/hostel_attendance_screen.dart';
+import '../../features/hostel_attendance_calender/controller/hostel_attendance_data_controller.dart';
+import '../../features/hostel_attendance_calender/screen/hostel_attendance_screen.dart';
 import '../../features/leave/controller/leave_controller.dart';
 import '../../features/leave/view/leave_screen.dart';
 import '../../features/leave/widget/apply_leave_widget.dart';
@@ -649,6 +651,17 @@ GoRoute(
           return hcCustomTransitionPage( const HostelAttendanceScreen());
         },
       ),
+    
+    // Hostel Attendance detail Screen
+        GoRoute(
+        path: AppRoutes.hostelAttendanceDetailScreen,
+        pageBuilder: (context, state) {
+        Get.lazyPut<HostelAttendanceDataController>(() => HostelAttendanceDataController());
+
+          return hcCustomTransitionPage( const HostelAttendanceDetailsScreen());
+        },
+      ),
+
 
 
       GoRoute(
