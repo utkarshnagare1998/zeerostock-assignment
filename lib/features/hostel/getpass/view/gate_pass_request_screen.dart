@@ -722,6 +722,10 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                               onSurface: Colors.white,
                               onPrimary: Colors.black,
                             ),
+                            timePickerTheme: const TimePickerThemeData(
+                              dayPeriodColor:Color(0xFFCDDC39),
+                              dayPeriodTextColor: Colors.white,
+                            ),
                             dialogTheme: const DialogThemeData(
                               backgroundColor: Color(0xFF263238),
                             ),

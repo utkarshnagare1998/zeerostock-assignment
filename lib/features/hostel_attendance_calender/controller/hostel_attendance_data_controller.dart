@@ -117,22 +117,58 @@ class HostelAttendanceDataController extends GetxController {
     final status = getAttendanceStatus(date);
     return status == null;
   }
-  
+ 
   bool isDateEnabled(DateTime date) {
-    return date.year == currentYear && date.month == currentMonth;
+    if (firstAttendanceDate == null) return true;
+   
+    bool isFirstDateInCurrentMonth = firstAttendanceDate!.year == currentYear &&
+                                      firstAttendanceDate!.month == currentMonth;
+   
+    if (!isFirstDateInCurrentMonth) {
+      DateTime currentMonthDate = DateTime(currentYear, currentMonth, 1);
+      DateTime firstAttendanceMonth = DateTime(firstAttendanceDate!.year, firstAttendanceDate!.month, 1);
+     
+      if (currentMonthDate.isAfter(firstAttendanceMonth)) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+   
+    return date.isAfter(firstAttendanceDate!) ||
+           isSameDay(date, firstAttendanceDate!);
   }
-  
+ 
+  bool isSameDay(DateTime date1, DateTime date2) {
+    return date1.year == date2.year &&
+           date1.month == date2.month &&
+           date1.day == date2.day;
+  }
+ 
   int getTotalPresentDays() {
     if (attendanceData?.data.attendance == null) return 0;
+   
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+   
     return attendanceData!.data.attendance
-        .where((a) => a.status == Status.P)
+        .where((a) {
+          final attendanceDate = DateTime(a.attendanceDate.year, a.attendanceDate.month, a.attendanceDate.day);
+          return a.status == Status.P && !attendanceDate.isAfter(today);
+        })
         .length;
   }
-
+ 
   int getTotalAbsentDays() {
     if (attendanceData?.data.attendance == null) return 0;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+   
     return attendanceData!.data.attendance
-        .where((a) => a.status == Status.A)
+        .where((a) {
+          final attendanceDate = DateTime(a.attendanceDate.year, a.attendanceDate.month, a.attendanceDate.day);
+          return a.status == Status.A && !attendanceDate.isAfter(today);
+        })
         .length;
   }
 

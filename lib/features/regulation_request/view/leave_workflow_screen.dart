@@ -131,11 +131,42 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
 
   Widget _buildProgressHeader(LeaveWorkflowController ctrl) {
     int approvedCount = 0;
+    bool hasRejected = false;
+    bool hasPending = false;
+
     for (var level in ctrl.levels) {
       final status = level.status?.toLowerCase() ?? '';
-      if (status == 'approved' || status == 'completed') {
+      final approvers = level.approvers ?? [];
+      
+      bool levelAllApproved = approvers.isNotEmpty && approvers.every((a) {
+        final as = a.status?.toLowerCase() ?? '';
+        return as == 'approved' || as == 'completed';
+      });
+      bool levelAnyRejected = status == 'rejected' || approvers.any((a) => a.status?.toLowerCase() == 'rejected');
+      
+      if (levelAnyRejected) {
+        hasRejected = true;
+      } else if (levelAllApproved) {
         approvedCount++;
+      } else {
+        hasPending = true;
       }
+    }
+
+    String globalStatus;
+    Color statusColor;
+    if (hasRejected) {
+      globalStatus = "Completed";
+      statusColor = Colors.red;
+    } else if (hasPending || (ctrl.levels.isNotEmpty && approvedCount < ctrl.levels.length)) {
+      globalStatus = "Pending";
+      statusColor = Colors.orange;
+    } else if (ctrl.levels.isNotEmpty && approvedCount == ctrl.levels.length) {
+      globalStatus = "Completed";
+      statusColor = Colors.green;
+    } else {
+      globalStatus = "Unknown";
+      statusColor = Colors.grey;
     }
 
     return Container(
@@ -152,16 +183,38 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                "Approval Progress",
-                style: AppTextStyle.mediumHeader.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 15,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Approval Progress",
+                    style: AppTextStyle.mediumHeader.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 15,
+                    ),
+                  ),
+                  4.height,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: statusColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(4),
+                      border: Border.all(color: statusColor.withOpacity(0.3)),
+                    ),
+                    child: Text(
+                      "Status: $globalStatus",
+                      style: AppTextStyle.smallNormalText.copyWith(
+                        color: statusColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
+                ],
               ),
               Text(
-                "$approvedCount / ${ctrl.levels.length} Completed",
+                "$approvedCount / ${ctrl.levels.length} Approved",
                 style: AppTextStyle.smallNormalText.copyWith(
                   color: AppColors.parentBgColor,
                   fontWeight: FontWeight.w600,
@@ -193,56 +246,63 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
     for (int i = 0; i < controller.levels.length; i++) {
         final l = controller.levels[i];
         final s = l.status?.toLowerCase() ?? '';
+        final approvers = l.approvers ?? [];
         
-        String? aStatus;
-        if (l.approvers != null && l.approvers!.isNotEmpty) {
-           aStatus = l.approvers!.first.status?.toLowerCase();
-        }
-        
-        bool lRejected = (s == 'rejected' || aStatus == 'rejected' || s == 'cancelled' || aStatus == 'cancelled');
-        bool lApproved = (s == 'approved' || s == 'completed' || aStatus == 'approved');
-        
-        if (lRejected) {
+        bool lAllApproved = approvers.isNotEmpty && approvers.every((a) {
+          final as = a.status?.toLowerCase() ?? '';
+          return as == 'approved' || as == 'completed';
+        });
+        bool lAnyRejected = s == 'rejected' || s == 'cancelled' || approvers.any((a) {
+          final as = a.status?.toLowerCase() ?? '';
+          return as == 'rejected' || as == 'cancelled';
+        });
+
+        if (lAnyRejected) {
            isWorkflowTerminated = true; 
           break; 
         }
         
-        if (!lApproved && !lRejected) {
+        if (!lAllApproved) {
            firstPendingIndex = i;
            break;
         }
     }
     
     final rawStatus = level.status?.toLowerCase() ?? '';
-    String? approverStatus;
-    if (level.approvers != null && level.approvers!.isNotEmpty) {
-      approverStatus = level.approvers!.first.status?.toLowerCase();
-    }
+    final approvers = level.approvers ?? [];
+    
+    bool allApproved = approvers.isNotEmpty && approvers.every((a) {
+        final as = a.status?.toLowerCase() ?? '';
+        return as == 'approved' || as == 'completed';
+    });
+    bool anyRejected = rawStatus == 'rejected' || approvers.any((a) => a.status?.toLowerCase() == 'rejected');
+    bool anyCancelled = rawStatus == 'cancelled' || approvers.any((a) => a.status?.toLowerCase() == 'cancelled');
 
-    bool isRejected = rawStatus == 'rejected' || approverStatus == 'rejected';
-    bool isCancelled = rawStatus == 'cancelled' || approverStatus == 'cancelled';
+    bool isRejected = anyRejected;
+    bool isCancelled = anyCancelled;
     
     bool isPreviousTerminated = false;
     for(int j=0; j<index; j++) {
        final l = controller.levels[j];
-       final s = l.status?.toLowerCase() ?? '';
-       String? as;
-       if (l.approvers != null && l.approvers!.isNotEmpty) {
-           as = l.approvers!.first.status?.toLowerCase();
-       }
-       if (s == 'rejected' || as == 'rejected' || s == 'cancelled' || as == 'cancelled') {
+       final ls = l.status?.toLowerCase() ?? '';
+       final lApprovers = l.approvers ?? [];
+       bool lAnyTerminated = ls == 'rejected' || ls == 'cancelled' || lApprovers.any((a) {
+           final as = a.status?.toLowerCase() ?? '';
+           return as == 'rejected' || as == 'cancelled';
+       });
+       if (lAnyTerminated) {
          isPreviousTerminated = true;
          break;
        }
     }
 
     if (isPreviousTerminated) {
-      isCancelled = true;
+       isCancelled = true;
        isRejected = false; 
     }
 
-    final isApproved = !isRejected && !isCancelled && (rawStatus == 'approved' || rawStatus == 'completed' || approverStatus == 'approved');
-    final isPending = !isRejected && !isCancelled && !isApproved && (rawStatus == 'pending');
+    final isApproved = !isRejected && !isCancelled && allApproved;
+    final isPending = !isRejected && !isCancelled && !isApproved && (rawStatus == 'pending' || approvers.any((a) => a.status?.toLowerCase() == 'pending'));
     
     bool isActiveLevel = (index == firstPendingIndex) && !isPreviousTerminated;
     bool isExpanded = expandedLevels.contains(index);
@@ -257,7 +317,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
       statusIcon = Icons.check_circle;
     } else if (isRejected) {
       statusColor = Colors.red;
-      statusText = "Rejected";
+      statusText = "Completed";
       statusIcon = Icons.cancel;
     } else if (isCancelled) {
       statusColor = Colors.grey;
@@ -428,21 +488,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Approver Section
-                  _buildApproverSection(level),
-                  
-                  if (isApproved || isRejected) ...[
-                    16.height,
-                    Divider(height: 1, color: Colors.white.withOpacity(0.1)),
-                    16.height,
-                    _buildDecisionInfo(level, isRejected: isRejected),
-                  ],
-                  
-                  if (showActions) ...[
-                    16.height,
-                    Divider(height: 1, color: Colors.white.withOpacity(0.1)),
-                    16.height,
-                    _buildActionButtons(controller, level),
-                  ],
+                  _buildApproverSection(level, isActiveLevel: isActiveLevel),
                 ],
               ),
             ),
@@ -452,7 +498,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
     );
   }
 
-  Widget _buildApproverSection(Level level) {
+  Widget _buildApproverSection(Level level, {required bool isActiveLevel}) {
     if (level.approvers == null || level.approvers!.isEmpty) {
       return Row(
         children: [
@@ -468,100 +514,125 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
       );
     }
 
-    final approver = level.approvers!.first;
-    final firstName = approver.levelApprover?.approverUser?.firstName ?? '';
-    final lastName = approver.levelApprover?.approverUser?.lastName ?? '';
-    final fullName = "$firstName $lastName".trim();
-    final initial = fullName.isNotEmpty ? fullName[0].toUpperCase() : 'A';
-    final roleName = level.recipientType?.name.toString() ?? "Manager";
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          "APPROVER",
-          style: AppTextStyle.smallNormalText.copyWith(
-            color: Colors.white.withOpacity(0.5),
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
-          ),
-        ),
-        12.height,
-        Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.parentBgColor.withOpacity(0.7),
-                    AppColors.parentBgColor,
-                  ],
-                ),
-                border: Border.all(color: Colors.white.withOpacity(0.2), width: 2),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                initial,
-                style: AppTextStyle.mediumHeader.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
-                ),
-              ),
-            ),
-            12.width,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    fullName.isNotEmpty ? fullName : "Unknown",
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+        ...level.approvers!.asMap().entries.map((entry) {
+          final index = entry.key;
+          final approver = entry.value;
+          final firstName = approver.levelApprover?.approverUser?.firstName ?? '';
+          final lastName = approver.levelApprover?.approverUser?.lastName ?? '';
+          final fullName = "$firstName $lastName".trim();
+          final initial = fullName.isNotEmpty ? fullName[0].toUpperCase() : 'A';
+          final roleName = level.recipientType?.name.toString() ?? "Manager";
+          
+          final status = approver.status?.toLowerCase() ?? '';
+          final hasActed = status == 'approved' || status == 'rejected' || status == 'completed';
+          final canApprove = approver.canApprove == true && isActiveLevel && status == 'pending';
+
+          return Container(
+            margin: EdgeInsets.only(bottom: index == level.approvers!.length - 1 ? 0 : 32),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "APPROVER ${level.approvers!.length > 1 ? (index + 1) : ''}",
+                  style: AppTextStyle.smallNormalText.copyWith(
+                    color: Colors.white.withOpacity(0.5),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.5,
                   ),
-                  4.height,
-                  Row(
-                    children: [
-                      Icon(Icons.work_outline, size: 12, color: Colors.white.withOpacity(0.5)),
-                      4.width,
-                      Expanded(
-                        child: Text(
-                          roleName,
-                          style: AppTextStyle.smallNormalText.copyWith(
-                            color: Colors.white.withOpacity(0.6),
-                            fontSize: 12,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                ),
+                12.height,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.parentBgColor.withOpacity(0.7),
+                            AppColors.parentBgColor,
+                          ],
+                        ),
+                        border: Border.all(color: Colors.white.withOpacity(0.2), width: 2),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        initial,
+                        style: AppTextStyle.mediumHeader.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    12.width,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            fullName.isNotEmpty ? fullName : "Unknown",
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 15,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          4.height,
+                          Row(
+                            children: [
+                              Icon(Icons.work_outline, size: 12, color: Colors.white.withOpacity(0.5)),
+                              4.width,
+                              Expanded(
+                                child: Text(
+                                  roleName,
+                                  style: AppTextStyle.smallNormalText.copyWith(
+                                    color: Colors.white.withOpacity(0.6),
+                                    fontSize: 12,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                
+                if (hasActed) ...[
+                  16.height,
+                  Divider(height: 1, color: Colors.white.withOpacity(0.1)),
+                  16.height,
+                  _buildOriginalDecisionInfo(approver),
+                ] else if (canApprove) ...[
+                  16.height,
+                  Divider(height: 1, color: Colors.white.withOpacity(0.1)),
+                  16.height,
+                  _buildOriginalActionButtons(level, approver),
                 ],
-              ),
+              ],
             ),
-          ],
-        ),
+          );
+        }).toList(),
       ],
     );
   }
 
-  Widget _buildDecisionInfo(Level level, {required bool isRejected}) {
-    final approver = level.approvers != null && level.approvers!.isNotEmpty
-        ? level.approvers!.first
-        : null;
-
-    if (approver == null) return const SizedBox.shrink();
-
+  Widget _buildOriginalDecisionInfo(Approver approver) {
+    final status = approver.status?.toLowerCase() ?? '';
+    final isRejected = status == 'rejected';
+    
     final firstName = approver.approvedBy?.firstName ?? '';
     final lastName = approver.approvedBy?.lastName ?? '';
     final actorName = "$firstName $lastName".trim();
@@ -644,7 +715,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
     );
   }
 
-  Widget _buildActionButtons(LeaveWorkflowController ctrl, Level level) {
+  Widget _buildOriginalActionButtons(Level level, Approver approver) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -666,7 +737,12 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                    AddReasonSheet.showCommentSheet(
                      addCallBack: (value) {
                         if (value.isNotEmpty) {
-                           ctrl.takeAction(level: level, status: 'rejected', reason: value);
+                           controller.takeAction(
+                             level: level, 
+                             status: 'rejected', 
+                             reason: value,
+                             approverId: approver.id,
+                           );
                         }
                      },
                    );
@@ -687,7 +763,11 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
             Expanded(
               child: ElevatedButton.icon(
                 onPressed: () {
-                   ctrl.takeAction(level: level, status: 'approved');
+                   controller.takeAction(
+                     level: level, 
+                     status: 'approved',
+                     approverId: approver.id,
+                   );
                 },
                 icon: const Icon(Icons.check, size: 18),
                 label: const Text("Approve"),
