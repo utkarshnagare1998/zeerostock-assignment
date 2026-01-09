@@ -381,11 +381,11 @@ class HostelAttendanceController extends GetxController {
         );
       }
     } catch (e) {
-       LoggerService.error("Error submitting attendance: $e");
-      ToastServices.error(
-        'Error',
-        'An error occurred while submitting attendance.',
-      );
+      //  LoggerService.error("Error submitting attendance: $e");
+      // ToastServices.error(
+      //   'Error',
+      //   'An error occurred while submitting attendance.',
+      // );
     } finally {
       isSubmitting = false;
       update(['submit_button']);
