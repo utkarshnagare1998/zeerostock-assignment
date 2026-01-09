@@ -28,7 +28,7 @@ class AddCheckoutScreen extends StatefulWidget with BackNavigationHandler {
   final String? checkoutId;
   final bool isEditing;
   final checkout_model.Datum? checkoutData; 
-  
+
   const AddCheckoutScreen({super.key, this.checkoutId, this.isEditing = false, this.checkoutData});
 
   @override
@@ -44,24 +44,28 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
-    
+
     _tabController.addListener(_handleTabSelection);
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await checkoutController.getCheckoutNames(1, 10, isRefresh: true);
-      
+
       if (widget.isEditing && widget.checkoutData != null) {
-        _populateFormData();
+        await _populateFormData();
       }
     });
   }
-  
-  void _populateFormData() {
+
+  _populateFormData() async {
     if (widget.checkoutData != null) {
+      await checkoutController.getCheckoutNames(1, 100,
+          isRefresh:
+              true); 
+
       checkoutController.selectAssetCheckout(widget.checkoutData!.assetId);
       checkoutController.reasonController.text = widget.checkoutData!.description ?? '';
       checkoutController.uniqueIdentifierController.text = widget.checkoutData!.asset.uniqueIdentifier ?? '';
-      
+
       if (widget.checkoutData!.validFrom != null) {
         checkoutController.setStartDate(widget.checkoutData!.validFrom!);
       }
@@ -70,13 +74,13 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
       }
     }
   }
-  
+
   void _handleTabSelection() {
     if (_tabController.index == 1 && _tabController.indexIsChanging) {
       checkoutController.getAllAssetCheckoutRequest();
     }
   }
-  
+
   @override
   void dispose() {
     _tabController.removeListener(_handleTabSelection);
@@ -121,44 +125,68 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                             children: [
                              
                              
-                                GetBuilder<AssetCheckoutController>(
-                          id: checkoutController.assetCheckoutKey,
-                          builder: (controller) {
+                              GetBuilder<AssetCheckoutController>(
+                                id: checkoutController.assetCheckoutKey,
+                                builder: (controller) {
                             final dropdownItems = controller.getAssetCheckoutList;
 
-                            final selectedValue = dropdownItems.any((e) =>
-                                    e["id"] == controller.selectedCheckoutId)
-                                ? controller.selectedCheckoutId
-                                : null;
+                                  var finalDropdownItems = [...dropdownItems];
+                                  if (widget.isEditing &&
+                                      widget.checkoutData != null &&
+                                      controller.selectedCheckoutId != null) {
+                                    bool assetExists = dropdownItems.any((e) =>
+                                        e["id"] ==
+                                        controller.selectedCheckoutId);
+                                    if (!assetExists) {
+                                      final newAssetItem = {
+                                        "id": widget.checkoutData!.assetId,
+                                          "name":
+      widget.checkoutData!.asset.assetCategory.subType != null &&
+              widget.checkoutData!.asset.assetCategory.subType!.isNotEmpty
+          ? '${widget.checkoutData!.asset.assetCategory.name} - '
+              '${widget.checkoutData!.asset.assetCategory.subType}'
+          : widget.checkoutData!.asset.assetCategory.name,
+                                      };
+                                      finalDropdownItems.insert(0,
+                                          newAssetItem); 
+                                    }
+                                  }
 
-                            return TitleDropdown(
-                              isDence: true,
-                              title: "Asset Type",
-                              textStyle: AppTextStyle.largeNormalText
-                                  .copyWith(color: AppColors.white),
-                              items: controller.getAssetCheckoutList,
-                              selectedValue: selectedValue,
-                              onChanged: (value) {
-                                if (value == "NA") return;
+                                  final selectedValue = finalDropdownItems.any(
+                                          (e) =>
+                                              e["id"] ==
+                                              controller.selectedCheckoutId)
+                                      ? controller.selectedCheckoutId
+                                      : null;
+
+                                  return TitleDropdown(
+                                    isDence: true,
+                                    title: "Asset Type",
+                                    textStyle: AppTextStyle.largeNormalText
+                                        .copyWith(color: AppColors.white),
+                                    items: finalDropdownItems,
+                                    selectedValue: selectedValue,
+                                    onChanged: (value) {
+                                      if (value == "NA") return;
                                 controller.selectAssetCheckout(value.toString());
-                              },
-                              isTitleRequired: true,
-                              hintTextColor: AppColors.white,
-                              isSearchable: true,
-                              hintText: "Select asset",
-                              validator: (value) {
-                                if (value == null) {
-                                  return "Asset Selection is required";
-                                }
-                                return null;
-                              },
-                              autovalidateMode:
-                                  AutovalidateMode.onUserInteraction,
-                            );
-                          },
-                        ),
-                             20.height,
-                              
+                                    },
+                                    isTitleRequired: true,
+                                    hintTextColor: AppColors.white,
+                                    isSearchable: true,
+                                    hintText: "Select asset",
+                                    validator: (value) {
+                                      if (value == null) {
+                                        return "Asset Selection is required";
+                                      }
+                                      return null;
+                                    },
+                                    autovalidateMode:
+                                        AutovalidateMode.onUserInteraction,
+                                  );
+                                },
+                              ),
+                              20.height,
+
                               Text(
                                 'Unique Identifier',
                                 style: AppTextStyle.mediumNormalText.copyWith(
@@ -180,141 +208,141 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                               ),
                               20.height,
                               
-                            
-                                /// Start Date Field
-                                 Row(
-                                    children: [
-                                      Text(
-                                        'Start Date ',
+
+                              /// Start Date Field
+                              Row(
+                                children: [
+                                  Text(
+                                    'Start Date ',
                                         style: AppTextStyle.smallNormalText.copyWith(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w500,
-                                          color: AppColors.white,
-                                        ),
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.white,
+                                    ),
                                       ), Text(
-                                        '*',
+                                    '*',
                                         style: AppTextStyle.smallNormalText.copyWith(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w500,
-                                          color: AppColors.redColorDark,
-                                        ),
-                                      ),
-                                    ],
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.redColorDark,
+                                    ),
                                   ),
-                                  8.height,
-                                  GestureDetector(
-                                    onTap: () async {
-                                      final DateTime? pickedDate =
-                                          await CalendarHelper.showCustomCalendar(
-                                        context: context,
-                                        initialDate: DateTime.now(),
+                                ],
+                              ),
+                              8.height,
+                              GestureDetector(
+                                onTap: () async {
+                                  final DateTime? pickedDate =
+                                      await CalendarHelper.showCustomCalendar(
+                                    context: context,
+                                    initialDate: DateTime.now(),
                                         firstDate: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day),
                                         lastDate:
                                             DateTime.now().add(const Duration(days: 365)),
-                                        title: 'Select Start Date',
-                                      );
-                                      if (pickedDate != null) {
-                                        checkoutController.setStartDate(pickedDate);
+                                    title: 'Select Start Date',
+                                  );
+                                  if (pickedDate != null) {
+                                    checkoutController.setStartDate(pickedDate);
                                         checkoutController.startDateController.text = DateTimeConversion.formatDateTime(pickedDate);
-                                      }
-                                    },
-                                    child: AbsorbPointer(
-                                      child: CustomTextField(
-                                        border: true,
+                                  }
+                                },
+                                child: AbsorbPointer(
+                                  child: CustomTextField(
+                                    border: true,
                                         controller: checkoutController.startDateController,
-                                        hintText: 'Select start date',
-                                        readOnly: true,
-                                        suffixIcon: const Icon(
-                                          Icons.calendar_today,
-                                          color: AppColors.greyTextColor,
-                                        ),
-                                        validator: (value) {
-                                          if (value == null || value.trim().isEmpty) {
-                                            return 'Please select start date';
-                                          }
-                                          return null;
-                                        },
-                                      ),
+                                    hintText: 'Select start date',
+                                    readOnly: true,
+                                    suffixIcon: const Icon(
+                                      Icons.calendar_today,
+                                      color: AppColors.greyTextColor,
                                     ),
+                                    validator: (value) {
+                                          if (value == null || value.trim().isEmpty) {
+                                        return 'Please select start date';
+                                      }
+                                      return null;
+                                    },
                                   ),
+                                ),
+                              ),
                               20.height,
                               
                             
-                              
+
                               // Return Date Field
-                                  Row(
-                                    children: [
-                                      Text(
-                                        'End Date ',
+                              Row(
+                                children: [
+                                  Text(
+                                    'End Date ',
                                         style: AppTextStyle.smallNormalText.copyWith(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w500,
-                                          color: AppColors.white,
-                                        ),
-                                      ),
-                                    
-                                    ],
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.white,
+                                    ),
                                   ),
-                                  8.height,
-                                  GestureDetector(
-                                    onTap: () async {
                                     
-                                      final DateTime? pickedDate =
-                                          await CalendarHelper.showCustomCalendar(
-                                        context: context,
+                                ],
+                              ),
+                              8.height,
+                              GestureDetector(
+                                onTap: () async {
+                                    
+                                  final DateTime? pickedDate =
+                                      await CalendarHelper.showCustomCalendar(
+                                    context: context,
                                         initialDate: checkoutController.selectedStartDate!,
                                         firstDate: checkoutController.selectedStartDate!,
                                         lastDate:
                                             DateTime.now().add(const Duration(days: 365)),
-                                        title: 'Select End Date',
-                                      );
-                                      if (pickedDate != null) {
+                                    title: 'Select End Date',
+                                  );
+                                  if (pickedDate != null) {
                                         checkoutController.setReturnDate(pickedDate);
                                         checkoutController.returnDateController.text = DateTimeConversion.formatDateTime(pickedDate);
-                                      }
-                                    },
-                                    child: AbsorbPointer(
-                                      child: CustomTextField(
-                                        border: true,
+                                  }
+                                },
+                                child: AbsorbPointer(
+                                  child: CustomTextField(
+                                    border: true,
                                         controller: checkoutController.returnDateController,
-                                        hintText: 'Select return date',
-                                        readOnly: true,
-                                        suffixIcon: const Icon(
-                                          Icons.calendar_today,
-                                          color: AppColors.greyTextColor,
-                                        ),
-                                      
-                                      ),
+                                    hintText: 'Select return date',
+                                    readOnly: true,
+                                    suffixIcon: const Icon(
+                                      Icons.calendar_today,
+                                      color: AppColors.greyTextColor,
                                     ),
+                                      
                                   ),
-                             20.height,
+                                ),
+                              ),
+                              20.height,
                             
                   
-                  
-                                 /// Reason Field
-                                Row(
-                                    children: [
-                                      Text(
-                                        'Reason ',
+
+                              /// Reason Field
+                              Row(
+                                children: [
+                                  Text(
+                                    'Reason ',
                                         style: AppTextStyle.smallNormalText.copyWith(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w500,
-                                          color: AppColors.white,
-                                        ),
-                                      ),
-                                     
-                                    ],
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.white,
+                                    ),
                                   ),
-                                  8.height,
-                                  CustomTextField(
-                                        border: true,
-                                      controller: checkoutController.reasonController,
-                                        hintText: 'Enter reason',
-                                        readOnly: false,
-                                        maxLines: 4,
+                                     
+                                ],
+                              ),
+                              8.height,
+                              CustomTextField(
+                                border: true,
+                                controller: checkoutController.reasonController,
+                                hintText: 'Enter reason',
+                                readOnly: false,
+                                maxLines: 4,
                                     
-                                      ),
-                              
+                              ),
+
                               25.height,
                               Container(
                                 padding: const EdgeInsets.symmetric(vertical: 15),
@@ -345,8 +373,8 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                                                             .selectedCheckoutName ==
                                                         null) {
                                                       ToastServices.error(
-                                                        'Error',
-                                                        'Please select an asset');
+                                                          'Error',
+                                                          'Please select an asset');
                                                       return;
                                                     }
 
@@ -392,7 +420,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                 ),
               ],
             ),
-            
+
             // AppBar Title
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
@@ -408,16 +436,16 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
       ),
     );
   }
-  
+
   void _updateCheckoutRequest(AssetCheckoutController controller, String checkoutId) async {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      
+
       if (clientId == null) {
         ToastServices.error("Error", "Client ID not found");
         return;
       }
-      
+
       final updateData = {
         'asset_id': controller.selectedCheckoutId,
         'client_id': clientId,
@@ -431,7 +459,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
       };
 
       bool success = await controller.updateCheckoutRequest(checkoutId, updateData);
-      
+
       if (success) {
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       }
@@ -439,4 +467,4 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
       ToastServices.error("Error", "Failed to update checkout request: ${e.toString()}");
     }
   }
-} 
+}
