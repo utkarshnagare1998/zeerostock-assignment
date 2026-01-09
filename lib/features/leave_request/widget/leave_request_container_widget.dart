@@ -25,7 +25,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
   final bool showCancelButton;
   final bool showCancelIcon;
   final VoidCallback? onCancelIconPressed;
-  final String approvedBy;
+  // final String? approvedBy;
   final int index;
   final bool isReasonExpanded;
   final bool isCancelExpanded;
@@ -58,7 +58,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     this.showCancelButton = false,
     this.showCancelIcon = false,
     this.onCancelIconPressed,
-    required this.approvedBy,
+    //  this.approvedBy,
     required this.index,
     required this.isReasonExpanded,
     required this.isCancelExpanded,
@@ -208,7 +208,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                   ],
                 ),
 
-                _buildLabeledText("Approved By", approvedBy, AppColors.parentBgColor),
+                // _buildLabeledText("Approved By", approvedBy??"", AppColors.parentBgColor),
 
                 if (leaveRequest != null &&
                     leaveRequest!.cancelReason != null &&

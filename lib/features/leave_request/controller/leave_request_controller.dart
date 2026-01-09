@@ -29,7 +29,7 @@ class LeaveRequestController extends GetxController {
   int _totalLeaveRequests = 0;
   final int _pageSize = 20; // Updated to match your URL
 
-  List<LeaveAttachmentMapping> allAttachments = [];
+  //List<LeaveAttachmentMapping> allAttachments = [];
 
   @override
   void onInit() {
@@ -185,15 +185,15 @@ class LeaveRequestController extends GetxController {
         _safeUpdate(() {
           _leaveRequestResponse = response;
           // Using your model property names
-          _totalLeaveRequests = response.totalRecords ?? 0;
-          _totalPages = response.totalPages ?? 1;
-          _currentPage = response.currentPage ?? page;
+          _totalLeaveRequests = response.pagination?.total ?? 0;
+          _totalPages = response.pagination?.totalPages ?? 1;
+          _currentPage = response.pagination?.page ?? page;
 
-          if (response.leaveRequests != null) {
+          if (response.data != null) {
             if (page == 1) {
-              _allLeaveRequests = List<LeaveRequest>.from(response.leaveRequests!);
+              _allLeaveRequests = List<LeaveRequest>.from(response.data!);
             } else {
-              _allLeaveRequests.addAll(response.leaveRequests!);
+              _allLeaveRequests.addAll(response.data!);
             }
           }
 
@@ -201,10 +201,8 @@ class LeaveRequestController extends GetxController {
           _leaveRequestResponse = LeaveApproveRejectModel(
             success: response.success,
             message: response.message,
-            leaveRequests: _allLeaveRequests,
-            totalRecords: _totalLeaveRequests,
-            totalPages: _totalPages,
-            currentPage: _currentPage,
+            data: _allLeaveRequests,
+            pagination: response.pagination,
           );
           
           if (_selectedLeaveIds.isNotEmpty) {
@@ -408,46 +406,46 @@ Future<void> viewLeaveAttachment(dynamic attachmentData, BuildContext context) a
   try {
     List<String> attachmentUrls = [];
 
-    if (attachmentData is List<LeaveAttachmentMapping>) {      
-      for (var mapping in attachmentData) {
-        final url = mapping.leaveAttachment;
-        if (url != null && url.isNotEmpty) {
-          attachmentUrls.add(url);
-        }
-      }
-    } 
-    else if (attachmentData is List) {
-      LoggerService.log("📎 Processing generic List with ${attachmentData.length} items");
+    // if (attachmentData is List<LeaveAttachmentMapping>) {      
+    //   for (var mapping in attachmentData) {
+    //     final url = mapping.leaveAttachment;
+    //     if (url != null && url.isNotEmpty) {
+    //       attachmentUrls.add(url);
+    //     }
+    //   }
+    // } 
+    // else if (attachmentData is List) {
+    //   LoggerService.log("📎 Processing generic List with ${attachmentData.length} items");
       
-      for (var item in attachmentData) {
-        String? url;
+    //   for (var item in attachmentData) {
+    //     String? url;
         
-        if (item is LeaveAttachmentMapping) {
-          url = item.leaveAttachment;
-        } else if (item is Map<String, dynamic>) {
-          url = item['leave_attachment'] ?? 
-                item['key'] ?? 
-                item['attachment_key'] ?? 
-                item['file_key'];
-        } else if (item is String) {
-          url = item;
-        }
+    //     if (item is LeaveAttachmentMapping) {
+    //       url = item.leaveAttachment;
+    //     } else if (item is Map<String, dynamic>) {
+    //       url = item['leave_attachment'] ?? 
+    //             item['key'] ?? 
+    //             item['attachment_key'] ?? 
+    //             item['file_key'];
+    //     } else if (item is String) {
+    //       url = item;
+    //     }
         
-        if (url != null && url.isNotEmpty) {
-          attachmentUrls.add(url);
-        }
-      }
-    }
-    else if (attachmentData is String && attachmentData.isNotEmpty) {
-      LoggerService.log(" Processing single String");
-      attachmentUrls.add(attachmentData);
-    }
-    else if (attachmentData is LeaveAttachmentMapping) {
-      final url = attachmentData.leaveAttachment;
-      if (url != null && url.isNotEmpty) {
-        attachmentUrls.add(url);
-      }
-    }
+    //     if (url != null && url.isNotEmpty) {
+    //       attachmentUrls.add(url);
+    //     }
+    //   }
+    // }
+    // else if (attachmentData is String && attachmentData.isNotEmpty) {
+    //   LoggerService.log(" Processing single String");
+    //   attachmentUrls.add(attachmentData);
+    // }
+    // else if (attachmentData is LeaveAttachmentMapping) {
+    //   final url = attachmentData.leaveAttachment;
+    //   if (url != null && url.isNotEmpty) {
+    //     attachmentUrls.add(url);
+    //   }
+    // }
 
 
     if (attachmentUrls.isEmpty) {

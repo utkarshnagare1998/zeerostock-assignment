@@ -285,8 +285,8 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                                         "cancelled");
                                                   }
                                                 : null,
-                                        approvedBy:
-                                            '${request.approvedBy?.firstName ?? ""} ${request.approvedBy?.lastName ?? ""}',
+                                        // approvedBy:
+                                            // '${request.approvedBy?.firstName ?? ""} ${request.approvedBy?.lastName ?? ""}',
                                       ),
                                     );
                                   },

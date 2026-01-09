@@ -42,7 +42,7 @@ class LeaveRequestRepo implements ILeaveRequestRepo {
       }
       
       final response = await _service.getRequest(
-        "${EndPoint.leaveApproveRejectRequestsUrl}$clientId/myown",
+        "${EndPoint.leaveApproveRejectRequestsUrl}$clientId/my-approvals",
         queryParameters: queryParams,
       );
       return LeaveApproveRejectModel.fromJson(response);
