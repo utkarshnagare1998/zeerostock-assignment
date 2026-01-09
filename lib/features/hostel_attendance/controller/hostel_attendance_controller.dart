@@ -18,9 +18,6 @@ class HostelAttendanceController extends GetxController {
   bool isFilterExpanded = false; 
   List<Datum> allStudents = [];
   List<Datum> filteredStudents = [];
-  int currentPage = 1;
-  int pageSize = 10;
-  int totalRecords = 0;
   String? errorMessage;
 
   DateTime selectedDate = DateTime.now();
@@ -72,7 +69,6 @@ class HostelAttendanceController extends GetxController {
     update(['search_loading']);
     
     try {
-      currentPage = 1;
       allStudents.clear();
       filteredStudents.clear();
       attendanceMap.clear();
@@ -80,34 +76,34 @@ class HostelAttendanceController extends GetxController {
 
       await fetchHostelStudents(
         isInitialLoad: false,
-        page: currentPage,
-        limit: pageSize,
       );
     } finally {
       isSearching = false;
       update(['search_loading']);
     }
   }
+
   void toggleFilterExpansion() {
     isFilterExpanded = !isFilterExpanded;
     update(['filter_expansion']);
   }
+
   Future<void> fetchHostelStudents({
     bool isInitialLoad = false,
-    int? page,
-    int? limit,
     bool isRefresh = false, 
   }) async {
     if (isInitialLoad && !isRefresh) {
       isLoading = true;
-      currentPage = 1;
       allStudents.clear();
       filteredStudents.clear();
       attendanceMap.clear();
       originalAttendanceMap.clear();
       update();
     } else if (isRefresh) {
-      currentPage = 1;
+      allStudents.clear();
+      filteredStudents.clear();
+      attendanceMap.clear();
+      originalAttendanceMap.clear();
     }
 
     try {
@@ -123,57 +119,56 @@ class HostelAttendanceController extends GetxController {
         return;
       }
 
-      final queryParams = <String, dynamic>{
-        'status': 'A', 
-        'page': (page ?? currentPage).toString(),
-        'limit': (limit ?? pageSize).toString(),
-      };
-      if (searchQuery.isNotEmpty) {
-        queryParams['k'] = searchQuery;
-      }
-
-      final response = await _repo.getHostelStudents(
-        clientId: clientId,
-        queryParams: queryParams,
-      );
-      
-      LoggerService.log('Controller received response: ${response != null ? "not null" : "null"}');
-      if (response != null) {
-        LoggerService.log('Response data: ${response.data?.length ?? 0} items');
-        LoggerService.log('Response total: ${response.total}');
-      }
-      
       final String dateStr = DateFormat('yyyy-MM-dd').format(selectedDate);
-      final attendanceStatuses = await _repo.getHostelAttendanceStatuses(
-        clientId: clientId,
-        attendanceDate: dateStr,
-        page: page ?? currentPage,
-        limit: limit ?? pageSize,
-      );
 
-      if (response != null) {
-        final dataList = response.data ?? [];
+      const int pageSize = 50;
+      int page = 1;
+      bool hasMore = true;
+
+      while (hasMore) {
+        final queryParams = <String, dynamic>{
+          'status': 'A', 
+          'page': page.toString(),
+          'limit': pageSize.toString(),
+        };
+        if (searchQuery.isNotEmpty) {
+          queryParams['k'] = searchQuery;
+        }
+
+        final response = await _repo.getHostelStudents(
+          clientId: clientId,
+          queryParams: queryParams,
+        );
         
-        if (dataList.isEmpty) {
-          LoggerService.log('Response data is empty');
-          allStudents.clear();
-          filteredStudents.clear();
-          totalRecords = 0;
-          errorMessage = null;
-          _filterStudents();
-        } else {
-          if (isInitialLoad || isRefresh) {
-            allStudents = dataList;
-            totalRecords = response.total ?? dataList.length;
-            if (isRefresh) {
-              attendanceMap.clear();
-              originalAttendanceMap.clear();
-            }
-          } else {
-            allStudents.addAll(dataList);
-          }
+        LoggerService.log('Controller received response (page $page): ${response != null ? "not null" : "null"}');
+        if (response != null) {
+          LoggerService.log('Response data (page $page): ${response.data?.length ?? 0} items');
+          LoggerService.log('Response total: ${response.total}');
+        }
 
-          for (var student in dataList) {
+        if (response == null) {
+          LoggerService.error('Response is null - API call failed or returned null');
+          errorMessage = "Failed to load students. Please check your connection and try again.";
+          break;
+        }
+
+        final dataList = response.data ?? [];
+        if (dataList.isEmpty) {
+          LoggerService.log('Response data is empty for page $page');
+          hasMore = false;
+          break;
+        }
+
+        allStudents.addAll(dataList);
+
+        final attendanceStatuses = await _repo.getHostelAttendanceStatuses(
+          clientId: clientId,
+          attendanceDate: dateStr,
+          page: page,
+          limit: pageSize,
+        );
+
+        for (var student in dataList) {
           final id = student.hostelAddmissionId ?? '';
           if (id.isNotEmpty) {
             final rawStatus =
@@ -194,15 +189,24 @@ class HostelAttendanceController extends GetxController {
               originalAttendanceMap[id] = normalized;
             }
           }
-          
-          _filterStudents();
-          errorMessage = null;
         }
+
+        final total = response.total ?? allStudents.length;
+        if (allStudents.length >= total) {
+          hasMore = false;
+        } else {
+          page++;
         }
-      } else {
-        LoggerService.error('Response is null - API call failed or returned null');
-        errorMessage = "Failed to load students. Please check your connection and try again.";
       }
+
+      if (allStudents.isEmpty) {
+        filteredStudents.clear();
+        errorMessage = null;
+      } else {
+        errorMessage = null;
+      }
+
+      _filterStudents();
     } catch (e) {
       print("Error fetching hostel students: $e");
       errorMessage = "An error occurred: $e";
@@ -211,11 +215,6 @@ class HostelAttendanceController extends GetxController {
       isSearching = false;
       update();
     }
-  }
-
-  Future<void> fetchStudentsForPagination(int page, int pageSize) async {
-    currentPage = page;
-    await fetchHostelStudents(page: page, limit: pageSize);
   }
 
   void _filterStudents() {
