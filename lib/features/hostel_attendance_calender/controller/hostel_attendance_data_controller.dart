@@ -154,7 +154,8 @@ class HostelAttendanceDataController extends GetxController {
     return attendanceData!.data.attendance
         .where((a) {
           final attendanceDate = DateTime(a.attendanceDate.year, a.attendanceDate.month, a.attendanceDate.day);
-          return a.status == Status.P && !attendanceDate.isAfter(today);
+           return (a.status == Status.P || a.status == Status.FH || a.status == Status.SH) 
+            && !attendanceDate.isAfter(today);
         })
         .length;
   }

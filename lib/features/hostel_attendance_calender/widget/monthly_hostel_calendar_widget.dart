@@ -5,6 +5,7 @@ import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../controller/hostel_attendance_data_controller.dart';
+import '../model/hostel_attendance_response_model.dart';
 
 class MonthlyHostelCalendarWidget extends StatelessWidget {
   const MonthlyHostelCalendarWidget({super.key});
@@ -146,10 +147,8 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
     DateTime date,
     int day,
   ) {
-    final isPresent = controller.isPresent(date);
-    final isAbsent = controller.isAbsent(date);
-    final hasNoRecord = controller.hasNoRecord(date);
-
+    final status = controller.getAttendanceStatus(date);
+    
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final currentDate = DateTime(date.year, date.month, date.day);
@@ -161,14 +160,14 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
     Color borderColor = AppColors.backgroundColor.withOpacity(0.5);
 
     if (isFutureDate) {
-      textColor = AppColors.textGreyColor; 
+      textColor = AppColors.textGreyColor;
     } else {
-      if (isPresent) {
-        textColor = const Color(0xff3fe817); 
-      } else if (isAbsent) {
-        textColor = const Color(0xffDC3545); 
-      } else if (hasNoRecord) {
-        textColor = AppColors.textGreyColor; 
+      if (status == Status.P || status == Status.FH || status == Status.SH) {
+        textColor = const Color(0xff3fe817);
+      } else if (status == Status.A) {
+        textColor = const Color(0xffDC3545);
+      } else {
+        textColor = AppColors.textGreyColor;
       }
     }
 
