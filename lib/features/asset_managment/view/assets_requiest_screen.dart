@@ -14,6 +14,7 @@ import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart'
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../controller/add_allocation_controller.dart';
+import '../controller/asset_filter_controller.dart';
 import '../controller/assets_requiest_controller.dart';
 import '../controller/new_assets_controller.dart';
 import '../model/asset_request_details_model.dart';
@@ -38,8 +39,11 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
   final AssetsController controller = Get.put(AssetsController());
   final AddAllocationController addAllocationController =
       Get.find<AddAllocationController>();
-  final AssetCheckoutController checkoutController = Get.put(AssetCheckoutController());
+  final AssetCheckoutController checkoutController =
+      Get.put(AssetCheckoutController());
   late TabController _tabController;
+  final AssetFilterController filterController =
+      Get.find<AssetFilterController>();
 
   @override
   void initState() {
@@ -52,6 +56,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.getSelectedStatus();
       checkoutController.getAllAssetCheckoutRequest();
+      filterController.loadUsers();
     });
   }
 
@@ -182,27 +187,27 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
               ],
             ),
             Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        HcNormalAppbarWidget(title: 'Assets Request'),
-                        20.height,
-                        Text(
-                          "REQUESTS",
-                          style: AppTextStyle.mediumHeader.copyWith(
-                            fontSize: 15,
-                            color: AppColors.white,
-                          ),
-                        ),
-                      ],
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HcNormalAppbarWidget(title: 'Assets Request'),
+                    20.height,
+                    Text(
+                      "REQUESTS",
+                      style: AppTextStyle.mediumHeader.copyWith(
+                        fontSize: 15,
+                        color: AppColors.white,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
+              ),
+            ),
             AssetDraggableFilterFab(
               onTap: () => _openAdvancedFilterBottomSheet(context),
             ),
@@ -249,12 +254,12 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
 
         if (controller.checkoutList.isEmpty && !controller.isLoading) {
           return RefreshIndicator.adaptive(
-              backgroundColor: AppColors.cardBackgroundColor,
-              color: AppColors.parentBgColor,
-              onRefresh: () async {
-                await controller.getAllAssetCheckoutRequest();
-              },
-             child: SingleChildScrollView(
+            backgroundColor: AppColors.cardBackgroundColor,
+            color: AppColors.parentBgColor,
+            onRefresh: () async {
+              await controller.getAllAssetCheckoutRequest();
+            },
+            child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               child: const DataNotFoundButtonWidget(
                 title: "No Checkout Requests Found",
@@ -291,8 +296,8 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
               final request = controller.checkoutList[index];
               final categoryName = request.asset.assetCategory.name;
               final subType = request.asset.assetCategory.subType;
-              final assetName = (subType != null && subType.isNotEmpty) 
-                  ? '$categoryName - $subType' 
+              final assetName = (subType != null && subType.isNotEmpty)
+                  ? '$categoryName - $subType'
                   : categoryName;
 
               return Container(
@@ -340,7 +345,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     int totalRecords = 0;
     Future<void> Function(int, int) fetchData;
 
-    if (controller.selectedStatus == 'pending' || 
+    if (controller.selectedStatus == 'pending' ||
         controller.selectedStatus == 'pending_approval') {
       itemCount = controller.pendingRequests.length;
       totalRecords = controller.totalPendingRecords;
@@ -386,7 +391,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
         dynamic request;
         String status;
 
-        if (controller.selectedStatus == 'pending' || 
+        if (controller.selectedStatus == 'pending' ||
             controller.selectedStatus == 'pending_approval') {
           final assetRequest = controller.pendingRequests[index];
           try {
@@ -426,9 +431,9 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     int index,
     String status,
   ) {
-    final bool isFromPendingModel = controller.selectedStatus == 'pending' || 
-                                     controller.selectedStatus == 'pending_approval';
-    
+    final bool isFromPendingModel = controller.selectedStatus == 'pending' ||
+        controller.selectedStatus == 'pending_approval';
+
     switch (status) {
       case 'pending':
       case 'pending_approval':
@@ -459,7 +464,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     } catch (e) {
       quantity = null;
     }
-    
+
     String assetType = '';
     try {
       if (request.items != null && request.items.isNotEmpty && request.items.first.assetCategory != null) {
@@ -477,7 +482,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       }
     } catch (e) {
     }
-    
+
     if (assetType.isEmpty) {
       try {
         if (request.assetCategory?.name != null) {
@@ -489,7 +494,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
             name = name[0] + name.substring(1).toLowerCase();
           }
           assetType = name;
-          
+
           try {
             if (request.assetCategory?.subType != null && request.assetCategory!.subType.toString().isNotEmpty) {
               assetType = '$assetType - ${request.assetCategory!.subType.toString().toUpperCase()}';
@@ -501,7 +506,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
         assetType = '';
       }
     }
-    
+
     String? approverId;
     try {
       if (request.approvers != null && (request.approvers as List).isNotEmpty) {
@@ -510,7 +515,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     } catch (e) {
       approverId = null;
     }
-    
+
     final AssetRequest assetRequest = AssetRequest(
       id: request.assetRequestId ?? '',
       approverId: approverId,
@@ -536,7 +541,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       child: AssetRequestCard(
         onApprove: () async {
           String? approverEntryId = _getApproverEntryId(request);
-          
+
           String? fallbackApproverId;
           try {
             if (request.approvers != null && (request.approvers as List).isNotEmpty) {
@@ -554,7 +559,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
         },
         onReject: (value) async {
           String? approverEntryId = _getApproverEntryId(request);
-          
+
           String? fallbackApproverId;
           try {
             if (request.approvers != null && (request.approvers as List).isNotEmpty) {
@@ -590,7 +595,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     } catch (e) {
       quantity = null;
     }
-    
+
     String getAssetTypeName() {
       try {
         if (request.items != null && request.items.isNotEmpty) {
@@ -619,7 +624,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       }
       return '-';
     }
-    
+
     AllocatedAsset? allocatedAsset;
 
     try {
@@ -648,9 +653,9 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
         status: _getStatusAsString(request.status),
         priority: _getPriorityAsString(request.priority),
         assetRequestId: request.assetRequestId ?? '',
-        id: (request.items != null && 
-             request.items.isNotEmpty && 
-             request.items.first.assetCategory != null)
+        id: (request.items != null &&
+                request.items.isNotEmpty &&
+                request.items.first.assetCategory != null)
             ? (request.items.first.assetCategory.assetCategoryId ?? '')
             : '',
         quantity: quantity,
@@ -735,7 +740,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     } catch (e) {
       quantity = null;
     }
-    
+
     final asset = GetAllocatedAsset(
       memberName: "${_getFirstNameAsString(request.user?.firstName)} ${_getLastNameAsString(request.user?.lastName)}".trim(),
       assetType: getAssetTypeName(),
@@ -1070,7 +1075,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                                           padding: const EdgeInsets.all(10),
                                           decoration: BoxDecoration(
                                             color: (statusData['color'] as Color)
-                                                .withOpacity(0.15),
+                                                    .withOpacity(0.15),
                                             borderRadius: BorderRadius.circular(12),
                                           ),
                                           child: Icon(
@@ -1195,7 +1200,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       },
     );
   }
-  
+
   void _openAdvancedFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -1213,14 +1218,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
             );
             await controller.getFilteredAssetRequests();
           },
-          onClose: () {
-            Navigator.of(context).pop();
-          },
-          onClearAll: () {
-            Navigator.of(context).pop();
-            controller.clearAllFilters();
-            controller.getFilteredAssetRequests();
-          },
+         
         );
       },
     );
