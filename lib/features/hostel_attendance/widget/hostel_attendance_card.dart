@@ -32,68 +32,68 @@ class HostelAttendanceCard extends StatelessWidget {
         return Slidable(
           key: ValueKey('attendance_card_$hostelAddmissionId'),
           enabled: false,
-          child: GestureDetector(
-            onTap: () {
-              if (student.userId != null) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => HostelUserAttendanceScreen(
-                      userId: student.userId!,
-                    ),
-                  ),
-                );
-              }
-            },
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.cardBackgroundColor,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: _getBorderColor(attendanceStatus),
-                  width: isMarked ? 2.5 : 1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.cardBackgroundColor,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: _getBorderColor(attendanceStatus),
+                width: isMarked ? 2.5 : 1,
               ),
-              child: Stack(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color: AppColors.parentBgColor.withOpacity(0.15),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: AppColors.parentBgColor.withOpacity(0.3),
-                                  width: 2,
-                                ),
-                              ),
-                              child: const Icon(
-                                Icons.person,
-                                color: AppColors.parentBgColor,
-                                size: 24,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.1),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: AppColors.parentBgColor.withOpacity(0.15),
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: AppColors.parentBgColor.withOpacity(0.3),
+                                width: 2,
                               ),
                             ),
-                            12.width,
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
+                            child: const Icon(
+                              Icons.person,
+                              color: AppColors.parentBgColor,
+                              size: 24,
+                            ),
+                          ),
+                          12.width,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                GestureDetector(
+                                  onTap: () {
+                                    final name = student.user?.name ?? 'Unknown Student';
+                                    if (name.length > 20) {
+                                      _showFullTextDialog(
+                                        context,
+                                        'Student Name',
+                                        name,
+                                        Icons.person,
+                                        AppColors.parentBgColor,
+                                      );
+                                    }
+                                  },
+                                  child: Text(
                                     student.user?.name ?? 'Unknown Student',
                                     style: AppTextStyle.mediumHeader.copyWith(
                                       color: AppColors.white,
@@ -103,123 +103,271 @@ class HostelAttendanceCard extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                  4.height,
-                                  Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.badge,
-                                        size: 12,
-                                        color: AppColors.hintTextColor,
-                                      ),
-                                      4.width,
-                                      Text(
-                                        'ID: ${student.uniqueNo ?? 'N/A'}',
-                                        style: AppTextStyle.smallHeader.copyWith(
-                                          color: AppColors.hintTextColor,
-                                          fontSize: 12,
+                                ),
+                                4.height,
+                                Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.badge,
+                                      size: 12,
+                                      color: AppColors.hintTextColor,
+                                    ),
+                                    4.width,
+                                    Expanded(
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          final uniqueNo = student.uniqueNo ?? 'N/A';
+                                          if (uniqueNo.length > 15) {
+                                            _showFullTextDialog(
+                                              context,
+                                              'Student ID',
+                                              uniqueNo,
+                                              Icons.badge,
+                                              AppColors.hintTextColor,
+                                            );
+                                          }
+                                        },
+                                        child: Text(
+                                          'ID: ${student.uniqueNo ?? 'N/A'}',
+                                          style: AppTextStyle.smallHeader.copyWith(
+                                            color: AppColors.hintTextColor,
+                                            fontSize: 12,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        14.height,
-
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppColors.backgroundColor.withOpacity(0.3),
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: AppColors.divideColor.withOpacity(0.2),
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
-                          child: Column(
-                            children: [
-                              _buildInfoRow(
-                                icon: Icons.apartment,
-                                label: 'Building',
-                                value: student.hostelBuilding?.name ?? 'N/A',
-                                iconColor: AppColors.brushOranageColor,
-                              ),
-                              8.height,
-                              _buildInfoRow(
-                                icon: Icons.layers,
-                                label: 'Floor',
-                                value: student.hostelFloor?.name ?? 'N/A',
-                                iconColor: Colors.purple,
-                              ),
-                              8.height,
-                              _buildInfoRow(
-                                icon: Icons.meeting_room,
-                                label: 'Room',
-                                value: student.hostelRoom?.roomName ?? 'N/A',
-                                iconColor: AppColors.greenColor,
-                              ),
-                            ],
-                          ),
-                        ),
+                        ],
+                      ),
 
-                        14.height,
-                        _buildDynamicAttendanceButtons(
-                          hostelAddmissionId,
-                          attendanceStatus,
-                          controller,
-                        ),
-                      ],
-                    ),
-                  ),
+                      14.height,
 
-                  if (isMarked)
-                    Positioned(
-                      top: 12,
-                      right: 12,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
+                      Container(
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: _getStatusColor(attendanceStatus),
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: _getStatusColor(attendanceStatus).withOpacity(0.3),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
+                          color: AppColors.backgroundColor.withOpacity(0.3),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.divideColor.withOpacity(0.2),
+                          ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                        child: Column(
                           children: [
-                            Icon(
-                              _getStatusIcon(attendanceStatus),
-                              color: Colors.white,
-                              size: 14,
+                            _buildInfoRow(
+                              context: context,
+                              icon: Icons.apartment,
+                              label: 'Building',
+                              value: student.hostelBuilding?.name ?? 'N/A',
+                              iconColor: AppColors.brushOranageColor,
                             ),
-                            5.width,
-                            Text(
-                              _getStatusText(attendanceStatus),
-                              style: AppTextStyle.smallHeader.copyWith(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.5,
-                              ),
+                            8.height,
+                            _buildInfoRow(
+                              context: context,
+                              icon: Icons.layers,
+                              label: 'Floor',
+                              value: student.hostelFloor?.name ?? 'N/A',
+                              iconColor: Colors.purple,
+                            ),
+                            8.height,
+                            _buildInfoRow(
+                              context: context,
+                              icon: Icons.meeting_room,
+                              label: 'Room',
+                              value: student.hostelRoom?.roomName ?? 'N/A',
+                              iconColor: AppColors.greenColor,
                             ),
                           ],
                         ),
                       ),
+
+                      14.height,
+                      _buildDynamicAttendanceButtons(
+                        hostelAddmissionId,
+                        attendanceStatus,
+                        controller,
+                      ),
+                    ],
+                  ),
+                ),
+
+                if (isMarked)
+                  Positioned(
+                    top: 12,
+                    right: 12,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _getStatusColor(attendanceStatus),
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: _getStatusColor(attendanceStatus).withOpacity(0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            _getStatusIcon(attendanceStatus),
+                            color: Colors.white,
+                            size: 14,
+                          ),
+                          5.width,
+                          Text(
+                            _getStatusText(attendanceStatus),
+                            style: AppTextStyle.smallHeader.copyWith(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                ],
+                  ),
+
+                Positioned(
+                  top: isMarked ? 50 : 12, 
+                  right: 12,
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: () {
+                        if (student.userId != null) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => HostelUserAttendanceScreen(
+                                userId: student.userId!,
+                              ),
+                            ),
+                          );
+                        }
+                      },
+                      borderRadius: BorderRadius.circular(4),
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: AppColors.blueColor.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: AppColors.blueColor.withOpacity(0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.history,
+                          color: AppColors.blueColor,
+                          size: 10,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showFullTextDialog(
+    BuildContext context,
+    String title,
+    String content,
+    IconData icon,
+    Color iconColor,
+  ) {
+    showDialog(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          backgroundColor: AppColors.cardBackgroundColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: iconColor.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(
+                  icon,
+                  color: iconColor,
+                  size: 20,
+                ),
+              ),
+              12.width,
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTextStyle.mediumHeader.copyWith(
+                    color: AppColors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Container(
+            constraints: BoxConstraints(
+              maxWidth: MediaQuery.of(context).size.width * 0.8,
+            ),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.backgroundColor.withOpacity(0.3),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: AppColors.divideColor.withOpacity(0.2),
+              ),
+            ),
+            child: SelectableText(
+              content,
+              style: AppTextStyle.mediumHeader.copyWith(
+                color: AppColors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                height: 1.5,
               ),
             ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              style: TextButton.styleFrom(
+                backgroundColor: AppColors.parentBgColor.withOpacity(0.2),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: Text(
+                'Close',
+                style: AppTextStyle.mediumHeader.copyWith(
+                  color: AppColors.parentBgColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         );
       },
     );
@@ -317,7 +465,6 @@ class HostelAttendanceCard extends StatelessWidget {
               Expanded(
                 child: _buildHalfDayOption(
                   label: 'First Half',
-                  abbreviation: 'FH',
                   isSelected: isFirstHalf,
                   onTap: () {
                     if (isFirstHalf) {
@@ -332,7 +479,6 @@ class HostelAttendanceCard extends StatelessWidget {
               Expanded(
                 child: _buildHalfDayOption(
                   label: 'Second Half',
-                  abbreviation: 'SH',
                   isSelected: isSecondHalf,
                   onTap: () {
                     if (isSecondHalf) {
@@ -352,7 +498,6 @@ class HostelAttendanceCard extends StatelessWidget {
 
   Widget _buildHalfDayOption({
     required String label,
-    required String abbreviation,
     required bool isSelected,
     required VoidCallback onTap,
   }) {
@@ -422,37 +567,20 @@ class HostelAttendanceCard extends StatelessWidget {
             ),
             8.width,
             Flexible(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    label,
-                    style: AppTextStyle.mediumHeader.copyWith(
-                      color: isSelected 
-                          ? Colors.white 
-                          : AppColors.white.withOpacity(0.7),
-                      fontSize: 13,
-                      fontWeight: isSelected 
-                          ? FontWeight.w700 
-                          : FontWeight.w500,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  2.height,
-                  Text(
-                    abbreviation,
-                    style: AppTextStyle.smallHeader.copyWith(
-                      color: isSelected 
-                          ? Colors.white.withOpacity(0.9) 
-                          : AppColors.hintTextColor,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ],
+              child: Text(
+                label,
+                style: AppTextStyle.mediumHeader.copyWith(
+                  color: isSelected 
+                      ? Colors.white 
+                      : AppColors.white.withOpacity(0.7),
+                  fontSize: 13,
+                  fontWeight: isSelected 
+                      ? FontWeight.w700 
+                      : FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
               ),
             ),
           ],
@@ -461,190 +589,81 @@ class HostelAttendanceCard extends StatelessWidget {
     );
   }
 
-  // ignore: unused_element
-  Widget _buildAttendanceStatus(String? status, String hostelAddmissionId, HostelAttendanceController controller) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: _getStatusColor(status).withOpacity(0.15),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: _getStatusColor(status).withOpacity(0.4),
-          width: 1.5,
-        ),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: _getStatusColor(status),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              _getStatusIcon(status),
-              color: Colors.white,
-              size: 16,
-            ),
-          ),
-          12.width,
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Marked as ${_getStatusText(status)}',
-                  style: AppTextStyle.mediumHeader.copyWith(
-                    color: AppColors.white,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                4.height,
-                Text(
-                  'Tap to change attendance',
-                  style: AppTextStyle.smallHeader.copyWith(
-                    color: AppColors.hintTextColor,
-                    fontSize: 11,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            onPressed: () {
-              Get.dialog(
-                AlertDialog(
-                  backgroundColor: AppColors.cardBackgroundColor,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  title: Text(
-                    'Change Attendance',
-                    style: AppTextStyle.mediumHeader.copyWith(
-                      color: AppColors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  content: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Select new attendance status for ${student.user?.name ?? 'this student'}:',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.hintTextColor,
-                          fontSize: 14,
-                        ),
-                      ),
-                      20.height,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: () {
-                                controller.markAttendance(hostelAddmissionId, 'P');
-                                Get.back();
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.greenColor,
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              icon: const Icon(Icons.check_circle, size: 18),
-                              label: const Text('Present'),
-                            ),
-                          ),
-                          12.width,
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: () {
-                                controller.markAttendance(hostelAddmissionId, 'A');
-                                Get.back();
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.redColorDark,
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              icon: const Icon(Icons.cancel, size: 18),
-                              label: const Text('Absent'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Get.back(),
-                      child: Text(
-                        'Cancel',
-                        style: AppTextStyle.mediumHeader.copyWith(
-                          color: AppColors.hintTextColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            },
-            icon: const Icon(
-              Icons.edit,
-              color: AppColors.blueColor,
-              size: 18,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildInfoRow({
+    required BuildContext context,
     required IconData icon,
     required String label,
     required String value,
     required Color iconColor,
   }) {
-    return Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: iconColor.withOpacity(0.15),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Icon(
-            icon,
-            size: 14,
-            color: iconColor,
-          ),
-        ),
-        8.width,
-        Text(
-          '$label: ',
-          style: AppTextStyle.smallHeader.copyWith(
-            color: AppColors.hintTextColor,
-            fontSize: 12,
-          ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: AppTextStyle.mediumHeader.copyWith(
-              color: AppColors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+    final bool isLongText = value.length > 25;
+    
+    return InkWell(
+      onTap: isLongText
+          ? () {
+              _showFullTextDialog(
+                context,
+                label,
+                value,
+                icon,
+                iconColor,
+              );
+            }
+          : null,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: iconColor.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Icon(
+                icon,
+                size: 14,
+                color: iconColor,
+              ),
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
+            8.width,
+            Text(
+              '$label: ',
+              style: AppTextStyle.smallHeader.copyWith(
+                color: AppColors.hintTextColor,
+                fontSize: 12,
+              ),
+            ),
+            Expanded(
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      value,
+                      style: AppTextStyle.mediumHeader.copyWith(
+                        color: AppColors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  if (isLongText) ...[
+                    4.width,
+                    Icon(
+                      Icons.info_outline,
+                      size: 14,
+                      color: iconColor.withOpacity(0.7),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
