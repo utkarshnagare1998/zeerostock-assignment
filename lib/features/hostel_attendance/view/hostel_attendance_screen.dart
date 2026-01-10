@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/extension/sized_box_extension.dart';
-import '../../../utils/pagination/pagination_widget.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
@@ -112,15 +111,9 @@ class HostelAttendanceScreen extends StatelessWidget with BackNavigationHandler 
                                         ),
                                       ],
                                     )
-                                  : PaginationWidget(
-                                      key: ValueKey('hostel_attendance_${controller.selectedDate.toString()}'),
-                                      totalRecords: controller.totalRecords,
+                                  : ListView.builder(
+                                      physics: const AlwaysScrollableScrollPhysics(),
                                       itemCount: controller.filteredStudents.length,
-                                      fetchData: controller.fetchStudentsForPagination,
-                                      noResultFound: const DataNotFoundButtonWidget(
-                                        title: "No Hostel Student Found",
-                                      ),
-                                      shimmer: const HostelAttendanceShimmerLoader(),
                                       itemBuilder: (context, index) {
                                         final student = controller.filteredStudents[index];
                                         return HostelAttendanceCard(

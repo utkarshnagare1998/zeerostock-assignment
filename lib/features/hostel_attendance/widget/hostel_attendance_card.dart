@@ -6,6 +6,7 @@ import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/hostel_attendance_controller.dart';
 import '../model/hostel_attendance_data_model.dart';
+import '../view/hostel_user_attendance_screen.dart';
 
 class HostelAttendanceCard extends StatelessWidget {
   final Datum student;
@@ -31,23 +32,36 @@ class HostelAttendanceCard extends StatelessWidget {
         return Slidable(
           key: ValueKey('attendance_card_$hostelAddmissionId'),
           enabled: false,
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: AppColors.cardBackgroundColor,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: _getBorderColor(attendanceStatus),
-                width: isMarked ? 2.5 : 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
+          child: GestureDetector(
+            onTap: () {
+              if (student.userId != null) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => HostelUserAttendanceScreen(
+                      userId: student.userId!,
+                    ),
+                  ),
+                );
+              }
+            },
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.cardBackgroundColor,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: _getBorderColor(attendanceStatus),
+                  width: isMarked ? 2.5 : 1,
                 ),
-              ],
-            ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
             child: Stack(
               children: [
                 Padding(
@@ -205,8 +219,9 @@ class HostelAttendanceCard extends StatelessWidget {
               ],
             ),
           ),
-        );
-      },
+        ),
+      );
+    },
     );
   }
 

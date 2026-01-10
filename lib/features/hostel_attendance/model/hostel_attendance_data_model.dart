@@ -22,14 +22,37 @@ class HostelAttedanceDataModel {
         this.totalPages,
     });
 
-    factory HostelAttedanceDataModel.fromJson(Map<String, dynamic> json) => HostelAttedanceDataModel(
-        message: json["message"],
-        data: json["data"] == null ? [] : List<Datum>.from(json["data"]!.map((x) => Datum.fromJson(x))),
-        page: json["page"],
-        limit: json["limit"],
-        total: json["total"],
-        totalPages: json["totalPages"],
-    );
+    factory HostelAttedanceDataModel.fromJson(Map<String, dynamic> json) {
+      try {
+        List<Datum>? dataList;
+        if (json["data"] != null) {
+          if (json["data"] is List) {
+            dataList = List<Datum>.from(
+              (json["data"] as List).map((x) {
+                try {
+                  return Datum.fromJson(x as Map<String, dynamic>);
+                } catch (e) {
+                  print('Error parsing Datum item: $e');
+                  return null;
+                }
+              }).whereType<Datum>(),
+            );
+          }
+        }
+        
+        return HostelAttedanceDataModel(
+          message: json["message"],
+          data: dataList ?? [],
+          page: json["page"],
+          limit: json["limit"],
+          total: json["total"],
+          totalPages: json["totalPages"],
+        );
+      } catch (e) {
+        print('Error parsing HostelAttedanceDataModel: $e');
+        rethrow;
+      }
+    }
 
     Map<String, dynamic> toJson() => {
         "message": message,
