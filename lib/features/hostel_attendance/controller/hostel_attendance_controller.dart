@@ -18,9 +18,6 @@ class HostelAttendanceController extends GetxController {
   bool isFilterExpanded = false; 
   List<Datum> allStudents = [];
   List<Datum> filteredStudents = [];
-  int currentPage = 1;
-  int pageSize = 10;
-  int totalRecords = 0;
   String? errorMessage;
 
   DateTime selectedDate = DateTime.now();
@@ -72,7 +69,6 @@ class HostelAttendanceController extends GetxController {
     update(['search_loading']);
     
     try {
-      currentPage = 1;
       allStudents.clear();
       filteredStudents.clear();
       attendanceMap.clear();
@@ -80,34 +76,34 @@ class HostelAttendanceController extends GetxController {
 
       await fetchHostelStudents(
         isInitialLoad: false,
-        page: currentPage,
-        limit: pageSize,
       );
     } finally {
       isSearching = false;
       update(['search_loading']);
     }
   }
+
   void toggleFilterExpansion() {
     isFilterExpanded = !isFilterExpanded;
     update(['filter_expansion']);
   }
+
   Future<void> fetchHostelStudents({
     bool isInitialLoad = false,
-    int? page,
-    int? limit,
     bool isRefresh = false, 
   }) async {
     if (isInitialLoad && !isRefresh) {
       isLoading = true;
-      currentPage = 1;
       allStudents.clear();
       filteredStudents.clear();
       attendanceMap.clear();
       originalAttendanceMap.clear();
       update();
     } else if (isRefresh) {
-      currentPage = 1;
+      allStudents.clear();
+      filteredStudents.clear();
+      attendanceMap.clear();
+      originalAttendanceMap.clear();
     }
 
     try {
@@ -123,67 +119,89 @@ class HostelAttendanceController extends GetxController {
         return;
       }
 
-      final queryParams = <String, dynamic>{
-        'status': 'A', 
-        'page': (page ?? currentPage).toString(),
-        'limit': (limit ?? pageSize).toString(),
-      };
-      if (searchQuery.isNotEmpty) {
-        queryParams['k'] = searchQuery;
-      }
-
-      final response = await _repo.getHostelStudents(
-        clientId: clientId,
-        queryParams: queryParams,
-      );
       final String dateStr = DateFormat('yyyy-MM-dd').format(selectedDate);
-      final attendanceStatuses = await _repo.getHostelAttendanceStatuses(
-        clientId: clientId,
-        attendanceDate: dateStr,
-        page: page ?? currentPage,
-        limit: limit ?? pageSize,
-      );
 
-      if (response != null && response.data != null) {
-        if (isInitialLoad || isRefresh) {
-          allStudents = response.data!;
-          totalRecords = response.total ?? 0;
-          if (isRefresh) {
-            attendanceMap.clear();
-            originalAttendanceMap.clear();
-          }
-        } else {
-          allStudents.addAll(response.data!);
+      const int pageSize = 50;
+      int page = 1;
+      bool hasMore = true;
+
+      while (hasMore) {
+        final queryParams = <String, dynamic>{
+          'status': 'A', 
+          'page': page.toString(),
+          'limit': pageSize.toString(),
+        };
+        if (searchQuery.isNotEmpty) {
+          queryParams['k'] = searchQuery;
         }
 
-        for (var student in response.data!) {
+        final response = await _repo.getHostelStudents(
+          clientId: clientId,
+          queryParams: queryParams,
+        );
+        
+        LoggerService.log('Controller received response (page $page): ${response != null ? "not null" : "null"}');
+        if (response != null) {
+          LoggerService.log('Response data (page $page): ${response.data?.length ?? 0} items');
+          LoggerService.log('Response total: ${response.total}');
+        }
+
+        if (response == null) {
+          LoggerService.error('Response is null - API call failed or returned null');
+          errorMessage = "Failed to load students. Please check your connection and try again.";
+          break;
+        }
+
+        final dataList = response.data ?? [];
+        if (dataList.isEmpty) {
+          LoggerService.log('Response data is empty for page $page');
+          hasMore = false;
+          break;
+        }
+
+        allStudents.addAll(dataList);
+
+        final attendanceStatuses = await _repo.getHostelAttendanceStatuses(
+          clientId: clientId,
+          attendanceDate: dateStr,
+          page: page,
+          limit: pageSize,
+        );
+
+        for (var student in dataList) {
           final id = student.hostelAddmissionId ?? '';
-          if (id.isNotEmpty) {
+          final userId = student.userId ?? '';
+          if (id.isNotEmpty && userId.isNotEmpty) {
             final rawStatus =
-                attendanceStatuses[id] ?? student.hostelAttendance?.status;
+                attendanceStatuses[userId] ?? student.hostelAttendance?.status;
 
-            if (rawStatus == null) continue;
+            if (rawStatus != null) {
+              final upper = rawStatus.toUpperCase();
+              String? normalized;
+              if (upper == 'P' || upper == 'PRESENT') {
+                normalized = 'P';
+              } else if (upper == 'A' || upper == 'ABSENT') {
+                normalized = 'A';
+              }
 
-            final upper = rawStatus.toUpperCase();
-            String? normalized;
-            if (upper == 'P' || upper == 'PRESENT') {
-              normalized = 'P';
-            } else if (upper == 'A' || upper == 'ABSENT') {
-              normalized = 'A';
-            }
-
-            if (normalized != null) {
-              attendanceMap[id] = normalized;
-              originalAttendanceMap[id] = normalized;
+              if (normalized != null) {
+                attendanceMap[id] = normalized;
+                originalAttendanceMap[id] = normalized;
+              }
             }
           }
         }
 
-        _filterStudents();
-        errorMessage = null;
-      } else {
-        errorMessage = "Failed to load students.";
+        final total = response.total ?? allStudents.length;
+        if (allStudents.length >= total) {
+          hasMore = false;
+        } else {
+          page++;
+        }
       }
+
+      // Filter students to only those that have matching attendance
+      _filterStudents();
     } catch (e) {
       print("Error fetching hostel students: $e");
       errorMessage = "An error occurred: $e";
@@ -194,13 +212,44 @@ class HostelAttendanceController extends GetxController {
     }
   }
 
-  Future<void> fetchStudentsForPagination(int page, int pageSize) async {
-    currentPage = page;
-    await fetchHostelStudents(page: page, limit: pageSize);
-  }
-
   void _filterStudents() {
-    filteredStudents = List.from(allStudents);
+    final selectedDateOnly = DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day,
+    );
+
+    filteredStudents = allStudents.where((student) {
+      final id = student.hostelAddmissionId ?? '';
+      if (id.isEmpty) return false;
+
+      final onboardedDate = student.onboardedDate;
+      if (onboardedDate != null) {
+        final onboardedDateOnly = DateTime(
+          onboardedDate.year,
+          onboardedDate.month,
+          onboardedDate.day,
+        );
+
+        if (selectedDateOnly.isBefore(onboardedDateOnly)) {
+          return false;
+        }
+      }
+
+      final offboardedDate = student.offboardedDate;
+      if (offboardedDate != null) {
+        final offboardedDateOnly = DateTime(
+          offboardedDate.year,
+          offboardedDate.month,
+          offboardedDate.day,
+        );
+
+        if (selectedDateOnly.isAfter(offboardedDateOnly)) {
+          return false;
+        }
+      }
+      return true;
+    }).toList();
     update();
   }
 
@@ -332,11 +381,11 @@ class HostelAttendanceController extends GetxController {
         );
       }
     } catch (e) {
-       LoggerService.error("Error submitting attendance: $e");
-      ToastServices.error(
-        'Error',
-        'An error occurred while submitting attendance.',
-      );
+      //  LoggerService.error("Error submitting attendance: $e");
+      // ToastServices.error(
+      //   'Error',
+      //   'An error occurred while submitting attendance.',
+      // );
     } finally {
       isSubmitting = false;
       update(['submit_button']);

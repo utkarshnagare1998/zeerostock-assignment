@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/asset_managment/controller/new_assets_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/title_dropdown_widget/title_dropdown.dart';
@@ -16,7 +17,9 @@ import '../../../utils/widgets/buttons/primary_outlined_button.dart';
 import 'package:go_router/go_router.dart';
 
 class AddNewAssetWidget extends StatefulWidget {
-  const AddNewAssetWidget({super.key});
+  final String? assetRequestId;
+  final bool isEditing;
+  const AddNewAssetWidget({super.key, this.assetRequestId, this.isEditing = false});
 
   @override
   State<AddNewAssetWidget> createState() => _AssignAssetWidgetState();
@@ -30,7 +33,10 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
   @override
   void initState() {
     super.initState();
-    controller.clearData();
+    if (widget.isEditing) {
+} else {
+      controller.clearData();
+    }
   }
 
   @override
@@ -53,7 +59,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
               Padding(
                 padding: const EdgeInsets.only(left: 20),
                 child: Text(
-                  "Add Asset Request",
+                  widget.isEditing ? "Update Asset Request" : "Add Asset Request",
                   style: AppTextStyle.mediumNormalText.copyWith(
                       color: AppColors.white,
                       fontSize: 16,
@@ -64,7 +70,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
               Padding(
                 padding: const EdgeInsets.only(left: 20),
                 child: Text(
-                  "Add the asset request information",
+                  widget.isEditing ? "Update the asset request information" : "Add the asset request information",
                   style: AppTextStyle.mediumNormalText.copyWith(
                     color: AppColors.textGreyColor,
                     fontSize: 15,
@@ -416,8 +422,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                   builder: (controller) =>
                                       PrimaryElevatedButton(
                                     label: controller.isCreating
-                                        ? 'Applying...'
-                                        : 'Apply',
+                                        ? (widget.isEditing ? 'Updating...' : 'Applying...')
+                                        : (widget.isEditing ? 'Update' : 'Apply'),
                                     onPressed: controller.isCreating
                                         ? null
                                         : () {
@@ -437,7 +443,12 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                                 return;
                                               }
 
-                                              controller.createAssetRequest();
+                                              if (widget.isEditing && widget.assetRequestId != null) {
+                                                controller.editingRequestId = widget.assetRequestId;
+                                                _updateAssetRequest(controller, widget.assetRequestId!);
+                                              } else {
+                                                controller.createAssetRequest();
+                                              }
                                             }
                                           },
                                     buttonColor: AppColors.parentBgColor,
@@ -478,11 +489,39 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
             left: 20,
             right: 20,
             child: HcNormalAppbarWidget(
-              title: 'Create Asset Request',
+              title: widget.isEditing ? 'Update Asset Request' : 'Create Asset Request',
             ),
           ),
         ],
       ),
     );
+  }
+  
+  void _updateAssetRequest(NewAssetsController controller, String requestId) async {
+    try {
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      final requesterId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+      
+      final updateData = {
+        'asset_category_id': controller.selectedAssetId,
+        'client_id': clientId,
+        'requester_id': requesterId,
+        'description': controller.descriptionController.text.trim(),
+        'priority': controller.selectedPriority,
+        'request_type': controller.selectedRequestType,
+        'quantity': controller.selectedQuantity ?? 1,
+        'resolution_notes': controller.resolutionNotesController.text.trim().isEmpty
+            ? "N/A"
+            : controller.resolutionNotesController.text.trim(),
+      };
+
+      bool success = await controller.updateAssetRequest(requestId, updateData);
+      
+      if (success) {
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Failed to update asset request: ${e.toString()}");
+    }
   }
 }

@@ -1,4 +1,5 @@
 import 'package:office_book_app/features/hostel_attendance/model/hostel_attendance_status_model.dart';
+import 'package:office_book_app/features/hostel_attendance/model/hostel_user_attendance_model.dart';
 import 'package:office_book_app/utils/logger_service.dart';
 
 import '../../../utils/dependency_locator.dart';
@@ -23,6 +24,12 @@ abstract class IHostelAttendanceRepo {
     required int page,
     required int limit,
   });
+
+  Future<UserHostelAttendanceModel?> getUserAttendance({
+    required String clientId,
+    required String userId,
+    required String monthYear,
+  });
 }
 
 class HostelAttendanceRepo implements IHostelAttendanceRepo {
@@ -43,9 +50,26 @@ class HostelAttendanceRepo implements IHostelAttendanceRepo {
         path,
         queryParameters: queryParams,
       );
-      return HostelAttedanceDataModel.fromJson(response);
-    } catch (e) {
+      
+      LoggerService.log('Hostel students API response: $response');
+      
+      if (response == null) {
+        LoggerService.error('Hostel students API returned null response');
+        return null;
+      }
+      
+      if (response is! Map<String, dynamic>) {
+        LoggerService.error('Hostel students API response is not a Map: ${response.runtimeType}');
+        return null;
+      }
+      
+      final model = HostelAttedanceDataModel.fromJson(response);
+      LoggerService.log('Parsed model - data count: ${model.data?.length ?? 0}, total: ${model.total}');
+      
+      return model;
+    } catch (e, stackTrace) {
       LoggerService.error('Error fetching hostel students: $e');
+      LoggerService.error('Stack trace: $stackTrace');
       return null;
     }
   }
@@ -92,13 +116,12 @@ class HostelAttendanceRepo implements IHostelAttendanceRepo {
       final Map<String, String> statusMap = {};
 
       if (response is Map<String, dynamic>) {
-
         final model = HostelAttedanceStatusDataModel.fromJson(response);
         final dateKey = attendanceDate; 
 
         for (final datum in model.data ?? <HostelAttendanceStatusDatum>[]) {
-          final hostelAdmissionId = datum.hostelAdmissionId;
-          if (hostelAdmissionId == null || hostelAdmissionId.isEmpty) {
+          final userId = datum.userId;
+          if (userId == null || userId.isEmpty) {
             continue;
           }
 
@@ -125,7 +148,7 @@ class HostelAttendanceRepo implements IHostelAttendanceRepo {
           }
 
           if (normalized != null) {
-            statusMap[hostelAdmissionId] = normalized;
+            statusMap[userId] = normalized;
           }
         }
       }
@@ -134,6 +157,33 @@ class HostelAttendanceRepo implements IHostelAttendanceRepo {
     } catch (e) {
        LoggerService.error('Error fetching hostel attendance statuses: $e');
       return {};
+    }
+  }
+
+  @override
+  Future<UserHostelAttendanceModel?> getUserAttendance({
+    required String clientId,
+    required String userId,
+    required String monthYear,
+  }) async {
+    try {
+      // GET /auth/api/hostel/admissions/client/{client_id}/user-attendance/{user_id}
+      final String path = '${EndPoint.hostelAdmissionsUrl}$clientId/user-attendance/$userId';
+      final response = await _service.getRequest(
+        path,
+        queryParameters: {
+          'month': monthYear,
+        },
+      );
+
+      if (response == null || response is! Map<String, dynamic>) {
+        return null;
+      }
+
+      return UserHostelAttendanceModel.fromJson(response);
+    } catch (e) {
+      LoggerService.error('Error fetching user attendance: $e');
+      return null;
     }
   }
 }

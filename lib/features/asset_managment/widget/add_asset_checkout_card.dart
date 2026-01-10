@@ -5,6 +5,8 @@ import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/new_assets_controller.dart';
+import '../model/get_all_checkout_requests.dart' as checkout_request;
+import '../view/add_checkout_screen.dart';
 
 class AddAssetCheckoutCard extends StatelessWidget {
   final String assetName;
@@ -13,6 +15,9 @@ class AddAssetCheckoutCard extends StatelessWidget {
   final String? description;
   final DateTime? validTill;
   final DateTime validFrom;
+  final String? userName;
+  final checkout_request.Datum? checkoutRequest; 
+  final bool showEditDeleteButtons;
 
   const AddAssetCheckoutCard({
     super.key,
@@ -22,6 +27,9 @@ class AddAssetCheckoutCard extends StatelessWidget {
     this.uniqueIdentifier,
     this.validTill,
     required this.validFrom,
+    this.userName,
+    this.checkoutRequest, 
+    this.showEditDeleteButtons = true,
   });
 
   @override
@@ -49,7 +57,7 @@ class AddAssetCheckoutCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Text(
@@ -63,6 +71,7 @@ class AddAssetCheckoutCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                8.width,
                 Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -83,93 +92,219 @@ class AddAssetCheckoutCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              ],
-            ),
-            5.height,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                RichText(
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'Unique Identifier : ',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.white, 
-                        ),
+                if (showEditDeleteButtons && status.toLowerCase().contains('pending') && 
+                    (status.toLowerCase().contains('approval') || status.toLowerCase() == 'pending')) ...[
+                  8.width,
+                  InkWell(
+                    onTap: () => _handleEdit(context, controller, checkoutRequest),
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: AppColors.parentBgColor.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      TextSpan(
-                        text: uniqueIdentifier,
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.textGreyColor, 
-                        ),
+                      child: const Icon(
+                        Icons.edit_outlined,
+                        size: 20,
+                        color: AppColors.parentBgColor,
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                  8.width,
+                  InkWell(
+                    onTap: () => _showDeleteConfirmationDialog(
+                      context, 
+                      controller, 
+                      assetName, 
+                      checkoutRequest?.id
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: AppColors.redColor.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.delete_outline,
+                        size: 20,
+                        color: AppColors.redColor,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
             10.height,
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                RichText(
-                  text: TextSpan(
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      TextSpan(
-                        text: 'Valid Till :\n',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.white, 
+                      RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'Unique Identifier:\n',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.white,
+                              ),
+                            ),
+                            TextSpan(
+                              text: uniqueIdentifier ?? '--',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.textGreyColor,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      TextSpan(
-                        text: validTill != null
-                            ? controller.formatDate(validTill!)
-                            : '--',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.textGreyColor, 
+                      10.height,
+                      RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'Valid From:\n',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.white,
+                              ),
+                            ),
+                            TextSpan(
+                              text: controller.formatDate(validFrom),
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.textGreyColor,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
                 ),
-                   RichText(
-              text: TextSpan(
-                children: [
-                  TextSpan(
-                    text: 'Valid From :\n',
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.white, 
-                    ),
+                16.width,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'User Name:\n',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.white,
+                              ),
+                            ),
+                            TextSpan(
+                              text: userName ?? '--',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.textGreyColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      10.height,
+                      RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'Valid Till:\n',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.white,
+                              ),
+                            ),
+                            TextSpan(
+                              text: validTill != null
+                                  ? controller.formatDate(validTill!)
+                                  : '--',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.textGreyColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                  TextSpan(
-                    text: controller.formatDate(validFrom),
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.textGreyColor,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+                ),
               ],
             ),
-         
-            5.height,
           ],
         ),
       ),
+    );
+  }
+  
+  void _handleEdit(BuildContext context, AssetCheckoutController controller, checkout_request.Datum? checkoutRequest) async {
+    if (checkoutRequest != null) {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) => AddCheckoutScreen(
+            checkoutId: checkoutRequest.id,
+            isEditing: true,
+            checkoutData: checkoutRequest,
+          ),
+        ),
+      );
+    }
+  }
+  
+  void _showDeleteConfirmationDialog(BuildContext context, AssetCheckoutController controller, String assetName, String? requestId) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: AppColors.cardBackgroundColor,
+          title: Text(
+            'Confirm Delete',
+            style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white),
+          ),
+          content: Text(
+            'Are you sure you want to delete the checkout request for "$assetName"?',
+            style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.textGreyColor),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Text(
+                'Cancel',
+                style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.textGreyColor),
+              ),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.of(context).pop();
+                if (requestId != null) {
+                  await controller.deleteCheckoutRequest(requestId);
+                }
+              },
+              child: Text(
+                'Delete',
+                style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.redColor),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
