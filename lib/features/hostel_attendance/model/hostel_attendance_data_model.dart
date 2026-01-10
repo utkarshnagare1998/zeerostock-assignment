@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 HostelAttedanceDataModel hostelAttedanceDataModelFromJson(String str) => HostelAttedanceDataModel.fromJson(json.decode(str));
@@ -266,7 +265,7 @@ class HostelGatepass {
     });
 
     factory HostelGatepass.fromJson(Map<String, dynamic> json) => HostelGatepass(
-        status: statusValues.map[json["status"]]!,
+        status: json["status"] == null ? null : statusValues.map[json["status"]],
         startDate: json["start_date"] == null ? null : DateTime.parse(json["start_date"]),
         returnDate: json["return_date"] == null ? null : DateTime.parse(json["return_date"]),
         returnedDate: json["returned_date"] == null ? null : DateTime.parse(json["returned_date"]),
@@ -283,12 +282,14 @@ class HostelGatepass {
 enum Status {
     APPROVED,
     IN,
+    OUT,
     PENDING
 }
 
 final statusValues = EnumValues({
     "approved": Status.APPROVED,
     "in": Status.IN,
+    "out": Status.OUT,
     "pending": Status.PENDING
 });
 
