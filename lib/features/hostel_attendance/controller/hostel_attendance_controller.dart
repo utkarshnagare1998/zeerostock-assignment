@@ -263,15 +263,33 @@ class HostelAttendanceController extends GetxController {
   }
 
   void markAttendance(String hostelAddmissionId, String status) {
-    if (status == 'P' || status == 'A') {
+    if (status == 'P' || status == 'A' || status == 'FH' || status == 'SH') {
       attendanceMap[hostelAddmissionId] = status;
       update(['attendance_$hostelAddmissionId', 'filter_expansion']);
 
-      final isPresent = status == 'P';
+      final isPresent = status == 'P' || status == 'FH' || status == 'SH';
+      String statusText = status == 'P' 
+          ? 'Present' 
+          : status == 'A' 
+              ? 'Absent' 
+              : status == 'FH' 
+                  ? 'Present (First Half)' 
+                  : 'Present (Second Half)';
       ToastServices.success(
         'Attendance Updated',
-        'Marked as ${isPresent ? 'Present' : 'Absent'}.',
+        'Marked as $statusText.',
       );
+    }
+  }
+
+  void setHalfAttendance(String hostelAddmissionId, String halfStatus) {
+    // Allow setting half when status is already present (P, FH, or SH)
+    final currentStatus = attendanceMap[hostelAddmissionId];
+    if (currentStatus == 'P' || currentStatus == 'FH' || currentStatus == 'SH' || currentStatus == null) {
+      if (halfStatus == 'FH' || halfStatus == 'SH' || halfStatus == 'P') {
+        attendanceMap[hostelAddmissionId] = halfStatus;
+        update(['attendance_$hostelAddmissionId', 'filter_expansion']);
+      }
     }
   }
 
@@ -351,7 +369,7 @@ class HostelAttendanceController extends GetxController {
         final hostelAdmissionId = entry.key;
         final status = entry.value;
         final userId = admissionToUserId[hostelAdmissionId];
-        if (userId != null && (status == 'P' || status == 'A')) {
+        if (userId != null && (status == 'P' || status == 'A' || status == 'FH' || status == 'SH')) {
           users.add({
             'user_id': userId,
             'status': status,
