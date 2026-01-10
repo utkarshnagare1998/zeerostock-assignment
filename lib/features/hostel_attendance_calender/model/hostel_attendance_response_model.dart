@@ -65,12 +65,16 @@ class Attendance {
 
 enum Status {
     A,
-    P
+    P,
+    SH,
+    FH
 }
 
 final statusValues = EnumValues({
     "A": Status.A,
-    "P": Status.P
+    "P": Status.P,
+    "SH": Status.SH,
+    "FH": Status.FH
 });
 
 class HostelDetails {

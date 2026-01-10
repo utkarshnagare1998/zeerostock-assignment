@@ -5,6 +5,7 @@ import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../controller/hostel_attendance_data_controller.dart';
+import '../model/hostel_attendance_response_model.dart';
 
 class MonthlyHostelCalendarWidget extends StatelessWidget {
   const MonthlyHostelCalendarWidget({super.key});
@@ -24,7 +25,9 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildHeader(controller),
-              20.height,
+              10.height,
+              _buildColorStatus(controller),
+              10.height,
               _buildWeekdayHeader(),
               10.height,
               Expanded(
@@ -34,7 +37,6 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
                         ? _buildErrorWidget(controller)
                         : _buildCalendarGrid(controller),
               ),
-              _buildShowColorStatus(controller),
             ],
           ),
         );
@@ -146,10 +148,8 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
     DateTime date,
     int day,
   ) {
-    final isPresent = controller.isPresent(date);
-    final isAbsent = controller.isAbsent(date);
-    final hasNoRecord = controller.hasNoRecord(date);
-
+    final status = controller.getAttendanceStatus(date);
+    
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final currentDate = DateTime(date.year, date.month, date.day);
@@ -161,14 +161,18 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
     Color borderColor = AppColors.backgroundColor.withOpacity(0.5);
 
     if (isFutureDate) {
-      textColor = AppColors.textGreyColor; 
+      textColor = AppColors.textGreyColor;
     } else {
-      if (isPresent) {
-        textColor = const Color(0xff3fe817); 
-      } else if (isAbsent) {
-        textColor = const Color(0xffDC3545); 
-      } else if (hasNoRecord) {
-        textColor = AppColors.textGreyColor; 
+      if (status == Status.P) {
+        textColor = const Color(0xff3fe817);
+      } else if (status == Status.FH) {
+        textColor = const Color(0xffFFC107);
+      } else if (status == Status.SH) {
+        textColor = const Color(0xff2196F3);
+      } else if (status == Status.A) {
+        textColor = const Color(0xffDC3545);
+      } else {
+        textColor = AppColors.textGreyColor;
       }
     }
 
@@ -202,8 +206,7 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildShowColorStatus(HostelAttendanceDataController controller) {
+   Widget _buildColorStatus(HostelAttendanceDataController controller) {
     final List<Map<String, dynamic>> statusList = [
       {
         'label': 'Present',
@@ -215,6 +218,16 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
         'color': const Color(0xffDC3545),
         'count': controller.getTotalAbsentDays(),
       },
+      {
+        'label': 'Full Holiday',
+        'color': const Color(0xffFFC107),
+        'count': controller.getTotalFullHolidays(),
+      },
+      {
+        'label': 'Second Holiday',
+        'color': const Color(0xff4fc3f7),
+        'count': controller.getTotalShortHolidays(),
+      },
     ];
 
     return Container(
@@ -224,34 +237,41 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
         color: AppColors.backgroundColor,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: statusList.map((status) {
-          return Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: status['color'],
-                  shape: BoxShape.circle,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: 
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          alignment: WrapAlignment.center,
+          children: statusList.map((status) {
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: status['color'],
+                    shape: BoxShape.circle,
+                  ),
                 ),
-              ),
-              6.width,
-              Text(
-                '${status['label']} (${status['count']})',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 12,
-                  color: Colors.white70,
+                6.width,
+                Text(
+                  '${status['label']}',
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 12,
+                    color: Colors.white70,
+                  ),
                 ),
-              ),
-            ],
-          );
-        }).toList(),
+              ],
+            );
+          }).toList(),
+        ),
       ),
     );
   }
+
 
   Widget _buildErrorWidget(HostelAttendanceDataController controller) {
     return Center(
