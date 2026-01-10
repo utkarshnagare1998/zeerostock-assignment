@@ -175,20 +175,23 @@ class HostelAttendanceController extends GetxController {
             final rawStatus =
                 attendanceStatuses[userId] ?? student.hostelAttendance?.status;
 
+            String normalized = 'A'; 
+
             if (rawStatus != null) {
               final upper = rawStatus.toUpperCase();
-              String? normalized;
               if (upper == 'P' || upper == 'PRESENT') {
                 normalized = 'P';
               } else if (upper == 'A' || upper == 'ABSENT') {
                 normalized = 'A';
-              }
-
-              if (normalized != null) {
-                attendanceMap[id] = normalized;
-                originalAttendanceMap[id] = normalized;
+              } else if (upper == 'FH' || upper == 'FIRST HALF') {
+                normalized = 'FH';
+              } else if (upper == 'SH' || upper == 'SECOND HALF') {
+                normalized = 'SH';
               }
             }
+
+            attendanceMap[id] = normalized;
+            originalAttendanceMap[id] = normalized;
           }
         }
 
