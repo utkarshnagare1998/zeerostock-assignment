@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/asset_managment/model/asset_request_details_model.dart';
 import 'package:office_book_app/features/asset_managment/model/assets_approved_requiest_model.dart'
     as approved;
@@ -9,11 +10,13 @@ import 'package:office_book_app/features/asset_managment/model/assets_pending_re
 import 'package:office_book_app/features/asset_managment/model/get_all_requiest_model.dart'
     as all hide Request;
 import 'package:office_book_app/features/asset_managment/model/get_all_requiest_model.dart';
+import 'package:office_book_app/features/asset_managment/repo/asset_managment_repo.dart';
 import 'package:office_book_app/features/asset_managment/repo/assets_requiest_repo.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_alloketed.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_pending.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -31,15 +34,22 @@ class AssetsController extends GetxController {
   /// Repo
   final IAssetRequestRepo _assetsRepo = AssetRequestRepo();
 
+  final IAssetRepo assetsRepo = AssetRepo();
+
   TextEditingController rejectReasonController = TextEditingController();
 
   /// Keys
   final String assetsKey = 'assets_key';
 
   String selectedStatus = 'all';
+  String? selectedUser;
+  String? selectedPriority;
+  String? selectedRequestType;
   int? totalAllRecords;
   bool isLoadingWorkflow = false;
   String? workflowError;
+  
+  List<Map<String, String>> users = [];
 
   void setSelectedStatus(String status) {
     selectedStatus = status;
@@ -114,6 +124,42 @@ class AssetsController extends GetxController {
   List<GetAllocatedAsset> allAssetRequests = <GetAllocatedAsset>[].obs;
   bool isLoading = true;
 
+ Future<List<Map<String, String>>?> getAssetUsers() async {
+  try {
+    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+    Map<String, dynamic> data = {
+      'status': 'active',
+      'page': 1,
+      'limit': 100,
+    };
+
+    final response = await assetsRepo.getAssetUsers(clientId: clientId, data: data);
+
+    if (response != null && response.data != null) {
+      List<Map<String, String>> fetchedUsers = [];
+      for (var user in response.data!) {
+        fetchedUsers.add({
+          'id': user.id ?? '',
+          'name': "${user.firstName ?? ''} ${user.lastName ?? ''}".trim(),
+        });
+      }
+      users.assignAll(fetchedUsers);
+      update([assetsKey]); 
+      return fetchedUsers;
+    }
+
+    users.assignAll([]);
+    update([assetsKey]); 
+    return [];
+  } catch (e) {
+    LoggerService.log("Error fetching asset users: $e");
+    users.assignAll([]);
+    update([assetsKey]); 
+    return null;
+  }
+}
+
   @override
   void onInit() {
     super.onInit();
@@ -134,26 +180,62 @@ class AssetsController extends GetxController {
         await getPendingAssets(selectedStatus);
         allAssetRequests.clear();
         for (var req in pendingRequests) {
-          allAssetRequests.add(GetAllocatedAsset(
-            id: req.id,
-            memberName: req.memberName,
-            assetType: req.assetType,
-            status: req.status,
-            priority: req.priority,
-          ));
+          bool matchesFilters = true;
+
+          if (selectedUser != null && selectedUser!.isNotEmpty) {
+            if (!_matchesUser(req.memberName, selectedUser!)) {
+              matchesFilters = false;
+            }
+          }
+
+          if (matchesFilters &&
+              selectedPriority != null &&
+              selectedPriority!.isNotEmpty) {
+            if (req.priority.toLowerCase() != selectedPriority!.toLowerCase()) {
+              matchesFilters = false;
+            }
+          }
+
+          if (matchesFilters) {
+            allAssetRequests.add(GetAllocatedAsset(
+              id: req.id,
+              memberName: req.memberName,
+              assetType: req.assetType,
+              status: req.status,
+              priority: req.priority,
+            ));
+          }
         }
         break;
       case 'approved':
         await getApprovedRequiest(selectedStatus);
         allAssetRequests.clear();
         for (var req in allocatedAssets) {
-          allAssetRequests.add(GetAllocatedAsset(
-            id: req.id,
-            memberName: req.memberName,
-            assetType: req.assetType,
-            status: req.status,
-            priority: req.priority,
-          ));
+          bool matchesFilters = true;
+
+          if (selectedUser != null && selectedUser!.isNotEmpty) {
+            if (!_matchesUser(req.memberName, selectedUser!)) {
+              matchesFilters = false;
+            }
+          }
+
+          if (matchesFilters &&
+              selectedPriority != null &&
+              selectedPriority!.isNotEmpty) {
+            if (req.priority.toLowerCase() != selectedPriority!.toLowerCase()) {
+              matchesFilters = false;
+            }
+          }
+
+          if (matchesFilters) {
+            allAssetRequests.add(GetAllocatedAsset(
+              id: req.id,
+              memberName: req.memberName,
+              assetType: req.assetType,
+              status: req.status,
+              priority: req.priority,
+            ));
+          }
         }
         break;
       case 'returned':
@@ -168,12 +250,81 @@ class AssetsController extends GetxController {
       case 'all':
       default:
         await getAllRequiest(selectedStatus);
+        _applyAdditionalFilters();
         break;
     }
 
     isLoading = false;
     update([assetsKey]);
     update();
+  }
+
+  bool _matchesUser(String memberName, String filterUser) {
+    return memberName.toLowerCase().contains(filterUser.toLowerCase());
+  }
+
+  void _applyAdditionalFilters() {
+    if ((selectedUser != null && selectedUser!.isNotEmpty) ||
+        (selectedPriority != null && selectedPriority!.isNotEmpty) ||
+        (selectedRequestType != null && selectedRequestType!.isNotEmpty)) {
+      List<GetAllocatedAsset> filteredRequests = [];
+
+      for (var req in allAssetRequests) {
+        bool matchesFilters = true;
+
+        if (selectedUser != null && selectedUser!.isNotEmpty) {
+          if (!_matchesUser(req.memberName, selectedUser!)) {
+            matchesFilters = false;
+          }
+        }
+
+        if (matchesFilters &&
+            selectedPriority != null &&
+            selectedPriority!.isNotEmpty) {
+          if (req.priority.toLowerCase() != selectedPriority!.toLowerCase()) {
+            matchesFilters = false;
+          }
+        }
+
+        if (matchesFilters &&
+            selectedRequestType != null &&
+            selectedRequestType!.isNotEmpty) {
+        }
+
+        if (matchesFilters) {
+          filteredRequests.add(req);
+        }
+      }
+
+      allAssetRequests.assignAll(filteredRequests);
+    }
+  }
+
+  void setAdvancedFilters({
+    String? user,
+    String? priority,
+    String? requestType,
+    String? status,
+  }) {
+    if (user != null) {
+      selectedUser = user;
+    }
+    if (priority != null) {
+      selectedPriority = priority;
+    }
+    if (requestType != null) {
+      selectedRequestType = requestType;
+    }
+    if (status != null && status.isNotEmpty) {
+      selectedStatus = status;
+    }
+  }
+
+  void clearAllFilters() {
+    selectedStatus = 'all';
+    selectedUser = null;
+    selectedPriority = null;
+    selectedRequestType = null;
   }
 
   Future<void> getWorkflowTriggerData({
@@ -232,7 +383,7 @@ class AssetsController extends GetxController {
         "type": "approver",
         "exclude_request_type":"purchase"
       };
-      
+
       if (status != null && status != 'pending' && status != 'all') {
         if (status == 'pending_approval' || status == 'pending approval') {
           data["status"] = "pending_approval";
@@ -256,7 +407,7 @@ class AssetsController extends GetxController {
                 String priorityStr = _extractEnumValue(req.priority);
                 String firstNameStr = _extractEnumValue(req.user?.firstName);
                 String lastNameStr = _extractEnumValue(req.user?.lastName);
-                
+
                 return AssetRequest(
                   id: req.assetRequestId ?? '',
                   approverId:
@@ -297,7 +448,7 @@ class AssetsController extends GetxController {
       _assetsPendingRequiersResponseModel =
           await _assetsRepo.assetsRequiestPending(
         data: {
-          "exclude_request_type":"purchase",
+          "exclude_request_type": "purchase",
           "type": "approver",
           "status": "pending",
         },
@@ -310,22 +461,22 @@ class AssetsController extends GetxController {
           _assetsPendingRequiersResponseModel!.requests!.isNotEmpty) {
         final newItems = _assetsPendingRequiersResponseModel!.requests!
             .map((req) {
-              String statusStr = _extractEnumValue(req.status);
-              String priorityStr = _extractEnumValue(req.priority);
-              String firstNameStr = _extractEnumValue(req.user?.firstName);
-              String lastNameStr = _extractEnumValue(req.user?.lastName);
-              
-              return AssetRequest(
-                id: req.assetRequestId ?? '',
+          String statusStr = _extractEnumValue(req.status);
+          String priorityStr = _extractEnumValue(req.priority);
+          String firstNameStr = _extractEnumValue(req.user?.firstName);
+          String lastNameStr = _extractEnumValue(req.user?.lastName);
+
+          return AssetRequest(
+            id: req.assetRequestId ?? '',
                 approverId:
                     (req.approvers != null && req.approvers!.isNotEmpty)
-                        ? (req.approvers!.first.id ?? '')
-                        : '',
-                memberName: "$firstNameStr $lastNameStr".trim(),
-                assetType: req.assetCategory?.name ?? '',
-                status: statusStr,
-                priority: priorityStr,
-              );
+                ? (req.approvers!.first.id ?? '')
+                : '',
+            memberName: "$firstNameStr $lastNameStr".trim(),
+            assetType: req.assetCategory?.name ?? '',
+            status: statusStr,
+            priority: priorityStr,
+          );
             })
             .toList();
 
@@ -382,15 +533,15 @@ class AssetsController extends GetxController {
           String priorityStr = _extractEnumValue(req.priority);
           String firstNameStr = _extractEnumValue(req.user?.firstName);
           String lastNameStr = _extractEnumValue(req.user?.lastName);
-          
+
           String assetTypeName = '';
           if (req.assetCategory != null  && req.assetCategory != null) {
             final category = req.assetCategory;
             assetTypeName = category!.name ?? '';
             
-          } 
+          }
         
-          
+
           return AllocatedAsset(
             assetType: assetTypeName.isNotEmpty ? assetTypeName : (req.assetCategory?.name ?? ''),
             memberName: "$firstNameStr $lastNameStr".trim(),
@@ -441,7 +592,7 @@ class AssetsController extends GetxController {
 
       _assetsApprovedRequiersResponseModel =
           await _assetsRepo.assetsRequiestApproved(data: {
-                  "exclude_request_type": "purchase",
+        "exclude_request_type": "purchase",
 
         "type": "approver",
         "status": "approved",
@@ -452,27 +603,27 @@ class AssetsController extends GetxController {
           _assetsApprovedRequiersResponseModel!.requests!.isNotEmpty) {
         final newItems = _assetsApprovedRequiersResponseModel!.requests!
             .map((req) {
-              String statusStr = _extractEnumValue(req.status);
-              String priorityStr = _extractEnumValue(req.priority);
-              String firstNameStr = _extractEnumValue(req.user?.firstName);
-              String lastNameStr = _extractEnumValue(req.user?.lastName);
-              
+          String statusStr = _extractEnumValue(req.status);
+          String priorityStr = _extractEnumValue(req.priority);
+          String firstNameStr = _extractEnumValue(req.user?.firstName);
+          String lastNameStr = _extractEnumValue(req.user?.lastName);
+
           String assetTypeName = '';
           if (req.assetCategory != null  && req.assetCategory != null) {
             final category = req.assetCategory;
             assetTypeName = category!.name ?? '';
             
-          } 
+          }
         
-              
-              return AllocatedAsset(
+
+          return AllocatedAsset(
                 assetType: assetTypeName.isNotEmpty ? assetTypeName : (req.assetCategory?.name ?? ''),
-                memberName: "$firstNameStr $lastNameStr".trim(),
-                status: statusStr,
-                priority: priorityStr,
-                id: req.assetCategoryId ?? "",
-                assetRequestId: req.assetRequestId ?? '',
-              );
+            memberName: "$firstNameStr $lastNameStr".trim(),
+            status: statusStr,
+            priority: priorityStr,
+            id: req.assetCategoryId ?? "",
+            assetRequestId: req.assetRequestId ?? '',
+          );
             })
             .toList();
 
@@ -509,7 +660,7 @@ class AssetsController extends GetxController {
         "type": "approver",
         "exclude_request_type": "purchase",
       };
-      
+
       if (status != null && status != 'all') {
         String normalizedStatus = status;
         if (status == 'in progress') {
@@ -541,51 +692,51 @@ class AssetsController extends GetxController {
           _getAllRequiersResponseModel!.requests.isEmpty) {
         allRequests.clear();
       } else {
-       allRequests.value = rawRequests.map((req) {
-  String statusStr = '';
-  if (req.status != null) {
-    statusStr = req.status.toString();
-  }
-  
-  String priorityStr = '';
-  if (req.priority != null) {
-    priorityStr = req.priority.toString();
-  }
-  
-  String assetTypeName = '';
-  try {
+        allRequests.value = rawRequests.map((req) {
+          String statusStr = '';
+          if (req.status != null) {
+            statusStr = req.status.toString();
+          }
+
+          String priorityStr = '';
+          if (req.priority != null) {
+            priorityStr = req.priority.toString();
+          }
+
+          String assetTypeName = '';
+          try {
     if (req.items != null && req.items.isNotEmpty && req.items.first.assetCategory != null) {
-      final category = req.items.first.assetCategory;
-      assetTypeName = category.name ?? '';
-      if (category.subType != null && category.subType!.isNotEmpty) {
+              final category = req.items.first.assetCategory;
+              assetTypeName = category.name ?? '';
+              if (category.subType != null && category.subType!.isNotEmpty) {
         assetTypeName = '$assetTypeName - ${category.subType!.toUpperCase()}';
-      }
-    }
+              }
+            }
   } catch (e) {
   }
-  
-  String memberName = '';
-  try {
-    if (req.user != null) {
-      String firstName = req.user.firstName?.toString() ?? '';
-      String lastName = req.user.lastName?.toString() ?? '';
-      memberName = "$firstName $lastName".trim();
-    }
-  } catch (e) {
-    LoggerService.log("Error getting user name: $e");
-  }
-  
-  return GetAllocatedAsset(
-    memberName: memberName.isEmpty ? 'Unknown' : memberName,
-    assetType: assetTypeName.isEmpty ? 'Unknown' : assetTypeName,
-    status: statusStr.isEmpty ? 'unknown' : statusStr,
-    priority: priorityStr.isEmpty ? 'low' : priorityStr,
-  );
-}).toList();
+
+          String memberName = '';
+          try {
+            if (req.user != null) {
+              String firstName = req.user.firstName?.toString() ?? '';
+              String lastName = req.user.lastName?.toString() ?? '';
+              memberName = "$firstName $lastName".trim();
+            }
+          } catch (e) {
+            LoggerService.log("Error getting user name: $e");
+          }
+
+          return GetAllocatedAsset(
+            memberName: memberName.isEmpty ? 'Unknown' : memberName,
+            assetType: assetTypeName.isEmpty ? 'Unknown' : assetTypeName,
+            status: statusStr.isEmpty ? 'unknown' : statusStr,
+            priority: priorityStr.isEmpty ? 'low' : priorityStr,
+          );
+        }).toList();
       }
 
       totalAllRecords = _getAllRequiersResponseModel?.totalCount ?? 0;
-      hasMoreAll = allRequests.length < totalAllRecords!; 
+      hasMoreAll = allRequests.length < totalAllRecords!;
 
       LoggerService.log("=== PROCESSED REQUESTS ===");
       LoggerService.log("Processed requests count: ${allRequests.length}");
@@ -619,7 +770,7 @@ class AssetsController extends GetxController {
         "exclude_request_type": "purchase",
         "type": "approver",
       };
-      
+
       if (selectedStatus != null && selectedStatus != 'all') {
         String normalizedStatus = selectedStatus;
         if (selectedStatus == 'in progress') {
@@ -629,7 +780,7 @@ class AssetsController extends GetxController {
         }
         requestData["status"] = normalizedStatus;
       }
-      
+
       final response = await _assetsRepo.getAllRequiest(
         data: requestData, 
         page: page, 
@@ -641,66 +792,66 @@ class AssetsController extends GetxController {
           // Append new items to existing list instead of replacing
           final newItems = response.requests!
               .map((req) {
-                String statusStr = '';
-                if (req.status != null) {
-                  if (req.status is String) {
-                    statusStr = req.status;
+            String statusStr = '';
+            if (req.status != null) {
+              if (req.status is String) {
+                statusStr = req.status;
                   } else {
                   }
-                }
-                
-                String priorityStr = '';
-                if (req.priority != null) {
-                  if (req.priority is String) {
-                    priorityStr = req.priority;
+            }
+
+            String priorityStr = '';
+            if (req.priority != null) {
+              if (req.priority is String) {
+                priorityStr = req.priority;
                   } else {
                   }
-                }
-                
-                String memberName = '';
-                try {
-                  if (req.user != null) {
-                    String firstName = '';
-                    String lastName = '';
-                    
-                    if (req.user.firstName is String) {
-                      firstName = req.user.firstName;
+            }
+
+            String memberName = '';
+            try {
+              if (req.user != null) {
+                String firstName = '';
+                String lastName = '';
+
+                if (req.user.firstName is String) {
+                  firstName = req.user.firstName;
                     } else if (req.user.firstName != null) {
                     }
-                    
-                    if (req.user.lastName is String) {
-                      lastName = req.user.lastName;
+
+                if (req.user.lastName is String) {
+                  lastName = req.user.lastName;
                     } else if (req.user.lastName != null) {
                     }
-                    
-                    memberName = "$firstName $lastName".trim();
-                  }
-                } catch (e) {
-                  LoggerService.log("Error getting user name: $e");
-                }
-                
-                String assetTypeName = '';
-                try {
+
+                memberName = "$firstName $lastName".trim();
+              }
+            } catch (e) {
+              LoggerService.log("Error getting user name: $e");
+            }
+
+            String assetTypeName = '';
+            try {
                   if (req.items.isNotEmpty && req.items.first.assetCategory != null) {
-                    final category = req.items.first.assetCategory;
-                    if (category.name is String) {
-                      assetTypeName = category.name as String;
+                final category = req.items.first.assetCategory;
+                if (category.name is String) {
+                  assetTypeName = category.name as String;
                     } else {
                     }
-                    if (category.subType != null && category.subType!.isNotEmpty) {
+                if (category.subType != null && category.subType!.isNotEmpty) {
                       assetTypeName = '$assetTypeName - ${category.subType!.toUpperCase()}';
-                    }
-                  }
-                } catch (e) {
-                  LoggerService.log("Error getting asset type: $e");
                 }
-                
-                return GetAllocatedAsset(
-                  memberName: memberName,
-                  assetType: assetTypeName,
-                  status: statusStr,
-                  priority: priorityStr,
-                );
+              }
+            } catch (e) {
+              LoggerService.log("Error getting asset type: $e");
+            }
+
+            return GetAllocatedAsset(
+              memberName: memberName,
+              assetType: assetTypeName,
+              status: statusStr,
+              priority: priorityStr,
+            );
               })
               .toList();
 
@@ -786,234 +937,234 @@ class AssetsController extends GetxController {
     }
   }
 
-Future<void> approveWorkflowRequest({
-  required String clientId,
-  required String approverId,
-  required String requestId,
-}) async {
-  try {
-    showLoadingDialog();
-    
-    Map<String, dynamic> data = {
-      "status": "approved",
-    };
+  Future<void> approveWorkflowRequest({
+    required String clientId,
+    required String approverId,
+    required String requestId,
+  }) async {
+    try {
+      showLoadingDialog();
 
-    final response = await _assetsRepo.approveWorkflowTriggerRequest(
-      clientId: clientId,
-      approverId: approverId,
-      data: data,
-    );
+      Map<String, dynamic> data = {
+        "status": "approved",
+      };
 
-    bool isSuccess = true;
-    if (response != null) {
-      if (response['success'] == true || 
-          response['success'] == "true" || 
-          response['success'] == 1 ||
-          response['success'] == "1") {
-        isSuccess = true;
+      final response = await _assetsRepo.approveWorkflowTriggerRequest(
+        clientId: clientId,
+        approverId: approverId,
+        data: data,
+      );
+
+      bool isSuccess = true;
+      if (response != null) {
+        if (response['success'] == true ||
+            response['success'] == "true" ||
+            response['success'] == 1 ||
+            response['success'] == "1") {
+          isSuccess = true;
+        }
       }
-    }
 
-    if (isSuccess) {
+      if (isSuccess) {
       ToastServices.success("Success", response?['message'] ?? "Request approved successfully");
-      
-      _workflowTriggerResponseModel = null;
-      expandedLevels.clear();
-      
-      update([assetsKey]);
-      
-      await getWorkflowTriggerData( 
-        clientId: clientId,
-        triggerId: requestId,
-      );
-      
-      update([assetsKey]);
-      update();
-      
-      update([assetsKey]);
-    } else {
+
+        _workflowTriggerResponseModel = null;
+        expandedLevels.clear();
+
+        update([assetsKey]);
+
+        await getWorkflowTriggerData(
+          clientId: clientId,
+          triggerId: requestId,
+        );
+
+        update([assetsKey]);
+        update();
+
+        update([assetsKey]);
+      } else {
       ToastServices.error("Error", response?['message'] ?? "Failed to approve request");
-    }
-  } catch (e) {
-    LoggerService.log("Error approving workflow request: $e");
-    ToastServices.error("Error", "Failed to approve request");
-  } finally {
-    hideLoadingDialog();
-  }
-}
-
-Future<void> rejectWorkflowRequest({
-  required String clientId,
-  required String approverId,
-  required String requestId,
-  required String reason,
-}) async {
-  try {
-    if (reason.trim().isEmpty) {
-      ToastServices.error("Error", "Please provide a reason for rejection");
-      return;
-    }
-
-    showLoadingDialog();
-    
-    Map<String, dynamic> data = {
-      "status": "rejected",
-      "reason": reason.trim(),
-    };
-
-    final response = await _assetsRepo.approveWorkflowTriggerRequest(
-      clientId: clientId,
-      approverId: approverId,
-      data: data,
-    );
-
-    bool isSuccess = true;
-    if (response != null) {
-      if (response['success'] == true || 
-          response['success'] == "true" || 
-          response['success'] == 1 ||
-          response['success'] == "1") {
-        isSuccess = true;
       }
+    } catch (e) {
+      LoggerService.log("Error approving workflow request: $e");
+      ToastServices.error("Error", "Failed to approve request");
+    } finally {
+      hideLoadingDialog();
     }
-
-    if (isSuccess) {
-      ToastServices.success("Success", response?['message'] ?? "Request rejected successfully");
-      rejectReasonController.clear();
-      
-      _workflowTriggerResponseModel = null;
-      expandedLevels.clear();
-            update([assetsKey]);
-      
-      await getWorkflowTriggerData(
-        clientId: clientId,
-        triggerId: requestId,
-      );
-      
-      update([assetsKey]);
-      update();
-      
-      update([assetsKey]);
-    } else {
-      ToastServices.error("Error", response?['message'] ?? "Failed to reject request");
-    }
-  } catch (e) {
-    LoggerService.log("Error rejecting workflow request: $e");
-    ToastServices.error("Error", "Failed to reject request");
-  } finally {
-    hideLoadingDialog();
   }
-}
 
-void showRejectDialog({
-  required BuildContext context,
-  required String clientId,
-  required String approverId,
-  required String requestId,
-}) {
-  rejectReasonController.clear();
-  
-  showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      backgroundColor: AppColors.cardBackgroundColor,
-      title: Text(
-        'Reject Request',
-        style: AppTextStyle.mediumHeader.copyWith(
-          color: AppColors.white,
-          fontSize: 18,
+  Future<void> rejectWorkflowRequest({
+    required String clientId,
+    required String approverId,
+    required String requestId,
+    required String reason,
+  }) async {
+    try {
+      if (reason.trim().isEmpty) {
+        ToastServices.error("Error", "Please provide a reason for rejection");
+        return;
+      }
+
+      showLoadingDialog();
+
+      Map<String, dynamic> data = {
+        "status": "rejected",
+        "reason": reason.trim(),
+      };
+
+      final response = await _assetsRepo.approveWorkflowTriggerRequest(
+        clientId: clientId,
+        approverId: approverId,
+        data: data,
+      );
+
+      bool isSuccess = true;
+      if (response != null) {
+        if (response['success'] == true ||
+            response['success'] == "true" ||
+            response['success'] == 1 ||
+            response['success'] == "1") {
+          isSuccess = true;
+        }
+      }
+
+      if (isSuccess) {
+      ToastServices.success("Success", response?['message'] ?? "Request rejected successfully");
+        rejectReasonController.clear();
+
+        _workflowTriggerResponseModel = null;
+        expandedLevels.clear();
+        update([assetsKey]);
+
+        await getWorkflowTriggerData(
+          clientId: clientId,
+          triggerId: requestId,
+        );
+
+        update([assetsKey]);
+        update();
+
+        update([assetsKey]);
+      } else {
+      ToastServices.error("Error", response?['message'] ?? "Failed to reject request");
+      }
+    } catch (e) {
+      LoggerService.log("Error rejecting workflow request: $e");
+      ToastServices.error("Error", "Failed to reject request");
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+  void showRejectDialog({
+    required BuildContext context,
+    required String clientId,
+    required String approverId,
+    required String requestId,
+  }) {
+    rejectReasonController.clear();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.cardBackgroundColor,
+        title: Text(
+          'Reject Request',
+          style: AppTextStyle.mediumHeader.copyWith(
+            color: AppColors.white,
+            fontSize: 18,
+          ),
         ),
-      ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Please provide a reason for rejection:',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.textGreyColor,
-              fontSize: 14,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Please provide a reason for rejection:',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.textGreyColor,
+                fontSize: 14,
+              ),
+            ),
+            16.height,
+            TextField(
+              controller: rejectReasonController,
+              maxLines: 3,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+              ),
+              decoration: InputDecoration(
+                hintText: 'Enter rejection reason...',
+                hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.textGreyColor.withOpacity(0.5),
+                ),
+                filled: true,
+                fillColor: AppColors.backgroundColor,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(
+                    color: AppColors.textGreyColor.withOpacity(0.3),
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(
+                    color: AppColors.textGreyColor.withOpacity(0.3),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(
+                    color: AppColors.parentBgColor,
+                    width: 2,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              'Cancel',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.textGreyColor,
+              ),
             ),
           ),
-          16.height,
-          TextField(
-            controller: rejectReasonController,
-            maxLines: 3,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              rejectWorkflowRequest(
+                clientId: clientId,
+                approverId: approverId,
+                requestId: requestId,
+                reason: rejectReasonController.text,
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Color(0xffef4444),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
-            decoration: InputDecoration(
-              hintText: 'Enter rejection reason...',
-              hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor.withOpacity(0.5),
-              ),
-              filled: true,
-              fillColor: AppColors.backgroundColor,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(
-                  color: AppColors.textGreyColor.withOpacity(0.3),
-                ),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(
-                  color: AppColors.textGreyColor.withOpacity(0.3),
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(
-                  color: AppColors.parentBgColor,
-                  width: 2,
-                ),
+            child: Text(
+              'Reject',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
               ),
             ),
           ),
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(
-            'Cancel',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.textGreyColor,
-            ),
-          ),
-        ),
-        ElevatedButton(
-          onPressed: () {
-            Navigator.pop(context);
-            rejectWorkflowRequest(
-              clientId: clientId,
-              approverId: approverId,
-              requestId: requestId,
-              reason: rejectReasonController.text,
-            );
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Color(0xffef4444),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
-          ),
-          child: Text(
-            'Reject',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
+    );
+  }
 
-@override
-void dispose() {
-  rejectReasonController.dispose();
-  super.dispose();
-}
+  @override
+  void dispose() {
+    rejectReasonController.dispose();
+    super.dispose();
+  }
  
 }

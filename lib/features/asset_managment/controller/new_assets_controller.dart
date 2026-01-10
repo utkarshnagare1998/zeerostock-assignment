@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -49,6 +50,7 @@ class NewAssetsController extends GetxController {
   String? selectedPriority;
   String? selectedRequestType = 'new';
   int? selectedQuantity;
+  String? editingRequestId; 
 List<String> requestTypeList = ['new', 'return', 'replacement', 'repair', 'retired'];
 
 List<Map<String, String>> get requestTypeDropdownItems =>
@@ -58,6 +60,15 @@ List<Map<String, String>> get requestTypeDropdownItems =>
   final TextEditingController resolutionNotesController =
       TextEditingController();
   final TextEditingController quantityController = TextEditingController(text: "1");
+  final TextEditingController searchController = TextEditingController();
+  Timer? _debounce;
+
+  void onSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      getAllAssetCategories(search: query);
+    });
+  }
 
   // Lists
   List<asset_request.Request> assetRequestList = [];
@@ -88,6 +99,8 @@ List<Map<String, String>> get requestTypeDropdownItems =>
     descriptionController.clear();
     resolutionNotesController.clear();
     quantityController.dispose();
+    searchController.dispose();
+    _debounce?.cancel();
     update([assetRequestKey]);
     super.dispose();
   }
@@ -128,7 +141,7 @@ List<Map<String, String>> get requestTypeDropdownItems =>
       priorityList.map((p) => {"id": p, "name": p}).toList();
 
 
-  Future<void> getAllAssetCategories() async {
+  Future<void> getAllAssetCategories({String? search}) async {
     try {
       isLoading = true;
       currentPage = 1;
@@ -137,10 +150,17 @@ List<Map<String, String>> get requestTypeDropdownItems =>
       update([assetRequestKey]);
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      final Map<String,dynamic> myOwnData = {'exclude_request_type':'purchase','type': 'myown'};
+      final Map<String, dynamic> myOwnData = {
+        'exclude_request_type': 'purchase',
+        'type': 'myown',
+        if (search != null && search.isNotEmpty) 'k': search
+      };
 
       final response = await _assetRepo.assetRequests(
-          clientId: clientId, page: currentPage, limit: pageSize, data: myOwnData);
+          clientId: clientId,
+          page: currentPage,
+          limit: pageSize,
+          data: myOwnData);
 
       if (response != null) {
         assetRequestResponse = response;
@@ -216,9 +236,15 @@ List<Map<String, String>> get requestTypeDropdownItems =>
       final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       final nextPage = currentPage + 1;
 
-      final Map<String,dynamic> myOwnData = {'type': 'myown'};
+      final Map<String, dynamic> myOwnData = {
+        'type': 'myown',
+        if (searchController.text.isNotEmpty) 'k': searchController.text
+      };
       final response = await _assetRepo.assetRequests(
-          clientId: clientId, page: nextPage, limit: pageSize, data: myOwnData);
+          clientId: clientId,
+          page: nextPage,
+          limit: pageSize,
+          data: myOwnData);
 
       if (response != null && response.requests != null) {
         if (response.requests!.isNotEmpty) {
@@ -564,6 +590,68 @@ List<Map<String, String>> get requestTypeDropdownItems =>
     } finally {
       isLoadingDetails = false;
       update([assetDetailsKey, listKey]);
+    }
+  }
+  
+  Future<bool> updateAssetRequest(String requestId, Map<String, dynamic> data) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+      
+      if (clientId == null || userId == null) {
+        ToastServices.error("Error", "Client or user ID not found");
+        return false;
+      }
+      
+      data['client_id'] = clientId;
+      data['requester_id'] = userId;
+      
+      bool success = await _assetRepo.updateAssetRequest(
+        requestId: requestId,
+        clientId: clientId,
+        data: data,
+      );
+      
+      if (success) {
+        await refreshData();
+        ToastServices.success("Success", "Asset request updated successfully");
+        return true;
+      } else {
+        ToastServices.error("Error", "Failed to update asset request");
+        return false;
+      }
+    } catch (e) {
+      LoggerService.log("Error updating asset request: $e");
+      ToastServices.error("Error", "Failed to update asset request");
+      return false;
+    }
+  }
+  
+  Future<bool> deleteAssetRequest(String requestId) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      
+      if (clientId == null) {
+        ToastServices.error("Error", "Client ID not found");
+        return false;
+      }
+      
+      bool success = await _assetRepo.deleteAssetRequest(
+        clientId: clientId,
+        requestId: requestId,
+      );
+      
+      if (success) {
+        await refreshData();
+        ToastServices.success("Success", "Asset request deleted successfully");
+        return true;
+      } else {
+        ToastServices.error("Error", "Failed to delete asset request");
+        return false;
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Failed to delete asset request");
+      return false;
     }
   }
 }
