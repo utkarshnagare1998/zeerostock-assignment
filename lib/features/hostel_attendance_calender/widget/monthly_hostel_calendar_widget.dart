@@ -25,7 +25,9 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _buildHeader(controller),
-              20.height,
+              10.height,
+              _buildColorStatus(controller),
+              10.height,
               _buildWeekdayHeader(),
               10.height,
               Expanded(
@@ -35,7 +37,6 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
                         ? _buildErrorWidget(controller)
                         : _buildCalendarGrid(controller),
               ),
-              _buildShowColorStatus(controller),
             ],
           ),
         );
@@ -205,8 +206,7 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildShowColorStatus(HostelAttendanceDataController controller) {
+   Widget _buildColorStatus(HostelAttendanceDataController controller) {
     final List<Map<String, dynamic>> statusList = [
       {
         'label': 'Present',
@@ -258,7 +258,7 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
                 ),
                 6.width,
                 Text(
-                  '${status['label']} (${status['count']})',
+                  '${status['label']}',
                   style: AppTextStyle.mediumNormalText.copyWith(
                     fontSize: 12,
                     color: Colors.white70,
@@ -271,6 +271,7 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
       ),
     );
   }
+
 
   Widget _buildErrorWidget(HostelAttendanceDataController controller) {
     return Center(
