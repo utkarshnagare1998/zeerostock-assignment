@@ -210,20 +210,20 @@ class HostelAttendanceScreen extends StatelessWidget with BackNavigationHandler 
                           ),
                         ),
                       ),
-                      if (!isExpanded) ...[
-                        _buildCompactStatChip(
-                          icon: Icons.people,
-                          label: '${controller.filteredStudents.length}',
-                          color: AppColors.parentBgColor,
-                        ),
-                        8.width,
-                        _buildCompactStatChip(
-                          icon: Icons.check_circle,
-                          label: '${controller.attendanceMap.length}',
-                          color: AppColors.greenColor,
-                        ),
-                        8.width,
-                      ],
+                      // if (!isExpanded) ...[
+                      //   _buildCompactStatChip(
+                      //     icon: Icons.people,
+                      //     label: '${controller.filteredStudents.length}',
+                      //     color: AppColors.parentBgColor,
+                      //   ),
+                      //   8.width,
+                      //   _buildCompactStatChip(
+                      //     icon: Icons.check_circle,
+                      //     label: '${controller.attendanceMap.length}',
+                      //     color: AppColors.greenColor,
+                      //   ),
+                      //   8.width,
+                      // ],
                       Icon(
                         isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                         color: AppColors.parentBgColor,
