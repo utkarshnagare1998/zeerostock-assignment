@@ -30,7 +30,7 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
               10.height,
               Expanded(
                 child: controller.isLoading
-                    ? const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,))
+                    ? const Center(child: CircularProgressIndicator())
                     : controller.errorMessage != null
                         ? _buildErrorWidget(controller)
                         : _buildCalendarGrid(controller),
@@ -162,8 +162,12 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
     if (isFutureDate) {
       textColor = AppColors.textGreyColor;
     } else {
-      if (status == Status.P || status == Status.FH || status == Status.SH) {
+      if (status == Status.P) {
         textColor = const Color(0xff3fe817);
+      } else if (status == Status.FH) {
+        textColor = const Color(0xffFFC107);
+      } else if (status == Status.SH) {
+        textColor = const Color(0xff2196F3);
       } else if (status == Status.A) {
         textColor = const Color(0xffDC3545);
       } else {
@@ -214,6 +218,16 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
         'color': const Color(0xffDC3545),
         'count': controller.getTotalAbsentDays(),
       },
+      {
+        'label': 'Full Holiday',
+        'color': const Color(0xffFFC107),
+        'count': controller.getTotalFullHolidays(),
+      },
+      {
+        'label': 'Second Holiday',
+        'color': const Color(0xff4fc3f7),
+        'count': controller.getTotalShortHolidays(),
+      },
     ];
 
     return Container(
@@ -223,31 +237,37 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
         color: AppColors.backgroundColor,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: statusList.map((status) {
-          return Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: status['color'],
-                  shape: BoxShape.circle,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: 
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          alignment: WrapAlignment.center,
+          children: statusList.map((status) {
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 12,
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: status['color'],
+                    shape: BoxShape.circle,
+                  ),
                 ),
-              ),
-              6.width,
-              Text(
-                '${status['label']} (${status['count']})',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 12,
-                  color: Colors.white70,
+                6.width,
+                Text(
+                  '${status['label']} (${status['count']})',
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 12,
+                    color: Colors.white70,
+                  ),
                 ),
-              ),
-            ],
-          );
-        }).toList(),
+              ],
+            );
+          }).toList(),
+        ),
       ),
     );
   }

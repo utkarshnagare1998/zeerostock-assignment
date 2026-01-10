@@ -103,6 +103,34 @@ class HostelAttendanceDataController extends GetxController {
     }
   }
 
+
+int getTotalFullHolidays() {
+  if (attendanceData?.data.attendance == null) return 0;
+  
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  
+  return attendanceData!.data.attendance
+      .where((a) {
+        final attendanceDate = DateTime(a.attendanceDate.year, a.attendanceDate.month, a.attendanceDate.day);
+        return a.status == Status.FH && !attendanceDate.isAfter(today);
+      })
+      .length;
+}
+
+int getTotalShortHolidays() {
+  if (attendanceData?.data.attendance == null) return 0;
+  
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  
+  return attendanceData!.data.attendance
+      .where((a) {
+        final attendanceDate = DateTime(a.attendanceDate.year, a.attendanceDate.month, a.attendanceDate.day);
+        return a.status == Status.SH && !attendanceDate.isAfter(today);
+      })
+      .length;
+}
   bool isPresent(DateTime date) {
     final status = getAttendanceStatus(date);
     return status == Status.P;
