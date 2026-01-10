@@ -311,6 +311,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
         priority: assetRequest.priority ?? 'Low',
         requestType: assetRequest.requestType.name ?? 'new',
         assetRequest: assetRequest, 
+        showEditDeleteButtons: true, 
       ),
     ),
   );
@@ -413,7 +414,8 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                             userName: checkout.user.firstName != null
                           ? "${checkout.user.firstName} ${checkout.user.lastName ?? ''}".trim()
                           : '-',
-                            checkoutRequest: checkout, // Pass the full checkout request object
+                            checkoutRequest: checkout, 
+                            showEditDeleteButtons: true, 
                           ),
                         ),
                       );

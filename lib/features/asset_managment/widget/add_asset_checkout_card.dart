@@ -17,6 +17,7 @@ class AddAssetCheckoutCard extends StatelessWidget {
   final DateTime validFrom;
   final String? userName;
   final checkout_request.Datum? checkoutRequest; 
+  final bool showEditDeleteButtons;
 
   const AddAssetCheckoutCard({
     super.key,
@@ -28,6 +29,7 @@ class AddAssetCheckoutCard extends StatelessWidget {
     required this.validFrom,
     this.userName,
     this.checkoutRequest, 
+    this.showEditDeleteButtons = true,
   });
 
   @override
@@ -90,7 +92,7 @@ class AddAssetCheckoutCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (status.toLowerCase().contains('pending') && 
+                if (showEditDeleteButtons && status.toLowerCase().contains('pending') && 
                     (status.toLowerCase().contains('approval') || status.toLowerCase() == 'pending')) ...[
                   8.width,
                   InkWell(

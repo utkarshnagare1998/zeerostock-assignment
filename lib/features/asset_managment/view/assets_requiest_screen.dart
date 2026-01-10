@@ -25,6 +25,7 @@ import '../widget/assets_requiest_pending_widget.dart';
 import '../widget/assets_pending.dart';
 import '../controller/asset_checkout_controller.dart';
 import '../widget/add_asset_checkout_card.dart';
+import '../widget/asset_filter_widget.dart';
 
 class AssetRequestScreen extends StatefulWidget with BackNavigationHandler {
   const AssetRequestScreen({super.key});
@@ -202,10 +203,9 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                     ),
                   ),
                 ),
-            if (_tabController.index == 0)
-              AssetDraggableFilterFab(
-                onTap: () => _openFilterBottomSheet(context),
-              ),
+            AssetDraggableFilterFab(
+              onTap: () => _openAdvancedFilterBottomSheet(context),
+            ),
           ],
         ),
       ),
@@ -317,6 +317,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                       description: request.description,
                       validTill: request.validTill,
                       validFrom: request.validFrom,
+                      showEditDeleteButtons: false,
                     ),
                   ));
             },
@@ -1189,6 +1190,36 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                 ),
               ),
             );
+          },
+        );
+      },
+    );
+  }
+  
+  void _openAdvancedFilterBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) {
+        return AssetFilterWidget(
+          onApplyFilters: (filters) async {
+            Navigator.of(context).pop();
+            controller.setAdvancedFilters(
+              user: filters['user'],
+              priority: filters['priority'],
+              requestType: filters['requestType'],
+              status: filters['status'],
+            );
+            await controller.getFilteredAssetRequests();
+          },
+          onClose: () {
+            Navigator.of(context).pop();
+          },
+          onClearAll: () {
+            Navigator.of(context).pop();
+            controller.clearAllFilters();
+            controller.getFilteredAssetRequests();
           },
         );
       },

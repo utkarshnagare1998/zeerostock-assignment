@@ -14,6 +14,7 @@ class AddNewAssetCard extends StatelessWidget {
   final String? description;
   final String? requestType;
   final asset_request.Request? assetRequest;
+  final bool showEditDeleteButtons;
 
   const AddNewAssetCard({
     super.key,
@@ -23,6 +24,7 @@ class AddNewAssetCard extends StatelessWidget {
     required this.priority, 
     this.requestType,
     this.assetRequest,
+    this.showEditDeleteButtons = true, 
   });
 
   @override
@@ -87,7 +89,7 @@ class AddNewAssetCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (status.toLowerCase().contains('pending') && 
+                if (showEditDeleteButtons && status.toLowerCase().contains('pending') && 
                     (status.toLowerCase().contains('approval') || status.toLowerCase() == 'pending')) ...[
                   8.width,
                   InkWell(
