@@ -30,7 +30,7 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
               10.height,
               Expanded(
                 child: controller.isLoading
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,))
                     : controller.errorMessage != null
                         ? _buildErrorWidget(controller)
                         : _buildCalendarGrid(controller),
