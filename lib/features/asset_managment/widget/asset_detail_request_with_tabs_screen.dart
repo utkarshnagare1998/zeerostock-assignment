@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/features/asset_managment/controller/asset_checkout_controller.dart';
+import 'package:office_book_app/features/asset_managment/model/get_checkout_by_id_response.dart' as checkout_details;
 import 'package:office_book_app/features/asset_managment/controller/new_assets_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/repair_manager_action_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/replacement_manager_action_controller.dart';
@@ -10,6 +12,7 @@ import 'package:office_book_app/features/asset_managment/controller/return_manag
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../controller/assets_requiest_controller.dart';
 import '../controller/new_asset_manager_action_controller.dart';
@@ -21,11 +24,13 @@ import 'new_asset_manager_action_widget.dart';
 class AssetRequestDetailWithTabsScreen extends StatefulWidget {
   final String requestId;
   final String? request;
+  final bool isCheckout;
 
   const AssetRequestDetailWithTabsScreen({
     super.key,
     required this.requestId,
     this.request,
+    this.isCheckout = false,
   });
 
   @override
@@ -41,71 +46,84 @@ class _AssetRequestDetailWithTabsScreenState
   final AssetsController assetcontroller = Get.find<AssetsController>();
   final NewAssetManagerActionController managerController =
       Get.find<NewAssetManagerActionController>();
+  final AssetCheckoutController _checkoutController = Get.find<AssetCheckoutController>();
 
-      Future<void> _refreshWorkflowData() async {
-  if (widget.request != null) {
-    await assetcontroller.getWorkflowTriggerData(
-      clientId: widget.request!,
-      triggerId: widget.requestId,
-    );
-  }
-
-  newAssetsController.clearAssetDetails();
-  await newAssetsController.getAssetRequestDetails(widget.requestId);
-
-  if (managerController.areAllLevelsCompleted()) {
-     managerController.initializeData(widget.requestId);
-  }
-}
-
- @override
-void initState() {
-  super.initState();
-  _tabController = TabController(length: 3, vsync: this);
-  
-  _tabController.addListener(() {
-    final showManagerAction = managerController.areAllLevelsCompleted();
-    if (!showManagerAction && _tabController.index == 2) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _tabController.animateTo(1);
-        }
-      });
+  Future<void> _refreshWorkflowData() async {
+    if (widget.request != null) {
+      await assetcontroller.getWorkflowTriggerData(
+        clientId: widget.request!,
+        triggerId: widget.requestId,
+      );
     }
-    
-    if (_tabController.indexIsChanging) {
-      expandedLevels.clear();
-      assetcontroller.update([assetcontroller.assetsKey]);
-      
-      if (_tabController.previousIndex == 2) {
-        try {
-          final retiredController = Get.find<RetiredManagerActionController>();
-          retiredController.clearData();
-           final replacementController = Get.find<ReplacementManagerActionController>();
-          replacementController.clearData();
-           final returnController = Get.find<ReturnManagerActionController>();
-          returnController.clearData();
-           final  repairController= Get.find<RepairManagerActionController>();
-          repairController.clearData();
-           final newController = Get.find<NewAssetManagerActionController>();
-          newController.clearData();
-        } catch (e) {
-        }
+
+    if (widget.isCheckout) {
+       await _checkoutController.getCheckoutRequestDetails(widget.requestId);
+    } else {
+      newAssetsController.clearAssetDetails();
+      await newAssetsController.getAssetRequestDetails(widget.requestId);
+
+      if (managerController.areAllLevelsCompleted()) {
+        managerController.initializeData(widget.requestId);
       }
     }
-  });
-  
-  _fetchData();
-}
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: widget.isCheckout ? 2 : 3, vsync: this);
+
+    _tabController.addListener(() {
+      if (!widget.isCheckout) {
+        final showManagerAction = managerController.areAllLevelsCompleted();
+        if (!showManagerAction && _tabController.index == 2) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              _tabController.animateTo(1);
+            }
+          });
+        }
+      }
+
+      if (_tabController.indexIsChanging) {
+        expandedLevels.clear();
+        assetcontroller.update([assetcontroller.assetsKey]);
+
+        if (!widget.isCheckout && _tabController.previousIndex == 2) {
+          try {
+          final retiredController = Get.find<RetiredManagerActionController>();
+            retiredController.clearData();
+           final replacementController = Get.find<ReplacementManagerActionController>();
+            replacementController.clearData();
+            final returnController = Get.find<ReturnManagerActionController>();
+            returnController.clearData();
+           final  repairController= Get.find<RepairManagerActionController>();
+            repairController.clearData();
+            final newController = Get.find<NewAssetManagerActionController>();
+            newController.clearData();
+        } catch (e) {
+        }
+        }
+      }
+    });
+
+    _fetchData();
+  }
 
   void _fetchData() async {
-    // Clear previous details to ensure fresh data is loaded
-    newAssetsController.clearAssetDetails();
-    
+    if (!widget.isCheckout) {
+      // Clear previous details to ensure fresh data is loaded
+      newAssetsController.clearAssetDetails();
+    }
+
     // Wait a bit to ensure the UI updates after clearing
     await Future.delayed(const Duration(milliseconds: 100));
-    
-    await newAssetsController.getAssetRequestDetails(widget.requestId);
+
+    if (widget.isCheckout) {
+      await _checkoutController.getCheckoutRequestDetails(widget.requestId);
+    } else {
+      await newAssetsController.getAssetRequestDetails(widget.requestId);
+    }
 
     if (widget.request != null) {
       await assetcontroller.getWorkflowTriggerData(
@@ -115,41 +133,42 @@ void initState() {
     }
   }
 
- @override
-void dispose() {
-  _tabController.dispose();
-  assetcontroller.clearWorkflowData();
-  
-  try {
-    final retiredController = Get.find<RetiredManagerActionController>();
-    retiredController.clearData();
+  @override
+  void dispose() {
+    _tabController.dispose();
+    assetcontroller.clearWorkflowData();
+
+    try {
+      final retiredController = Get.find<RetiredManagerActionController>();
+      retiredController.clearData();
      final replacementController = Get.find<ReplacementManagerActionController>();
-          replacementController.clearData();
-           final returnController = Get.find<ReturnManagerActionController>();
-          returnController.clearData();
+      replacementController.clearData();
+      final returnController = Get.find<ReturnManagerActionController>();
+      returnController.clearData();
            final  repairController= Get.find<RepairManagerActionController>();
-          repairController.clearData();
-           final newController = Get.find<NewAssetManagerActionController>();
-          newController.clearData();
+      repairController.clearData();
+      final newController = Get.find<NewAssetManagerActionController>();
+      newController.clearData();
   } catch (e) {
   }
-  
-  super.dispose();
-}
+
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return GetBuilder<AssetsController>(
       id: assetcontroller.assetsKey,
       builder: (controller) {
-        final bool showManagerAction = managerController.areAllLevelsCompleted();
+        final bool showManagerAction =
+            !widget.isCheckout && managerController.areAllLevelsCompleted();
 
         return Scaffold(
           backgroundColor: AppColors.backgroundColor,
           body: Padding(
-          padding:  EdgeInsets.only(
-                        bottom:  MediaQuery.of(context).padding.top,
-                      ),
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).padding.top,
+            ),
             child: Column(
               children: [
                 Container(
@@ -174,38 +193,7 @@ void dispose() {
                               ),
                               12.width,
                               Expanded(
-                                child: GetBuilder<NewAssetsController>(
-                                  id: newAssetsController.assetDetailsKey,
-                                  builder: (detailsController) {
-                                    final requestDetails =
-                                        detailsController.selectedAssetDetails;
-            
-                                    String requestName = '';
-                                    if (requestDetails != null &&
-                                        requestDetails.items.isNotEmpty) {
-                                      final category =
-                                          requestDetails.items.first.assetCategory;
-                                      final name = category.name ?? '';
-                                      final subType = category.subType ?? '';
-            
-                                      if (name.isNotEmpty && subType.isNotEmpty) {
-                                        requestName = ' - $name - $subType';
-                                      } else if (name.isNotEmpty) {
-                                        requestName = ' - $name';
-                                      }
-                                    }
-            
-                                    return Text(
-                                      'Asset Request Details$requestName',
-                                      style:
-                                          AppTextStyle.mediumNormalText.copyWith(
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.white,
-                                      ),
-                                    );
-                                  },
-                                ),
+                                child: dashboardTitle(),
                               ),
                             ],
                           ),
@@ -254,7 +242,203 @@ void dispose() {
       },
     );
   }
+
+  Widget dashboardTitle() {
+    if (widget.isCheckout) {
+      return GetBuilder<AssetCheckoutController>(
+          id: _checkoutController.assetCheckoutKey,
+          builder: (controller) {
+            final details = controller.selectedCheckoutDetails;
+            String requestName = '';
+            if (details != null && details.asset != null) {
+              final category = details.asset!.assetCategory;
+              if (category != null) {
+                requestName = category.name ?? '';
+                if (category.subType != null) {
+                  requestName += ' - ${category.subType}';
+                }
+              }
+            }
+            return Text(
+              'Checkout Details - $requestName',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: AppColors.white,
+              ),
+              overflow: TextOverflow.ellipsis,
+            );
+          });
+    }
+
+    return GetBuilder<NewAssetsController>(
+      id: newAssetsController.assetDetailsKey,
+      builder: (detailsController) {
+        final requestDetails = detailsController.selectedAssetDetails;
+
+        String requestName = '';
+        if (requestDetails != null && requestDetails.items.isNotEmpty) {
+          final category = requestDetails.items.first.assetCategory;
+          final name = category.name ?? '';
+          final subType = category.subType ?? '';
+
+          if (name.isNotEmpty && subType.isNotEmpty) {
+            requestName = ' - $name - $subType';
+          } else if (name.isNotEmpty) {
+            requestName = ' - $name';
+          }
+        }
+
+        return Text(
+          'Asset Request Details$requestName',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: AppColors.white,
+          ),
+        );
+      },
+    );
+  }
   Widget _buildRequestDetailsTab() {
+    if (widget.isCheckout) {
+      return GetBuilder<AssetCheckoutController>(
+        id: _checkoutController.assetCheckoutKey,
+        builder: (controller) {
+          if (controller.isLoadingDetails) {
+            return const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.parentBgColor,
+              ),
+            );
+          }
+
+          if (controller.selectedCheckoutDetails == null) {
+            return const DataNotFoundButtonWidget(
+              title: 'Failed to load checkout details',
+            );
+          }
+
+          final checkout = controller.selectedCheckoutDetails!;
+          return SingleChildScrollView(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                RichText(
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: 'Status: ',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.textGreyColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      TextSpan(
+                        text: controller.getFormattedAssetStatus(checkout.status),
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: controller.getStatusColor(checkout.status),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                25.height,
+                _buildSectionCard(
+                  title: 'Requested by',
+                  children: [
+                    _buildDetailRow(
+                        'Name',
+                        '${checkout.user?.firstName ?? ''} ${checkout.user?.lastName ?? ''}'
+                                .trim()
+                                .isEmpty
+                            ? 'N/A'
+                            : '${checkout.user?.firstName ?? ''} ${checkout.user?.lastName ?? ''}'
+                                .trim()),
+                    _buildDetailRow('Email', checkout.user?.email ?? 'N/A'),
+                    _buildDetailRow('Phone', checkout.user?.phone ?? 'N/A'),
+                  ],
+                ),
+                20.height,
+                if(checkout.asset != null)
+                _buildSectionCard(
+                  title: 'Request Information',
+                  children: [
+                    if(checkout.asset!.assetCategory != null)
+                     _buildDetailRow('Asset Category',
+                        checkout.asset!.assetCategory!.name ?? 'N/A'),
+                    if (checkout.asset!.assetCategory?.subType != null)
+                      _buildDetailRow('Sub Type',
+                          checkout.asset!.assetCategory!.subType!),
+                    _buildDetailRow('Unique Identifier',
+                        checkout.asset!.uniqueIdentifier ?? 'N/A'),
+                     if (checkout.asset!.serialNumber != null)
+                      _buildDetailRow('Serial Number',
+                          checkout.asset!.serialNumber!),
+                        if (checkout.asset!.assetCategory?.code != null && checkout.asset!.assetCategory!.code!.isNotEmpty)
+                      _buildDetailRow('Asset Code',
+                          checkout.asset!.assetCategory!.code!),
+
+                  ],
+                ),
+                20.height,
+                _buildSectionCard(
+                  title: 'Date Information',
+                  children: [
+                     if (checkout.validFrom != null)
+                    _buildDetailRow(
+                        'Valid From', _formatDate(checkout.validFrom.toString())),
+                    if (checkout.validTill != null)
+                      _buildDetailRow(
+                          'Valid Till', _formatDate(checkout.validTill.toString())),
+                     if (checkout.createdAt != null)
+                    _buildDetailRow(
+                        'Created Date', _formatDate(checkout.createdAt.toString())),
+                  ],
+                ),
+                20.height,
+                 if (checkout.description != null &&
+                    checkout.description!.trim().isNotEmpty)
+                  Column(
+                    children: [
+                      _buildSectionCard(
+                        title: 'Description',
+                        children: [
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: AppColors.textGreyColor.withOpacity(0.3),
+                              ),
+                            ),
+                            child: Text(
+                              checkout.description!,
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 14,
+                                color: AppColors.white,
+                                height: 1.5,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      20.height,
+                    ],
+                  ),
+
+              ],
+            ),
+          );
+        },
+      );
+    }
+
     return GetBuilder<NewAssetsController>(
       id: newAssetsController.assetDetailsKey,
       builder: (newController) {
@@ -399,7 +583,6 @@ void dispose() {
                           width: double.infinity,
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: AppColors.backgroundColor,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
                               color: AppColors.textGreyColor.withOpacity(0.3),
@@ -513,7 +696,7 @@ void dispose() {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.work_history_outlined,
                     size: 60,
                     color: AppColors.textGreyColor,
@@ -541,7 +724,7 @@ void dispose() {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Asset Request',
+                workflowData.workflow.workflowTitle,
                 style: AppTextStyle.mediumHeader.copyWith(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,

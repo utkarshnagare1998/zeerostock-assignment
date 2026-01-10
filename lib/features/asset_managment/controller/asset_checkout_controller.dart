@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
@@ -12,6 +13,7 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/get_all_checkout_requests.dart';
 import '../model/get_checkout_requests_names.dart' as CheckoutNames;
+import '../model/get_checkout_by_id_response.dart' as checkout_details;
 
 class AssetCheckoutController extends GetxController {
   // Widget Keys
@@ -24,6 +26,15 @@ class AssetCheckoutController extends GetxController {
   final TextEditingController startDateController = TextEditingController();
   final TextEditingController returnDateController = TextEditingController();
   final TextEditingController uniqueIdentifierController = TextEditingController();
+  final TextEditingController searchController = TextEditingController();
+  Timer? _debounce;
+
+  void onSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      getAllAssetCheckoutRequest(search: query);
+    });
+  }
 
   Map<String, String> checkoutIdByName = {};
   Map<String, Datum> checkoutDataById = {}; 
@@ -54,6 +65,10 @@ class AssetCheckoutController extends GetxController {
   GetAllCheckoutRequest? assetCheckoutResponse;
   Datum? data;
 
+  checkout_details.Data? selectedCheckoutDetails;
+  bool isLoadingDetails = false;
+
+
   List<Map<String, dynamic>> get getAssetCheckoutList {
     if (checkoutIdByName.isEmpty) {
       return [
@@ -80,7 +95,7 @@ class AssetCheckoutController extends GetxController {
   }
 
   String formatDate(DateTime date) {
-    return DateFormat('dd-MM-yyyy').format(date);
+    return DateFormat('MM-dd-yyyy').format(date);
   }
 
   // Set start date
@@ -103,7 +118,7 @@ class AssetCheckoutController extends GetxController {
     update([createFormKey]);
   }
 
-  Future<void> getAllAssetCheckoutRequest() async {
+  Future<void> getAllAssetCheckoutRequest({String? search}) async {
     try {
       isLoading = true;
       currentPage = 1;
@@ -112,11 +127,14 @@ class AssetCheckoutController extends GetxController {
       update([assetCheckoutKey]);
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      final Map<String, dynamic>? data =
+          (search != null && search.isNotEmpty) ? {'k': search} : null;
 
       final response = await checkoutRepo.getAllCheckoutRequest(
         clientId: clientId,
         page: currentPage,
         limit: pageSize,
+        data: data,
       );
 
       if (response != null) {
@@ -154,10 +172,15 @@ class AssetCheckoutController extends GetxController {
       final nextPage = currentPage + 1;
 
 
+      final Map<String, dynamic>? data = (searchController.text.isNotEmpty)
+          ? {'k': searchController.text}
+          : null;
+
       final response = await checkoutRepo.getAllCheckoutRequest(
         clientId: clientId,
         page: nextPage,
         limit: pageSize,
+        data: data,
       );
 
       if (response != null && response.data != null) {
@@ -293,6 +316,38 @@ class AssetCheckoutController extends GetxController {
     }
   }
 
+  Future<void> getCheckoutRequestDetails(String requestId) async {
+    try {
+      isLoadingDetails = true;
+      selectedCheckoutDetails = null;
+      update([assetCheckoutKey]);
+
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      if (clientId == null) {
+         isLoadingDetails = false;
+         update([assetCheckoutKey]);
+         return;
+      }
+
+      final response = await checkoutRepo.getCheckoutbyCheckoutId(
+        clientId: clientId,
+        checkoutId: requestId,
+      );
+      
+      if (response != null && response.success!) {
+        selectedCheckoutDetails = response.data;
+      }
+      
+      isLoadingDetails = false;
+      update([assetCheckoutKey]);
+      
+    } catch (e) {
+      isLoadingDetails = false;
+      update([assetCheckoutKey]);
+      LoggerService.log("Error getting checkout details: $e");
+    }
+  }
+
   void clearData() {
     selectedCheckoutId = null;
     selectedCheckoutName = null;
@@ -303,6 +358,7 @@ class AssetCheckoutController extends GetxController {
     selectedStartDate = null;
     selectedReturnDate = null;
     formSubmitted = false;
+    selectedCheckoutDetails = null;
   }
 
     Color getStatusColor(String? status) {
@@ -380,6 +436,51 @@ class AssetCheckoutController extends GetxController {
     }
   }
 
+  Future<bool> updateCheckoutRequest(String checkoutId, Map<String, dynamic> data) async {
+    try {
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+         bool success = await checkoutRepo.updateCheckoutRequest(
+        requestId: checkoutId,
+        clientId: clientId,
+        data: data,
+      );
+      
+      if (success) {
+        await getAllAssetCheckoutRequest();
+        ToastServices.success("Success", "Checkout request updated successfully");
+        return true;
+      } else {
+        ToastServices.error("Error", "Failed to update checkout request");
+        return false;
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Failed to update checkout request");
+      return false;
+    }
+  }
+  
+  Future<bool> deleteCheckoutRequest(String requestId) async {
+    try {
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+          
+      bool success = await checkoutRepo.deleteCheckoutRequest(
+        clientId: clientId,
+        requestId: requestId,
+      );
+      
+      if (success) {
+        await getAllAssetCheckoutRequest();
+        ToastServices.success("Success", "Checkout request deleted successfully");
+        return true;
+      } else {
+        ToastServices.error("Error", "Failed to delete checkout request");
+        return false;
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Failed to delete checkout request");
+      return false;
+    }
+  }
 
  
 }

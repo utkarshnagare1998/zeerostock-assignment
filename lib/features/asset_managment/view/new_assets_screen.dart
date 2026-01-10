@@ -2,10 +2,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/asset_managment/controller/asset_checkout_controller.dart';
 import 'package:office_book_app/features/asset_managment/widget/checkout_details_screen.dart';
+import 'package:office_book_app/features/notice_board/widget/search_widget.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
@@ -54,12 +56,8 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
     });
 
     _tabController.addListener(() {
-      if (!_tabController.indexIsChanging) {
-        return;
-      }
-
-      LoggerService.log("Tab changed to index: ${_tabController.index}");
-
+      setState(() {});
+      
       if (_tabController.index == 1) {
         final AssetCheckoutController checkoutController =
             Get.find<AssetCheckoutController>();
@@ -89,7 +87,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
     final List<Tab> tabs = [
       Tab(
         child: Text(
-          'Asset Request',
+          'Asset Requests',
           style: AppTextStyle.mediumNormalText.copyWith(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -99,7 +97,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
       ),
       Tab(
         child: Text(
-          'Checkout Request',
+          'Checkout Requests',
           style: AppTextStyle.mediumNormalText.copyWith(
             fontSize: 14,
             fontWeight: FontWeight.w600,
@@ -140,6 +138,21 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                   webHeight: 0.2,
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: SearchTextField(
+                    controller: _tabController.index == 0
+                        ? controller.searchController
+                        : checkoutController.searchController,
+                    hintText: _tabController.index == 0
+                        ? 'Search Asset Requests...'
+                        : 'Search Checkout Requests...',
+                    onChanged: _tabController.index == 0
+                        ? controller.onSearchChanged
+                        : checkoutController.onSearchChanged,
+                  ),
+                ),
+                10.height,
                 // TabBar
                 Container(
                   margin: const EdgeInsets.symmetric(
@@ -276,71 +289,14 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
     margin: const EdgeInsets.only(bottom: 10),
     child: InkWell(
       onTap: () async {
-        showLoadingDialog();
-        
-        final details = await controller.getAssetRequestDetails(
-          assetRequest.assetRequestId ?? '',
+        final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+        context.push(
+          AppRoutes.assetRequestDetailWithTabsScreen,
+          extra: {
+            'requestId': assetRequest.assetRequestId ?? '',
+            'request': clientId,
+          },
         );
-        
-        hideLoadingDialog();
-        
-        if (details != null && context.mounted) {
-          context.push(
-            AppRoutes.assetRequestDetailsScreen,
-            extra: {
-              'assetName': details.items.isNotEmpty 
-                  ? (details.items.first.assetCategory.name ?? 'Unknown')
-                  : 'Unknown', 
-              'priority': details.priority ?? 'low',
-              'requestType': details.requestType ?? 'new',
-              'status': details.status ?? 'pending',
-              'description': details.description ?? '--',
-              'createdAt': details.createdAt ?? DateTime.now(),
-              'updatedAt': details.updatedAt ?? DateTime.now(),
-              'assignedAt': details.allocations.isNotEmpty
-                  ? details.allocations.first.assignedDate
-                  : null,
-              'requestedBy': details.user != null 
-                  ? '${details.user.firstName ?? ''} ${details.user.lastName ?? ''}'.trim()
-                  : '--',
-              'firstName': details.user?.firstName ?? '--',
-              'lastName': details.user?.lastName ?? '--',
-              'email': details.user?.email ?? '--',
-              'phone': details.user?.phone ?? '--',
-              'resolutionNotes': details.resolutionNotes ?? '--',
-              'quantity': details.items.isNotEmpty 
-                  ? (details.items.first.quantity ?? 0)
-                  : 0,
-              'categorySubType': details.items.isNotEmpty 
-                  ? details.items.first.assetCategory.subType 
-                  : null,
-              'allocatedItems': details.allocations.isNotEmpty
-                  ? details.allocations.map((allocation) => {
-                        'allocationId': allocation.id ?? '',
-                        'assetId': allocation.assetId ?? '',
-                        'assetCategory': allocation.asset?.assetCategory?.name ?? 'Unknown',
-                        'serialNumber': allocation.asset?.serialNumber ?? '--',
-                        'uniqueIdentifier': allocation.asset?.uniqueIdentifier ?? '--',
-                        'assignedDate': allocation.assignedDate ?? DateTime.now(),
-                        'assignedDateFormatted': DateFormat('dd/MM/yyyy')
-                            .format(allocation.assignedDate ?? DateTime.now()),
-                        'returnDate': allocation.returnDate,
-                        'returnDateFormatted': allocation.returnDate != null 
-                            ? DateFormat('dd/MM/yyyy').format(allocation.returnDate!)
-                            : null,
-                        'allocationStatus': allocation.status ?? 'unknown',
-                        'assetStatus': allocation.asset?.status ?? 'unknown',
-                        'assetCode': allocation.asset?.assetCategory?.code ?? '--',
-                        'assetSubType': allocation.asset?.assetCategory?.subType,
-                      }).toList()
-                  : [],
-            },
-          );
-        } else {
-          if (context.mounted) {
-            ToastServices.error('Error', 'Failed to load asset details');
-          }
-        }
       },
       child: AddNewAssetCard(
         assetName: assetRequest.items.isNotEmpty
@@ -354,6 +310,8 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
         description: assetRequest.description ?? '--',
         priority: assetRequest.priority ?? 'Low',
         requestType: assetRequest.requestType.name ?? 'new',
+        assetRequest: assetRequest, 
+        showEditDeleteButtons: true, 
       ),
     ),
   );
@@ -376,7 +334,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           PrimaryElevatedButton(
-            label: "Checkout Request",
+            label: "Add Checkout",
             onPressed: () async {
               await LocalStorageKeyStrings.appNavKey.currentContext
                   ?.push(AppRoutes.addCheckoutScreen);
@@ -432,37 +390,15 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                         margin: const EdgeInsets.only(bottom: 10),
                         child: InkWell(
                           onTap: () {
-                            context.push(
-                              AppRoutes.checkoutDetailsScreen,
-                              extra: {
-                                'assetName': checkout
-                                                .asset.assetCategory.subType !=
-                                            null &&
-                                        checkout.asset.assetCategory.subType!
-                                            .isNotEmpty
-                                    ? '${checkout.asset.assetCategory.name} - ${checkout.asset.assetCategory.subType}'
-                                    : checkout.asset.assetCategory.name,
-                                'assetCategory':
-                                    checkout.asset.assetCategory.name,
-                                'status': checkout.status ?? 'Unknown',
-                                'employeeName':
-                                    '${checkout.user?.firstName ?? ''} ${checkout.user?.lastName ?? ''}'
-                                        .trim(),  
-                                'email': checkout.user?.email ?? '--',
-                                'phone': checkout.user?.phone ?? '--',
-                                'serialNumber':
-                                    checkout.asset.serialNumber ?? '--',
-                                'uniqueIdentifier':
-                                    checkout.asset.uniqueIdentifier,
-                                'assetCode':
-                                    checkout.asset.assetCategory.code ?? '--',
-                                'createdDate':
-                                    checkout.createdAt ?? DateTime.now(),
-                                'validFrom': checkout.validFrom,
-                                'validTill': checkout.validTill,
-                                'description': checkout.description,
-                              },
-                            );
+                            final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+                             context.push(
+                                AppRoutes.assetRequestDetailWithTabsScreen,
+                                extra: {
+                                  'requestId': checkout.id,
+                                  'request': clientId,
+                                  'isCheckout': true,
+                                },
+                              );
                           },
                           child: AddAssetCheckoutCard(
                             assetName: checkout.asset.assetCategory.subType !=
@@ -475,6 +411,11 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                             uniqueIdentifier: checkout.asset.uniqueIdentifier,
                             validFrom: checkout.validFrom,
                             validTill: checkout.validTill,
+                            userName: checkout.user.firstName != null
+                          ? "${checkout.user.firstName} ${checkout.user.lastName ?? ''}".trim()
+                          : '-',
+                            checkoutRequest: checkout, 
+                            showEditDeleteButtons: true, 
                           ),
                         ),
                       );

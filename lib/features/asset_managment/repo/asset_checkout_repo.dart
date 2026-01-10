@@ -8,6 +8,7 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/get_all_checkout_requests.dart';
 import '../model/get_allocation_qauntity_model.dart';
 import '../model/get_asset_category_model.dart';
+import '../model/get_checkout_by_id_response.dart';
 import '../model/get_checkout_requests_names.dart';
 
 abstract class INewAssetCheckoutRepo {
@@ -17,18 +18,31 @@ abstract class INewAssetCheckoutRepo {
     required String clientId,
     int page = 1,
     int limit = 10,
+    Map<String, dynamic>? data,
   });
-   Future<GetCheckoutRequestNames?> getAssetCheckoutNames(
-      {required String clientId, required int page, required int limit , required String userId , String? status});
+  Future<GetCheckoutRequestNames?> getAssetCheckoutNames(
+      {required String clientId,
+      required int page,
+      required int limit,
+      required String userId,
+      String? status});
 
-   Future<AssetRequestDetailsModel?> getAssetDetailsData({required String clientId , required String requestId});
-   Future<GetAllocationQauntityResponseModel> getAllocationQuantityDetails({required String clientId , required String asstesTypeId});
-   Future<AssetCategoryResponceModel?> getAssetCategoryDetails({required String clientId , required String assetTypeId});
+  Future<AssetRequestDetailsModel?> getAssetDetailsData(
+      {required String clientId, required String requestId});
+  Future<GetAllocationQauntityResponseModel> getAllocationQuantityDetails(
+      {required String clientId, required String asstesTypeId});
+  Future<AssetCategoryResponceModel?> getAssetCategoryDetails(
+      {required String clientId, required String assetTypeId});
+  Future<GetCheckoutsByIdResponse?> getCheckoutbyCheckoutId(
+      {required String clientId, required String checkoutId});
+  Future<bool> updateCheckoutRequest(
+      {String? requestId, String? clientId, Map<String, dynamic>? data});
+  Future<bool> deleteCheckoutRequest(
+      {required String clientId, required String requestId});
 }
 
-
 class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
-   static final _instance = NewAssetCheckoutRepo._internal();
+  static final _instance = NewAssetCheckoutRepo._internal();
   NewAssetCheckoutRepo._internal();
   factory NewAssetCheckoutRepo() => _instance;
 
@@ -65,11 +79,13 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
     required String clientId,
     int page = 1,
     int limit = 10,
+    Map<String, dynamic>? data,
   }) async {
     try {
       Map<String, dynamic> requestData = {
         'page': page,
         'limit': limit,
+        if (data != null) ...data,
       };
       LoggerService.log("API Request - Data: $requestData");
 
@@ -84,9 +100,9 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
       return null;
     }
   }
-  
+
   @override
-   @override
+  @override
   Future<GetCheckoutRequestNames?> getAssetCheckoutNames(
       {required String clientId, required int page, required int limit , required String userId , String? status}) async {
     try {
@@ -102,7 +118,7 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
 
   @override
   Future<AssetRequestDetailsModel?> getAssetDetailsData(
-    {required String clientId, required String requestId}) async {
+      {required String clientId, required String requestId}) async {
     try {
       final response = await _service.getRequest(
         "/auth/api/asset-request/client/$clientId/request/$requestId",
@@ -123,7 +139,7 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
       rethrow;
     }
   }
-    @override
+  @override
   Future<AssetCategoryResponceModel?> getAssetCategoryDetails({required String clientId , required String assetTypeId}) async {
     try {
       Map<String, dynamic> data = { 'asset_category_id': assetTypeId,"status": "available"};
@@ -134,5 +150,48 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
     } catch (e) {
       return null;
     }
+  }
 
-}}
+  @override
+  Future<GetCheckoutsByIdResponse?> getCheckoutbyCheckoutId(
+      {required String clientId, required String checkoutId}) async {
+    try {
+      final response = await _service.getRequest(
+        "/auth/api/asset-checkout/client/$clientId/checkout/$checkoutId",
+      );
+      return GetCheckoutsByIdResponse.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> updateCheckoutRequest(
+      {String? requestId, String? clientId, Map<String, dynamic>? data}) async {
+    try {
+      await _service.putRequest(
+          "/auth/api/asset-checkout/client/$clientId/checkout/$requestId",
+          body: data);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> deleteCheckoutRequest(
+      {required String clientId, required String requestId}) async {
+    try {
+      await _service.deleteRequest(
+          "/auth/api/asset-checkout/client/$clientId/checkout/$requestId");
+      return true;
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
+      LoggerService.error("API Error: $errorMessage");
+      throw errorMessage;
+    } catch (e) {
+      LoggerService.error("Unexpected Error: $e");
+      throw 'Failed to delete gatepass';
+    }
+  }
+}

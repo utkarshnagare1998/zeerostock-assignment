@@ -248,51 +248,66 @@ class _HostelUserAttendanceScreenState extends State<HostelUserAttendanceScreen>
     );
   }
 
-  Widget _buildCalendarSection(BuildContext context, HostelUserAttendanceController controller) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.bottomBarBackColor,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-
-          Row(
+ Widget _buildCalendarSection(BuildContext context, HostelUserAttendanceController controller) {
+  return Container(
+    decoration: BoxDecoration(
+      color: AppColors.bottomBarBackColor,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    padding: const EdgeInsets.all(16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
             children: [
-              _buildLegendItem(AppColors.greenColor, 'Present'),
+              _buildLegendItem(AppColors.greenColor, 'Present', 
+              ),
               16.width,
-              _buildLegendItem(AppColors.redColorDark, 'Absent'),
+              _buildLegendItem(AppColors.redColorDark, 'Absent', 
+                            ),
+              16.width,
+              _buildLegendItem(const Color(0xffFFC107), 'First Half', 
+              ),
+              16.width,
+              _buildLegendItem(const Color(0xff4fc3f7), 'Second Half',
+               ),
             ],
           ),
-          20.height,
+        ),
+        20.height,
+        _buildCalendarGrid(controller),
+      ],
+    ),
+  );
+}
 
-          _buildCalendarGrid(controller),
+Widget _buildLegendItem(Color color, String label, ) {
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Container(
+        width: 12,
+        height: 12,
+        decoration: BoxDecoration(
+          color: color,
+          shape: BoxShape.circle,
+        ),
+      ),
+      8.width,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppTextStyle.smallHeader.copyWith(color: AppColors.hintTextColor),
+          ),
         ],
       ),
-    );
-  }
-
-  Widget _buildLegendItem(Color color, String label) {
-    return Row(
-      children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(
-            color: color,
-            shape: BoxShape.circle,
-          ),
-        ),
-        6.width,
-        Text(
-          label,
-          style: AppTextStyle.smallHeader.copyWith(color: AppColors.hintTextColor),
-        ),
-      ],
-    );
-  }
+    ],
+  );
+}
 
   Widget _buildCalendarGrid(HostelUserAttendanceController controller) {
  
@@ -351,7 +366,7 @@ class _HostelUserAttendanceScreenState extends State<HostelUserAttendanceScreen>
             final date = DateTime(year, month, day);
             final status = _getAttendanceStatusForDate(date, controller);
             
-            return _buildCalendarDay(day, status);
+            return _buildCalendarDay(day, status,controller);
           },
         ),
       ],
@@ -371,49 +386,62 @@ class _HostelUserAttendanceScreenState extends State<HostelUserAttendanceScreen>
 
                if (att.status == Status.P) return 'P';
                if (att.status == Status.A) return 'A';
+                if (att.status == Status.SH) return 'SH';
+               if (att.status == Status.FH) return 'FH';
                return null;
            }
         }
      }
      return null;
   }
-
-  Widget _buildCalendarDay(int day, String? status) {
-    Color cellColor = AppColors.backgroundColor; 
-    Color textColor = AppColors.white; 
-    
-    if (status == 'P') {
-      textColor = const Color(0xff3fe817); // Bright Green
-    } else if (status == 'A') {
-      textColor = const Color(0xffDC3545); // Red
-    } else {
-      textColor = AppColors.white;
-    }
-    
- 
-    
-    if (status == null && day > 0) {
-       textColor = AppColors.white;
-    }
-
-    return Container(
-      decoration: BoxDecoration(
-        color: cellColor,
-        borderRadius: BorderRadius.circular(12),
+Widget _buildCalendarDay(int day, String? status, HostelUserAttendanceController controller) {
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final date = DateTime(controller.currentMonth.year, controller.currentMonth.month, day);
+  final isToday = date.isAtSameMomentAs(today);
+  final isFuture = date.isAfter(today);
+  
+  Color cellColor = AppColors.backgroundColor;
+  Color textColor = AppColors.white;
+  
+  if (isToday) {
+    cellColor = Colors.green;  
+  } else if (isFuture) {
+    cellColor = AppColors.backgroundColor;  
+  }
+  
+  if (isFuture) {
+    textColor = AppColors.textGreyColor;
+  } else if (status == 'P') {
+    textColor = const Color(0xff3fe817);
+  } else if (status == 'A') {
+    textColor = const Color(0xffDC3545);
+  } else if (status == 'FH') {
+    textColor = const Color(0xffFFC107);
+  } else if (status == 'SH') {
+    textColor = const Color(0xff4fc3f7);
+  } else if (status == null && !isToday) {
+    textColor = AppColors.textGreyColor;
+  }
+  
+  return Container(
+    decoration: BoxDecoration(
+      color: cellColor,
+      borderRadius: BorderRadius.circular(12),
         // No border
-      ),
-      child: Center(
-        child: Text(
-          '$day',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: textColor,
-            fontSize: 18,
-            fontWeight: FontWeight.w500,
-          ),
+    ),
+    child: Center(
+      child: Text(
+        '$day',
+        style: AppTextStyle.mediumNormalText.copyWith(
+          color: textColor,
+          fontSize: 18,
+          fontWeight: FontWeight.w500,
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   String _getUserInitials(User? user) {
     if (user == null) return 'St';
