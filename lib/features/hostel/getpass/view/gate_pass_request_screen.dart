@@ -92,7 +92,15 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                           );
                         }
 
-                        final gatepassRequests = controller.allGatepassRequests;
+                        final gatepassRequests = List.from(controller.allGatepassRequests);
+                        gatepassRequests.sort((a, b) {
+                           final dateA = a.startDate;
+                           final dateB = b.startDate;
+                           if (dateA == null && dateB == null) return 0;
+                           if (dateA == null) return 1;
+                           if (dateB == null) return -1;
+                           return dateB.compareTo(dateA);
+                        });
                         final totalRecords = controller.totalRecords;
 
                         return PaginationWidget(
@@ -219,9 +227,12 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                               canShowIn: request.status?.toLowerCase() == "out",
                               isReturnedLate: isReturnedLate,
                               onOut: () => _showStatusUpdateDialog(
-                                  context, request.gatepassId.toString(), "out"),
+                                  context, request.gatepassId.toString(), "out",
+                                  startDate: request.startDate,
+                                  returnDate: request.returnDate),
                               onIn: () => _showStatusUpdateDialog(
-                                  context, request.gatepassId.toString(), "in"),
+                                  context, request.gatepassId.toString(), "in",
+                                  outTime: request.outDate),
                               onPay: (request.fineAmount != null && request.fineAmount! > 0)
                                   ? () {
                                       PaymentBottomSheet.show(
@@ -552,8 +563,17 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
       },
     );
   }
-  void _showStatusUpdateDialog(BuildContext context, String gatepassId, String status) {
-    final ValueNotifier<DateTime> selectedDateTimeNotifier = ValueNotifier(DateTime.now());
+  void _showStatusUpdateDialog(BuildContext context, String gatepassId, String status, {DateTime? startDate, DateTime? returnDate, DateTime? outTime}) {
+    DateTime initialDateTime = DateTime.now();
+    
+    // Clamp initial date within valid range
+    if (status == 'out') {
+      if (startDate != null && initialDateTime.isBefore(startDate.toLocal())) initialDateTime = startDate.toLocal();
+      if (returnDate != null && initialDateTime.isAfter(returnDate.toLocal())) initialDateTime = returnDate.toLocal();
+    } else if (status == 'in') {
+      if (outTime != null && initialDateTime.isBefore(outTime.toLocal())) initialDateTime = outTime.toLocal();
+    }
+    final ValueNotifier<DateTime> selectedDateTimeNotifier = ValueNotifier(initialDateTime);
 
     final isCheckOut = status == 'out';
     final String actionText = isCheckOut ? "Check Out" : "Check In";
@@ -622,14 +642,18 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                     final date = await showDatePicker(
                       context: context,
                       initialDate: selectedDateTime,
-                      firstDate: DateTime.now(),
-                      lastDate: DateTime.now().add(const Duration(days: 365)),
+                      firstDate: isCheckOut 
+                          ? (startDate?.toLocal() ?? DateTime.now().subtract(const Duration(days: 365))) 
+                          : (outTime?.toLocal() ?? DateTime.now().subtract(const Duration(days: 365))),
+                      lastDate: isCheckOut 
+                          ? (returnDate?.toLocal() ?? DateTime.now().add(const Duration(days: 365))) 
+                          : DateTime.now().add(const Duration(days: 365)),
                       builder: (BuildContext context, Widget? child) {
                         return Theme(
                           data: ThemeData.dark().copyWith(
                             colorScheme: const ColorScheme.dark(
                               primary: Color(0xFFCDDC39), // Lime color
-                              surface: Color(0xFF263238), // Dark Blue Grey
+                              surface: AppColors.bottomBarBackColor, // Dark Blue Grey
                               onSurface: Colors.white,
                               onPrimary: Colors.black,
                             ),
@@ -647,12 +671,13 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                       },
                     );
                     if (date != null) {
+                      final currentTime = DateTime.now();
                       selectedDateTimeNotifier.value = DateTime(
                         date.year,
                         date.month,
                         date.day,
-                        selectedDateTime.hour,
-                        selectedDateTime.minute,
+                        currentTime.hour,
+                        currentTime.minute,
                       );
                     }
                   },
@@ -716,22 +741,48 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                       builder: (BuildContext context, Widget? child) {
                         return Theme(
                           data: ThemeData.dark().copyWith(
-                            colorScheme: const ColorScheme.dark(
-                              primary: Color(0xFFCDDC39), // Lime color
-                              surface: Color(0xFF263238), // Dark Blue Grey
+                            colorScheme: ColorScheme.dark(
+                              primary: const Color(0xFFCDDC39),
+                              surface: AppColors.cardBackgroundColor,
                               onSurface: Colors.white,
                               onPrimary: Colors.black,
                             ),
-                            timePickerTheme: const TimePickerThemeData(
-                              dayPeriodColor:Color(0xFFCDDC39),
-                              dayPeriodTextColor: Colors.white,
-                            ),
-                            dialogTheme: const DialogThemeData(
-                              backgroundColor: Color(0xFF263238),
+                            timePickerTheme: TimePickerThemeData(
+                              backgroundColor: AppColors.cardBackgroundColor,
+                              hourMinuteShape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(12)),
+                              ),
+                              dayPeriodBorderSide: const BorderSide(color: Colors.white),
+                              dayPeriodShape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                              ),
+                              dayPeriodColor: MaterialStateColor.resolveWith((states) => 
+                                states.contains(MaterialState.selected) 
+                                  ? const Color(0xFFCDDC39) 
+                                  : Colors.white.withOpacity(0.1)
+                              ),
+                              dayPeriodTextColor: MaterialStateColor.resolveWith((states) => 
+                                states.contains(MaterialState.selected) 
+                                  ? Colors.black 
+                                  : Colors.white
+                              ),
+                              dialHandColor: const Color(0xFFCDDC39),
+                              dialBackgroundColor: Colors.white.withOpacity(0.1),
+                              hourMinuteColor: MaterialStateColor.resolveWith((states) => 
+                                states.contains(MaterialState.selected) 
+                                  ? const Color(0xFFCDDC39) 
+                                  : Colors.white.withOpacity(0.1)
+                              ),
+                              hourMinuteTextColor: MaterialStateColor.resolveWith((states) => 
+                                states.contains(MaterialState.selected) 
+                                  ? Colors.black 
+                                  : Colors.white
+                              ),
+                              entryModeIconColor: const Color(0xFFCDDC39),
                             ),
                             textButtonTheme: TextButtonThemeData(
                               style: TextButton.styleFrom(
-                                foregroundColor: Color(0xFFCDDC39),
+                                foregroundColor: const Color(0xFFCDDC39),
                               ),
                             ),
                           ),
@@ -740,13 +791,24 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                       },
                     );
                     if (time != null) {
-                      selectedDateTimeNotifier.value = DateTime(
+                      final newDateTime = DateTime(
                         selectedDateTime.year,
                         selectedDateTime.month,
                         selectedDateTime.day,
                         time.hour,
                         time.minute,
                       );
+                      if (!isCheckOut && outTime != null && newDateTime.isBefore(outTime.toLocal())) {
+                        Get.snackbar(
+                          "Invalid Time",
+                          "Check-in time cannot be before check-out time",
+                          backgroundColor: Colors.red.withOpacity(0.8),
+                          colorText: Colors.white,
+                          snackPosition: SnackPosition.BOTTOM,
+                        );
+                        return;
+                      }
+                      selectedDateTimeNotifier.value = newDateTime;
                     }
                   },
                   child: Container(
