@@ -24,7 +24,12 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildHeader(controller),
+             GetBuilder<HostelAttendanceDataController>(
+                        id: HostelAttendanceDataController.calendarKey,
+                        builder: (ctrl) {
+                          return _buildMonthYearSelector(ctrl, context);
+                        },
+                      ),
               10.height,
               _buildColorStatus(controller),
               10.height,
@@ -43,7 +48,96 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
       },
     );
   }
-
+Widget _buildMonthYearSelector(HostelAttendanceDataController controller, BuildContext context) {
+  return IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 2), 
+          decoration: BoxDecoration(
+            color: AppColors.backgroundColor,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.divideColor.withOpacity(0.1)),
+          ),
+          child: Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.chevron_left, color: AppColors.white, size: 20),
+                onPressed: () async {
+                  await controller.previousMonth();
+                },
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 20, minHeight: 20), 
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Text(
+                  DateFormat('MMMM').format(DateTime(controller.currentYear, controller.currentMonth)),
+                  style: AppTextStyle.mediumHeader.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.chevron_right, color: AppColors.white, size: 20),
+                onPressed: () async {
+                  await controller.nextMonth();
+                },
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 20, minHeight: 20), // Reduced from 32
+              ),
+            ],
+          ),
+        ),
+        16.width,
+        
+        PopupMenuButton<int>(
+          initialValue: controller.currentYear,
+          onSelected: (int year) async {
+            controller.updateYear(year);
+          },
+          color: AppColors.cardBackgroundColor,
+          itemBuilder: (context) {
+            return List.generate(3, (index) {
+              final y = 2025 + index;
+              return PopupMenuItem(
+                value: y,
+                height: 40, 
+                child: Text('$y', style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white)),
+              );
+            });
+          },
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.backgroundColor,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.divideColor.withOpacity(0.1)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${controller.currentYear}',
+                  style: AppTextStyle.mediumHeader.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14, 
+                  ),
+                ),
+                4.width,
+                const Icon(Icons.keyboard_arrow_down, color: AppColors.white, size: 16),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
   Widget _buildHeader(HostelAttendanceDataController controller) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -118,7 +212,8 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
     int totalGridItems = daysInMonth + firstWeekday;
 
     return GridView.builder(
-      physics: const BouncingScrollPhysics(),
+      physics: NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
       itemCount: totalGridItems,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 7,

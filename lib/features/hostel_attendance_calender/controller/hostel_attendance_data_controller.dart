@@ -16,6 +16,7 @@ class HostelAttendanceDataController extends GetxController {
   bool isLoading = false;
   HostelAttendanceResponseModel? attendanceData;
   String? errorMessage;
+  DateTime currentMonthYear = DateTime.now();
 
   int currentMonth = DateTime.now().month;
   int currentYear = DateTime.now().year;
@@ -145,7 +146,20 @@ int getTotalShortHolidays() {
     final status = getAttendanceStatus(date);
     return status == null;
   }
- 
+ void updateYear(int year) {
+  currentYear = year;  
+  currentMonthYear = DateTime(year, currentMonth, 1);  
+  focusedDate = DateTime(year, currentMonth, 1);
+  
+  String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+  String? userAttendanceId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+  
+  if (clientId != null && userAttendanceId != null) {
+    fetchAttendanceData(clientId, userAttendanceId);
+  } else {
+    update([calendarKey]); 
+  }
+}
   bool isDateEnabled(DateTime date) {
     if (firstAttendanceDate == null) return true;
    
