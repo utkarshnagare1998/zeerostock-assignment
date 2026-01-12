@@ -70,6 +70,11 @@ List<Map<String, String>> get requestTypeDropdownItems =>
     });
   }
 
+  void clearSearch() {
+    searchController.clear();
+    getAllAssetCategories(); 
+  }
+
   // Lists
   List<asset_request.Request> assetRequestList = [];
   List<asset_details.Request> assetDetailsList = [];
@@ -86,13 +91,18 @@ List<Map<String, String>> get requestTypeDropdownItems =>
   List<String> priorityList = ['low', 'medium', 'high', 'urgent'];
   String? quantityApiError;
   int? fetchedQuantity;
+    String searchQuery = '';
+
 
   @override
-  void onInit() {
-    getAllAssetCategories();
-    getAssetsNames(currentPage, pageAssetSize, isRefresh: true);
-    super.onInit();
-  }
+void onInit() {
+  searchController.clear();
+  searchQuery = '';
+  
+  getAllAssetCategories();
+  getAssetsNames(currentPage, pageAssetSize, isRefresh: true);
+  super.onInit();
+}
 
   @override
   void dispose() {

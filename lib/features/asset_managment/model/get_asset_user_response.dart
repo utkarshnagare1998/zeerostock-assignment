@@ -44,18 +44,18 @@ class Datum {
     DateTime? dateOfBirth;
     int loginAttempts;
     dynamic lockedUntil;
-    DateTime? lastLoginAt;
-    dynamic profileImage;
+    dynamic lastLoginAt;
+    String? profileImage;
     dynamic personalDetails;
     dynamic familyInformation;
     dynamic emergencyContact;
     bool? securitySettings;
-    List<DatumCustomField>? customFields;
+    List<DatumCustomField> customFields;
     List<dynamic>? notificationSettings;
     bool isDeleted;
     dynamic deviceId;
-    String? countryCode;
-    String? createdBy;
+    String countryCode;
+    String createdBy;
     String? updatedBy;
     DateTime datumCreatedAt;
     DateTime datumUpdatedAt;
@@ -111,13 +111,13 @@ class Datum {
         dateOfBirth: json["date_of_birth"] == null ? null : DateTime.parse(json["date_of_birth"]),
         loginAttempts: json["login_attempts"],
         lockedUntil: json["locked_until"],
-        lastLoginAt: json["last_login_at"] == null ? null : DateTime.parse(json["last_login_at"]),
+        lastLoginAt: json["last_login_at"],
         profileImage: json["profile_image"],
         personalDetails: json["personal_details"],
         familyInformation: json["family_information"],
         emergencyContact: json["emergency_contact"],
         securitySettings: json["security_settings"],
-        customFields: json["custom_fields"] == null ? [] : List<DatumCustomField>.from(json["custom_fields"]!.map((x) => DatumCustomField.fromJson(x))),
+        customFields: List<DatumCustomField>.from(json["custom_fields"].map((x) => DatumCustomField.fromJson(x))),
         notificationSettings: json["notification_settings"] == null ? [] : List<dynamic>.from(json["notification_settings"]!.map((x) => x)),
         isDeleted: json["is_deleted"],
         deviceId: json["device_id"],
@@ -145,13 +145,13 @@ class Datum {
         "date_of_birth": "${dateOfBirth!.year.toString().padLeft(4, '0')}-${dateOfBirth!.month.toString().padLeft(2, '0')}-${dateOfBirth!.day.toString().padLeft(2, '0')}",
         "login_attempts": loginAttempts,
         "locked_until": lockedUntil,
-        "last_login_at": lastLoginAt?.toIso8601String(),
+        "last_login_at": lastLoginAt,
         "profile_image": profileImage,
         "personal_details": personalDetails,
         "family_information": familyInformation,
         "emergency_contact": emergencyContact,
         "security_settings": securitySettings,
-        "custom_fields": customFields == null ? [] : List<dynamic>.from(customFields!.map((x) => x.toJson())),
+        "custom_fields": List<dynamic>.from(customFields.map((x) => x.toJson())),
         "notification_settings": notificationSettings == null ? [] : List<dynamic>.from(notificationSettings!.map((x) => x)),
         "is_deleted": isDeleted,
         "device_id": deviceId,
@@ -168,16 +168,21 @@ class Datum {
 }
 
 class DatumCustomField {
-    int? customFieldNew;
-    int? day;
+    String? bb;
+    String? the89;
+    String? er;
+    dynamic customFieldNew;
+    dynamic day;
     String? bloodGroup;
     String? dEmo;
     String? new2333;
     String? demo;
     String? demo1;
-    String? hh;
 
     DatumCustomField({
+        this.bb,
+        this.the89,
+        this.er,
         this.customFieldNew,
         this.day,
         this.bloodGroup,
@@ -185,10 +190,12 @@ class DatumCustomField {
         this.new2333,
         this.demo,
         this.demo1,
-        this.hh,
     });
 
     factory DatumCustomField.fromJson(Map<String, dynamic> json) => DatumCustomField(
+        bb: json["bb"],
+        the89: json["89"],
+        er: json["er"],
         customFieldNew: json["new"],
         day: json["day"],
         bloodGroup: json["blood_group"],
@@ -196,10 +203,12 @@ class DatumCustomField {
         new2333: json["new2333"],
         demo: json["demo"],
         demo1: json["Demo 1"],
-        hh: json["hh"],
     );
 
     Map<String, dynamic> toJson() => {
+        "bb": bb,
+        "89": the89,
+        "er": er,
         "new": customFieldNew,
         "day": day,
         "blood_group": bloodGroup,
@@ -207,7 +216,6 @@ class DatumCustomField {
         "new2333": new2333,
         "demo": demo,
         "Demo 1": demo1,
-        "hh": hh,
     };
 }
 
@@ -310,12 +318,12 @@ class UserMapping {
     String roleId;
     Status status;
     WorkType workType;
-    dynamic profileImage;
+    String? profileImage;
     String employeeId;
     String? position;
     DateTime joiningDate;
     dynamic lastActiveAt;
-    String? officialEmail;
+    dynamic officialEmail;
     String? manager;
     bool isGeofencing;
     bool isRemote;
@@ -327,7 +335,7 @@ class UserMapping {
     dynamic bufferWorkingHours;
     EmployeeType employeeType;
     dynamic contractualType;
-    dynamic contractualEndDate;
+    dynamic relievingDate;
     String createdBy;
     String updatedBy;
     DateTime createdAt;
@@ -362,7 +370,7 @@ class UserMapping {
         required this.bufferWorkingHours,
         required this.employeeType,
         required this.contractualType,
-        required this.contractualEndDate,
+        required this.relievingDate,
         required this.createdBy,
         required this.updatedBy,
         required this.createdAt,
@@ -398,7 +406,7 @@ class UserMapping {
         bufferWorkingHours: json["buffer_working_hours"],
         employeeType: employeeTypeValues.map[json["employee_type"]]!,
         contractualType: json["contractual_type"],
-        contractualEndDate: json["contractual_end_date"],
+        relievingDate: json["relieving_date"],
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
         createdAt: DateTime.parse(json["created_at"]),
@@ -434,7 +442,7 @@ class UserMapping {
         "buffer_working_hours": bufferWorkingHours,
         "employee_type": employeeTypeValues.reverse[employeeType],
         "contractual_type": contractualType,
-        "contractual_end_date": contractualEndDate,
+        "relieving_date": relievingDate,
         "created_by": createdBy,
         "updated_by": updatedBy,
         "created_at": createdAt.toIso8601String(),

@@ -5,6 +5,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/title_dropdown_widget/title_dropdown.dart';
 
 class AssetFilterWidget extends StatelessWidget {
   final Function(Map<String, dynamic> filters) onApplyFilters;
@@ -17,7 +18,6 @@ class AssetFilterWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<AssetFilterController>(
-      init: AssetFilterController(),
       builder: (controller) {
         return Container(
           decoration: BoxDecoration(
@@ -135,21 +135,45 @@ class AssetFilterWidget extends StatelessWidget {
       builder: (ctrl) {
         return _buildFilterSection(
           title: 'Select User',
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.backgroundColor,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.textGreyColor.withOpacity(0.3),
-                width: 1,
-              ),
-            ),
-            child: ctrl.isLoadingUsers
-                ? _buildLoadingState()
-                : ctrl.users.isEmpty
-                    ? _buildEmptyState()
-                    : _buildUserDropdown(ctrl),
-          ),
+          child: ctrl.isLoadingUsers
+              ? Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.backgroundColor,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.textGreyColor.withOpacity(0.3),
+                      width: 1,
+                    ),
+                  ),
+                  child: _buildLoadingState(),
+                )
+              : ctrl.users.isEmpty
+                  ? Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.backgroundColor,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.textGreyColor.withOpacity(0.3),
+                          width: 1,
+                        ),
+                      ),
+                      child: _buildEmptyState(),
+                    )
+                  : TitleDropdown(
+                      title: "Select User",
+                      isDence: true,
+                      textStyle: AppTextStyle.largeNormalText
+                          .copyWith(color: AppColors.white),
+                      items: ctrl.users,
+                      selectedValue: ctrl.selectedUserId,
+                      onChanged: (value) {
+                        ctrl.setUserId(value);
+                      },
+                      isTitleRequired: true,
+                      hintTextColor: AppColors.white,
+                      isSearchable: true,
+                      hintText: "Search and select user",
+                    ),
         );
       },
     );
@@ -194,56 +218,7 @@ class AssetFilterWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildUserDropdown(AssetFilterController controller) {
-    return DropdownButtonFormField<String>(
-      decoration: InputDecoration(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
-        border: InputBorder.none,
-        hintText: 'Select user',
-        hintStyle: AppTextStyle.mediumNormalText.copyWith(
-          color: AppColors.textGreyColor,
-        ),
-      ),
-      dropdownColor: AppColors.cardBackgroundColor,
-      value: controller.selectedUserId,
-      isExpanded: true,
-      icon: Icon(
-        Icons.keyboard_arrow_down_rounded,
-        color: AppColors.white,
-      ),
-      items: controller.users.map((user) {
-        return DropdownMenuItem<String>(
-          value: user['id'],
-          child: Text(
-            user['name'] ?? 'Unknown',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
-            ),
-            overflow: TextOverflow.ellipsis,
-          ),
-        );
-      }).toList(),
-      onChanged: (value) => controller.setUserId(value),
-      selectedItemBuilder: (context) {
-        return controller.users.map((user) {
-          return Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              user['name'] ?? 'Unknown',
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-                fontWeight: FontWeight.w500,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          );
-        }).toList();
-      },
-    );
-  }
+  
 
   Widget _buildPriorityFilter(AssetFilterController controller) {
     return GetBuilder<AssetFilterController>(
@@ -251,12 +226,18 @@ class AssetFilterWidget extends StatelessWidget {
       builder: (ctrl) {
         return _buildFilterSection(
           title: 'Priority',
-          child: _buildDropdown(
-            value: ctrl.selectedPriority,
-            hint: 'Select priority',
-            items: ctrl.priorities,
+          child: TitleDropdown(
+            title: "Priority",
+            isDence: true,
+            textStyle: AppTextStyle.largeNormalText
+                .copyWith(color: AppColors.white),
+            items: ctrl.priorities.map((item) => {'id': item, 'name': item.toUpperCase()}).toList(),
+            selectedValue: ctrl.selectedPriority,
             onChanged: (value) => ctrl.setPriority(value),
-            displayText: (item) => item.toUpperCase(),
+            isTitleRequired: true,
+            hintTextColor: AppColors.white,
+            isSearchable: true,
+            hintText: "Select priority",
           ),
         );
       },
@@ -269,12 +250,18 @@ class AssetFilterWidget extends StatelessWidget {
       builder: (ctrl) {
         return _buildFilterSection(
           title: 'Request Type',
-          child: _buildDropdown(
-            value: ctrl.selectedRequestType,
-            hint: 'Select request type',
-            items: ctrl.requestTypes,
+          child: TitleDropdown(
+            title: "Request Type",
+            isDence: true,
+            textStyle: AppTextStyle.largeNormalText
+                .copyWith(color: AppColors.white),
+            items: ctrl.requestTypes.map((item) => {'id': item, 'name': item.toUpperCase()}).toList(),
+            selectedValue: ctrl.selectedRequestType,
             onChanged: (value) => ctrl.setRequestType(value),
-            displayText: (item) => item.toUpperCase(),
+            isTitleRequired: true,
+            hintTextColor: AppColors.white,
+            isSearchable: true,
+            hintText: "Select request type",
           ),
         );
       },
@@ -287,83 +274,25 @@ class AssetFilterWidget extends StatelessWidget {
       builder: (ctrl) {
         return _buildFilterSection(
           title: 'Status',
-          child: _buildDropdown(
-            value: ctrl.selectedStatus,
-            hint: 'Select status',
-            items: ctrl.statuses,
+          child: TitleDropdown(
+            title: "Status",
+            isDence: true,
+            textStyle: AppTextStyle.largeNormalText
+                .copyWith(color: AppColors.white),
+            items: ctrl.statuses.map((item) => {'id': item, 'name': item.replaceAll('_', ' ').toUpperCase()}).toList(),
+            selectedValue: ctrl.selectedStatus,
             onChanged: (value) => ctrl.setStatus(value),
-            displayText: (item) => item.replaceAll('_', ' ').toUpperCase(),
+            isTitleRequired: true,
+            hintTextColor: AppColors.white,
+            isSearchable: true,
+            hintText: "Select status",
           ),
         );
       },
     );
   }
   
-  Widget _buildDropdown({
-    required String? value,
-    required String hint,
-    required List<String> items,
-    required Function(String?) onChanged,
-    required String Function(String) displayText,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.backgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.textGreyColor.withOpacity(0.3),
-          width: 1,
-        ),
-      ),
-      child: DropdownButtonFormField<String>(
-        decoration: InputDecoration(
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 16,
-          ),
-          border: InputBorder.none,
-          hintText: hint,
-          hintStyle: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.textGreyColor,
-          ),
-        ),
-        dropdownColor: AppColors.cardBackgroundColor,
-        value: value,
-        isExpanded: true,
-        icon: Icon(
-          Icons.keyboard_arrow_down_rounded,
-          color: AppColors.white,
-        ),
-        items: items.map((item) {
-          return DropdownMenuItem<String>(
-            value: item,
-            child: Text(
-              displayText(item),
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-              ),
-            ),
-          );
-        }).toList(),
-        onChanged: onChanged,
-        selectedItemBuilder: (context) {
-          return items.map((item) {
-            return Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                displayText(item),
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontWeight: FontWeight.w500,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            );
-          }).toList();
-        },
-      ),
-    );
-  }
+  
   
   Widget _buildFilterSection({
     required String title,

@@ -37,6 +37,8 @@ class AssetsController extends GetxController {
   final IAssetRepo assetsRepo = AssetRepo();
 
   TextEditingController rejectReasonController = TextEditingController();
+  TextEditingController searchController = TextEditingController();
+  String searchQuery = '';
 
   /// Keys
   final String assetsKey = 'assets_key';
@@ -159,12 +161,13 @@ class AssetsController extends GetxController {
     return null;
   }
 }
-
-  @override
-  void onInit() {
-    super.onInit();
-  }
-
+@override
+void onInit() {
+  searchController.clear();
+  searchQuery = '';
+  
+  super.onInit();
+}
   void getSelectedStatus() {
     selectedStatus = 'all';
     getFilteredAssetRequests();
@@ -196,6 +199,12 @@ class AssetsController extends GetxController {
             }
           }
 
+          if (matchesFilters && searchQuery.isNotEmpty) {
+            if (!_matchesSearch(req.memberName, req.assetType)) {
+              matchesFilters = false;
+            }
+          }
+
           if (matchesFilters) {
             allAssetRequests.add(GetAllocatedAsset(
               id: req.id,
@@ -223,6 +232,12 @@ class AssetsController extends GetxController {
               selectedPriority != null &&
               selectedPriority!.isNotEmpty) {
             if (req.priority.toLowerCase() != selectedPriority!.toLowerCase()) {
+              matchesFilters = false;
+            }
+          }
+
+          if (matchesFilters && searchQuery.isNotEmpty) {
+            if (!_matchesSearch(req.memberName, req.assetType)) {
               matchesFilters = false;
             }
           }
@@ -263,41 +278,51 @@ class AssetsController extends GetxController {
     return memberName.toLowerCase().contains(filterUser.toLowerCase());
   }
 
+  bool _matchesSearch(String memberName, String assetType) {
+    if (searchQuery.isEmpty) return true;
+    return memberName.toLowerCase().contains(searchQuery) ||
+           assetType.toLowerCase().contains(searchQuery);
+  }
+
+
+
   void _applyAdditionalFilters() {
-    if ((selectedUser != null && selectedUser!.isNotEmpty) ||
-        (selectedPriority != null && selectedPriority!.isNotEmpty) ||
-        (selectedRequestType != null && selectedRequestType!.isNotEmpty)) {
-      List<GetAllocatedAsset> filteredRequests = [];
+    List<GetAllocatedAsset> filteredRequests = [];
 
-      for (var req in allAssetRequests) {
-        bool matchesFilters = true;
+    for (var req in allAssetRequests) {
+      bool matchesFilters = true;
 
-        if (selectedUser != null && selectedUser!.isNotEmpty) {
-          if (!_matchesUser(req.memberName, selectedUser!)) {
-            matchesFilters = false;
-          }
-        }
-
-        if (matchesFilters &&
-            selectedPriority != null &&
-            selectedPriority!.isNotEmpty) {
-          if (req.priority.toLowerCase() != selectedPriority!.toLowerCase()) {
-            matchesFilters = false;
-          }
-        }
-
-        if (matchesFilters &&
-            selectedRequestType != null &&
-            selectedRequestType!.isNotEmpty) {
-        }
-
-        if (matchesFilters) {
-          filteredRequests.add(req);
+      if (selectedUser != null && selectedUser!.isNotEmpty) {
+        if (!_matchesUser(req.memberName, selectedUser!)) {
+          matchesFilters = false;
         }
       }
 
-      allAssetRequests.assignAll(filteredRequests);
+      if (matchesFilters &&
+          selectedPriority != null &&
+          selectedPriority!.isNotEmpty) {
+        if (req.priority.toLowerCase() != selectedPriority!.toLowerCase()) {
+          matchesFilters = false;
+        }
+      }
+
+      if (matchesFilters &&
+          selectedRequestType != null &&
+          selectedRequestType!.isNotEmpty) {
+      }
+
+      if (matchesFilters && searchQuery.isNotEmpty) {
+        if (!_matchesSearch(req.memberName, req.assetType)) {
+          matchesFilters = false;
+        }
+      }
+
+      if (matchesFilters) {
+        filteredRequests.add(req);
+      }
     }
+
+    allAssetRequests.assignAll(filteredRequests);
   }
 
   void setAdvancedFilters({
@@ -383,6 +408,10 @@ class AssetsController extends GetxController {
         "type": "approver",
         "exclude_request_type":"purchase"
       };
+      
+      if (searchQuery.isNotEmpty) {
+        data['k'] = searchQuery;
+      }
 
       if (status != null && status != 'pending' && status != 'all') {
         if (status == 'pending_approval' || status == 'pending approval') {
@@ -445,13 +474,19 @@ class AssetsController extends GetxController {
       isPendingPaginating = true;
       update([assetsKey]);
 
+      Map<String, dynamic> pendingData = {
+        "exclude_request_type": "purchase",
+        "type": "approver",
+        "status": "pending",
+      };
+      
+      if (searchQuery.isNotEmpty) {
+        pendingData['k'] = searchQuery;
+      }
+      
       _assetsPendingRequiersResponseModel =
           await _assetsRepo.assetsRequiestPending(
-        data: {
-          "exclude_request_type": "purchase",
-          "type": "approver",
-          "status": "pending",
-        },
+        data: pendingData,
         page: page,
         limit: pageSize,
       );
@@ -515,6 +550,10 @@ class AssetsController extends GetxController {
         "type": "approver",
         "status": status ?? "approved"
       };
+      
+      if (searchQuery.isNotEmpty) {
+        data['k'] = searchQuery;
+      }
 
       _assetsApprovedRequiersResponseModel =
           await _assetsRepo.assetsRequiestApproved(
@@ -590,13 +629,18 @@ class AssetsController extends GetxController {
       isApprovedPaginating = true;
       update([assetsKey]);
 
-      _assetsApprovedRequiersResponseModel =
-          await _assetsRepo.assetsRequiestApproved(data: {
+      Map<String, dynamic> approvedData = {
         "exclude_request_type": "purchase",
-
         "type": "approver",
         "status": "approved",
-      }, page: page, limit: pageSize);
+      };
+      
+      if (searchQuery.isNotEmpty) {
+        approvedData['k'] = searchQuery;
+      }
+      
+      _assetsApprovedRequiersResponseModel =
+          await _assetsRepo.assetsRequiestApproved(data: approvedData, page: page, limit: pageSize);
 
       if (_assetsApprovedRequiersResponseModel != null &&
           _assetsApprovedRequiersResponseModel!.requests != null &&
@@ -660,6 +704,10 @@ class AssetsController extends GetxController {
         "type": "approver",
         "exclude_request_type": "purchase",
       };
+      
+      if (searchQuery.isNotEmpty) {
+        data['k'] = searchQuery;
+      }
 
       if (status != null && status != 'all') {
         String normalizedStatus = status;
@@ -770,6 +818,10 @@ class AssetsController extends GetxController {
         "exclude_request_type": "purchase",
         "type": "approver",
       };
+      
+      if (searchQuery.isNotEmpty) {
+        requestData['k'] = searchQuery;
+      }
 
       if (selectedStatus != null && selectedStatus != 'all') {
         String normalizedStatus = selectedStatus;
@@ -1161,9 +1213,25 @@ class AssetsController extends GetxController {
     );
   }
 
+  void onSearchChanged(String query) {
+    searchQuery = query.toLowerCase();
+    _applySearchFilter();
+  }
+
+  void _applySearchFilter() {
+    getFilteredAssetRequests();
+  }
+
+  void clearSearch() {
+    searchController.clear();
+    searchQuery = '';
+    getFilteredAssetRequests();
+  }
+
   @override
   void dispose() {
     rejectReasonController.dispose();
+    searchController.dispose(); 
     super.dispose();
   }
  
