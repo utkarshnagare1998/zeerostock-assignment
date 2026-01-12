@@ -508,180 +508,182 @@ class HostelAttendanceScreen extends StatelessWidget with BackNavigationHandler 
     return GetBuilder<HostelAttendanceController>(
       id: 'submit_button',
       builder: (_) {
-        return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          decoration: BoxDecoration(
-            color: AppColors.cardBackgroundColor,
-            border: Border(
-              top: BorderSide(
-                color: AppColors.divideColor.withOpacity(0.2),
-                width: 1,
-              ),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.15),
-                blurRadius: 10,
-                offset: const Offset(0, -3),
-              ),
-            ],
-          ),
-          child: SafeArea(
-            top: false,
-            bottom: false,
-            child: Row(
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 40,
-                    child: OutlinedButton(
-                      onPressed: controller.isSubmitting
-                          ? null
-                          : () {
-                              if (controller.hasChanges()) {
-                                Get.dialog(
-                                  AlertDialog(
-                                    backgroundColor: AppColors.cardBackgroundColor,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    title: Text(
-                                      'Discard Changes?',
-                                      style: AppTextStyle.mediumHeader.copyWith(
-                                        color: AppColors.white,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                    content: Text(
-                                      'You have unsaved changes. Are you sure you want to discard them?',
-                                      style: AppTextStyle.mediumNormalText.copyWith(
-                                        color: AppColors.hintTextColor,
-                                        fontSize: 13,
-                                      ),
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () => Get.back(),
-                                        child: Text(
-                                          'Cancel',
-                                          style: AppTextStyle.mediumHeader.copyWith(
-                                            color: AppColors.hintTextColor,
-                                          ),
-                                        ),
-                                      ),
-                                      TextButton(
-                                        onPressed: () {
-                                          Get.back();
-                                          controller.cancelChanges();
-                                        },
-                                        style: TextButton.styleFrom(
-                                          backgroundColor: AppColors.redColorDark.withOpacity(0.2),
-                                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(8),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          'Discard',
-                                          style: AppTextStyle.mediumHeader.copyWith(
-                                            color: AppColors.redColorDark,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              } else {
-                                Get.back();
-                              }
-                            },
-                      style: OutlinedButton.styleFrom(
-                        side: BorderSide(
-                          color: AppColors.divideColor.withOpacity(0.5),
-                          width: 1.5,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        backgroundColor: Colors.transparent,
-                      ),
-                      child: Text(
-                        'Cancel',
-                        style: AppTextStyle.mediumHeader.copyWith(
-                          color: AppColors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+            decoration: BoxDecoration(
+              color: AppColors.cardBackgroundColor,
+              border: Border(
+                top: BorderSide(
+                  color: AppColors.divideColor.withOpacity(0.2),
+                  width: 1,
                 ),
-                10.width,
-                Expanded(
-                  flex: 2,
-                  child: SizedBox(
-                    height: 40,
-                    child: ElevatedButton(
-                      onPressed: controller.isSubmitting
-                          ? null
-                          : () {
-                              controller.submitAttendance();
-                            },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.parentBgColor,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        elevation: 2,
-                      ),
-                      child: controller.isSubmitting
-                          ? Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const SizedBox(
-                                  width: 14,
-                                  height: 14,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                  ),
-                                ),
-                                8.width,
-                                Text(
-                                  'Saving...',
-                                  style: AppTextStyle.mediumHeader.copyWith(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            )
-                          : Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  Icons.check_circle_outline,
-                                  color: Colors.white,
-                                  size: 16,
-                                ),
-                                6.width,
-                                Text(
-                                  'Save Attendance',
-                                  style: AppTextStyle.mediumHeader.copyWith(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                    ),
-                  ),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.15),
+                  blurRadius: 10,
+                  offset: const Offset(0, -3),
                 ),
               ],
+            ),
+            child: SafeArea(
+              top: false,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 40,
+                      child: OutlinedButton(
+                        onPressed: controller.isSubmitting
+                            ? null
+                            : () {
+                                if (controller.hasChanges()) {
+                                  Get.dialog(
+                                    AlertDialog(
+                                      backgroundColor: AppColors.cardBackgroundColor,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
+                                      title: Text(
+                                        'Discard Changes?',
+                                        style: AppTextStyle.mediumHeader.copyWith(
+                                          color: AppColors.white,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                      content: Text(
+                                        'You have unsaved changes. Are you sure you want to discard them?',
+                                        style: AppTextStyle.mediumNormalText.copyWith(
+                                          color: AppColors.hintTextColor,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Get.back(),
+                                          child: Text(
+                                            'Cancel',
+                                            style: AppTextStyle.mediumHeader.copyWith(
+                                              color: AppColors.hintTextColor,
+                                            ),
+                                          ),
+                                        ),
+                                        TextButton(
+                                          onPressed: () {
+                                            Get.back();
+                                            controller.cancelChanges();
+                                          },
+                                          style: TextButton.styleFrom(
+                                            backgroundColor: AppColors.redColorDark.withOpacity(0.2),
+                                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'Discard',
+                                            style: AppTextStyle.mediumHeader.copyWith(
+                                              color: AppColors.redColorDark,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                } else {
+                                  Get.back();
+                                }
+                              },
+                        style: OutlinedButton.styleFrom(
+                          side: BorderSide(
+                            color: AppColors.divideColor.withOpacity(0.5),
+                            width: 1.5,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          backgroundColor: Colors.transparent,
+                        ),
+                        child: Text(
+                          'Cancel',
+                          style: AppTextStyle.mediumHeader.copyWith(
+                            color: AppColors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  10.width,
+                  Expanded(
+                    flex: 2,
+                    child: SizedBox(
+                      height: 40,
+                      child: ElevatedButton(
+                        onPressed: controller.isSubmitting
+                            ? null
+                            : () {
+                                controller.submitAttendance();
+                              },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.parentBgColor,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          elevation: 2,
+                        ),
+                        child: controller.isSubmitting
+                            ? Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    ),
+                                  ),
+                                  8.width,
+                                  Text(
+                                    'Saving...',
+                                    style: AppTextStyle.mediumHeader.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              )
+                            : Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(
+                                    Icons.check_circle_outline,
+                                    color: Colors.white,
+                                    size: 16,
+                                  ),
+                                  6.width,
+                                  Text(
+                                    'Save Attendance',
+                                    style: AppTextStyle.mediumHeader.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );

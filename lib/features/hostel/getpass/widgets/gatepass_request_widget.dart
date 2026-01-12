@@ -231,7 +231,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 100,
+          width: 130,
           child: Text(
             'Reason:',
             style: AppTextStyle.mediumNormalText.copyWith(
