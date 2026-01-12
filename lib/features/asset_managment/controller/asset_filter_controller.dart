@@ -18,9 +18,10 @@ class AssetFilterController extends GetxController {
   
   bool isLoadingUsers = false;
   
-  List<String> priorities = ['low', 'medium', 'high', 'urgent'];
-  List<String> requestTypes = ['new', 'replace', 'repair', 'return', 'checkout'];
+  List<String> priorities = ['all', 'low', 'medium', 'high', 'urgent'];
+  List<String> requestTypes = ['all', 'new', 'replace', 'repair', 'return', 'checkout'];
   List<String> statuses = [
+    'all',
     'pending', 
     'pending_approval', 
     'approved', 
@@ -40,7 +41,7 @@ class AssetFilterController extends GetxController {
     loadUsers();
   }
   
- Future<void> loadUsers() async {
+ Future<void> loadUsers({String query = ''}) async {
   try {
     isLoadingUsers = true;
     update([filterKey]);
@@ -54,13 +55,18 @@ class AssetFilterController extends GetxController {
       return;
     }
     
-    LoggerService.log("🔄 Loading users for clientId: $clientId");
+    LoggerService.log("🔄 Loading users for clientId: $clientId, query: $query");
     
+    Map<String, dynamic> data = {'status': 'active'};
+    if (query.isNotEmpty) {
+      data['k'] = query;
+    }
+
     final response = await _assetRepo.getAssetUsers(
       clientId: clientId,
       page: 1, 
       limit: 100, 
-      data: {'status': 'active'}, 
+      data: data, 
     );
     
     
@@ -73,6 +79,14 @@ class AssetFilterController extends GetxController {
         String lastName = user.lastName ?? '';
         String fullName = "$firstName $lastName".trim();
         String userId = user.id;
+
+        if (user.userMappings.isNotEmpty) {
+           final mapping = user.userMappings.firstWhere(
+             (m) => m.clientId == clientId,
+             orElse: () => user.userMappings.first
+           );
+           userId = mapping.userId;
+        }
         
         if (fullName.isNotEmpty && userId.isNotEmpty) {
           fetchedUsers.add({
@@ -98,6 +112,11 @@ class AssetFilterController extends GetxController {
     update([filterKey]);
   }
 }
+
+  void searchUsers(String query) {
+    loadUsers(query: query);
+  }
+
   void setUserId(String? userId) {
     selectedUserId = userId;
     update([filterKey]);
@@ -130,7 +149,7 @@ class AssetFilterController extends GetxController {
     Map<String, dynamic> filters = {};
     
     if (selectedUserId != null && selectedUserId!.isNotEmpty) {
-      filters['userId'] = selectedUserId;
+      filters['user'] = selectedUserId;
     }
     if (selectedPriority != null && selectedPriority!.isNotEmpty) {
       filters['priority'] = selectedPriority;

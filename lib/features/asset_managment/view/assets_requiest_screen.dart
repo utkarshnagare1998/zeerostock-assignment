@@ -1247,14 +1247,13 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
         if (_tabController.index == 0) { // Asset Requests tab
           return AssetFilterWidget(
             onApplyFilters: (filters) async {
-              Navigator.of(context).pop();
               controller.setAdvancedFilters(
                 user: filters['user'],
                 priority: filters['priority'],
                 requestType: filters['requestType'],
                 status: filters['status'],
               );
-              await controller.getFilteredAssetRequests();
+              await controller.getAssetFilteredRequests();
             },
            
           );
