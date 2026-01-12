@@ -83,7 +83,7 @@ class HostelAttendanceDetailsScreen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              "Hostel Attendance",
+              "My Hostel Attendance",
               style: AppTextStyle.mediumNormalText.copyWith(
                 color: AppColors.white,
                 fontSize: 22,

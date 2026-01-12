@@ -18,8 +18,9 @@ class HostelAttendenceDataRepo {
     Map<String, dynamic>? data
   }) async {
     try {
+      final url = "${EndPoint.hostelAttendanceDetailsUrl}/$clientId/hostel-attendance/myown";      
       final response = await _service.getRequest(
-        "${EndPoint.hostelAttendanceDetailsUrl}/$clientId/hostel-attendance/myown",
+        url,
         queryParameters: data,
       );
       
@@ -28,37 +29,16 @@ class HostelAttendenceDataRepo {
         return null;
       }
       
-      Map<String, dynamic> processedResponse = Map<String, dynamic>.from(response);
-      
-      if (processedResponse['data'] != null && 
-          processedResponse['data']['hostel_details'] != null) {
-        
-        Map<String, dynamic> hostelDetails = processedResponse['data']['hostel_details'];
-        
-        if (hostelDetails['hostel_building'] == null) {
-          hostelDetails['hostel_building'] = {
-            'hostel_building_id': '',
-            'name': ''
-          };
+     
+      if (response['data'] != null) {
+        if (response['data'] is List) {
+        } else if (response['data'] is Map) {
         }
-        
-        if (hostelDetails['hostel_floor'] == null) {
-          hostelDetails['hostel_floor'] = {
-            'hostel_floor_id': '',
-            'name': ''
-          };
-        }
-        
-        if (hostelDetails['hostel_room'] == null) {
-          hostelDetails['hostel_room'] = {
-            'hostel_room_id': 0,
-            'room_name': ''
-          };
-        }
+      } else {
       }
       
-      HostelAttendanceResponseModel? feesDetailsModelResponse;
-      feesDetailsModelResponse = HostelAttendanceResponseModel.fromJson(processedResponse);
+      HostelAttendanceResponseModel feesDetailsModelResponse;
+      feesDetailsModelResponse = HostelAttendanceResponseModel.fromJson(response);
             
       return feesDetailsModelResponse;
     } catch (e, stackTrace) {
