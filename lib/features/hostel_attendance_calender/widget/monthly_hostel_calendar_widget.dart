@@ -14,7 +14,7 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetBuilder<HostelAttendanceDataController>(
       id: HostelAttendanceDataController.calendarKey,
-      builder: (controller) {
+      builder: (controller) {  
         return Container(
           padding: const EdgeInsets.all(16),
           decoration: const BoxDecoration(
@@ -22,14 +22,8 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
             borderRadius: BorderRadius.all(Radius.circular(16)),
           ),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             children: [
-             GetBuilder<HostelAttendanceDataController>(
-                        id: HostelAttendanceDataController.calendarKey,
-                        builder: (ctrl) {
-                          return _buildMonthYearSelector(ctrl, context);
-                        },
-                      ),
+              _buildMonthYearSelector(controller, context),
               10.height,
               _buildColorStatus(controller),
               10.height,
@@ -37,10 +31,16 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
               10.height,
               Expanded(
                 child: controller.isLoading
-                    ? const Center(child: CircularProgressIndicator())
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.parentBgColor,
+                        ),
+                      )
                     : controller.errorMessage != null
                         ? _buildErrorWidget(controller)
-                        : _buildCalendarGrid(controller),
+                        : SingleChildScrollView(
+                            child: _buildCalendarGrid(controller),
+                          ),
               ),
             ],
           ),
@@ -48,127 +48,94 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
       },
     );
   }
-Widget _buildMonthYearSelector(HostelAttendanceDataController controller, BuildContext context) {
-  return IntrinsicHeight(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(vertical: 2), 
-          decoration: BoxDecoration(
-            color: AppColors.backgroundColor,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.divideColor.withOpacity(0.1)),
-          ),
-          child: Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.chevron_left, color: AppColors.white, size: 20),
-                onPressed: () async {
-                  await controller.previousMonth();
-                },
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 20, minHeight: 20), 
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: Text(
-                  DateFormat('MMMM').format(DateTime(controller.currentYear, controller.currentMonth)),
-                  style: AppTextStyle.mediumHeader.copyWith(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.chevron_right, color: AppColors.white, size: 20),
-                onPressed: () async {
-                  await controller.nextMonth();
-                },
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 20, minHeight: 20), // Reduced from 32
-              ),
-            ],
-          ),
-        ),
-        16.width,
-        
-        PopupMenuButton<int>(
-          initialValue: controller.currentYear,
-          onSelected: (int year) async {
-            controller.updateYear(year);
-          },
-          color: AppColors.cardBackgroundColor,
-          itemBuilder: (context) {
-            return List.generate(3, (index) {
-              final y = 2025 + index;
-              return PopupMenuItem(
-                value: y,
-                height: 40, 
-                child: Text('$y', style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white)),
-              );
-            });
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+  Widget _buildMonthYearSelector(HostelAttendanceDataController controller, BuildContext context) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 2),
             decoration: BoxDecoration(
               color: AppColors.backgroundColor,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: AppColors.divideColor.withOpacity(0.1)),
             ),
             child: Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  '${controller.currentYear}',
-                  style: AppTextStyle.mediumHeader.copyWith(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14, 
+                IconButton(
+                  icon: const Icon(Icons.chevron_left, color: AppColors.white, size: 20),
+                  onPressed: () async {
+                    await controller.previousMonth();
+                  },
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    DateFormat('MMMM').format(DateTime(controller.currentYear, controller.currentMonth)),
+                    style: AppTextStyle.mediumHeader.copyWith(
+                      color: AppColors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
-                4.width,
-                const Icon(Icons.keyboard_arrow_down, color: AppColors.white, size: 16),
+                IconButton(
+                  icon: const Icon(Icons.chevron_right, color: AppColors.white, size: 20),
+                  onPressed: () async {
+                    await controller.nextMonth();
+                  },
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+                ),
               ],
             ),
           ),
-        ),
-      ],
-    ),
-  );
-}
-  Widget _buildHeader(HostelAttendanceDataController controller) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          DateFormat('MMMM yyyy').format(controller.focusedDate),
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: Colors.white,
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
+          16.width,
+        
+          PopupMenuButton<int>(
+            initialValue: controller.currentYear,
+            onSelected: (int year) async {
+              controller.updateYear(year);
+            },
+            color: AppColors.cardBackgroundColor,
+            itemBuilder: (context) {
+              return List.generate(3, (index) {
+                final y = 2025 + index;
+                return PopupMenuItem(
+                  value: y,
+                  height: 40,
+                  child: Text('$y', style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white)),
+                );
+              });
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.backgroundColor,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppColors.divideColor.withOpacity(0.1)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${controller.currentYear}',
+                    style: AppTextStyle.mediumHeader.copyWith(
+                      color: AppColors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                  4.width,
+                  const Icon(Icons.keyboard_arrow_down, color: AppColors.white, size: 16),
+                ],
+              ),
+            ),
           ),
-        ),
-        Row(
-          children: [
-            IconButton(
-              icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-              onPressed: () async {
-                await controller.previousMonth();
-              },
-              iconSize: 20,
-            ),
-            IconButton(
-              icon: const Icon(Icons.arrow_forward_ios, color: Colors.white),
-              onPressed: () async {
-                await controller.nextMonth();
-              },
-              iconSize: 20,
-            ),
-          ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -193,7 +160,7 @@ Widget _buildMonthYearSelector(HostelAttendanceDataController controller, BuildC
     );
   }
 
-  Widget _buildCalendarGrid(HostelAttendanceDataController controller) {
+  Widget _buildCalendarGrid(HostelAttendanceDataController controller) {    
     final daysInMonth = DateTime(
       controller.currentYear,
       controller.currentMonth + 1,
@@ -210,9 +177,14 @@ Widget _buildMonthYearSelector(HostelAttendanceDataController controller, BuildC
     if (firstWeekday == 7) firstWeekday = 0;
 
     int totalGridItems = daysInMonth + firstWeekday;
+    if (controller.attendanceData?.data != null && controller.attendanceData!.data.isNotEmpty) {
+      for (var i = 0; i < controller.attendanceData!.data.length && i < 5; i++) {
+        var record = controller.attendanceData!.data[i];
+      }
+    }
 
     return GridView.builder(
-      physics: NeverScrollableScrollPhysics(),
+      physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
       itemCount: totalGridItems,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -254,7 +226,6 @@ Widget _buildMonthYearSelector(HostelAttendanceDataController controller, BuildC
     Color bgColor = AppColors.backgroundColor;
     Color textColor = AppColors.textGreyColor;
     Color borderColor = AppColors.backgroundColor.withOpacity(0.5);
-
     if (isFutureDate) {
       textColor = AppColors.textGreyColor;
     } else {
@@ -266,15 +237,11 @@ Widget _buildMonthYearSelector(HostelAttendanceDataController controller, BuildC
         textColor = const Color(0xff2196F3);
       } else if (status == Status.A) {
         textColor = const Color(0xffDC3545);
+      } else if (status == Status.OFF) {
+        textColor = const Color(0xff14b8a6);
       } else {
         textColor = AppColors.textGreyColor;
       }
-    }
-
-    if (isToday) {
-      bgColor = const Color(0xff3fe817);
-      borderColor = const Color(0xff3fe817);
-      textColor = Colors.white;
     }
 
     return Container(
@@ -301,27 +268,27 @@ Widget _buildMonthYearSelector(HostelAttendanceDataController controller, BuildC
       ),
     );
   }
-   Widget _buildColorStatus(HostelAttendanceDataController controller) {
+  Widget _buildColorStatus(HostelAttendanceDataController controller) {
     final List<Map<String, dynamic>> statusList = [
       {
         'label': 'Present',
         'color': const Color(0xff3fe817),
-        'count': controller.getTotalPresentDays(),
       },
       {
         'label': 'Absent',
         'color': const Color(0xffDC3545),
-        'count': controller.getTotalAbsentDays(),
       },
       {
-        'label': 'Full Holiday',
+        'label': 'First Half Present',
         'color': const Color(0xffFFC107),
-        'count': controller.getTotalFullHolidays(),
       },
       {
-        'label': 'Second Holiday',
+        'label': 'Second Half Present',
         'color': const Color(0xff4fc3f7),
-        'count': controller.getTotalShortHolidays(),
+      },
+      {
+        'label': 'Off Boarded',
+        'color': const Color(0xff14b8a6),
       },
     ];
 

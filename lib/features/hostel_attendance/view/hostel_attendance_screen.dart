@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/extension/sized_box_extension.dart';
@@ -139,9 +141,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen> with Ba
                     },
                   ),
                 ),
-
-                _buildCompactBottomActions(controller),
-
+                _buildCompactBottomActions(controller, context),
                 const Padding(
                   padding: EdgeInsets.only(left: 20, bottom: 20),
                   child: FooterWidget(getStart: false),
@@ -164,12 +164,13 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen> with Ba
     );
   }
 
-  Widget _buildExpandableFiltersSection(HostelAttendanceController controller, BuildContext context) {
+  Widget _buildExpandableFiltersSection(
+      HostelAttendanceController controller, BuildContext context) {
     return GetBuilder<HostelAttendanceController>(
       id: 'filter_expansion',
       builder: (_) {
         final isExpanded = controller.isFilterExpanded;
-        
+
         return AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -518,7 +519,8 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen> with Ba
     );
   }
 
-  Widget _buildCompactBottomActions(HostelAttendanceController controller) {
+  Widget _buildCompactBottomActions(
+      HostelAttendanceController controller, BuildContext context) {
     return GetBuilder<HostelAttendanceController>(
       id: 'submit_button',
       builder: (_) {
@@ -553,10 +555,14 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen> with Ba
                         onPressed: controller.isSubmitting
                             ? null
                             : () {
-                                if (controller.hasChanges()) {
-                                  Get.dialog(
-                                    AlertDialog(
-                                      backgroundColor: AppColors.cardBackgroundColor,
+                                final hasChanges = controller.hasChanges();
+
+                                if (hasChanges) {
+                                  showDialog(
+                                    context: context,
+                                    builder: (dialogContext) => AlertDialog(
+                                      backgroundColor:
+                                          AppColors.cardBackgroundColor,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(16),
                                       ),
@@ -577,7 +583,11 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen> with Ba
                                       ),
                                       actions: [
                                         TextButton(
-                                          onPressed: () => Get.back(),
+                                          onPressed: () {
+                                            LocalStorageKeyStrings
+                                                .appNavKey.currentContext!
+                                                .pop();
+                                          },
                                           child: Text(
                                             'Cancel',
                                             style: AppTextStyle.mediumHeader.copyWith(
@@ -587,7 +597,9 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen> with Ba
                                         ),
                                         TextButton(
                                           onPressed: () {
-                                            Get.back();
+                                             LocalStorageKeyStrings
+                                                .appNavKey.currentContext!
+                                                .pop();
                                             controller.cancelChanges();
                                           },
                                           style: TextButton.styleFrom(
@@ -609,7 +621,9 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen> with Ba
                                     ),
                                   );
                                 } else {
-                                  Get.back();
+                                    LocalStorageKeyStrings
+                                                .appNavKey.currentContext!
+                                                .pop();
                                 }
                               },
                         style: OutlinedButton.styleFrom(
