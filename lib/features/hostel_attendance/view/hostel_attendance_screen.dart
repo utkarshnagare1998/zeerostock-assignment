@@ -16,8 +16,22 @@ import '../controller/hostel_attendance_controller.dart';
 import '../widget/hostel_attendance_card.dart';
 import '../widget/hostel_attendance_shimmer_loader.dart';
 
-class HostelAttendanceScreen extends StatelessWidget with BackNavigationHandler {
+class HostelAttendanceScreen extends StatefulWidget {
   const HostelAttendanceScreen({super.key});
+
+  @override
+  State<HostelAttendanceScreen> createState() => _HostelAttendanceScreenState();
+}
+
+class _HostelAttendanceScreenState extends State<HostelAttendanceScreen> with BackNavigationHandler {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final controller = Get.put(HostelAttendanceController());
+      controller.fetchHostelStudents(isInitialLoad: true);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +152,7 @@ class HostelAttendanceScreen extends StatelessWidget with BackNavigationHandler 
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Column(
                 children: [
-                  UserHeaderWidget(
+                   UserHeaderWidget(
                     scaffoldKey: scaffoldKey,
                   ),
                 ],
@@ -404,23 +418,23 @@ class HostelAttendanceScreen extends StatelessWidget with BackNavigationHandler 
                         },
                       ),
 
-                      10.height,
+                      // 10.height,
 
-                      Row(
-                        children: [
-                          _buildStatChip(
-                            icon: Icons.people,
-                            label: '${controller.filteredStudents.length} students',
-                            color: AppColors.parentBgColor,
-                          ),
-                          10.width,
-                          _buildStatChip(
-                            icon: Icons.check_circle,
-                            label: '${controller.attendanceMap.length} marked',
-                            color: AppColors.greenColor,
-                          ),
-                        ],
-                      ),
+                      // Row(
+                      //   children: [
+                      //     _buildStatChip(
+                      //       icon: Icons.people,
+                      //       label: '${controller.filteredStudents.length} students',
+                      //       color: AppColors.parentBgColor,
+                      //     ),
+                      //     10.width,
+                      //     _buildStatChip(
+                      //       icon: Icons.check_circle,
+                      //       label: '${controller.attendanceMap.length} marked',
+                      //       color: AppColors.greenColor,
+                      //     ),
+                      //   ],
+                      // ),
                     ],
                   ),
                 ),
