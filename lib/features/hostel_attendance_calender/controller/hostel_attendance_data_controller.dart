@@ -2,7 +2,7 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import '../model/hostel_attendance_response_model.dart';
-import '../repo/hostel_attendence_data_repo.dart';
+import '../repo/hostel_attendence_data_repo.dart';  
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 
@@ -11,7 +11,7 @@ class HostelAttendanceDataController extends GetxController {
   static const String attendanceKey = 'attendance_key';
   static const String calendarKey = 'calendar_key';
   
-  final HostelAttendenceDataRepo _repo = HostelAttendenceDataRepo();
+  final HostelAttendenceDataRepo _repo = HostelAttendenceDataRepo(); 
   
   bool isLoading = false;
   HostelAttendanceResponseModel? attendanceData;
@@ -24,12 +24,15 @@ class HostelAttendanceDataController extends GetxController {
   
   DateTime? firstAttendanceDate;
 
-  Future<void> initializeAttendance() async {
+  Future<void> initializeAttendance() async {    
     String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
     String? userAttendanceId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
     
     if (clientId != null && userAttendanceId != null) {
       await fetchAttendanceData(clientId, userAttendanceId);
+    } else {
+      errorMessage = "Missing authentication data";
+      update([attendanceKey, calendarKey]);
     }
   }
 
@@ -56,10 +59,15 @@ class HostelAttendanceDataController extends GetxController {
 
       if (response != null && response.success) {
         attendanceData = response;
-        if (attendanceData?.data.attendance != null && 
-            attendanceData!.data.attendance.isNotEmpty) {
+        if (attendanceData!.data.isNotEmpty) {
+          for (var i = 0; i < attendanceData!.data.length && i < 5; i++) {
+            var record = attendanceData!.data[i];
+          }
+        }
+        
+        if (attendanceData?.data != null && attendanceData!.data.isNotEmpty) {
           try {
-            final sortedAttendance = List<Attendance>.from(attendanceData!.data.attendance)
+            final sortedAttendance = List<Datum>.from(attendanceData!.data)
               ..sort((a, b) => a.attendanceDate.compareTo(b.attendanceDate));
             firstAttendanceDate = sortedAttendance.first.attendanceDate;
             
@@ -72,11 +80,8 @@ class HostelAttendanceDataController extends GetxController {
           LoggerService.info("No attendance records found");
         }
         
-        if (errorMessage == null) {
-          errorMessage = null;
-        }
       } else if (response != null && !response.success) {
-        errorMessage = response.message ?? "Failed to load hostel attendance data";
+        errorMessage = response.message;
       } else {
         errorMessage = "Failed to load hostel attendance data";
       }
@@ -90,10 +95,10 @@ class HostelAttendanceDataController extends GetxController {
   }
 
   Status? getAttendanceStatus(DateTime date) {
-    if (attendanceData?.data.attendance == null) return null;
+    if (attendanceData?.data == null) return null;
 
     try {
-      final attendance = attendanceData!.data.attendance.firstWhere(
+      final attendance = attendanceData!.data.firstWhere(
         (a) => a.attendanceDate.year == date.year &&
             a.attendanceDate.month == date.month &&
             a.attendanceDate.day == date.day,
@@ -104,37 +109,32 @@ class HostelAttendanceDataController extends GetxController {
     }
   }
 
+  int getTotalFullHolidays() {
+    if (attendanceData?.data == null) return 0;
+    
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    
+    return attendanceData!.data
+        .where((a) {
+          final attendanceDate = DateTime(a.attendanceDate.year, a.attendanceDate.month, a.attendanceDate.day);
+          return a.status == Status.FH && !attendanceDate.isAfter(today);
+        })
+        .length;
+  }
 
-int getTotalFullHolidays() {
-  if (attendanceData?.data.attendance == null) return 0;
-  
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  
-  return attendanceData!.data.attendance
-      .where((a) {
-        final attendanceDate = DateTime(a.attendanceDate.year, a.attendanceDate.month, a.attendanceDate.day);
-        return a.status == Status.FH && !attendanceDate.isAfter(today);
-      })
-      .length;
-}
-
-int getTotalShortHolidays() {
-  if (attendanceData?.data.attendance == null) return 0;
-  
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  
-  return attendanceData!.data.attendance
-      .where((a) {
-        final attendanceDate = DateTime(a.attendanceDate.year, a.attendanceDate.month, a.attendanceDate.day);
-        return a.status == Status.SH && !attendanceDate.isAfter(today);
-      })
-      .length;
-}
-  bool isPresent(DateTime date) {
-    final status = getAttendanceStatus(date);
-    return status == Status.P;
+  int getTotalShortHolidays() {
+    if (attendanceData?.data == null) return 0;
+    
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    
+    return attendanceData!.data
+        .where((a) {
+          final attendanceDate = DateTime(a.attendanceDate.year, a.attendanceDate.month, a.attendanceDate.day);
+          return a.status == Status.SH && !attendanceDate.isAfter(today);
+        })
+        .length;
   }
 
   bool isAbsent(DateTime date) {
@@ -146,20 +146,20 @@ int getTotalShortHolidays() {
     final status = getAttendanceStatus(date);
     return status == null;
   }
- void updateYear(int year) {
-  currentYear = year;  
-  currentMonthYear = DateTime(year, currentMonth, 1);  
-  focusedDate = DateTime(year, currentMonth, 1);
-  
-  String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-  String? userAttendanceId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-  
-  if (clientId != null && userAttendanceId != null) {
-    fetchAttendanceData(clientId, userAttendanceId);
-  } else {
-    update([calendarKey]); 
+  void updateYear(int year) {
+    currentYear = year;  
+    currentMonthYear = DateTime(year, currentMonth, 1);  
+    focusedDate = DateTime(year, currentMonth, 1);
+    
+    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    String? userAttendanceId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    
+    if (clientId != null && userAttendanceId != null) {
+      fetchAttendanceData(clientId, userAttendanceId);
+    } else {
+      update([calendarKey]); 
+    }
   }
-}
   bool isDateEnabled(DateTime date) {
     if (firstAttendanceDate == null) return true;
    
@@ -188,26 +188,26 @@ int getTotalShortHolidays() {
   }
  
   int getTotalPresentDays() {
-    if (attendanceData?.data.attendance == null) return 0;
+    if (attendanceData?.data == null) return 0;
    
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
    
-    return attendanceData!.data.attendance
+    return attendanceData!.data
         .where((a) {
           final attendanceDate = DateTime(a.attendanceDate.year, a.attendanceDate.month, a.attendanceDate.day);
-           return (a.status == Status.P || a.status == Status.FH || a.status == Status.SH) 
+          return (a.status == Status.P || a.status == Status.FH || a.status == Status.SH) 
             && !attendanceDate.isAfter(today);
         })
         .length;
   }
  
   int getTotalAbsentDays() {
-    if (attendanceData?.data.attendance == null) return 0;
+    if (attendanceData?.data == null) return 0;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
    
-    return attendanceData!.data.attendance
+    return attendanceData!.data
         .where((a) {
           final attendanceDate = DateTime(a.attendanceDate.year, a.attendanceDate.month, a.attendanceDate.day);
           return a.status == Status.A && !attendanceDate.isAfter(today);
@@ -216,11 +216,10 @@ int getTotalShortHolidays() {
   }
 
   double getAttendancePercentage() {
-    if (attendanceData?.data.attendance == null ||
-        attendanceData!.data.attendance.isEmpty) {
+    if (attendanceData?.data == null || attendanceData!.data.isEmpty) {
       return 0.0;
     }
-    final total = attendanceData!.data.attendance.length;
+    final total = attendanceData!.data.length;
     final present = getTotalPresentDays();
     return (present / total) * 100;
   }
