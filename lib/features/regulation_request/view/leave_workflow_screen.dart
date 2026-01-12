@@ -28,13 +28,13 @@ class LeaveWorkflowScreen extends StatefulWidget {
 class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
   late LeaveWorkflowController controller;
   Set<int> expandedLevels = {}; 
+  int _lastPendingIndex = -1;
 
   @override
   void initState() {
     super.initState();
     controller = Get.put(LeaveWorkflowController());
     controller.fetchWorkflowDetails(widget.triggerId);
-    expandedLevels.add(0);
   }
 
   @override
@@ -110,6 +110,41 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                       des: "No workflow levels found for this request.",
                       buttonActive: false,
                     );
+                  }
+
+                  // Calculate current pending index
+                  int currentPendingIndex = -1;
+                  for (int i = 0; i < ctrl.levels.length; i++) {
+                    final l = ctrl.levels[i];
+                    final status = l.status?.toLowerCase() ?? '';
+                    final approvers = l.approvers ?? [];
+                    
+                    final bool isRejected = status == 'rejected' || approvers.any((a) => a.status?.toLowerCase() == 'rejected');
+                    final bool isCancelled = status == 'cancelled' || approvers.any((a) => a.status?.toLowerCase() == 'cancelled');
+                    
+                    if (isRejected || isCancelled) {
+                       currentPendingIndex = -1; 
+                       break;
+                    }
+
+                    bool lAllApproved = approvers.isNotEmpty && approvers.every((a) {
+                      final as = a.status?.toLowerCase() ?? '';
+                      return as == 'approved' || as == 'completed';
+                    });
+
+                    if (!lAllApproved) {
+                      currentPendingIndex = i;
+                      break;
+                    }
+                  }
+
+                  // If the pending level has changed (e.g. data loaded, or level approved/rejected)
+                  if (currentPendingIndex != _lastPendingIndex) {
+                     _lastPendingIndex = currentPendingIndex;
+                     expandedLevels.clear();
+                     if (currentPendingIndex != -1) {
+                       expandedLevels.add(currentPendingIndex);
+                     }
                   }
 
                   return ListView.builder(
@@ -323,7 +358,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
       statusColor = Colors.grey;
       statusText = "Cancelled"; 
       statusIcon = Icons.block;
-    } else if (isPending) {
+    } else if (isActiveLevel && isPending) {
       statusColor = Colors.orange;
       statusText = "Pending";
       statusIcon = Icons.pending;
