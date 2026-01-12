@@ -21,6 +21,7 @@ class HostelAttendanceController extends GetxController {
   String? errorMessage;
 
   DateTime selectedDate = DateTime.now();
+  DateTime currentMonth = DateTime.now();
   TextEditingController searchController = TextEditingController();
   String searchQuery = '';
   Timer? _searchDebounceTimer; 
@@ -422,5 +423,20 @@ class HostelAttendanceController extends GetxController {
 
   Future<void> refreshData() async {
     await fetchHostelStudents(isInitialLoad: true, isRefresh: true);
+  }
+
+  void previousMonth() {
+    currentMonth = DateTime(currentMonth.year, currentMonth.month - 1, 1);
+    update(['month_year_selector']);
+  }
+
+  void nextMonth() {
+    currentMonth = DateTime(currentMonth.year, currentMonth.month + 1, 1);
+    update(['month_year_selector']);
+  }
+
+  void updateYear(int year) {
+    currentMonth = DateTime(year, currentMonth.month, 1);
+    update(['month_year_selector']);
   }
 }

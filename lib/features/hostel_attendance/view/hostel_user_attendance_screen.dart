@@ -212,13 +212,15 @@ class _HostelUserAttendanceScreenState extends State<HostelUserAttendanceScreen>
           onSelected: (int year) {
              controller.updateYear(year);
           },
+          color: AppColors.cardBackgroundColor, 
           itemBuilder: (context) {
              final currentYear = DateTime.now().year;
              return List.generate(5, (index) {
                 final y = currentYear - 2 + index; 
                 return PopupMenuItem(
                    value: y,
-                   child: Text('$y', style: AppTextStyle.mediumNormalText),
+                   child: Text('$y', style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white)),
+                   
                 );
              });
           },
