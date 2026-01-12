@@ -292,7 +292,7 @@ class HostelAttendanceController extends GetxController {
       ToastServices.success(
         'Attendance Updated',
         'Marked as $statusText.',
-      );
+      );} else {
     }
   }
 
@@ -315,11 +315,15 @@ class HostelAttendanceController extends GetxController {
     return attendanceMap.containsKey(hostelAddmissionId);
   }
 
-  bool hasChanges() {
-    if (attendanceMap.length != originalAttendanceMap.length) return true;
+  bool hasChanges() { 
+    if (attendanceMap.length != originalAttendanceMap.length) {
+      return true;
+    }
     
     for (var entry in attendanceMap.entries) {
-      if (originalAttendanceMap[entry.key] != entry.value) {
+      final originalValue = originalAttendanceMap[entry.key];
+      
+      if (originalValue != entry.value) {
         return true;
       }
     }
@@ -327,8 +331,20 @@ class HostelAttendanceController extends GetxController {
   }
 
   void cancelChanges() {
-    attendanceMap = Map.from(originalAttendanceMap);
+        final changedIds = <String>[];
+    for (var entry in attendanceMap.entries) {
+      if (originalAttendanceMap[entry.key] != entry.value) {
+        changedIds.add(entry.key);
+      }
+    }
+        attendanceMap = Map.from(originalAttendanceMap);
+    
+    for (var id in changedIds) {
+      update(['attendance_$id']);
+    }
+    
     update();
+    update(['filter_expansion']);
     Get.back();
   }
 
