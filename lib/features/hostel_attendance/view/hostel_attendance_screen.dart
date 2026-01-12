@@ -46,6 +46,11 @@ class HostelAttendanceScreen extends StatelessWidget with BackNavigationHandler 
                   webHeight: 0.2,
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
+                
+                _buildExpandableFiltersSection(controller, context),
+
+                12.height,
+
                 Expanded(
                   child: GetBuilder<HostelAttendanceController>(
                     builder: (_) {
@@ -86,56 +91,46 @@ class HostelAttendanceScreen extends StatelessWidget with BackNavigationHandler 
                         );
                       }
 
-                      return Column(
-                        children: [
-                          _buildExpandableFiltersSection(controller, context),
-
-                          12.height,
-
-                          Expanded(
-                            child: RefreshIndicator.adaptive(
-                              onRefresh: () => controller.refreshData(),
-                              color: AppColors.parentBgColor,
-                              backgroundColor: AppColors.cardBackgroundColor,
-                              child: controller.filteredStudents.isEmpty
-                                  ? ListView(
-                                      physics: const AlwaysScrollableScrollPhysics(),
-                                      children: [
-                                        SizedBox(
-                                          height: MediaQuery.of(context).size.height * 0.3,
-                                          child: const Center(
-                                            child: DataNotFoundButtonWidget(
-                                              title: "No Hostel Student Found",
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    )
-                                  : ListView.builder(
-                                      physics: const AlwaysScrollableScrollPhysics(),
-                                      itemCount: controller.filteredStudents.length,
-                                      itemBuilder: (context, index) {
-                                        final student = controller.filteredStudents[index];
-                                        return HostelAttendanceCard(
-                                          key: ValueKey('student_${student.hostelAddmissionId}'),
-                                          student: student,
-                                          index: index,
-                                        );
-                                      },
+                      return RefreshIndicator.adaptive(
+                        onRefresh: () => controller.refreshData(),
+                        color: AppColors.parentBgColor,
+                        backgroundColor: AppColors.cardBackgroundColor,
+                        child: controller.filteredStudents.isEmpty
+                            ? ListView(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                children: [
+                                  SizedBox(
+                                    height: MediaQuery.of(context).size.height * 0.3,
+                                    child: const Center(
+                                      child: DataNotFoundButtonWidget(
+                                        title: "No Hostel Student Found",
+                                      ),
                                     ),
-                            ),
-                          ),
-
-                          _buildCompactBottomActions(controller),
-
-                          const Padding(
-                            padding: EdgeInsets.only(left: 20, bottom: 20),
-                            child: FooterWidget(getStart: false),
-                          ),
-                        ],
+                                  ),
+                                ],
+                              )
+                            : ListView.builder(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                itemCount: controller.filteredStudents.length,
+                                itemBuilder: (context, index) {
+                                  final student = controller.filteredStudents[index];
+                                  return HostelAttendanceCard(
+                                    key: ValueKey('student_${student.hostelAddmissionId}'),
+                                    student: student,
+                                    index: index,
+                                  );
+                                },
+                              ),
                       );
                     },
                   ),
+                ),
+
+                _buildCompactBottomActions(controller),
+
+                const Padding(
+                  padding: EdgeInsets.only(left: 20, bottom: 20),
+                  child: FooterWidget(getStart: false),
                 ),
               ],
             ),
@@ -210,20 +205,20 @@ class HostelAttendanceScreen extends StatelessWidget with BackNavigationHandler 
                           ),
                         ),
                       ),
-                      if (!isExpanded) ...[
-                        _buildCompactStatChip(
-                          icon: Icons.people,
-                          label: '${controller.filteredStudents.length}',
-                          color: AppColors.parentBgColor,
-                        ),
-                        8.width,
-                        _buildCompactStatChip(
-                          icon: Icons.check_circle,
-                          label: '${controller.attendanceMap.length}',
-                          color: AppColors.greenColor,
-                        ),
-                        8.width,
-                      ],
+                      // if (!isExpanded) ...[
+                      //   _buildCompactStatChip(
+                      //     icon: Icons.people,
+                      //     label: '${controller.filteredStudents.length}',
+                      //     color: AppColors.parentBgColor,
+                      //   ),
+                      //   8.width,
+                      //   _buildCompactStatChip(
+                      //     icon: Icons.check_circle,
+                      //     label: '${controller.attendanceMap.length}',
+                      //     color: AppColors.greenColor,
+                      //   ),
+                      //   8.width,
+                      // ],
                       Icon(
                         isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                         color: AppColors.parentBgColor,

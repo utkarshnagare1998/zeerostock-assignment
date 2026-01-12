@@ -126,20 +126,31 @@ class HostelAttendanceController extends GetxController {
       int page = 1;
       bool hasMore = true;
 
+      final String currentQuery = searchQuery;
+
       while (hasMore) {
+        if (currentQuery != searchQuery) {
+           LoggerService.log('Search query changed from "$currentQuery" to "$searchQuery". Aborting fetch.');
+           break;
+        }
+
         final queryParams = <String, dynamic>{
           'status': 'A', 
           'page': page.toString(),
           'limit': pageSize.toString(),
         };
-        if (searchQuery.isNotEmpty) {
-          queryParams['k'] = searchQuery;
+        if (currentQuery.isNotEmpty) {
+          queryParams['k'] = currentQuery;
         }
 
         final response = await _repo.getHostelStudents(
           clientId: clientId,
           queryParams: queryParams,
         );
+        
+        if (currentQuery != searchQuery) {
+           break;
+        }
         
         LoggerService.log('Controller received response (page $page): ${response != null ? "not null" : "null"}');
         if (response != null) {
@@ -205,7 +216,9 @@ class HostelAttendanceController extends GetxController {
       }
 
       // Filter students to only those that have matching attendance
-      _filterStudents();
+      if (currentQuery == searchQuery) {
+        _filterStudents();
+      }
     } catch (e) {
       print("Error fetching hostel students: $e");
       errorMessage = "An error occurred: $e";

@@ -80,28 +80,31 @@ class HostelAttendanceCard extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                GestureDetector(
-                                  onTap: () {
-                                    final name = student.user?.name ?? 'Unknown Student';
-                                    if (name.length > 20) {
-                                      _showFullTextDialog(
-                                        context,
-                                        'Student Name',
-                                        name,
-                                        Icons.person,
-                                        AppColors.parentBgColor,
-                                      );
-                                    }
-                                  },
-                                  child: Text(
-                                    student.user?.name ?? 'Unknown Student',
-                                    style: AppTextStyle.mediumHeader.copyWith(
-                                      color: AppColors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
+                                Padding(
+                                  padding: EdgeInsets.only(right: isMarked ? 80.0 : 0.0),
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      final name = student.user?.name ?? 'Unknown Student';
+                                      if (name.length > 20) {
+                                        _showFullTextDialog(
+                                          context,
+                                          'Student Name',
+                                          name,
+                                          Icons.person,
+                                          AppColors.parentBgColor,
+                                        );
+                                      }
+                                    },
+                                    child: Text(
+                                      student.user?.name ?? 'Unknown Student',
+                                      style: AppTextStyle.mediumHeader.copyWith(
+                                        color: AppColors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                                 4.height,

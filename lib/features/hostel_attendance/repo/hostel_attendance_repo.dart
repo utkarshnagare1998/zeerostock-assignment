@@ -145,6 +145,10 @@ class HostelAttendanceRepo implements IHostelAttendanceRepo {
             normalized = 'P';
           } else if (upper == 'A' || upper == 'ABSENT') {
             normalized = 'A';
+          } else if (upper == 'FH' || upper == 'FIRST HALF') {
+            normalized = 'FH';
+          } else if (upper == 'SH' || upper == 'SECOND HALF') {
+            normalized = 'SH';
           }
 
           if (normalized != null) {
