@@ -93,14 +93,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                         }
 
                         final gatepassRequests = List.from(controller.allGatepassRequests);
-                        gatepassRequests.sort((a, b) {
-                           final dateA = a.startDate;
-                           final dateB = b.startDate;
-                           if (dateA == null && dateB == null) return 0;
-                           if (dateA == null) return 1;
-                           if (dateB == null) return -1;
-                           return dateB.compareTo(dateA);
-                        });
+
                         final totalRecords = controller.totalRecords;
 
                         return PaginationWidget(
@@ -564,15 +557,8 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
     );
   }
   void _showStatusUpdateDialog(BuildContext context, String gatepassId, String status, {DateTime? startDate, DateTime? returnDate, DateTime? outTime}) {
-    DateTime initialDateTime = DateTime.now();
-    
-    // Clamp initial date within valid range
-    if (status == 'out') {
-      if (startDate != null && initialDateTime.isBefore(startDate.toLocal())) initialDateTime = startDate.toLocal();
-      if (returnDate != null && initialDateTime.isAfter(returnDate.toLocal())) initialDateTime = returnDate.toLocal();
-    } else if (status == 'in') {
-      if (outTime != null && initialDateTime.isBefore(outTime.toLocal())) initialDateTime = outTime.toLocal();
-    }
+    // Default to current time as requested
+    final DateTime initialDateTime = DateTime.now(); 
     final ValueNotifier<DateTime> selectedDateTimeNotifier = ValueNotifier(initialDateTime);
 
     final isCheckOut = status == 'out';
@@ -639,15 +625,22 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
               builder: (context, selectedDateTime, child) {
                 return InkWell(
                   onTap: () async {
+                    DateTime minDate = isCheckOut 
+                          ? (startDate?.toLocal() ?? DateTime.now().subtract(const Duration(days: 365))) 
+                          : (outTime?.toLocal() ?? DateTime.now().subtract(const Duration(days: 365)));
+                    DateTime maxDate = isCheckOut 
+                          ? (returnDate?.toLocal() ?? DateTime.now().add(const Duration(days: 365))) 
+                          : DateTime.now().add(const Duration(days: 365));
+                    
+                    if (selectedDateTime.isBefore(minDate)) minDate = selectedDateTime;
+                    if (selectedDateTime.isAfter(maxDate)) maxDate = selectedDateTime;
+                    if (minDate.isAfter(maxDate)) maxDate = minDate.add(const Duration(days: 1));
+
                     final date = await showDatePicker(
                       context: context,
                       initialDate: selectedDateTime,
-                      firstDate: isCheckOut 
-                          ? (startDate?.toLocal() ?? DateTime.now().subtract(const Duration(days: 365))) 
-                          : (outTime?.toLocal() ?? DateTime.now().subtract(const Duration(days: 365))),
-                      lastDate: isCheckOut 
-                          ? (returnDate?.toLocal() ?? DateTime.now().add(const Duration(days: 365))) 
-                          : DateTime.now().add(const Duration(days: 365)),
+                      firstDate: minDate,
+                      lastDate: maxDate,
                       builder: (BuildContext context, Widget? child) {
                         return Theme(
                           data: ThemeData.dark().copyWith(
