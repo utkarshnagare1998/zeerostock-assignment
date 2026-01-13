@@ -49,13 +49,13 @@ class AssetFilterController extends GetxController {
     String clientId = GetStorage().read(LocalStorageKeyStrings.clientId) ?? '';
     
     if (clientId.isEmpty) {
-      LoggerService.error("❌ Client ID is empty");
+      LoggerService.error(" Client ID is empty");
       isLoadingUsers = false;
       update([filterKey]);
       return;
     }
     
-    LoggerService.log("🔄 Loading users for clientId: $clientId, query: $query");
+    LoggerService.log("Loading users for clientId: $clientId, query: $query");
     
     Map<String, dynamic> data = {'status': 'active'};
     if (query.isNotEmpty) {
