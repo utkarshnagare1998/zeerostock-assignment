@@ -36,7 +36,7 @@ abstract class IAssetRepo {
     String? status,
   });
   Future<GetAssetUserResponse?> getAssetUsers(
-  {required String clientId, int page = 1, int limit = 20, Map<String, dynamic>? data});
+  {required String clientId, int page = 1, int limit = 100, Map<String, dynamic>? data});
 }
 
 class AssetRepo implements IAssetRepo {
@@ -90,7 +90,7 @@ class AssetRepo implements IAssetRepo {
   Future<GetAssetUserResponse?> getAssetUsers(
       {required String clientId,
       int page = 1,
-      int limit = 20,
+      int limit = 100,
       Map<String, dynamic>? data}) async {
     try {
       final response = await _service.getRequest(
