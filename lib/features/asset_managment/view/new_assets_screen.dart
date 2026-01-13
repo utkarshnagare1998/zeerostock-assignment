@@ -40,8 +40,9 @@ class NewAssetsScreen extends StatefulWidget with BackNavigationHandler {
 }
 
 class _NewAssetsScreenState extends State<NewAssetsScreen>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   late TabController _tabController;
+  int? _previousTabIndex;
 
   @override
   void initState() {
@@ -56,6 +57,18 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
     });
 
     _tabController.addListener(() {
+      if (_previousTabIndex != _tabController.index) {
+        if (_tabController.index == 0) {
+          final NewAssetsController controller = Get.find<NewAssetsController>();
+          controller.searchController.clear();
+        } else {
+          final AssetCheckoutController checkoutController =
+              Get.find<AssetCheckoutController>();
+          checkoutController.searchController.clear();
+        }
+      }
+      _previousTabIndex = _tabController.index;
+      
       setState(() {});
       
       if (_tabController.index == 1) {
@@ -71,6 +84,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
   @override
   void dispose() {
     _tabController.dispose();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 

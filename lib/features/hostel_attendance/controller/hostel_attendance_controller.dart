@@ -199,8 +199,12 @@ class HostelAttendanceController extends GetxController {
           final id = student.hostelAddmissionId ?? '';
           final userId = student.userId ?? '';
           if (id.isNotEmpty && userId.isNotEmpty) {
-            final rawStatus =
-                attendanceStatuses[userId] ?? student.hostelAttendance?.status;
+            // NEW LOGIC: Only look at the logs (attendanceStatuses).
+            // If exists -> use it.
+            // If null/missing -> default to 'A' (Absent).
+            // Do NOT use student.hostelAttendance?.status as a fallback.
+            
+            final rawStatus = attendanceStatuses[userId]; 
 
             String normalized = 'A'; 
 

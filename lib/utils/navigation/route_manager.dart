@@ -37,6 +37,7 @@ import 'package:office_book_app/features/trip_details/controller/trip_details_co
 import 'package:office_book_app/features/trip_details/view/trip_details_screen.dart';
 
 import '../../features/asset_managment/controller/asset_draaggable_fab_controller.dart';
+import '../../features/asset_managment/controller/asset_filter_controller.dart';
 import '../../features/asset_managment/controller/new_assets_controller.dart';
 import '../../features/asset_managment/model/get_all_checkout_requests.dart';
 import '../../features/asset_managment/view/asset_request_details_screen.dart';
@@ -477,6 +478,8 @@ class AppRouter {
                 () => BottomNavBarController());
                  Get.lazyPut<AssetDraggableFabController>(
                 () => AssetDraggableFabController());
+                  Get.lazyPut<AssetFilterController>(
+                () => AssetFilterController());
             return hcCustomTransitionPage(const AssetRequestScreen());
           }),
          GoRoute(

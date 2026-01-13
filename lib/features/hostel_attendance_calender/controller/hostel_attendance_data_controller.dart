@@ -2,6 +2,7 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import '../model/hostel_attendance_response_model.dart';
+import '../model/hostel_permission_response_model.dart';
 import '../repo/hostel_attendence_data_repo.dart';  
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
@@ -23,13 +24,36 @@ class HostelAttendanceDataController extends GetxController {
   DateTime focusedDate = DateTime.now();
   
   DateTime? firstAttendanceDate;
+  bool hasHostelPermission = false;
+  String permissionMessage = '';
 
   Future<void> initializeAttendance() async {    
     String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
     String? userAttendanceId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
     
     if (clientId != null && userAttendanceId != null) {
-      await fetchAttendanceData(clientId, userAttendanceId);
+      isLoading = true;
+      update([attendanceKey, calendarKey]);
+
+      final permissionResponse = await _repo.checkHostelPermission(clientId: clientId);
+      
+      if (permissionResponse != null) {
+        hasHostelPermission = permissionResponse.hasPermission;
+        permissionMessage = permissionResponse.message;
+
+        if (hasHostelPermission) {
+          await fetchAttendanceData(clientId, userAttendanceId);
+        } else {
+          isLoading = false;
+          errorMessage = permissionMessage.isNotEmpty ? permissionMessage : "User does not have hostel permission";
+          update([attendanceKey, calendarKey]);
+        }
+      } else {
+        hasHostelPermission = false;
+        isLoading = false;
+        errorMessage = "Failed to verify hostel permission";
+        update([attendanceKey, calendarKey]);
+      }
     } else {
       errorMessage = "Missing authentication data";
       update([attendanceKey, calendarKey]);

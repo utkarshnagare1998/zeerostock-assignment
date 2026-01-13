@@ -50,6 +50,10 @@ abstract class ILeaveRepo {
   Future<String?> getPresignedUrl({
     required String leaveDocumentUrl,
   });
+    Future<double?> calculateLeaveDays({
+    required Map<String, dynamic> data,
+    required String clientId,
+  });
 }
 
 class LeaveRepo implements ILeaveRepo {
@@ -376,6 +380,24 @@ Future<DocumentUploadData?> documentAttachment({
       return null;
     }
   }
+   @override
+  Future<double?> calculateLeaveDays({required Map<String, dynamic> data, required String clientId}) async {
+    try {
+      final response = await _service.postRequest("${EndPoint.leaveApproveRejectRequestsUrl}$clientId/no-of-days", body: data);
+      
+      if (response != null && response['success'] == true && response['data'] != null) {
+          final val = response['data']['no_of_days'];
+          if (val is num) return val.toDouble();
+          if (val is String) return double.tryParse(val);
+      }
+      return null;
+    } catch (e) {
+      LoggerService.error("Error in calculateLeaveDays: $e");
+      return null;
+    }
+  }
+
+  
 }
 
 class DocumentUploadData {

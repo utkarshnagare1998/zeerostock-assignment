@@ -412,8 +412,16 @@ class LeaveRequestContainerWidget extends StatelessWidget {
     if (status.toLowerCase() == 'canceled' || status.toLowerCase() == 'cancelled') {
       return const SizedBox.shrink();
     }
+     bool hideApproveButton =
+    leaveRequest?.cancelReason != null &&
+    leaveRequest!.cancelReason!.isNotEmpty;
+
 
     if (showCancelIcon) {
+      if (hideApproveButton) {
+          return const SizedBox.shrink(); 
+        }
+
        return  ElevatedButton(
             onPressed: onCancelIconPressed,
             style: ElevatedButton.styleFrom(
