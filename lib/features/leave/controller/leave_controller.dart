@@ -905,12 +905,13 @@ class LeaveController extends GetxController {
     endDate = date;
   }
 
-  if (isEditMode) {
-      noOfDays = _calculateDays();
-  }
 
   validateStartDate();
-  if (endDate != null) validateEndDate();
+  if (endDate != null) {
+    validateEndDate();
+    calculateTotalDays();
+  }
+
     // Prefetch holidays for the selected year so holiday list fallback works
   if (date != null) {
       _prefetchHolidaysFor(date);
@@ -929,11 +930,11 @@ class LeaveController extends GetxController {
   endDate = date;
     refreshingLeaveData(referenceDate: date);
 
-  if (isEditMode) {
-      noOfDays = _calculateDays();
-  }
 
   validateEndDate();
+  if (startDate != null && date != null) {
+    calculateTotalDays();
+  }
   if (date != null) {
       _prefetchHolidaysFor(date);
     }
@@ -1028,12 +1029,49 @@ class LeaveController extends GetxController {
     return '${fromOnPrefix} ${_formatLabelDate(startDate)}';
   }
 
+  Future<void> calculateTotalDays() async {
+  if (startDate == null || endDate == null) {
+    noOfDays = 0.0;
+    update([uiUpdate, leaveCountWidgetKey]);
+    return;
+  }
+
+  final dateFormat = DateFormat('yyyy-MM-dd');
+  final startStr = dateFormat.format(startDate!);
+  final endStr = dateFormat.format(endDate!);
+  
+  Map<String, dynamic> payload = {
+    "leave_from": startStr,
+    "leave_till": endStr,
+  };
+
+  if (halfSelectionMode == 1) {
+    payload["start_half_day_type"] = startHalfDayType;
+    
+    if (!DateUtils.isSameDay(startDate, endDate)) {
+      payload["end_half_day_type"] = endHalfDayType;
+    }
+  }
+
+  LoggerService.log("Calculate days payload: $payload");
+  
+  String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+  if (clientId != null && clientId.isNotEmpty) {
+    final days = await _leaveRepo.calculateLeaveDays(data: payload, clientId: clientId);
+    if (days != null) {
+      noOfDays = days;
+      LoggerService.log("Calculated days from API: $noOfDays");
+      update([LeaveController.uiUpdate, LeaveController.leaveCountWidgetKey]);
+    }
+  }
+}
+
   void setHalfMode(int mode) {
     halfSelectionMode = mode; // 0 Full, 1 Custom
 
-    if (isEditMode) {
-      noOfDays = _calculateDays();
-    }
+     if (startDate != null && endDate != null) {
+    calculateTotalDays();
+  }
 
     // Reset errors on mode change
     customHalfError = '';
@@ -1044,9 +1082,9 @@ class LeaveController extends GetxController {
     if (value == null) return;
     startHalfDayType = value.toLowerCase().contains('first') ? 'F' : 'S';
 
-    if (isEditMode) {
-      noOfDays = _calculateDays();
-    }
+     if (startDate != null && endDate != null && halfSelectionMode == 1) {
+    calculateTotalDays();
+  }
 
     update(['customHalf', 'customHalfError', uiUpdate]);
   }
@@ -1055,9 +1093,9 @@ class LeaveController extends GetxController {
     if (value == null) return;
     endHalfDayType = value.toLowerCase().contains('first') ? 'F' : 'S';
 
-    if (isEditMode) {
-      noOfDays = _calculateDays();
-    }
+     if (startDate != null && endDate != null && halfSelectionMode == 1) {
+    calculateTotalDays();
+  }
 
     update(['customHalf', 'customHalfError', uiUpdate]);
   }
@@ -1797,11 +1835,8 @@ bool _isNonWorkingDay(DateTime d) {
 }
 
   double getCalculatedDays() {
-    if (isEditMode && noOfDays > 0) {
-      return noOfDays;
-    }
-    return _calculateDays();
-  }
+  return noOfDays;
+}
 
   void clearFormData() {
     selectedLeaveType = null;
@@ -1914,18 +1949,18 @@ bool _isNonWorkingDay(DateTime d) {
     
 
     if (leaveRequest.noOfDays != null) {
-      if (leaveRequest.noOfDays is double) {
-        noOfDays = leaveRequest.noOfDays as double;
-      } else if (leaveRequest.noOfDays is int) {
-        noOfDays = (leaveRequest.noOfDays as int).toDouble();
-      } else if (leaveRequest.noOfDays is String) {
-        noOfDays = double.tryParse(leaveRequest.noOfDays as String) ?? 1.0;
-      } else {
-        noOfDays = 1.0;
-      }
+    if (leaveRequest.noOfDays is double) {
+      noOfDays = leaveRequest.noOfDays as double;
+    } else if (leaveRequest.noOfDays is int) {
+      noOfDays = (leaveRequest.noOfDays as int).toDouble();
+    } else if (leaveRequest.noOfDays is String) {
+      noOfDays = double.tryParse(leaveRequest.noOfDays as String) ?? 1.0;
     } else {
       noOfDays = 1.0;
     }
+  } else {
+    noOfDays = 1.0;
+  }
 
     if (leaveRequest.startHalfDayType != null ||
         leaveRequest.endHalfDayType != null) {
