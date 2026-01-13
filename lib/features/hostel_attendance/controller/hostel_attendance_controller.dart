@@ -23,6 +23,7 @@ class HostelAttendanceController extends GetxController {
   DateTime selectedDate = DateTime.now();
   DateTime currentMonth = DateTime.now();
   TextEditingController searchController = TextEditingController();
+  FocusNode searchFocusNode = FocusNode();
   String searchQuery = '';
   Timer? _searchDebounceTimer; 
 
@@ -40,8 +41,19 @@ class HostelAttendanceController extends GetxController {
   void dispose() {
     _searchDebounceTimer?.cancel();
     searchController.dispose();
+    searchFocusNode.dispose();
     super.dispose();
   }
+   void resetUIState() {
+     isFilterExpanded = false;
+     searchController.clear();
+     searchQuery = '';
+     _searchDebounceTimer?.cancel();
+     
+     errorMessage = null;
+     
+     update(['filter_expansion', 'search_loading', 'students_list', 'search_control']);
+   }
 
   void _onSearchChanged() {
     final newQuery = searchController.text.trim();
@@ -52,8 +64,11 @@ class HostelAttendanceController extends GetxController {
     }
 
     if (newQuery.isEmpty) {
-      searchQuery = '';
-      fetchHostelStudents(isInitialLoad: true);
+      if (searchQuery.isNotEmpty) {
+        searchQuery = '';
+        update(['search_control', 'stats_section']);
+        fetchHostelStudents(isInitialLoad: true);
+      }
       return;
     }
 
@@ -67,7 +82,7 @@ class HostelAttendanceController extends GetxController {
 
   Future<void> _performSearch() async {
     isSearching = true;
-    update(['search_loading']);
+    update(['search_control']);
     
     try {
       allStudents.clear();
@@ -80,7 +95,7 @@ class HostelAttendanceController extends GetxController {
       );
     } finally {
       isSearching = false;
-      update(['search_loading']);
+      update(['search_control']);
     }
   }
 
@@ -99,7 +114,7 @@ class HostelAttendanceController extends GetxController {
       filteredStudents.clear();
       attendanceMap.clear();
       originalAttendanceMap.clear();
-      update();
+      update(['students_list']);
     } else if (isRefresh) {
       allStudents.clear();
       filteredStudents.clear();
@@ -225,7 +240,7 @@ class HostelAttendanceController extends GetxController {
     } finally {
       isLoading = false;
       isSearching = false;
-      update();
+      update(['students_list', 'search_control']);
     }
   }
 
@@ -279,7 +294,7 @@ class HostelAttendanceController extends GetxController {
   void markAttendance(String hostelAddmissionId, String status) {
     if (status == 'P' || status == 'A' || status == 'FH' || status == 'SH') {
       attendanceMap[hostelAddmissionId] = status;
-      update(['attendance_$hostelAddmissionId', 'filter_expansion']);
+      update(['attendance_$hostelAddmissionId']);
 
       final isPresent = status == 'P' || status == 'FH' || status == 'SH';
       String statusText = status == 'P' 
@@ -344,7 +359,6 @@ class HostelAttendanceController extends GetxController {
     }
     
     update();
-    update(['filter_expansion']);
     Get.back();
   }
 
@@ -445,12 +459,21 @@ class HostelAttendanceController extends GetxController {
 
   void clearSearch() {
     _searchDebounceTimer?.cancel();
+    
+    // Remove listener to prevent double triggers during manual clear
+    searchController.removeListener(_onSearchChanged);
     searchController.clear();
     searchQuery = '';
+    searchController.addListener(_onSearchChanged);
+    
+    update(['search_control', 'stats_section']);
+    
     fetchHostelStudents(isInitialLoad: true);
   }
 
+
   Future<void> refreshData() async {
+    resetUIState();
     await fetchHostelStudents(isInitialLoad: true, isRefresh: true);
   }
 
