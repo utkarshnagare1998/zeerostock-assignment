@@ -44,8 +44,42 @@ class HostelAttendanceDetailsScreen extends StatelessWidget {
                     children: [
                       _buildHeader(),
                       14.height,
-                      const Expanded(
-                        child: MonthlyHostelCalendarWidget(),
+                      Expanded(
+                        child: GetBuilder<HostelAttendanceDataController>(
+                          id: HostelAttendanceDataController.calendarKey,
+                          builder: (controller) {
+                            if (controller.isLoading) {
+                              return const Center(
+                                child: CircularProgressIndicator(
+                                  color: AppColors.white,
+                                ),
+                              );
+                            }
+
+                            if (controller.errorMessage != null &&
+                                controller.errorMessage!.isNotEmpty) {
+                              return Center(
+                                child: Text(
+                                  controller.errorMessage!,
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.white,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              );
+                            }
+
+                            if (controller.hasHostelPermission) {
+                              return const MonthlyHostelCalendarWidget();
+                            }
+
+                            return const Center(
+                              child: CircularProgressIndicator(
+                                color: AppColors.parentBgColor,
+                              ),
+                            );
+                          },
+                        ),
                       ),
                     ],
                   ),

@@ -1,4 +1,5 @@
 import 'package:office_book_app/features/hostel_attendance_calender/model/hostel_attendance_response_model.dart';
+import 'package:office_book_app/features/hostel_attendance_calender/model/hostel_permission_response_model.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
@@ -43,6 +44,25 @@ class HostelAttendenceDataRepo {
       return feesDetailsModelResponse;
     } catch (e, stackTrace) {
       LoggerService.error("Error in getHostelAttendenceDetailsData: $e");
+      LoggerService.error("Stack trace: $stackTrace");
+      return null;
+    }
+  }
+
+  Future<HostelPermissionResponseModel?> checkHostelPermission({
+    required String clientId,
+  }) async {
+    try {
+      final url = "${EndPoint.hostelAttendanceDetailsUrl}/$clientId/check-hostel-permission";      
+      final response = await _service.getRequest(url);
+      
+      if (response == null) {
+        return null;
+      }
+      
+      return HostelPermissionResponseModel.fromJson(response);
+    } catch (e, stackTrace) {
+      LoggerService.error("Error in checkHostelPermission: $e");
       LoggerService.error("Stack trace: $stackTrace");
       return null;
     }
