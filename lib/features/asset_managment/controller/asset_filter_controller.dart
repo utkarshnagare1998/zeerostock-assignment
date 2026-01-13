@@ -105,7 +105,7 @@ class AssetFilterController extends GetxController {
     update([filterKey]);
     
   } catch (e, stackTrace) {
-    LoggerService.error("❌ Error loading users: $e");
+    LoggerService.error(" Error loading users: $e");
     LoggerService.error("StackTrace: $stackTrace");
     users = [];
     isLoadingUsers = false;
