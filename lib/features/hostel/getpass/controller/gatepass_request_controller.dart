@@ -187,7 +187,7 @@ class GatepassRequestController extends GetxController {
 
   /// Refresh data (for pull-to-refresh)
   Future<void> refreshGatepassRequests() async {
-    await getAllGatepassRequest(page: currentPage,pageSize: pageSize);
+    await getAllGatepassRequest(page: 1, pageSize: pageSize);
   }
   Future<bool> updateGatepassStatus({
     required String gatepassId,
