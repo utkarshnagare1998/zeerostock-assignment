@@ -21,6 +21,7 @@ import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../model/get_asset_user_response.dart';
 import '../model/workflow_trigger_response_model.dart';
 
 class AssetsController extends GetxController {
@@ -51,6 +52,8 @@ class AssetsController extends GetxController {
   bool isLoadingWorkflow = false;
   String? workflowError;
   
+  bool isAll(String value) => value.toLowerCase().startsWith('all');
+
   List<Map<String, String>> users = [];
 
   void setSelectedStatus(String status) {
@@ -126,58 +129,114 @@ class AssetsController extends GetxController {
   List<GetAllocatedAsset> allAssetRequests = <GetAllocatedAsset>[].obs;
   bool isLoading = true;
 
- Future<List<Map<String, String>>?> getAssetUsers() async {
-  try {
-    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+  bool isUserLoading = false;
 
-    Map<String, dynamic> data = {
-      'status': 'active',
-      'page': 1,
-      'limit': 100,
-    };
+ Future<List<Map<String, String>>?> getAssetUsers([String? search]) async {
+    try {
+      isUserLoading = true;
+      update([assetsKey]);
+      
+      final storage = GetStorage();
+      final dynamic rawClientId = storage.read(LocalStorageKeyStrings.clientId);
+      
+      if (rawClientId == null) {
+         LoggerService.log("Error: Client ID not found in storage.");
+         users = [];
+         isUserLoading = false;
+         update([assetsKey]);
+         return [];
+      }
+      
+      String clientId = rawClientId.toString();
 
-    final response = await assetsRepo.getAssetUsers(clientId: clientId, data: data);
+      Map<String, dynamic> data = {
+        'status': 'active',
+      };
+      
+      if (search != null && search.isNotEmpty) {
+        data['k'] = search;
+      }
 
-    if (response != null && response.data != null) {
-      List<Map<String, String>> fetchedUsers = [];
-      for (var user in response.data!) {
-        String userId = user.id ?? '';
+      final dynamic response = await assetsRepo.getAssetUsers(clientId: clientId, data: data);
+      
+      if (response != null) {
+        LoggerService.log("Raw API Response type: ${response.runtimeType}");
         
-        if (user.userMappings.isNotEmpty) {
-           final mapping = user.userMappings.firstWhere(
-             (m) => m.clientId == clientId,
-             orElse: () => user.userMappings.first
-           );
-           userId = mapping.userId;
+        List<Map<String, String>> fetchedUsers = [];
+        List<dynamic> usersData = [];
+
+        if (response is GetAssetUserResponse) {
+             for (var datum in response.data) {
+                fetchedUsers.add({
+                  'id': datum.id,
+                  'name': "${datum.firstName} ${datum.lastName}".trim(),
+                });
+             }
+        } else if (response is List) {
+           usersData = response;
+        } else if (response is Map<String, dynamic>) {
+           if (response.containsKey('data') && response['data'] is List) {
+             usersData = response['data'];
+           } else if (response.containsKey('users') && response['users'] is List) {
+             usersData = response['users'];
+           } else {
+           }
         }
 
-        fetchedUsers.add({
-          'id': userId,
-          'name': "${user.firstName ?? ''} ${user.lastName ?? ''}".trim(),
-        });
-      }
-      users.assignAll(fetchedUsers);
-      update([assetsKey]); 
-      return fetchedUsers;
-    }
 
-    users.assignAll([]);
-    update([assetsKey]); 
-    return [];
-  } catch (e) {
-    LoggerService.log("Error fetching asset users: $e");
-    users.assignAll([]);
-    update([assetsKey]); 
-    return null;
+        for (var userData in usersData) {
+           if (userData is Map<String, dynamic>) {
+             try {
+               String id = userData['id']?.toString() ?? '';
+               if (id.isEmpty) id = userData['_id']?.toString() ?? '';
+
+               String firstName = userData['first_name']?.toString() ?? '';
+               String lastName = userData['last_name']?.toString() ?? '';
+               String fullName = "$firstName $lastName".trim();
+               
+               if (fullName.isEmpty) {
+                 fullName = userData['name']?.toString() ?? '';
+               }
+               if (fullName.isEmpty) {
+                  fullName = userData['username']?.toString() ?? 'Unknown User';
+               }
+               
+               if (id.isNotEmpty) {
+                  fetchedUsers.add({
+                    'id': id,
+                    'name': fullName,
+                  });
+               }
+             } catch (e) {
+               LoggerService.log("Error parsing user item: $e");
+             }
+           }
+        }
+        
+        users = fetchedUsers;
+        isUserLoading = false;
+        update([assetsKey]); 
+        return fetchedUsers;
+      }
+
+      users = [];
+      isUserLoading = false;
+      update([assetsKey]); 
+      return [];
+    } catch (e, stackTrace) {
+      users = [];
+      isUserLoading = false;
+      update([assetsKey]); 
+      return null;
+    }
   }
-}
-@override
-void onInit() {
+  @override
+  void onInit() {
   searchController.clear();
   searchQuery = '';
   
-  super.onInit();
-}
+    super.onInit();
+  }
   void getSelectedStatus() {
     selectedStatus = 'all';
     getFilteredAssetRequests();
@@ -275,6 +334,7 @@ void onInit() {
       case 'all':
       default:
         await getAllRequiest(selectedStatus);
+        _applyAdditionalFilters();
         break;
     }
 
@@ -296,29 +356,32 @@ void onInit() {
 
 
   void _applyAdditionalFilters() {
-    List<GetAllocatedAsset> filteredRequests = [];
+    if ((selectedUser != null && selectedUser!.isNotEmpty) ||
+        (selectedPriority != null && selectedPriority!.isNotEmpty) ||
+        (selectedRequestType != null && selectedRequestType!.isNotEmpty)) {
+      List<GetAllocatedAsset> filteredRequests = [];
 
-    for (var req in allAssetRequests) {
-      bool matchesFilters = true;
+      for (var req in allAssetRequests) {
+        bool matchesFilters = true;
 
-      if (selectedUser != null && selectedUser!.isNotEmpty) {
-        if (!_matchesUser(req.memberName, selectedUser!)) {
-          matchesFilters = false;
+        if (selectedUser != null && selectedUser!.isNotEmpty) {
+          if (!_matchesUser(req.memberName, selectedUser!)) {
+            matchesFilters = false;
+          }
         }
-      }
 
-      if (matchesFilters &&
-          selectedPriority != null &&
-          selectedPriority!.isNotEmpty) {
-        if (req.priority.toLowerCase() != selectedPriority!.toLowerCase()) {
-          matchesFilters = false;
+        if (matchesFilters &&
+            selectedPriority != null &&
+            selectedPriority!.isNotEmpty) {
+          if (req.priority.toLowerCase() != selectedPriority!.toLowerCase()) {
+            matchesFilters = false;
+          }
         }
-      }
 
-      if (matchesFilters &&
-          selectedRequestType != null &&
-          selectedRequestType!.isNotEmpty) {
-      }
+        if (matchesFilters &&
+            selectedRequestType != null &&
+            selectedRequestType!.isNotEmpty) {
+        }
 
       if (matchesFilters && searchQuery.isNotEmpty) {
         if (!_matchesSearch(req.memberName, req.assetType)) {
@@ -326,12 +389,13 @@ void onInit() {
         }
       }
 
-      if (matchesFilters) {
-        filteredRequests.add(req);
+        if (matchesFilters) {
+          filteredRequests.add(req);
+        }
       }
-    }
 
-    allAssetRequests.assignAll(filteredRequests);
+      allAssetRequests.assignAll(filteredRequests);
+    }
   }
 
   void setAdvancedFilters({
@@ -482,20 +546,16 @@ void onInit() {
     try {
       isPendingPaginating = true;
       update([assetsKey]);
+      
 
-      Map<String, dynamic> pendingData = {
-        "exclude_request_type": "purchase",
-        "type": "approver",
-        "status": "pending",
-      };
-      
-      if (searchQuery.isNotEmpty) {
-        pendingData['k'] = searchQuery;
-      }
-      
       _assetsPendingRequiersResponseModel =
           await _assetsRepo.assetsRequiestPending(
-        data: pendingData,
+        data: {
+          "exclude_request_type": "purchase",
+          "type": "approver",
+          "status": "pending",
+        },
+        
         page: page,
         limit: pageSize,
       );
@@ -638,18 +698,13 @@ void onInit() {
       isApprovedPaginating = true;
       update([assetsKey]);
 
-      Map<String, dynamic> approvedData = {
+      _assetsApprovedRequiersResponseModel =
+          await _assetsRepo.assetsRequiestApproved(data: {
         "exclude_request_type": "purchase",
+
         "type": "approver",
         "status": "approved",
-      };
-      
-      if (searchQuery.isNotEmpty) {
-        approvedData['k'] = searchQuery;
-      }
-      
-      _assetsApprovedRequiersResponseModel =
-          await _assetsRepo.assetsRequiestApproved(data: approvedData, page: page, limit: pageSize);
+      }, page: page, limit: pageSize);
 
       if (_assetsApprovedRequiersResponseModel != null &&
           _assetsApprovedRequiersResponseModel!.requests != null &&
@@ -699,108 +754,117 @@ void onInit() {
     }
   }
 
-  Future<void> getAssetFilteredRequests() async {
-    try {
-      isLoading = true;
-      allPage = 1;
-      hasMoreAll = true;
-      allRequests.clear();
-      errorMessage = null;
-      update([assetsKey]);
+ Future<void> getAssetFilteredRequests() async {
+  try {
+    isLoading = true;
+    allPage = 1;
+    hasMoreAll = true;
+    allRequests.clear();
+    errorMessage = null;
+    update([assetsKey]);
 
-      Map<String, dynamic> data = {
-        "type": "approver",
-        "exclude_request_type": "purchase",
-      };
+    Map<String, dynamic> data = {
+      "exclude_request_type": "purchase",
+      "type": "approver",
+      "page": allPage,
+      "limit": pageSize,
+    };
 
-      if (searchQuery.isNotEmpty) {
-        data['k'] = searchQuery;
-      }
-
-      if (selectedStatus != null && selectedStatus!.isNotEmpty) {
-        String normalizedStatus = selectedStatus!;
-        if (selectedStatus == 'in progress') {
-          normalizedStatus = 'in_progress';
-        } else if (selectedStatus == 'pending_approval') {
-          normalizedStatus = 'pending_approval';
-        }
-        data["status"] = normalizedStatus;
-      }
-
-      if (selectedUser != null && selectedUser!.isNotEmpty) {
-        data["requester_id"] = selectedUser;
-      }
-      
-      if (selectedPriority != null && selectedPriority!.isNotEmpty) {
-        data["priority"] = selectedPriority;
-      }
-      
-      if (selectedRequestType != null && selectedRequestType!.isNotEmpty) {
-        data["request_type"] = selectedRequestType;
-      }
-
-      _getAllRequiersResponseModel = await _assetsRepo.getAllRequiest(
-        data: data,
-        page: allPage,
-        limit: pageSize,
-      );
-
-      final rawRequests = _getAllRequiersResponseModel?.requests ?? [];
-
-      if (_getAllRequiersResponseModel?.requests == null ||
-          _getAllRequiersResponseModel!.requests.isEmpty) {
-        allRequests.clear();
-      } else {
-        allRequests.value = rawRequests.map((req) {
-          String statusStr = req.status?.toString() ?? 'unknown';
-          String priorityStr = req.priority?.toString() ?? 'low';
-
-          String assetTypeName = '';
-          try {
-            if (req.items != null && req.items.isNotEmpty && req.items.first.assetCategory != null) {
-              final category = req.items.first.assetCategory;
-              assetTypeName = category.name ?? '';
-              if (category.subType != null && category.subType!.isNotEmpty) {
-                assetTypeName = '$assetTypeName - ${category.subType!.toUpperCase()}';
-              }
-            }
-          } catch (e) {
-          }
-
-          String memberName = '';
-          try {
-            if (req.user != null) {
-              String firstName = req.user.firstName?.toString() ?? '';
-              String lastName = req.user.lastName?.toString() ?? '';
-              memberName = "$firstName $lastName".trim();
-            }
-          } catch (e) {
-          }
-
-          return GetAllocatedAsset(
-            memberName: memberName.isEmpty ? 'Unknown' : memberName,
-            assetType: assetTypeName.isEmpty ? 'Unknown' : assetTypeName,
-            status: statusStr,
-            priority: priorityStr,
-          );
-        }).toList();
-      }
-
-      totalAllRecords = _getAllRequiersResponseModel?.totalCount ?? 0;
-      hasMoreAll = allRequests.length < totalAllRecords!;
-
-      allAssetRequests.clear();
-      allAssetRequests.addAll(allRequests);
-
-      isLoading = false;
-      update([assetsKey]);
-    } catch (e) {
-      isLoading = false;
-      allRequests.clear();
-      update([assetsKey]);
-      ToastServices.error("Error", "Failed to load requests!");
+    if (searchQuery.isNotEmpty) {
+      data['k'] = searchQuery;
     }
+
+    if (selectedStatus != null && 
+        selectedStatus!.isNotEmpty && 
+        selectedStatus != 'all status' && 
+        selectedStatus != 'all') {
+      String normalizedStatus = selectedStatus!;
+      if (selectedStatus == 'in progress') {
+        normalizedStatus = 'in_progress';
+      } else if (selectedStatus == 'pending_approval') {
+        normalizedStatus = 'pending_approval';
+      }
+      data["status"] = normalizedStatus;
+    }
+
+    if (selectedUser != null && selectedUser!.isNotEmpty) {
+      data["requester_id"] = selectedUser;
+    }
+    
+    if (selectedPriority != null && 
+        selectedPriority!.isNotEmpty && 
+        selectedPriority != 'all priority') {
+      data["priority"] = selectedPriority;
+    }
+    
+    if (selectedRequestType != null && 
+        selectedRequestType!.isNotEmpty && 
+        selectedRequestType != 'all request type') {
+      data["request_type"] = selectedRequestType;
+    }
+
+    _getAllRequiersResponseModel = await _assetsRepo.getAllRequiest(
+      data: data,
+      page: allPage,
+      limit: pageSize,
+    );
+
+    final rawRequests = _getAllRequiersResponseModel?.requests ?? [];
+
+    if (_getAllRequiersResponseModel?.requests == null ||
+        _getAllRequiersResponseModel!.requests.isEmpty) {
+      allRequests.clear();
+    } else {
+      allRequests.value = rawRequests.map((req) {
+        String statusStr = req.status?.toString() ?? 'unknown';
+        String priorityStr = req.priority?.toString() ?? 'low';
+
+        String assetTypeName = '';
+        try {
+          if (req.items != null && req.items.isNotEmpty && req.items.first.assetCategory != null) {
+            final category = req.items.first.assetCategory;
+            assetTypeName = category.name ?? '';
+            if (category.subType != null && category.subType!.isNotEmpty) {
+              assetTypeName = '$assetTypeName - ${category.subType!.toUpperCase()}';
+            }
+          }
+        } catch (e) {
+        }
+
+        String memberName = '';
+        try {
+          if (req.user != null) {
+            String firstName = req.user.firstName?.toString() ?? '';
+            String lastName = req.user.lastName?.toString() ?? '';
+            memberName = "$firstName $lastName".trim();
+          }
+        } catch (e) {
+        }
+
+        return GetAllocatedAsset(
+          memberName: memberName.isEmpty ? 'Unknown' : memberName,
+          assetType: assetTypeName.isEmpty ? 'Unknown' : assetTypeName,
+          status: statusStr,
+          priority: priorityStr,
+        );
+      }).toList();
+    }
+
+    totalAllRecords = _getAllRequiersResponseModel?.totalCount ?? 0;
+    hasMoreAll = allRequests.length < totalAllRecords!;
+
+    allAssetRequests.clear();
+    allAssetRequests.addAll(allRequests);
+
+    isLoading = false;
+    update([assetsKey]);
+  } catch (e) {
+    isLoading = false;
+    allRequests.clear();
+    update([assetsKey]);
+    ToastServices.error("Error", "Failed to load requests!");
   }
+}
 
   Future<void> getAllRequiest([String? status]) async {
     try {
@@ -932,48 +996,56 @@ void onInit() {
   }
 
   Future<void> fetchAllRequests(int page, int pageSize) async {
-    if (isAllPaginating || !hasMoreAll) return;
+   if (isAllPaginating || !hasMoreAll) return;
 
-    try {
-      isAllPaginating = true;
-      update([assetsKey]);
+  try {
+    isAllPaginating = true;
+    update([assetsKey]);
 
-      Map<String, dynamic> requestData = {
-        "exclude_request_type": "purchase",
-        "type": "approver",
-      };
-      
-      if (searchQuery.isNotEmpty) {
+    Map<String, dynamic> requestData = {
+      "exclude_request_type": "purchase",
+      "type": "approver",
+      "page": page,
+      "limit": pageSize,
+    };
+     if (searchQuery.isNotEmpty) {
         requestData['k'] = searchQuery;
       }
 
-      if (selectedStatus != null) {
-        String normalizedStatus = selectedStatus;
-        if (selectedStatus == 'in progress') {
-          normalizedStatus = 'in_progress';
-        } else if (selectedStatus == 'pending_approval') {
-          normalizedStatus = 'pending_approval';
-        }
-        requestData["status"] = normalizedStatus;
+    if (selectedStatus != null && 
+        selectedStatus!.isNotEmpty && 
+        selectedStatus != 'all status' && 
+        selectedStatus != 'all') {
+      String normalizedStatus = selectedStatus;
+      if (selectedStatus == 'in progress') {
+        normalizedStatus = 'in_progress';
+      } else if (selectedStatus == 'pending_approval') {
+        normalizedStatus = 'pending_approval';
       }
+      requestData["status"] = normalizedStatus;
+    }
 
-      if (selectedUser != null && selectedUser!.isNotEmpty) {
-        requestData["requester_id"] = selectedUser;
-      }
-      
-      if (selectedPriority != null && selectedPriority!.isNotEmpty) {
-        requestData["priority"] = selectedPriority;
-      }
-      
-      if (selectedRequestType != null && selectedRequestType!.isNotEmpty) {
-        requestData["request_type"] = selectedRequestType;
-      }
+    if (selectedUser != null && selectedUser!.isNotEmpty) {
+      requestData["requester_id"] = selectedUser;
+    }
+    
+    if (selectedPriority != null && 
+        selectedPriority!.isNotEmpty && 
+        selectedPriority != 'all priority') {
+      requestData["priority"] = selectedPriority;
+    }
+  
+    if (selectedRequestType != null && 
+        selectedRequestType!.isNotEmpty && 
+        selectedRequestType != 'all request type') {
+      requestData["request_type"] = selectedRequestType;
+    }
 
-      final response = await _assetsRepo.getAllRequiest(
-        data: requestData, 
-        page: page, 
-        limit: pageSize
-      );
+    final response = await _assetsRepo.getAllRequiest(
+      data: requestData, 
+      page: page, 
+      limit: pageSize
+    );
 
       if (response != null && response.requests != null) {
         if (response.requests!.isNotEmpty) {
@@ -1080,6 +1152,25 @@ void onInit() {
       hasMoreAll = false;
     }
   }
+void applyFiltersFromWidget(Map<String, dynamic> filters) {
+  String? user = filters['user']?.toString();
+  String? priority = filters['priority']?.toString();
+  String? requestType = filters['requestType']?.toString();
+  String? status = filters['status']?.toString();
+    setAdvancedFilters(
+    user: user,
+    priority: priority,
+    requestType: requestType,
+    status: status,
+  );
+  
+  getFilteredAssetRequests();
+}
+
+void clearAllFiltersFromWidget() {
+  clearAllFilters();
+  getFilteredAssetRequests();
+}
 
   /// Approve/Reject Request
   Future<void> approvedRequiest({

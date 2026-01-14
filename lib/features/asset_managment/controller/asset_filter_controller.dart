@@ -1,175 +1,227 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import '../../../utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/features/asset_managment/repo/asset_managment_repo.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+
 import '../../../utils/logger_service.dart';
-import '../repo/asset_managment_repo.dart';
+import '../model/get_asset_user_response.dart';
 
 class AssetFilterController extends GetxController {
-  final IAssetRepo _assetRepo = AssetRepo();
-  
-  final String filterKey = 'filter_key';
-  
-  String? selectedUserId;
-  String? selectedPriority;
-  String? selectedRequestType;
-  String? selectedStatus;
-  
-  List<Map<String, String>> users = [];
-  
-  bool isLoadingUsers = false;
-  
-  List<String> priorities = ['all', 'low', 'medium', 'high', 'urgent'];
-  List<String> requestTypes = ['all', 'new', 'replace', 'repair', 'return', 'checkout'];
-  List<String> statuses = [
-    'all',
-    'pending', 
-    'pending_approval', 
-    'approved', 
-    'rejected', 
-    'allocated', 
-    'disallocated', 
-    'returned', 
-    'in_progress', 
-    'resolved', 
-    'repaired', 
-    'replaced'
+  final TextEditingController searchController = TextEditingController();
+  Timer? _debounceTimer;
+    Timer? debounce;
+
+
+  final List<String> priorities = [
+    'all priority',
+    'low',
+    'medium',
+    'high',
+    'urgent',
   ];
+
+  final List<String> requestTypes = [
+    'all request type',
+    'new',
+    'replace',
+    'repair',
+    'return',
+    'checkout',
+  ];
+
+  final List<String> statuses = [
+    'all status',
+    'pending_approval',
+    'approved',
+    'rejected',
+    'allocated',
+    'disallocated',
+    'returned',
+    'in_progress',
+    'resolved',
+    'repaired',
+    'replaced',
+  ];
+
+  String selectedPriority = 'all priority';
+  String selectedRequestType = 'all request type';
+  String selectedStatus = 'all status';
+  String? selectedUserId;
+  String? selectedUser;
+
+  List<Map<String, String>> users = [];
+  List<Map<String, String>> filteredUsers = [];
+  bool isLoadingUsers = false;
+
+  final IAssetRepo _assetRepo = AssetRepo();
+
   
+
   @override
   void onInit() {
     super.onInit();
     loadUsers();
   }
+
+  @override
+  void onClose() {
+    searchController.dispose();
+    _debounceTimer?.cancel();
+    super.onClose();
+  }
+
+Future<void> loadUsers({String? searchQuery}) async {
+  if (isLoadingUsers) return;
   
- Future<void> loadUsers({String query = ''}) async {
+  isLoadingUsers = true;
+  update(['filter_update']);
+
   try {
-    isLoadingUsers = true;
-    update([filterKey]);
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
     
-    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId) ?? '';
-    
-    if (clientId.isEmpty) {
-      LoggerService.error(" Client ID is empty");
-      isLoadingUsers = false;
-      update([filterKey]);
+    if (clientId == null) {
+      users = [];
+      filteredUsers = [];
+      update(['filter_update']);
       return;
     }
+
+    Map<String, dynamic> data = {
+      'status': 'active',
+    };
     
-    LoggerService.log("Loading users for clientId: $clientId, query: $query");
-    
-    Map<String, dynamic> data = {'status': 'active'};
-    if (query.isNotEmpty) {
-      data['k'] = query;
+    if (searchQuery != null && searchQuery.isNotEmpty) {
+      data['k'] = searchQuery;
     }
 
-    final response = await _assetRepo.getAssetUsers(
-      clientId: clientId,
-      page: 1, 
-      limit: 100, 
-      data: data, 
+    final dynamic response = await _assetRepo.getAssetUsers(
+      clientId: clientId.toString(),
+      data: data,
     );
-    
-    
-    if (response != null && response.data != null && response.data.isNotEmpty) {
-      List<Map<String, String>> fetchedUsers = [];
-      
-      
-      for (var user in response.data) {
-        String firstName = user.firstName ?? '';
-        String lastName = user.lastName ?? '';
-        String fullName = "$firstName $lastName".trim();
-        String userId = user.id;
 
-        if (user.userMappings.isNotEmpty) {
-           final mapping = user.userMappings.firstWhere(
-             (m) => m.clientId == clientId,
-             orElse: () => user.userMappings.first
-           );
-           userId = mapping.userId;
-        }
-        
-        if (fullName.isNotEmpty && userId.isNotEmpty) {
+    List<Map<String, String>> fetchedUsers = [];
+
+    if (response != null) {
+      if (response is GetAssetUserResponse) {
+        for (var datum in response.data) {
           fetchedUsers.add({
-            'id': userId,
-            'name': fullName,
+            'id': datum.id,
+            'name': "${datum.firstName} ${datum.lastName}".trim(),
           });
         }
+      } else if (response is Map<String, dynamic>) {
+        try {
+          final userResponse = GetAssetUserResponse.fromJson(response);
+          for (var datum in userResponse.data) {
+            fetchedUsers.add({
+              'id': datum.id,
+              'name': "${datum.firstName} ${datum.lastName}".trim(),
+            });
+          }
+        } catch (e) {
+          LoggerService.log("Error parsing response: $e");
+        }
       }
-      
-      users = fetchedUsers;
-    } else {
-      users = [];
     }
     
-    isLoadingUsers = false;
-    update([filterKey]);
+    users = fetchedUsers;
+    filteredUsers = fetchedUsers;
     
   } catch (e, stackTrace) {
-    LoggerService.error(" Error loading users: $e");
-    LoggerService.error("StackTrace: $stackTrace");
-    users = [];
+    LoggerService.log("Error loading users: $e \nStack: $stackTrace");
+  } finally {
     isLoadingUsers = false;
-    update([filterKey]);
+    update(['filter_update']);
   }
 }
 
-  void searchUsers(String query) {
-    loadUsers(query: query);
+  void searchUser(String query) {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 500), () {
+      loadUsers(searchQuery: query);
+    });
   }
 
-  void setUserId(String? userId) {
+  void selectUser(String userId) {
     selectedUserId = userId;
-    update([filterKey]);
+    searchController.clear();
+    filteredUsers = users;
+    update();
   }
-  
-  void setPriority(String? priority) {
-    selectedPriority = priority;
-    update([filterKey]);
-  }
-  
-  void setRequestType(String? type) {
-    selectedRequestType = type;
-    update([filterKey]);
-  }
-  
-  void setStatus(String? status) {
-    selectedStatus = status;
-    update([filterKey]);
-  }
-  
-  void clearAllFilters() {
+
+  void clearUser() {
     selectedUserId = null;
-    selectedPriority = null;
-    selectedRequestType = null;
-    selectedStatus = null;
-    update([filterKey]);
+    searchController.clear();
+    filteredUsers = users;
+    update();
   }
-  
+
+  void setPriority(String? value) {
+    if (value != null) {
+      selectedPriority = value;
+      update();
+    }
+  }
+
+  void setRequestType(String? value) {
+    if (value != null) {
+      selectedRequestType = value;
+      update();
+    }
+  }
+
+  void setStatus(String? value) {
+    if (value != null) {
+      selectedStatus = value;
+      update();
+    }
+  }
+
+  void clearAllFilters() {
+    selectedPriority = 'all priority';
+    selectedRequestType = 'all request type';
+    selectedStatus = 'all status';
+    selectedUserId = null;
+    searchController.clear();
+    filteredUsers = users;
+    update();
+  }
+
   Map<String, dynamic> getFilters() {
-    Map<String, dynamic> filters = {};
-    
-    if (selectedUserId != null && selectedUserId!.isNotEmpty) {
+    final filters = <String, dynamic>{};
+
+    if (selectedUserId != null) {
       filters['user'] = selectedUserId;
     }
-    if (selectedPriority != null && selectedPriority!.isNotEmpty) {
+
+    if (selectedPriority != 'all priority') {
       filters['priority'] = selectedPriority;
     }
-    if (selectedRequestType != null && selectedRequestType!.isNotEmpty) {
+
+    if (selectedRequestType != 'all request type') {
       filters['requestType'] = selectedRequestType;
     }
-    if (selectedStatus != null && selectedStatus!.isNotEmpty) {
-      filters['status'] = selectedStatus;
+
+    if (selectedStatus != 'all status') {
+      String statusValue = selectedStatus;
+      if (selectedStatus == 'in progress') {
+        statusValue = 'in_progress';
+      } else if (selectedStatus == 'pending approval') {
+        statusValue = 'pending_approval';
+      }
+      filters['status'] = statusValue;
     }
-    
+
     return filters;
   }
-  
-  String? getUserNameById(String? userId) {
-    if (userId == null || userId.isEmpty) return null;
-    try {
-      return users.firstWhere((user) => user['id'] == userId)['name'];
-    } catch (e) {
-      return null;
-    }
+
+  bool get hasActiveFilters {
+    return selectedUserId != null ||
+        selectedPriority != 'all priority' ||
+        selectedRequestType != 'all request type' ||
+        selectedStatus != 'all status';
   }
 }
