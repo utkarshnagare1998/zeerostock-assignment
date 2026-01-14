@@ -151,6 +151,19 @@ class LeaveDashboardWidget extends StatelessWidget {
             }
 
             if (controller.isLeaveTypesExpanded) {
+              final filteredLeaveStatistics = leaveStatistics.where((group) {
+                if (group.leaveType == null || group.remaining == null) {
+                  return false;
+                }
+                
+                if (group.leaveType?.toLowerCase() == 'unpaid_leave') {
+                  return true;
+                }
+                
+                final takenValue = _toDouble(group.taken);
+                return takenValue > 0;
+              }).toList();
+
               return Flexible(
                 child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
@@ -158,10 +171,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                   spacing: 10,
                   runSpacing: 10,
                   children: [
-                    ...leaveStatistics.map((group) {
-                      if (group.leaveType == null || group.remaining == null) {
-                        return const SizedBox();
-                      }
+                    ...filteredLeaveStatistics.map((group) {
                       return CustomLeaveBalanceCardWidget(
                         title: _displayLeaveType(group.leaveType),
                         used: _toDouble(group.taken),
@@ -173,19 +183,29 @@ class LeaveDashboardWidget extends StatelessWidget {
                 ),
               );
             } else {
+              final filteredLeaveStatistics = leaveStatistics.where((group) {
+                if (group.leaveType == null || group.remaining == null) {
+                  return false;
+                }
+                
+                if (group.leaveType?.toLowerCase() == 'unpaid_leave') {
+                  return true;
+                }
+                
+                final takenValue = _toDouble(group.taken);
+                return takenValue > 0;
+              }).toList();
+
               return SizedBox(
                 height: 85,
                 child: ListView.builder(
                   padding: EdgeInsets.zero,
                   physics: const BouncingScrollPhysics(),
                   scrollDirection: Axis.horizontal,
-                  itemCount: leaveStatistics.length,
+                  itemCount: filteredLeaveStatistics.length,
                   itemBuilder: (context, index) {
-                    final group = leaveStatistics[index];
+                    final group = filteredLeaveStatistics[index];
 
-                    if (group.leaveType == null || group.remaining == null) {
-                      return const SizedBox();
-                    }
                     return CustomLeaveBalanceCardWidget(
                       title: _displayLeaveType(group.leaveType),
                       used: _toDouble(group.taken),
