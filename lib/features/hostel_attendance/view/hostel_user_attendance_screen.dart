@@ -207,45 +207,60 @@ class _HostelUserAttendanceScreenState extends State<HostelUserAttendanceScreen>
         ),
         16.width,
         
-        PopupMenuButton<int>(
-          initialValue: controller.currentMonth.year,
-          onSelected: (int year) {
-             controller.updateYear(year);
-          },
-          color: AppColors.cardBackgroundColor, 
-          itemBuilder: (context) {
-             final currentYear = DateTime.now().year;
-             return List.generate(5, (index) {
-                final y = currentYear - 2 + index; 
-                return PopupMenuItem(
-                   value: y,
-                   child: Text('$y', style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white)),
-                   
-                );
-             });
-          },
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: AppColors.cardBackgroundColor,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.divideColor.withOpacity(0.1)),
-            ),
-            child: Row(
-              children: [
-                Text(
-                  '${controller.currentMonth.year}',
-                  style: AppTextStyle.mediumHeader.copyWith(
-                    color: AppColors.white,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                4.width,
-                const Icon(Icons.keyboard_arrow_down, color: AppColors.white, size: 16),
-              ],
-            ),
+ PopupMenuButton<int>(
+  initialValue: controller.currentMonth.year,
+  onSelected: (int year) {
+    controller.updateYear(year);
+  },
+  color: AppColors.cardBackgroundColor,
+  offset: const Offset(0, 46),
+  constraints: const BoxConstraints(
+    minWidth: 120, 
+  ),
+  shape: RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(8),
+  ),
+  itemBuilder: (context) {
+    final currentYear = DateTime.now().year;
+    return List.generate(5, (index) {
+      final y = currentYear - 2 + index;
+      return PopupMenuItem<int>(
+        value: y,
+        height: 40,
+        child: SizedBox(
+          width: double.infinity, 
+          child: Text(
+            '$y',
+            style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white),
           ),
         ),
+      );
+    });
+  },
+  child: Container(
+    height: 46,
+    width: 120, 
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    decoration: BoxDecoration(
+      color: AppColors.cardBackgroundColor,
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: AppColors.divideColor.withOpacity(0.1)),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          '${controller.currentMonth.year}',
+          style: AppTextStyle.mediumHeader.copyWith(
+            color: AppColors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const Icon(Icons.keyboard_arrow_down, color: AppColors.white, size: 16),
+      ],
+    ),
+  ),
+),
       ],
     );
   }
