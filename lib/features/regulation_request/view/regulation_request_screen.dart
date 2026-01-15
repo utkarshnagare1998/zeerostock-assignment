@@ -1116,6 +1116,7 @@ TabBar(
                 color: AppColors.parentBgColor,
                 backgroundColor: AppColors.cardBackgroundColor,
                 onRefresh: () async {
+                  leaveCtrl.clearSelections();
                   await controller.getAllLeaveRequest();
                 },
                 child: PaginationWidget(
