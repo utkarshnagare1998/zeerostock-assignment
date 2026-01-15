@@ -1254,7 +1254,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                 status: filters['status'],
               );
               await controller.getAssetFilteredRequests();
-            },
+            }, onClose: () {  }, onClearAll: () {  },
            
           );
         } else { // Checkout Requests tab
