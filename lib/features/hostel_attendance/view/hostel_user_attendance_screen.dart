@@ -298,7 +298,7 @@ class _HostelUserAttendanceScreenState extends State<HostelUserAttendanceScreen>
                 ),
                 16.width,
                 _buildLegendItem(
-                  const Color(0xffe2e8f0),
+                  const Color(0xFFFFA1AD),
                   'OFF Boarded',
                 ),
               ],
@@ -433,11 +433,6 @@ Widget _buildCalendarDay(int day, String? status, HostelUserAttendanceController
     Color cellColor = AppColors.backgroundColor;
     Color textColor = AppColors.white;
 
-    if (isToday) {
-      cellColor = Colors.green;
-    } else if (isFuture) {
-      cellColor = AppColors.backgroundColor;
-    }
 
     if (isFuture) {
       textColor = AppColors.textGreyColor;
@@ -450,7 +445,7 @@ Widget _buildCalendarDay(int day, String? status, HostelUserAttendanceController
     } else if (status == 'SH') {
       textColor = const Color(0xff4fc3f7);
     } else if (status == 'OFF') {
-      textColor = const Color(0xffe2e8f0);
+      textColor = const Color(0xFFFFA1AD);
     } else if (status == null && !isToday) {
       textColor = const Color.fromARGB(255, 109, 108, 108);
     }
