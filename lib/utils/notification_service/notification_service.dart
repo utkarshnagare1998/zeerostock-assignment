@@ -324,171 +324,161 @@ class NotificationService {
     String? leaveRequestId =
         message.data['leave_request_id'];
 
-    await Future.delayed(Duration.zero, () {
-      // If a custom route is provided in data, prioritize it
-      // if (customRoute != null && customRoute.isNotEmpty) {
-      //   String route = customRoute.toString().trim();
-      //   // Ensure route starts with / if it's meant to be an absolute path
-      //   if (!route.startsWith('/') && !route.contains('://')) {
-      //     route = '/$route';
-      //   }
-      //   LoggerService.log("Navigating to custom route: $route");
-      //   AppRouter.router.push(route);
-      //   return;
-      // }
+    // Wait for context/initialization if needed
+    await Future.delayed(Duration.zero);
+    
+    if (customRoute != null) {
+      final bottomNavController = Get.find<BottomNavBarController>();
+      switch (customRoute) {
+        case AppRoutes.splash:
+          navContext?.push(AppRoutes.splash);
+          break;
+        case "leave-details-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.leave);
+          break;
+        case "compensatory-off-details-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.leave);
+          break;
+        case "leave-requests":
+          if (leaveRequestId != null) {
+            LoggerService.log("Navigating to leave workflow screen with ID: $leaveRequestId");
+            AppRouter.router.push(
+              '/leave-workflow',
+              extra: leaveRequestId,
+            );
+          }
+          break;
+        case AppRoutes.leaveApplyScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.leaveApplyScreen);
+          break;
 
-      if (customRoute != null) {
-        final bottomNavController = Get.find<BottomNavBarController>();
-        switch (customRoute) {
-          case AppRoutes.splash:
-            navContext?.push(AppRoutes.splash);
-            break;
-          case "leave-details-screen":
-            bottomNavController.navigateToTabByRoute(AppRoutes.leave);
-            break;
-          case "compensatory-off-details-screen":
-            bottomNavController.navigateToTabByRoute(AppRoutes.leave);
-            break;
-          case "leave-requests":
-            if (leaveRequestId != null) {
-              AppRouter.router.push(
-                '/leave-workflow',
-                extra: leaveRequestId,
-              );
-            }
-            break;
-          case AppRoutes.leaveApplyScreen:
-            bottomNavController.navigateToTabByRoute(AppRoutes.leaveApplyScreen);
-            break;
+        case AppRoutes.leaveTypeScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.leaveTypeScreen);
+          break;
 
-          case AppRoutes.leaveTypeScreen:
-            bottomNavController.navigateToTabByRoute(AppRoutes.leaveTypeScreen);
-            break;
+        case "dashboard-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.dashboardScreen);
+          break;
+        case "regularization-request-screen":
+          AppRouter.router.push(AppRoutes.regularizationRequestScreen);
+          break;
+        case "compensatory-off-request-screen":
+          AppRouter.router.push(AppRoutes.regularizationRequestScreen);
+          break;
+        case "certificate-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.certificateScreen);
+          break;
+        case "payment-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.feesPaymentScreen);
+          break;
+        case AppRoutes.accountDeleteScreen:
+          AppRouter.router.push(AppRoutes.accountDeleteScreen);
+          break;  
+        case "libarary-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.libraryScreen);
+          break;
+        case "gatepass-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.gatePassScreen);
+          break;
+        case "gatepass-reaquest-screen":
+          AppRouter.router.push(AppRoutes.gatepassRequestScreen);
+          break;
+        case AppRoutes.currentTripScreen:
+          AppRouter.router.push(AppRoutes.currentTripScreen);
+          break;
+        case AppRoutes.recentTripScreen:
+          AppRouter.router.push(AppRoutes.recentTripScreen);
+          break;
+        case "trip-main-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.tripMainScreen);
+          break;
+        case "document-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.documentScreen);
+          break;
+        case "hostel-fess-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.hostelFess);
+          break;
+        case AppRoutes.hostelFeesDetailsScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.hostelFeesDetailsScreen);
+          break;
+        case "fees-details-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.feesDetailsScreen);
+          break;
+        case "assignment-details-screen":
+        // Navigate to assignment screen tab Id 
+          await bottomNavController.navigateToTabByRoute(AppRoutes.assigmentScreen);
+          break;
+        case AppRoutes.noticeBoardScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.noticeBoardScreen);
+          break;
+        case AppRoutes.forgotPasswordScreen:
+          AppRouter.router.push(AppRoutes.forgotPasswordScreen);
+          break;
+        case AppRoutes.syllabusScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.syllabusScreen);
+          break;
+        case AppRoutes.timeTableScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.timeTableScreen);
+          break;
+        case AppRoutes.assetManagmentScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.assetManagmentScreen);
+          break;
 
-          case "dashboard-screen":
-            bottomNavController.navigateToTabByRoute(AppRoutes.dashboardScreen);
-            break;
-          case "regularization-request-screen":
-            navContext?.push(AppRoutes.regularizationRequestScreen);
-            break;
-          case "compensatory-off-request-screen":
-            navContext?.push(AppRoutes.regularizationRequestScreen);
-            break;
-          case "certificate-screen":
-            bottomNavController.navigateToTabByRoute(AppRoutes.certificateScreen);
-            break;
-          case "payment-screen":
-            bottomNavController.navigateToTabByRoute(AppRoutes.feesPaymentScreen);
-            break;
-          case AppRoutes.accountDeleteScreen:
-            navContext?.push(AppRoutes.accountDeleteScreen);
-            break;
-          case "libarary-screen":
-            bottomNavController.navigateToTabByRoute(AppRoutes.libraryScreen);
-            break;
-          case "gatepass-screen":
-            bottomNavController.navigateToTabByRoute(AppRoutes.gatePassScreen);
-            break;
-          case "gatepass-reaquest-screen":
-            navContext?.push(AppRoutes.gatepassRequestScreen);
-            break;
-          case AppRoutes.currentTripScreen:
-            navContext?.push(AppRoutes.currentTripScreen);
-            break;
-          case AppRoutes.recentTripScreen:
-            navContext?.push(AppRoutes.recentTripScreen);
-            break;
-          case "trip-main-screen":
-            bottomNavController.navigateToTabByRoute(AppRoutes.tripMainScreen);
-            break;
-          case "document-screen":
-            bottomNavController.navigateToTabByRoute(AppRoutes.documentScreen);
-            break;
-          case "hostel-fess-screen":
-            bottomNavController.navigateToTabByRoute(AppRoutes.hostelFess);
-            break;
-          case AppRoutes.hostelFeesDetailsScreen:
-            bottomNavController.navigateToTabByRoute(AppRoutes.hostelFeesDetailsScreen);
-            break;
-          case "fees-details-screen":
-            bottomNavController.navigateToTabByRoute(AppRoutes.feesDetailsScreen);
-            break;
-          case "assignment-details-screen":
-          // Navigate to assignment screen tab Id 
-            bottomNavController.navigateToTabByRoute(AppRoutes.assigmentScreen);
-            break;
-          case AppRoutes.noticeBoardScreen:
-            bottomNavController.navigateToTabByRoute(AppRoutes.noticeBoardScreen);
-            break;
-          case AppRoutes.forgotPasswordScreen:
-            navContext?.push(AppRoutes.forgotPasswordScreen);
-            break;
-          case AppRoutes.syllabusScreen:
-            bottomNavController.navigateToTabByRoute(AppRoutes.syllabusScreen);
-            break;
-          case AppRoutes.timeTableScreen:
-            bottomNavController.navigateToTabByRoute(AppRoutes.timeTableScreen);
-            break;
-          case AppRoutes.assetManagmentScreen:
-            bottomNavController.navigateToTabByRoute(AppRoutes.assetManagmentScreen);
-            break;
+        case AppRoutes.assignAssetScreen:
+          AppRouter.router.push(AppRoutes.assignAssetScreen);
+          break;
 
-          case AppRoutes.assignAssetScreen:
-            navContext?.push(AppRoutes.assignAssetScreen);
-            break;
+        case AppRoutes.addAssetRequiestScreen:
+          AppRouter.router.push(AppRoutes.addAssetRequiestScreen);
+          break;
 
-          case AppRoutes.addAssetRequiestScreen:
-            navContext?.push(AppRoutes.addAssetRequiestScreen);
-            break;
+        case AppRoutes.addAllocationScreen:
+          AppRouter.router.push(AppRoutes.addAllocationScreen);
+          break;
 
-          case AppRoutes.addAllocationScreen:
-            navContext?.push(AppRoutes.addAllocationScreen);
-            break;
+        case AppRoutes.addCheckoutScreen:
+          AppRouter.router.push(AppRoutes.addCheckoutScreen);
+          break;
 
-          case AppRoutes.addCheckoutScreen:
-            navContext?.push(AppRoutes.addCheckoutScreen);
-            break;
+        case AppRoutes.holidayCalendarScreen:
+          AppRouter.router.push(AppRoutes.holidayCalendarScreen);
+          break;
 
-          case AppRoutes.holidayCalendarScreen:
-            navContext?.push(AppRoutes.holidayCalendarScreen);
-            break;
+        case AppRoutes.payrollScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.payrollScreen);
+          break;
+        case "trip-details-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.tripDetailsScreen);
+          break;
+        case AppRoutes.checkoutDetailsScreen:
+          AppRouter.router.push(AppRoutes.checkoutDetailsScreen);
+          break;
 
-          case AppRoutes.payrollScreen:
-            bottomNavController.navigateToTabByRoute(AppRoutes.payrollScreen);
-            break;
-          case "trip-details-screen":
-            bottomNavController.navigateToTabByRoute(AppRoutes.tripDetailsScreen);
-            break;
-          case AppRoutes.checkoutDetailsScreen:
-            navContext?.push(AppRoutes.checkoutDetailsScreen);
-            break;
+        case AppRoutes.assetRequestDetailsScreen:
+          AppRouter.router.push(AppRoutes.assetRequestDetailsScreen);
+          break;
 
-          case AppRoutes.assetRequestDetailsScreen:
-            navContext?.push(AppRoutes.assetRequestDetailsScreen);
-            break;
+        case AppRoutes.assetRequestDetailWithTabsScreen:
+          AppRouter.router.push(AppRoutes.assetRequestDetailWithTabsScreen);
+          break;
+        case AppRoutes.hostelAttendanceScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.hostelAttendanceScreen);
+          break;
+        case AppRoutes.hostelAttendanceDetailScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.hostelAttendanceDetailScreen);
+          break;
 
-          case AppRoutes.assetRequestDetailWithTabsScreen:
-            navContext?.push(AppRoutes.assetRequestDetailWithTabsScreen);
-            break;
-          case AppRoutes.hostelAttendanceScreen:
-            bottomNavController.navigateToTabByRoute(AppRoutes.hostelAttendanceScreen);
-            break;
-          case AppRoutes.hostelAttendanceDetailScreen:
-            bottomNavController.navigateToTabByRoute(AppRoutes.hostelAttendanceDetailScreen);
-            break;
-
-          default:
-            LoggerService.log("No specific route found for title: $title. Navigating to default.");
-            navContext?.push(AppRoutes.defaultLocation);
-            break;
-        }
-
-      } else {
-        if (kDebugMode) {
-          LoggerService.log("Title and Route are null. Unable to navigate properly.");
-        }
+        default:
+          LoggerService.log("No specific route found for title: $title. Navigating to default.");
+          navContext?.push(AppRoutes.defaultLocation);
+          break;
       }
-    });
+
+    } else {
+      if (kDebugMode) {
+        LoggerService.log("Title and Route are null. Unable to navigate properly.");
+      }
+    }
   }
 }
 
