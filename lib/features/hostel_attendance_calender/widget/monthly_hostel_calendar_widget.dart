@@ -238,7 +238,7 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
       } else if (status == Status.A) {
         textColor = const Color(0xffDC3545);
       } else if (status == Status.OFF) {
-        textColor = const Color(0xffe2e8f0);
+        textColor = const Color(0xFFFFA1AD);
       } else {
         textColor = AppColors.textGreyColor;
       }
@@ -288,7 +288,7 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
       },
       {
         'label': 'Off Boarded',
-        'color': const Color(0xffe2e8f0),
+        'color': const Color(0xFFFFA1AD),
       },
     ];
 
