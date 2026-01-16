@@ -92,6 +92,7 @@ import '../../features/profile/view/delete_account_screen.dart';
 import '../../features/profile/view/edit_profile_screen.dart';
 import '../../features/profile/view/profile_screen.dart';
 import '../../features/regulation_request/controller/regulation_controller.dart';
+import '../../features/regulation_request/view/leave_workflow_screen.dart';
 import '../../features/regulation_request/view/regulation_request_screen.dart';
 import '../../features/scanner/controller/scanner_controller.dart';
 import '../../features/scanner/view/scanner_data_show_screen.dart';
@@ -699,6 +700,16 @@ GoRoute(
         pageBuilder: (context, state) {
           Get.lazyPut<HolidayController>(() => HolidayController());
           return hcCustomTransitionPage(const HolidayScreen());
+        },
+      ),
+      GoRoute(
+        path: '/leave-workflow',
+        builder: (context, state) {
+          final triggerId = state.extra as String;
+          return LeaveWorkflowScreen(
+            triggerId: triggerId,
+            title: 'Leave Approval Workflow',
+          );
         },
       ),
     ],
