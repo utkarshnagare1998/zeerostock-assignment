@@ -5,8 +5,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../constants/local_storage_key_strings.dart';
 import '../logger_service.dart';
 import '../navigation/app_routes.dart';
@@ -336,13 +338,16 @@ class NotificationService {
       // }
 
       if (customRoute != null) {
+        final bottomNavController = Get.find<BottomNavBarController>();
         switch (customRoute) {
           case AppRoutes.splash:
             navContext?.push(AppRoutes.splash);
             break;
-
           case "leave-details-screen":
-            AppRouter.router.push(AppRoutes.leave);
+            bottomNavController.navigateToTabByRoute(AppRoutes.leave);
+            break;
+          case "compensatory-off-details-screen":
+            bottomNavController.navigateToTabByRoute(AppRoutes.leave);
             break;
           case "leave-requests":
             if (leaveRequestId != null) {
@@ -353,49 +358,36 @@ class NotificationService {
             }
             break;
           case AppRoutes.leaveApplyScreen:
-            navContext?.push(AppRoutes.leaveApplyScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.leaveApplyScreen);
             break;
 
           case AppRoutes.leaveTypeScreen:
-            navContext?.push(AppRoutes.leaveTypeScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.leaveTypeScreen);
             break;
 
-          case AppRoutes.login:
-            navContext?.push(AppRoutes.login);
-            break;
-
-          case AppRoutes.loginFields:
-            navContext?.push(AppRoutes.loginFields);
-            break;
-
-          case AppRoutes.firstScreen:
-            navContext?.push(AppRoutes.firstScreen);
-            break;
-
-          case AppRoutes.group:
-            navContext?.push(AppRoutes.group);
-            break;
-
-          case AppRoutes.dashboardScreen:
-            navContext?.push(AppRoutes.dashboardScreen);
+          case "dashboard-screen":
+            bottomNavController.navigateToTabByRoute(AppRoutes.dashboardScreen);
             break;
           case "regularization-request-screen":
             navContext?.push(AppRoutes.regularizationRequestScreen);
             break;
+          case "compensatory-off-request-screen":
+            navContext?.push(AppRoutes.regularizationRequestScreen);
+            break;
           case "certificate-screen":
-            navContext?.push(AppRoutes.certificateScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.certificateScreen);
             break;
           case "payment-screen":
-            navContext?.push(AppRoutes.feesPaymentScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.feesPaymentScreen);
             break;
           case AppRoutes.accountDeleteScreen:
             navContext?.push(AppRoutes.accountDeleteScreen);
             break;
           case "libarary-screen":
-            navContext?.push(AppRoutes.libraryScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.libraryScreen);
             break;
           case "gatepass-screen":
-            navContext?.push(AppRoutes.gatePassScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.gatePassScreen);
             break;
           case "gatepass-reaquest-screen":
             navContext?.push(AppRoutes.gatepassRequestScreen);
@@ -407,34 +399,38 @@ class NotificationService {
             navContext?.push(AppRoutes.recentTripScreen);
             break;
           case "trip-main-screen":
-            navContext?.push(AppRoutes.tripMainScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.tripMainScreen);
             break;
           case "document-screen":
-            navContext?.push(AppRoutes.documentScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.documentScreen);
             break;
           case "hostel-fess-screen":
-            navContext?.push(AppRoutes.hostelFess);
+            bottomNavController.navigateToTabByRoute(AppRoutes.hostelFess);
             break;
           case AppRoutes.hostelFeesDetailsScreen:
-            navContext?.push(AppRoutes.hostelFeesDetailsScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.hostelFeesDetailsScreen);
             break;
-          case AppRoutes.assigmentScreen:
-            navContext?.push(AppRoutes.assigmentScreen);
+          case "fees-details-screen":
+            bottomNavController.navigateToTabByRoute(AppRoutes.feesDetailsScreen);
+            break;
+          case "assignment-details-screen":
+          // Navigate to assignment screen tab Id 
+            bottomNavController.navigateToTabByRoute(AppRoutes.assigmentScreen);
             break;
           case AppRoutes.noticeBoardScreen:
-            navContext?.push(AppRoutes.noticeBoardScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.noticeBoardScreen);
             break;
           case AppRoutes.forgotPasswordScreen:
             navContext?.push(AppRoutes.forgotPasswordScreen);
             break;
           case AppRoutes.syllabusScreen:
-            navContext?.push(AppRoutes.syllabusScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.syllabusScreen);
             break;
           case AppRoutes.timeTableScreen:
-            navContext?.push(AppRoutes.timeTableScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.timeTableScreen);
             break;
           case AppRoutes.assetManagmentScreen:
-            navContext?.push(AppRoutes.assetManagmentScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.assetManagmentScreen);
             break;
 
           case AppRoutes.assignAssetScreen:
@@ -458,10 +454,10 @@ class NotificationService {
             break;
 
           case AppRoutes.payrollScreen:
-            navContext?.push(AppRoutes.payrollScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.payrollScreen);
             break;
           case "trip-details-screen":
-            navContext?.push(AppRoutes.tripDetailsScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.tripDetailsScreen);
             break;
           case AppRoutes.checkoutDetailsScreen:
             navContext?.push(AppRoutes.checkoutDetailsScreen);
@@ -475,10 +471,10 @@ class NotificationService {
             navContext?.push(AppRoutes.assetRequestDetailWithTabsScreen);
             break;
           case AppRoutes.hostelAttendanceScreen:
-            navContext?.push(AppRoutes.hostelAttendanceScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.hostelAttendanceScreen);
             break;
           case AppRoutes.hostelAttendanceDetailScreen:
-            navContext?.push(AppRoutes.hostelAttendanceDetailScreen);
+            bottomNavController.navigateToTabByRoute(AppRoutes.hostelAttendanceDetailScreen);
             break;
 
           default:
@@ -486,6 +482,7 @@ class NotificationService {
             navContext?.push(AppRoutes.defaultLocation);
             break;
         }
+
       } else {
         if (kDebugMode) {
           LoggerService.log("Title and Route are null. Unable to navigate properly.");
