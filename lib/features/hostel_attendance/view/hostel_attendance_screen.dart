@@ -124,6 +124,8 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen> with Ba
                                     child: const Center(
                                       child: DataNotFoundButtonWidget(
                                         title: "No Hostel Student Found",
+                                        buttonActive: false,
+                                        
                                       ),
                                     ),
                                   ),
@@ -150,7 +152,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen> with Ba
                 ),
                 _buildCompactBottomActions(controller, context),
                 const Padding(
-                  padding: EdgeInsets.only(left: 20, bottom: 20),
+                  padding: EdgeInsets.only(left: 20, bottom: 10),
                   child: FooterWidget(getStart: false),
                 ),
               ],
@@ -460,7 +462,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen> with Ba
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+            padding: const EdgeInsets.only(left: 16, right: 16, top: 5, bottom:10),
             decoration: BoxDecoration(
               color: AppColors.cardBackgroundColor,
               border: Border(
@@ -479,6 +481,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen> with Ba
             ),
             child: SafeArea(
               top: false,
+              bottom: false,
               child: Row(
                 children: [
                   Expanded(

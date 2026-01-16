@@ -21,6 +21,7 @@ class LeaveRequestController extends GetxController {
 
   bool isLoading = true;
   bool isPaginationLoading = false;
+  bool _isFetching = false;
 
   // Pagination properties
   List<LeaveRequest> _allLeaveRequests = [];
@@ -117,6 +118,8 @@ class LeaveRequestController extends GetxController {
 
   /// Initial load of leave requests (first page)
   Future<void> getAllLeaveRequest() async {
+    if (_isFetching) return;
+    _isFetching = true;
     try {
       _safeUpdate(() {
         isLoading = true;
@@ -137,6 +140,8 @@ class LeaveRequestController extends GetxController {
 
       ToastServices.error(
           "Error", "Something went wrong. Please try again later!");
+    } finally {
+      _isFetching = false;
     }
   }
 

@@ -263,19 +263,22 @@ class HostelAttendanceCard extends StatelessWidget {
                       },
                       borderRadius: BorderRadius.circular(4),
                       child: Container(
-                        padding: const EdgeInsets.all(4),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: AppColors.blueColor.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(10),
+                          borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: AppColors.blueColor.withOpacity(0.3),
                             width: 1,
                           ),
                         ),
-                        child: const Icon(
-                          Icons.history,
-                          color: AppColors.blueColor,
-                          size: 10,
+                        child: Text(
+                          'History',
+                          style: AppTextStyle.smallHeader.copyWith(
+                            color: AppColors.blueColor,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),

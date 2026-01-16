@@ -114,6 +114,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                     backgroundColor: AppColors.cardBackgroundColor,
                     onRefresh: () async {
                       LoggerService.log("🔄 RefreshIndicator triggered");
+                      leaveRequestController.clearSelections();
                       await leaveRequestController.refreshLeaveRequests();
                     },
                     child: Column(
