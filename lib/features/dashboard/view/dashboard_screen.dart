@@ -50,13 +50,13 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
         // Double check we are still on the dashboard before proceeding with background init
         // This prevents initialization logic from overriding a notification navigation 
         // that might have happened during the 1 second delay.
-        if (context.mounted) {
-          final String currentPath = GoRouterState.of(context).uri.path;
-          if (currentPath != AppRoutes.dashboardScreen && currentPath != AppRoutes.defaultLocation) {
-             LoggerService.log("Not on Dashboard anymore ($currentPath), skipping background initialization");
-             return;
-          }
-        }
+        // if (context.mounted) {
+        //   final String currentPath = GoRouterState.of(context).uri.path;
+        //   if (currentPath != AppRoutes.dashboardScreen && currentPath != AppRoutes.defaultLocation) {
+        //      LoggerService.log("Not on Dashboard anymore ($currentPath), skipping background initialization");
+        //      return;
+        //   }
+        // }
 
         ConfigurationController().getAllConfigurations();
         await bottomNavBarController.fetchBottomNavData();
