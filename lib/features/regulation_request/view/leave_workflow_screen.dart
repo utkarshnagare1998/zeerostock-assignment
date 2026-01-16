@@ -1,5 +1,8 @@
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../leave_request/widget/comment_bottom_sheet_widget.dart';
 import 'package:get/get.dart';
@@ -56,9 +59,15 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                 children: [
                   InkWell(
                     onTap: () {
-                      Navigator.of(context).pop();
+                  final context =
+                    LocalStorageKeyStrings.appNavKey.currentContext;
+                      if (context != null && Navigator.of(context).canPop()) {
+                        Navigator.of(context).pop();
                       if (Get.isRegistered<LeaveRequestController>()) {
                         Get.find<LeaveRequestController>().refreshLeaveRequests();
+                      }
+                      } else {
+                        context?.go(AppRoutes.defaultLocation);
                       }
                     },
                     borderRadius: BorderRadius.circular(20),

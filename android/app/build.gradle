@@ -107,7 +107,7 @@ android {
     namespace "com.school.book.app"
     compileSdk 35
 
-    ndkVersion localProperties.getProperty('flutter.ndkVersion', '21.3.6528147')
+    ndkVersion localProperties.getProperty('flutter.ndkVersion', '26.1.10909125')
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
