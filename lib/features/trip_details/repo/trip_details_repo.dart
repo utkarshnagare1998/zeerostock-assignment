@@ -20,6 +20,8 @@ abstract class ITripDetailsRepo {
   Future<card_detail.TripsCardDetailsModel?> getTripDetail({
     required String clientId,
     required String tripId,
+        Map<String, dynamic>? queryParams,
+
   });
 
   Future<route_participant.RouteParticipantsModel?> getRouteParticipants({
@@ -78,10 +80,12 @@ class TripDetailsRepo implements ITripDetailsRepo {
   Future<card_detail.TripsCardDetailsModel?> getTripDetail({
     required String clientId,
     required String tripId,
+    Map<String, dynamic>? queryParams,
   }) async {
     try {
       final response = await _service.getRequest(
         '${EndPoint.getAllRecentTripsUrl}$clientId/trip/$tripId/myown',
+        queryParameters: queryParams,
       );
 
       return card_detail.TripsCardDetailsModel.fromJson(response);

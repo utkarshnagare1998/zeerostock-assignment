@@ -65,9 +65,9 @@ class HostelAttendanceController extends GetxController {
 
     if (newQuery.isEmpty) {
       if (searchQuery.isNotEmpty) {
-        searchQuery = '';
+      searchQuery = '';
         update(['search_control', 'stats_section']);
-        fetchHostelStudents(isInitialLoad: true);
+      fetchHostelStudents(isInitialLoad: true);
       }
       return;
     }
@@ -272,17 +272,8 @@ class HostelAttendanceController extends GetxController {
         }
       }
 
-      final offboardedDate = student.offboardedDate;
-      if (offboardedDate != null) {
-        final offboardedDateOnly = DateTime(
-          offboardedDate.year,
-          offboardedDate.month,
-          offboardedDate.day,
-        );
-
-        if (selectedDateOnly.isAfter(offboardedDateOnly)) {
-          return false;
-        }
+      if (student.status == 'Offboarded') {
+        return false;
       }
       return true;
     }).toList();
@@ -298,7 +289,7 @@ class HostelAttendanceController extends GetxController {
   void markAttendance(String hostelAddmissionId, String status) {
     if (status == 'P' || status == 'A' || status == 'FH' || status == 'SH') {
       attendanceMap[hostelAddmissionId] = status;
-      update(['attendance_$hostelAddmissionId']);
+      update(['attendance_$hostelAddmissionId', 'filter_expansion']);
 
       final isPresent = status == 'P' || status == 'FH' || status == 'SH';
       String statusText = status == 'P' 
@@ -363,6 +354,7 @@ class HostelAttendanceController extends GetxController {
     }
     
     update();
+    update(['filter_expansion']);
     Get.back();
   }
 
@@ -475,11 +467,24 @@ class HostelAttendanceController extends GetxController {
     fetchHostelStudents(isInitialLoad: true);
   }
 
+  void resetFilters() {
+    isFilterExpanded = false;
+    clearSearch();
+    update(['filter_expansion']);
+  }
 
   Future<void> refreshData() async {
-    resetUIState();
-    await fetchHostelStudents(isInitialLoad: true, isRefresh: true);
-  }
+  isLoading = true;
+  errorMessage = null;
+  allStudents.clear();
+  filteredStudents.clear();
+  attendanceMap.clear();
+  originalAttendanceMap.clear();
+  
+  update(['students_list']);
+  resetUIState();
+  await fetchHostelStudents(isInitialLoad: true, isRefresh: true);
+}
 
   void previousMonth() {
     currentMonth = DateTime(currentMonth.year, currentMonth.month - 1, 1);

@@ -14,6 +14,7 @@ import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart'
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
+import '../../shimmer/attendance_shimmmer_loadder.dart';
 import '../controller/hostel_attendance_controller.dart';
 import '../widget/hostel_attendance_card.dart';
 import '../widget/hostel_attendance_shimmer_loader.dart';
@@ -62,7 +63,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen> with Ba
               children: [
                 const BackgroundImageWidget(
                   mobileHeightFactor: 0.25, // Restored to original UI height
-                  webHeight: 0.25,
+                  webHeight: 0.2,
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
                 
@@ -70,90 +71,99 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen> with Ba
 
                 // 12.height,
 
-                Expanded(
-                  child: GetBuilder<HostelAttendanceController>(
-                    id: 'students_list',
-                    builder: (_) {
-                      if (controller.isLoading) {
-                        return const HostelAttendanceShimmerLoader();
-                      }
+Expanded(
+  child: GetBuilder<HostelAttendanceController>(
+    id: 'students_list',
+    builder: (_) {
+      if (controller.isLoading) {
+        return const HostelAttendanceShimmerLoader();
+      }
 
-                      if (controller.errorMessage != null) {
-                        return Center(
-                          child: Padding(
-                            padding: const EdgeInsets.all(20),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  Icons.error_outline,
-                                  color: AppColors.redColorDark,
-                                  size: 60,
-                                ),
-                                16.height,
-                                Text(
-                                  controller.errorMessage!,
-                                  style: AppTextStyle.mediumHeader.copyWith(
-                                    color: AppColors.white,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                20.height,
-                                PrimaryElevatedButton(
-                                  label: 'Retry',
-                                  onPressed: () {
-                                    controller.fetchHostelStudents(isInitialLoad: true);
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }
-
-                      return RefreshIndicator.adaptive(
-                        onRefresh: () => controller.refreshData(),
-                        color: AppColors.parentBgColor,
-                        backgroundColor: AppColors.cardBackgroundColor,
-                        child: controller.filteredStudents.isEmpty
-                            ? ListView(
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(top:40),
-                                    child: const Center(
-                                      child: DataNotFoundButtonWidget(
-                                        title: "No Hostel Student Found",
-                                        buttonActive: false,
-                                        
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              )
-                            : ListView.builder(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 10,
-                                ),
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                itemCount: controller.filteredStudents.length,
-                                itemBuilder: (context, index) {
-                                  final student = controller.filteredStudents[index];
-                                  return HostelAttendanceCard(
-                                    key: ValueKey('student_${student.hostelAddmissionId}'),
-                                    student: student,
-                                    index: index,
-                                  );
-                                },
-                              ),
-                      );
-                    },
-                  ),
+      if (controller.errorMessage != null) {
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.error_outline,
+                  color: AppColors.redColorDark,
+                  size: 60,
                 ),
+                16.height,
+                Text(
+                  controller.errorMessage!,
+                  style: AppTextStyle.mediumHeader.copyWith(
+                    color: AppColors.white,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                20.height,
+                PrimaryElevatedButton(
+                  label: 'Retry',
+                  onPressed: () {
+                    controller.fetchHostelStudents(isInitialLoad: true);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+
+      if (controller.filteredStudents.isEmpty) {
+        return RefreshIndicator.adaptive(
+          onRefresh: () => controller.refreshData(),
+          color: AppColors.parentBgColor,
+          backgroundColor: AppColors.cardBackgroundColor,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            children: [
+              SizedBox(
+                height: MediaQuery.of(context).size.height * 0.5,
+                child: const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(20),
+                    child: SingleChildScrollView(
+                      child: DataNotFoundButtonWidget(
+                                          title: "No Hostel Student Found",
+                                          buttonActive: false,
+                                          
+                                        ),
+                    ),),
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+
+      return RefreshIndicator.adaptive(
+        onRefresh: () => controller.refreshData(),
+        color: AppColors.parentBgColor,
+        backgroundColor: AppColors.cardBackgroundColor,
+        child: ListView.builder(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          physics: const AlwaysScrollableScrollPhysics(),
+          itemCount: controller.filteredStudents.length,
+          itemBuilder: (context, index) {
+            final student = controller.filteredStudents[index];
+            return HostelAttendanceCard(
+              key: ValueKey('student_${student.hostelAddmissionId}'),
+              student: student,
+              index: index,
+            );
+          },
+        ),
+      );
+    },
+  ),
+),
                 _buildCompactBottomActions(controller, context),
                 const Padding(
-                  padding: EdgeInsets.only(left: 20, bottom: 10),
-                  child: FooterWidget(getStart: false),
+                  padding: EdgeInsets.only(left: 20, bottom: 20),
+                  child: FooterWidget(getStart: false,isLast: true,),
                 ),
               ],
             ),
