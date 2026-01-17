@@ -177,10 +177,10 @@ class BottomNavBarController extends GetxController {
 
     // Hostel Attendance Screen
      NavigationItem(
-      moduleName: 'My HRMS',
+      moduleName: 'hostel_attendance',
       iconIndex: 17,
       route: AppRoutes.hostelAttendanceScreen,
-      permissionCode: 'LM',
+      permissionCode: 'HLA',
     ),
      NavigationItem(
       moduleName: 'My HRMS',
