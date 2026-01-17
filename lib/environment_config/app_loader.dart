@@ -128,6 +128,7 @@ class AppLoader {
     await dotEnv.load(fileName: path);
     WidgetsFlutterBinding.ensureInitialized();
     await _preInit();
+    GetStorage().write('api_base_url', EnvironmentConfiguration.baseUrlApi);
     runApp(const MyApp());
   }
 }
