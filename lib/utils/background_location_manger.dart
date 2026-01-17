@@ -239,48 +239,111 @@ class BackgroundLocationManager {
         return;
       }
 
-      // Prepare locations data with platform info
-      final List<Map<String, dynamic>> locationsToSend = _pendingLocations.map((loc) {
-        return {
+      final latestLoc = _pendingLocations.last;
+      final List<Map<String, dynamic>> payloadList = [
+        {
           "coordinates": {
-            "lat": loc["coordinates"]["lat"],
-            "lng": loc["coordinates"]["lng"],
-          },
-          "timestamp": loc["timestamp"],
-          "source": loc["source"],
-          "platform": loc["platform"] ?? Platform.operatingSystem,
-        };
-      }).toList();
+            "lat": latestLoc["coordinates"]["lat"],
+            "lng": latestLoc["coordinates"]["lng"],
+          }
+        }
+      ];
 
-      // Build URL
-      final url = "https://vjlbumzku2.execute-api.ap-south-1.amazonaws.com${EndPoint.updateActiveTripLocationUrl}$clientId/trip/$tripId";
+      String baseUrlFromStorage = _readFromStorage<String>('api_base_url') ?? "";
+      String baseUrlHost;
       
-      
-      final response = await _dio.post(
-        url,
-        data: locationsToSend,
-        options: Options(
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer $token",
-            "Accept-Encoding": "gzip",
-            "user-agent": "dio-${Platform.operatingSystem}",
-          },
-          sendTimeout:const Duration(seconds: 30),
-          receiveTimeout:const  Duration(seconds: 30),
-        ),
-      );
-
-      if (response.statusCode == 201 && response.data["success"] == true) {
-        LoggerService.log("SUCCESS: ${_pendingLocations.length} locations sent successfully");
-        _pendingLocations.clear();
+      if (baseUrlFromStorage.isEmpty) {
+        baseUrlHost = EndPoint.appBaseUrl;
+        LoggerService.log("Using EndPoint.appBaseUrl: $baseUrlHost");
       } else {
-        LoggerService.log("API FAILURE: Unexpected response");
+        baseUrlHost = baseUrlFromStorage
+            .replaceFirst(RegExp(r'^https?://'), '')
+            .replaceFirst(RegExp(r'/$'), '');
+        LoggerService.log("Using baseUrl from storage (cleaned): $baseUrlHost");
+      }
+
+      String endpoint = EndPoint.updateActiveTripLocationUrl;
+      if (!endpoint.startsWith('/')) {
+        endpoint = '/$endpoint';
       }
       
-    } catch (e) {
-      LoggerService.log("=== ERROR SENDING LOCATIONS ===");
+      String urlPath = "$endpoint$clientId/trip/$tripId";
       
+      final uri = Uri.https(baseUrlHost, urlPath);
+      final url = uri.toString();
+      
+      LoggerService.log("🚀 === SENDING LOCATION LIST UPDATE ===");
+      LoggerService.log("   Base URL Host: $baseUrlHost");
+      LoggerService.log("   Endpoint Path: $urlPath");
+      LoggerService.log("   Full URL: $url");
+      LoggerService.log("   Client ID: $clientId");
+      LoggerService.log("   Trip ID: $tripId");
+      LoggerService.log("   Payload: $payloadList");
+      LoggerService.log("========================================");
+      
+      LoggerService.log("⏳ ... Calling Dio POST with FRESH instance ...");
+      
+      try {
+        final dio = Dio();
+        
+        final response = await dio.post(
+          url,
+          data: payloadList,
+          options: Options(
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": "Bearer $token",
+              "Accept-Encoding": "gzip",
+            },
+            sendTimeout: const Duration(seconds: 15),
+            receiveTimeout: const Duration(seconds: 15),
+          ),
+        );
+
+        LoggerService.log("✅ Dio call returned!");
+        LoggerService.log("📨 API Response Code: ${response.statusCode}");
+        
+        if ((response.statusCode == 200 || response.statusCode == 201) && response.data["success"] == true) {
+          LoggerService.log("✅ SUCCESS: Location sent successfully");
+          _pendingLocations.clear();
+        } else {
+          LoggerService.log("❌ API FAILURE: Unexpected response: ${response.data}");
+        }
+
+      } catch (innerError, stackTrace) {
+         LoggerService.log("💥 CRASH INSIDE DIO CALL: $innerError");
+         LoggerService.log("   Stack trace: $stackTrace");
+         if (innerError is DioException) {
+            LoggerService.log("   --> Response: ${innerError.response?.data}");
+            LoggerService.log("   --> Status: ${innerError.response?.statusCode}");
+            LoggerService.log("   --> Type: ${innerError.type}");
+            LoggerService.log("   --> Error: ${innerError.error}");
+            LoggerService.log("   --> Message: ${innerError.message}");
+            LoggerService.log("   --> Request path: ${innerError.requestOptions.path}");
+            LoggerService.log("   --> Request URL: ${innerError.requestOptions.uri}");
+         }
+         rethrow; 
+      }
+      
+    } catch (e, stackTrace) {
+      LoggerService.log("❌ === ERROR SENDING LOCATIONS === ❌");
+      LoggerService.log("Error: $e");
+      LoggerService.log("Stack trace: $stackTrace");
+      
+      if (e is DioException) {
+        LoggerService.log("📌 Dio Exception Details:");
+        LoggerService.log("   Message: ${e.message}");
+        LoggerService.log("   Type: ${e.type}");
+        LoggerService.log("   Error: ${e.error}");
+        if (e.response != null) {
+           LoggerService.log("   Server Response: ${e.response!.data}");
+           LoggerService.log("   Status Code: ${e.response?.statusCode}");
+        }
+        LoggerService.log("   Request Path: ${e.requestOptions.path}");
+        LoggerService.log("   Request URL: ${e.requestOptions.uri}");
+        LoggerService.log("   Request Method: ${e.requestOptions.method}");
+      }
+
       if (Platform.isIOS && _pendingLocations.length > 50) {
         LoggerService.log("iOS: Clearing old locations to prevent memory issues");
         _pendingLocations.removeRange(0, _pendingLocations.length ~/ 2);

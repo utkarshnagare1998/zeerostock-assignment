@@ -590,21 +590,45 @@ class TripLiveTrackingMapController extends GetxController {
       final clientId = storage.read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
       final tripId = trip.tripsId ?? '';
 
+      LoggerService.log("🗺️ === FETCHING ACTIVE TRIP LOCATION ===");
+      LoggerService.log("   Client ID: $clientId");
+      LoggerService.log("   Trip ID: $tripId");
+
       if (clientId.isEmpty || tripId.isEmpty) {
+        LoggerService.log("   ❌ Missing clientId or tripId. Cannot fetch location.");
         isPolling = false;
         return;
       }
 
-      final response = await _networkService.getRequest(
-        '${EndPoint.getActiveTripUrl}$clientId/trip/$tripId',
-      );
+      String apiPath = '${EndPoint.getActiveTripUrl}$clientId/trip/$tripId';
+      LoggerService.log("   API Path: $apiPath");
+      LoggerService.log("   Base URL: ${EndPoint.appBaseUrl}");
+
+      final response = await _networkService.getRequest(apiPath);
+
+      LoggerService.log("   Response received: ${response != null ? 'YES' : 'NO'}");
+      if (response != null) {
+        LoggerService.log("   Response type: ${response.runtimeType}");
+        if (response is Map<String, dynamic>) {
+          LoggerService.log("   Response keys: ${response.keys.toList()}");
+        }
+      }
 
       dynamic coords;
       if (response != null && response is Map<String, dynamic>) {
-        final model = active_trip.ActiveTripModel.fromJson(response);
-        if (model.data?.isNotEmpty == true) {
-           coords = model.data!.first.coordinates;
+        try {
+          final model = active_trip.ActiveTripModel.fromJson(response);
+          if (model.data?.isNotEmpty == true) {
+            coords = model.data!.first.coordinates;
+            LoggerService.log("   ✅ Coordinates found: lat=${coords?.lat}, lng=${coords?.lng}");
+          } else {
+            LoggerService.log("   ⚠️ Model data is empty or null");
+          }
+        } catch (e) {
+          LoggerService.log("   ❌ Error parsing model: $e");
         }
+      } else {
+        LoggerService.log("   ⚠️ Response is null or not a Map");
       }
 
 
@@ -627,6 +651,7 @@ class TripLiveTrackingMapController extends GetxController {
 
 
       if (targetPosition != null) {
+        LoggerService.log("   📍 Setting bus marker at: $targetPosition");
         busMarker = Marker(
           markerId: const MarkerId('bus'),
           position: targetPosition,
@@ -646,10 +671,14 @@ class TripLiveTrackingMapController extends GetxController {
         if (isMapReady && hasTriedInitialFit && snippetText == 'Live tracking') {
           await _smoothCameraMove(targetPosition);
         }
+      } else {
+        LoggerService.log("   ⚠️ No target position available. Using fallback location.");
       }
 
-    } catch (e) {
-      LoggerService.log(' Active trip error → $e');
+    } catch (e, stackTrace) {
+      LoggerService.log('❌ === ACTIVE TRIP LOCATION ERROR ===');
+      LoggerService.log('   Error: $e');
+      LoggerService.log('   Stack trace: $stackTrace');
     } finally {
       isPolling = false;
     }
