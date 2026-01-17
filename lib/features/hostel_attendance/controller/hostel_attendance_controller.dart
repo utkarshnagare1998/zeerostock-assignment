@@ -474,9 +474,17 @@ class HostelAttendanceController extends GetxController {
   }
 
   Future<void> refreshData() async {
-    resetUIState();
-    await fetchHostelStudents(isInitialLoad: true, isRefresh: true);
-  }
+  isLoading = true;
+  errorMessage = null;
+  allStudents.clear();
+  filteredStudents.clear();
+  attendanceMap.clear();
+  originalAttendanceMap.clear();
+  
+  update(['students_list']);
+  resetUIState();
+  await fetchHostelStudents(isInitialLoad: true, isRefresh: true);
+}
 
   void previousMonth() {
     currentMonth = DateTime(currentMonth.year, currentMonth.month - 1, 1);
