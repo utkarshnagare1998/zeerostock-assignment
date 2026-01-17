@@ -204,7 +204,7 @@ class AssetController extends GetxController {
         for (final user in _assetUserResponseModel!.data!) {
           final fullName =
               '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim();
-          final userId = user.userMappings?.userId?.toString();
+          final userId = user.userMappings.first.userId;
 
           if (fullName.isNotEmpty && userId != null) {
             allocationUserNames.add(fullName);

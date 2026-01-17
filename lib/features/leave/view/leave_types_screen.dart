@@ -51,6 +51,19 @@ class LeaveTypesScreen extends StatelessWidget {
             );
           }
 
+          final filteredLeaveStatistics = leaveStatistics.where((group) {
+            if (group.leaveType == null || group.remaining == null) {
+              return false;
+            }
+            
+            if (group.leaveType?.toLowerCase() == 'unpaid_leave') {
+              return true;
+            }
+            
+            final takenValue = (group.taken ?? 0).toDouble();
+            return takenValue > 0;
+          }).toList();
+
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.all(16),
@@ -58,10 +71,7 @@ class LeaveTypesScreen extends StatelessWidget {
               spacing: 12,
               runSpacing: 12,
               children: [
-                ...leaveStatistics.map((group) {
-                  if (group.leaveType == null || group.remaining == null) {
-                    return const SizedBox();
-                  }
+                ...filteredLeaveStatistics.map((group) {
                   return CustomLeaveBalanceCardWidget(
                     title: _displayLeaveType(group.leaveType),
                     used: (group.taken ?? 0).toDouble(),

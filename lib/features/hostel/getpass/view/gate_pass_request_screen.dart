@@ -3,6 +3,9 @@ import 'package:get/get.dart';
 import 'package:office_book_app/features/hostel/getpass/controller/gatepass_draggable_fab_controller.dart';
 import 'package:office_book_app/features/hostel/getpass/widgets/gatepass_draggable_filter_fab.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:get_storage/get_storage.dart';
+import '../../../../utils/constants/local_storage_key_strings.dart';
+import '../../../payement_gateway/widget/payment_bottom_sheet.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
@@ -10,6 +13,7 @@ import '../../../../utils/date_conversion.dart';
 import '../../../../utils/pagination/pagination_widget.dart';
 import '../../../../utils/themes/app_text_style.dart';
 import '../../../../utils/widgets/backgourn_image_widget.dart';
+import 'package:intl/intl.dart';
 import '../../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -28,6 +32,7 @@ class GatePassRequestScreen extends StatefulWidget {
 class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
   late final GatepassRequestController gatepassRequestController;
   late final BottomNavBarController bottomNavController;
+  final pageSize=10;
 
 
   @override
@@ -38,6 +43,8 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       gatepassRequestController.resetFilterToDefault();
+      gatepassRequestController.getAllGatepassRequest(
+          page: 1, pageSize: pageSize);
     });
 
     if (!Get.isRegistered<GatepassDraggableFabController>()) {
@@ -85,7 +92,8 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                           );
                         }
 
-                        final gatepassRequests = controller.allGatepassRequests;
+                        final gatepassRequests = List.from(controller.allGatepassRequests);
+
                         final totalRecords = controller.totalRecords;
 
                         return PaginationWidget(
@@ -110,10 +118,24 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                                     request.returnDate.toString())
                                 : "N/A";
 
-                            final returnedDate = request.returnedDate != null
-                                ? DateTimeConversion.formatDateString(
-                                    request.returnedDate.toString())
+                            final outDate = request.outDate != null
+                                ? DateTimeConversion.formatDateTimeString(request.outDate.toString())
                                 : null;
+
+                            final returnedDate = request.returnedDate != null
+                                ? DateTimeConversion.formatDateTimeString(request.returnedDate.toString())
+                                : null;
+
+                            bool isReturnedLate = false;
+                            if (request.returnedDate != null && request.startDate != null) {
+                                final returned = request.returnedDate!.toLocal();
+                                final start = request.startDate!.toLocal();
+                                
+                                final returnedDay = DateTime(returned.year, returned.month, returned.day);
+                                final startDay = DateTime(start.year, start.month, start.day);
+
+                                isReturnedLate = returnedDay.isAfter(startDay);
+                            }
 
                             final bool isApproved =
                                 request.status?.toLowerCase() == "approved";
@@ -139,9 +161,20 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                             final bool hasUserActed = controller.hasUserAlreadyActed(
                                 request.gatepassApprovalId);
 
+                            bool isDateValid = false;
+                            if (request.startDate != null) {
+                              final start = request.startDate!.toLocal();
+                              final now = DateTime.now();
+                              final today = DateTime(now.year, now.month, now.day);
+                              final requestDate = DateTime(start.year, start.month, start.day);
+                              
+                              isDateValid = !requestDate.isBefore(today);
+                            }
+
                             final bool shouldShowButtons = showApprovalButtons && 
                                 !hasUserActed && 
-                                (canApprove || canReject);
+                                (canApprove || canReject) &&
+                                isDateValid;
 
                             return GatepassRequestContainerWidget(
                               firstname: request.gatepassUser?.firstName ??
@@ -152,6 +185,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                               status: request.status ?? "",
                               startDate: startDate,
                               returnDate: returnDate,
+                              outDate: outDate,
                               returnedDate: returnedDate,
                               fineAmount: request.fineAmount ?? 0,
                               showApprovalButtons: shouldShowButtons,
@@ -177,6 +211,46 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                                       );
                                     }
                                   : () {},
+                              canShowOut: isApproved &&
+                                  (request.fineAmount == null || request.fineAmount == 0) &&
+                                  request.startDate != null &&
+                                  request.startDate!.year == DateTime.now().year &&
+                                  request.startDate!.month == DateTime.now().month &&
+                                  request.startDate!.day == DateTime.now().day,
+                              canShowIn: request.status?.toLowerCase() == "out",
+                              isReturnedLate: isReturnedLate,
+                              onOut: () => _showStatusUpdateDialog(
+                                  context, request.gatepassId.toString(), "out",
+                                  startDate: request.startDate,
+                                  returnDate: request.returnDate),
+                              onIn: () => _showStatusUpdateDialog(
+                                  context, request.gatepassId.toString(), "in",
+                                  outTime: request.outDate),
+                              onPay: (request.fineAmount != null && request.fineAmount! > 0)
+                                  ? () {
+                                      PaymentBottomSheet.show(
+                                        context: context,
+                                        clientId: GetStorage().read(LocalStorageKeyStrings.clientId) ?? '',
+                                        templateId: '',
+                                        feesDetailsId: '',
+                                        installmentId: '',
+                                        academicSessionId: '',
+                                        amount: (request.fineAmount ?? 0).toDouble(),
+                                        referenceId: request.gatepassId.toString(),
+                                        userId:  GetStorage().read(LocalStorageKeyStrings.loggedInUserId) ?? '',
+                                        receivedBy: GetStorage().read(LocalStorageKeyStrings.loggedInUserId) ?? '',
+                                        returnUrl: '',
+                                        installment: null,
+                                        template: null,
+                                        type: 'hostel',
+                                        requestedBy: GetStorage().read(LocalStorageKeyStrings.loggedInUserId) ?? '',
+                                        subtype: 'gatepass',
+                                        paymentMode: 'upi',
+                                      ).then((_) {
+                                        controller.refreshGatepassRequests();
+                                      });
+                                    }
+                                  : null,
                             );
                           },
                         );
@@ -480,6 +554,350 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
           },
         );
       },
+    );
+  }
+  void _showStatusUpdateDialog(BuildContext context, String gatepassId, String status, {DateTime? startDate, DateTime? returnDate, DateTime? outTime}) {
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+    
+    final ValueNotifier<DateTime> selectedDateTimeNotifier = ValueNotifier(now);
+    final ValueNotifier<String?> dateErrorNotifier = ValueNotifier<String?>(null);
+    final ValueNotifier<String?> timeErrorNotifier = ValueNotifier<String?>(null);
+    
+    final TextEditingController dateController = TextEditingController(text: DateTimeConversion.formatDateString(now.toString()));
+    final TextEditingController timeController = TextEditingController(text: DateFormat('hh:mm a').format(now));
+
+    final isCheckOut = status == 'out';
+    final String actionText = isCheckOut ? "Check Out" : "Check In";
+
+    void validateFields(DateTime selected) {
+        final DateTime validationNow = DateTime.now();
+        // Date check
+        if (selected.year != today.year || selected.month != today.month || selected.day != today.day) {
+            dateErrorNotifier.value = "Only today's date (${DateTimeConversion.formatDateString(today.toString())}) is allowed";
+        } else {
+            dateErrorNotifier.value = null;
+        }
+
+        // Time check
+        if (selected.isAfter(validationNow)) {
+            timeErrorNotifier.value = "Future time is not allowed. Please select a past or current time.";
+        } else if (!isCheckOut && outTime != null && selected.isBefore(outTime.toLocal())) {
+            timeErrorNotifier.value = "Check-in time cannot be before check-out time (${DateFormat('hh:mm a').format(outTime.toLocal())})";
+        } else {
+            timeErrorNotifier.value = null;
+        }
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.cardBackgroundColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              actionText,
+              style: AppTextStyle.mediumHeader.copyWith(color: AppColors.white),
+            ),
+            IconButton(
+              onPressed: () => Navigator.pop(context),
+              icon: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.close,
+                  color: AppColors.white,
+                  size: 20,
+                ),
+              ),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: "Date ",
+                    style: AppTextStyle.hintStyle.copyWith(
+                      color: AppColors.textGreyColor,
+                      fontSize: 16,
+                    ),
+                  ),
+                  TextSpan(
+                    text: "*",
+                    style: AppTextStyle.hintStyle.copyWith(
+                      color: AppColors.redColorDark,
+                      fontSize: 19,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            6.height,
+            ValueListenableBuilder<String?>(
+              valueListenable: dateErrorNotifier,
+              builder: (context, dateError, _) {
+                return TextFormField(
+                  controller: dateController,
+                  readOnly: true,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                  decoration: InputDecoration(
+                    errorText: dateError,
+                    errorMaxLines: 2,
+                    errorStyle: const TextStyle(color: AppColors.redColorDark),
+                    suffixIcon: const Icon(Icons.calendar_today, color: AppColors.textGreyColor),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(color: AppColors.textGreyColor.withOpacity(0.4), width: 1.5),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Color(0xFFCDDC39), width: 1.5),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: AppColors.redColorDark, width: 1.5),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: AppColors.redColorDark, width: 1.5),
+                    ),
+                  ),
+                  onTap: () async {
+                    final date = await showDatePicker(
+                      context: context,
+                      initialDate: today,
+                      firstDate: today,
+                      lastDate: today,
+                      builder: (BuildContext context, Widget? child) {
+                        return Theme(
+                          data: ThemeData.dark().copyWith(
+                            colorScheme: const ColorScheme.dark(
+                              primary: Color(0xFFCDDC39),
+                              surface: AppColors.bottomBarBackColor,
+                              onSurface: Colors.white,
+                              onPrimary: Colors.black,
+                            ),
+                            dialogTheme: const DialogThemeData(
+                              backgroundColor: Color(0xFF263238),
+                            ),
+                            textButtonTheme: TextButtonThemeData(
+                              style: TextButton.styleFrom(
+                                foregroundColor: Color(0xFFCDDC39),
+                              ),
+                            ),
+                          ),
+                          child: child!,
+                        );
+                      },
+                    );
+                    if (date != null) {
+                      final currentSelect = selectedDateTimeNotifier.value;
+                      final updated = DateTime(
+                        date.year,
+                        date.month,
+                        date.day,
+                        currentSelect.hour,
+                        currentSelect.minute,
+                      );
+                      selectedDateTimeNotifier.value = updated;
+                      dateController.text = DateTimeConversion.formatDateString(date.toString());
+                      validateFields(updated);
+                    }
+                  },
+                );
+              },
+            ),
+            8.height,
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: "Time ",
+                    style: AppTextStyle.hintStyle.copyWith(
+                      color: AppColors.textGreyColor,
+                      fontSize: 16,
+                    ),
+                  ),
+                  TextSpan(
+                    text: "*",
+                    style: AppTextStyle.hintStyle.copyWith(
+                      color: AppColors.redColorDark,
+                      fontSize: 19,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            8.height,
+            ValueListenableBuilder<String?>(
+              valueListenable: timeErrorNotifier,
+              builder: (context, timeError, _) {
+                return TextFormField(
+                  controller: timeController,
+                  readOnly: true,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                  decoration: InputDecoration(
+                    errorText: timeError,
+                    errorMaxLines: 2,
+                    errorStyle: const TextStyle(color: AppColors.redColorDark),
+                    suffixIcon: const Icon(Icons.access_time, color: AppColors.textGreyColor),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(color: AppColors.textGreyColor.withOpacity(0.4), width: 1.5),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Color(0xFFCDDC39), width: 1.5),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: AppColors.redColorDark, width: 1.5),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: AppColors.redColorDark, width: 1.5),
+                    ),
+                  ),
+                  onTap: () async {
+                    final time = await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay.fromDateTime(selectedDateTimeNotifier.value),
+                      builder: (BuildContext context, Widget? child) {
+                        return Theme(
+                          data: ThemeData.dark().copyWith(
+                            colorScheme: const ColorScheme.dark(
+                              primary: Color(0xFFCDDC39),
+                              surface: AppColors.cardBackgroundColor,
+                              onSurface: Colors.white,
+                              onPrimary: Colors.black,
+                            ),
+                            timePickerTheme: TimePickerThemeData(
+                              backgroundColor: AppColors.cardBackgroundColor,
+                              hourMinuteShape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(12)),
+                              ),
+                              dayPeriodBorderSide: const BorderSide(color: Colors.white),
+                              dayPeriodShape: const RoundedRectangleBorder(
+                                borderRadius: BorderRadius.all(Radius.circular(8)),
+                              ),
+                              dayPeriodColor: MaterialStateColor.resolveWith((states) => 
+                                states.contains(MaterialState.selected) 
+                                  ? const Color(0xFFCDDC39) 
+                                  : Colors.white.withOpacity(0.1)
+                              ),
+                              dayPeriodTextColor: MaterialStateColor.resolveWith((states) => 
+                                states.contains(MaterialState.selected) 
+                                  ? Colors.black 
+                                  : Colors.white
+                              ),
+                              dialHandColor: const Color(0xFFCDDC39),
+                              dialBackgroundColor: Colors.white.withOpacity(0.1),
+                              hourMinuteColor: MaterialStateColor.resolveWith((states) => 
+                                states.contains(MaterialState.selected) 
+                                  ? const Color(0xFFCDDC39) 
+                                  : Colors.white.withOpacity(0.1)
+                              ),
+                              hourMinuteTextColor: MaterialStateColor.resolveWith((states) => 
+                                states.contains(MaterialState.selected) 
+                                  ? Colors.black 
+                                  : Colors.white
+                              ),
+                              entryModeIconColor: const Color(0xFFCDDC39),
+                            ),
+                            textButtonTheme: TextButtonThemeData(
+                              style: TextButton.styleFrom(
+                                foregroundColor: const Color(0xFFCDDC39),
+                              ),
+                            ),
+                          ),
+                          child: child!,
+                        );
+                      },
+                    );
+                    if (time != null) {
+                      final currentSelect = selectedDateTimeNotifier.value;
+                      final updated = DateTime(
+                        currentSelect.year,
+                        currentSelect.month,
+                        currentSelect.day,
+                        time.hour,
+                        time.minute,
+                      );
+                      selectedDateTimeNotifier.value = updated;
+                      timeController.text = DateFormat('hh:mm a').format(updated);
+                      validateFields(updated);
+                    }
+                  },
+                );
+              },
+            ),
+          ],
+        ),
+        actions: [
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.parentBgColor,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: () async {
+              validateFields(selectedDateTimeNotifier.value);
+              
+              if (timeErrorNotifier.value != null || dateErrorNotifier.value != null) {
+                String fullErrorMessage = "";
+                if (dateErrorNotifier.value != null) fullErrorMessage += "${dateErrorNotifier.value}\n";
+                if (timeErrorNotifier.value != null) fullErrorMessage += timeErrorNotifier.value!;
+                
+                Get.snackbar(
+                  "Validation Error",
+                  fullErrorMessage.trim(),
+                  backgroundColor: Colors.red.withOpacity(0.8),
+                  colorText: Colors.white,
+                  snackPosition: SnackPosition.BOTTOM,
+                  duration: const Duration(seconds: 4),
+                );
+                return;
+              }
+
+              final selectedDateTime = selectedDateTimeNotifier.value;
+              Map<String, dynamic> data = {
+                'action': isCheckOut ? 'hostel_out' : 'hostel_in',
+                'date': selectedDateTime.toUtc().toIso8601String(),
+                'time': selectedDateTime.toUtc().toIso8601String(),
+              };
+              final success = await gatepassRequestController.updateGatepassStatus(
+                gatepassId: gatepassId,
+                data: data,
+              );
+              if (success && context.mounted) {
+                Navigator.pop(context);
+              }
+            },
+            child: Text(actionText, style: const TextStyle(color: AppColors.white)),
+          ),
+        ],
+      ),
     );
   }
 }

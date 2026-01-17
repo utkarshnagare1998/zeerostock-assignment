@@ -217,16 +217,15 @@ class LoginController extends GetxController {
     // Domain must contain at least one dot
     if (!parts[1].contains('.')) return false;
 
-    // Check if domain ends with allowed suffixes
-    bool hasValidSuffix = false;
-    for (String suffix in allowedDomainSuffixes) {
-      if (trimmedEmail.toLowerCase().endsWith(suffix.toLowerCase())) {
-        hasValidSuffix = true;
-        break;
-      }
-    }
-
-    return hasValidSuffix;
+   
+    // bool hasValidSuffix = false;
+    // for (String suffix in allowedDomainSuffixes) {
+    //   if (trimmedEmail.toLowerCase().endsWith(suffix.toLowerCase())) {
+    //     hasValidSuffix = true;
+    //     break;
+    //   }
+    // }
+    return true;
   }
 
   // Handle email input change with validation
@@ -530,6 +529,12 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
     final String identifier = emailController.text.trim();
 
     final checkResult = await checkPasswordExists(identifier);
+
+    if (checkResult["success"] == false) {
+      ToastServices.error("Error", checkResult["message"]);
+      return;
+    }
+
     if (checkResult["exists"] == false && checkResult["message"] != "User not found.") {
       if (isValidPhone(identifier)) {
         GetStorage().write("prefillForgotPhone", identifier);

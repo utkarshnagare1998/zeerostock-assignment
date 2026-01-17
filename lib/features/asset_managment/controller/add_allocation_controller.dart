@@ -198,9 +198,6 @@ class AddAllocationController extends GetxController {
         "notes": notesController.text.trim().isEmpty
             ? null
             : notesController.text.trim(),
-        "return_date": selectedReturnDate != null
-            ? dateFormatter.format(selectedReturnDate!)
-            : null,
         "user_id": userId,
       };
 

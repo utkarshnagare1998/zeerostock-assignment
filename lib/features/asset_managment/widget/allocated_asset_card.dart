@@ -11,34 +11,19 @@ class AllocatedAssetCard extends StatelessWidget {
   final AllocatedAsset asset;
   final VoidCallback? onAllocate;
   final approved.Request? fullRequest;
+  final VoidCallback? onTap;
 
   const AllocatedAssetCard({
     super.key,
     required this.asset,
     this.onAllocate,
     this.fullRequest,
+     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        if (fullRequest != null) {
-          AssetRequestDetailsDialog.showForApproved(context, fullRequest!);
-        } else {
-          AssetRequestDetailsDialog.showForApproved(
-            context,
-            approved.Request(
-              assetRequestId: asset.assetRequestId,
-              status: asset.status,
-              priority: asset.priority,
-              assetCategory: approved.AssetCategory(name: asset.assetType),
-              user: approved.User(firstName: asset.memberName, lastName: ''),
-            ),
-          );
-        }
-      },
-      child: Card(
+    Widget cardWidget = Card(
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -55,6 +40,7 @@ class AllocatedAssetCard extends StatelessWidget {
             // Header with Asset Name + Allocate button
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+               crossAxisAlignment: CrossAxisAlignment.start, 
               children: [
                 Text(
                   asset.assetType,
@@ -64,38 +50,75 @@ class AllocatedAssetCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                ElevatedButton(
-                  onPressed: onAllocate,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
+              // Allocate Button 
+
+                // ElevatedButton(
+                //   onPressed: onAllocate,
+                //   style: ElevatedButton.styleFrom(
+                //     backgroundColor: Colors.green,
+                //     padding:
+                //         const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                //     minimumSize: Size.zero,
+                //     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                //     shape: RoundedRectangleBorder(
+                //         borderRadius: BorderRadius.circular(8)),
+                //   ),
+                //   child: Text("Allocate", style: AppTextStyle.largeNormalText.copyWith(fontSize: 12,color: AppColors.whiteColor)),
+                // ),
+
+
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: _getStatusBorderColor(asset.status).withOpacity(0.1),
+                    border: Border.all(color: _getStatusBorderColor(asset.status)),
+                    borderRadius: BorderRadius.circular(15),
                   ),
-                  child: Text("Allocate", style: AppTextStyle.largeNormalText.copyWith(fontSize: 12,color: AppColors.whiteColor)),
+                  child: Text(
+                    asset.status,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 12,
+                      color: _getStatusTextColor(asset.status),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 6),
 
             // Member Name
-            _buildInfoRow(Icons.person, "Member", asset.memberName),
+            _buildInfoRow( "Member", asset.memberName),
+          
+            // Quantity
+            if (asset.quantity != null)
+              _buildInfoRow( "Quantity", asset.quantity.toString()),
 
             // Status with badge color
-            _buildStatusRow(asset.status, ),
+            //_buildStatusRow(asset.status, ),
 
             // Priority with colored text
             _buildPriorityRow(asset.priority),
+            
+            // Request Type
+            if (asset.requestType != null && asset.requestType!.isNotEmpty)
+              _buildInfoRow( "Request Type", asset.requestType!.toLowerCase()),
           ],
         ),
       ),
-    ));
+    );
+    
+    if (onTap != null) {
+      return InkWell(
+        onTap: onTap,
+        child: cardWidget,
+      );
+    }
+    
+    return cardWidget;
   }
 
-  Widget _buildInfoRow(IconData icon, String title, String value) {
+  Widget _buildInfoRow( String title, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
@@ -208,5 +231,32 @@ class AllocatedAssetCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+
+  Color _getStatusBorderColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'approved':
+        return Colors.green;
+      case 'pending':
+        return Colors.orange;
+      case 'rejected':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  Color _getStatusTextColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'approved':
+        return Colors.green;
+      case 'pending':
+        return Colors.orange;
+      case 'rejected':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
   }
 }

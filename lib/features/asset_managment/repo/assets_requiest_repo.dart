@@ -1,5 +1,7 @@
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/asset_managment/model/assets_pending_requiest_model.dart' show AssetsPendingRequiersResponseModel;
+import 'package:office_book_app/features/asset_managment/model/assets_pending_requiest_model.dart'
+    show AssetsPendingRequiersResponseModel;
+import 'package:office_book_app/features/asset_managment/model/workflow_trigger_response_model.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
@@ -9,7 +11,6 @@ import '../../../utils/networks/network_service.dart';
 import '../model/assets_approved_requiest_model.dart';
 import '../model/get_all_requiest_model.dart';
 
-
 /// Abstract repo
 abstract class IAssetRequestRepo {
   Future<dynamic> assetsRequiestPending({ Map<String, dynamic>? data , int page =1, int limit=10});
@@ -17,6 +18,11 @@ abstract class IAssetRequestRepo {
   Future<dynamic> getAllRequiest({ Map<String, dynamic> data , int page =1, int limit=0});
   Future<dynamic> approverdrequest({required Map<String, dynamic> data, String? approverId});
   Future<List<Map<String, dynamic>>> getRequestApprovers({required String clientId, required String requestId});
+  Future<WorkflowTriggerResponseModel?> getWorkflowTriggerData({required String clientId, required String triggerId});
+  Future<dynamic> approveWorkflowTriggerRequest(
+      {required String clientId,
+      required String approverId, 
+      Map<String, dynamic>? data});
 }
 
 /// Implementation
@@ -39,8 +45,7 @@ class AssetRequestRepo implements IAssetRequestRepo {
         body: {
           ...data!,
           'page': page,
-        'limit': limit,
-        'offset': offset,
+          'limit': limit,
         },
       );
 
@@ -60,8 +65,8 @@ class AssetRequestRepo implements IAssetRequestRepo {
        "${ EndPoint.assetRequestUrl}$clientId/requests",
         body: {
           ...data!, 'page': page,
-        'limit': limit,
-        'offset': offset,
+          'limit': limit,
+          'offset': offset,
         },
       );
 
@@ -79,7 +84,7 @@ class AssetRequestRepo implements IAssetRequestRepo {
       Map<String, dynamic> requestData = {
         ...data!,
       };
-      
+
       if (limit == 0) {
         requestData['limit'] = 50;
         requestData['page'] = 1;
@@ -93,7 +98,7 @@ class AssetRequestRepo implements IAssetRequestRepo {
       LoggerService.log("Request Data: $requestData");
       LoggerService.log("Limit parameter: ${limit == 0 ? '50 (all records)' : limit}");
       LoggerService.log("Page parameter: ${limit == 0 ? '1 (all records)' : page}");
-      
+
       final response = await _service.postRequest(
        "${ EndPoint.assetRequestUrl}$clientId/requests",
         body: {
@@ -103,18 +108,27 @@ class AssetRequestRepo implements IAssetRequestRepo {
 
       LoggerService.log("=== ALL TAB API RESPONSE ===");
       LoggerService.log("Response: $response");
-      
-      final model = GetAllRequiersResponseModel.fromJson(response);
-      LoggerService.log("Parsed model - Total count: ${model.totalCount}");
-      LoggerService.log("Parsed model - Requests count: ${model.requests?.length ?? 0}");
-      
-      return model;
-    } catch (e) {
-      LoggerService.log("Error in getAssetRequests: $e");
+
+      try {
+        final model = GetAllRequiersResponseModel.fromJson(response);
+        LoggerService.log("Parsed model - Total count: ${model.totalCount}");
+        LoggerService.log("Parsed model - Requests count: ${model.requests.length}");
+
+        if (model.requests.isEmpty) {
+          LoggerService.log("WARNING: Model parsed successfully but requests list is empty");
+        }
+
+        return model;
+      } catch (parseError, stackTrace) {
+        LoggerService.log("Response data that failed to parse: $response");
+        rethrow;
+      }
+    } catch (e, stackTrace) {
+      LoggerService.log("Error in getAllRequiest: $e");
       return null;
     }
   }
-@override
+  @override
   Future<void> approverdrequest({required Map<String, dynamic> data, String? approverId}) async {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
@@ -153,4 +167,31 @@ class AssetRequestRepo implements IAssetRequestRepo {
     }
   }
 
+  @override
+  Future<WorkflowTriggerResponseModel?> getWorkflowTriggerData(
+      {required String clientId, required String triggerId}) async {
+    try {
+      final response = await _service.getRequest(
+        "/auth/api/workflow-trigger/client/$clientId/trigger/$triggerId",
+      );
+      return WorkflowTriggerResponseModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<dynamic> approveWorkflowTriggerRequest(
+      {required String clientId,
+      required String approverId,
+      Map<String, dynamic>? data}) async {
+    try {
+      final response = await _service.putRequest(
+          "/auth/api/workflow-trigger/client/$clientId/approver/$approverId",
+          body: data);
+      return response;
+    } catch (e) {
+      return null;
+    }
+  }
 }

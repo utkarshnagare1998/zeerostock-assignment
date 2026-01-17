@@ -1,16 +1,27 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/asset_managment/model/asset_request_details_model.dart';
 import 'package:office_book_app/features/asset_managment/model/assets_approved_requiest_model.dart'
     as approved;
 import 'package:office_book_app/features/asset_managment/model/assets_pending_requiest_model.dart'
     as pending;
 import 'package:office_book_app/features/asset_managment/model/get_all_requiest_model.dart'
-    as all;
+    as all hide Request;
+import 'package:office_book_app/features/asset_managment/model/get_all_requiest_model.dart';
+import 'package:office_book_app/features/asset_managment/repo/asset_managment_repo.dart';
 import 'package:office_book_app/features/asset_managment/repo/assets_requiest_repo.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_alloketed.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_pending.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../model/workflow_trigger_response_model.dart';
 
 class AssetsController extends GetxController {
   /// Observables
@@ -18,11 +29,49 @@ class AssetsController extends GetxController {
   var allocatedAssets = <AllocatedAsset>[].obs;
   var allRequests = <GetAllocatedAsset>[].obs;
 
+  Set<int> expandedLevels = {};
+
   /// Repo
   final IAssetRequestRepo _assetsRepo = AssetRequestRepo();
 
+  final IAssetRepo assetsRepo = AssetRepo();
+
+  TextEditingController rejectReasonController = TextEditingController();
+  TextEditingController searchController = TextEditingController();
+  String searchQuery = '';
+
   /// Keys
   final String assetsKey = 'assets_key';
+
+  String selectedStatus = 'all';
+  String? selectedUser;
+  String? selectedPriority;
+  String? selectedRequestType;
+  int? totalAllRecords;
+  bool isLoadingWorkflow = false;
+  String? workflowError;
+  
+  List<Map<String, String>> users = [];
+
+  void setSelectedStatus(String status) {
+    selectedStatus = status;
+    update([assetsKey]);
+  }
+
+  String _extractEnumValue(dynamic value) {
+    if (value == null) return '';
+    if (value is String) {
+      if (value.contains('.')) {
+        return value.split('.').last;
+      }
+      return value;
+    }
+    String valueStr = value.toString();
+    if (valueStr.contains('.')) {
+      return valueStr.split('.').last;
+    }
+    return valueStr;
+  }
 
   /// Models
   pending.AssetsPendingRequiersResponseModel?
@@ -30,6 +79,14 @@ class AssetsController extends GetxController {
   pending.AssetsPendingRequiersResponseModel?
       get assetsPendingRequiersResponseModel =>
           _assetsPendingRequiersResponseModel;
+
+  WorkflowTriggerResponseModel? _workflowTriggerResponseModel;
+  WorkflowTriggerResponseModel? get workflowTriggerResponseModel =>
+      _workflowTriggerResponseModel;
+
+  AssetRequestDetailsModel? _assetRequestDetailsModel;
+  AssetRequestDetailsModel? get assetRequestDetailsModel =>
+      _assetRequestDetailsModel;
 
   approved.AssetsApprovedRequiersResponseModel?
       _assetsApprovedRequiersResponseModel;
@@ -45,11 +102,10 @@ class AssetsController extends GetxController {
   bool isLoaddingCount = true;
   String? errorMessage;
 
-  int pageSize = 50; 
+  int pageSize = 10;
 
   int totalPendingRecords = 0;
   int totalApprovedRecords = 0;
-  int totalAllRecords = 0;
 
   int pendingPage = 1;
   int approvedPage = 1;
@@ -65,15 +121,291 @@ class AssetsController extends GetxController {
 
   List<approved.Request> approvedRequests = [];
   List<pending.Request> allPendingRequests = [];
-  List<all.Request> allAllocatedRequests = [];
+  //List<all.Request> allAllocatedRequests = [];
 
-  @override
-  void onInit() {
-    super.onInit();
+  List<GetAllocatedAsset> allAssetRequests = <GetAllocatedAsset>[].obs;
+  bool isLoading = true;
+
+ Future<List<Map<String, String>>?> getAssetUsers() async {
+  try {
+    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+    Map<String, dynamic> data = {
+      'status': 'active',
+      'page': 1,
+      'limit': 100,
+    };
+
+    final response = await assetsRepo.getAssetUsers(clientId: clientId, data: data);
+
+    if (response != null && response.data != null) {
+      List<Map<String, String>> fetchedUsers = [];
+      for (var user in response.data!) {
+        String userId = user.id ?? '';
+        
+        if (user.userMappings.isNotEmpty) {
+           final mapping = user.userMappings.firstWhere(
+             (m) => m.clientId == clientId,
+             orElse: () => user.userMappings.first
+           );
+           userId = mapping.userId;
+        }
+
+        fetchedUsers.add({
+          'id': userId,
+          'name': "${user.firstName ?? ''} ${user.lastName ?? ''}".trim(),
+        });
+      }
+      users.assignAll(fetchedUsers);
+      update([assetsKey]); 
+      return fetchedUsers;
+    }
+
+    users.assignAll([]);
+    update([assetsKey]); 
+    return [];
+  } catch (e) {
+    LoggerService.log("Error fetching asset users: $e");
+    users.assignAll([]);
+    update([assetsKey]); 
+    return null;
+  }
+}
+@override
+void onInit() {
+  searchController.clear();
+  searchQuery = '';
+  
+  super.onInit();
+}
+  void getSelectedStatus() {
+    selectedStatus = 'all';
+    getFilteredAssetRequests();
+  }
+
+  Future<void> getFilteredAssetRequests() async {
+    isLoading = true;
+    update([assetsKey]);
+
+    switch (selectedStatus) {
+      case 'pending':
+      case 'pending_approval':
+        await getPendingAssets(selectedStatus);
+        allAssetRequests.clear();
+        for (var req in pendingRequests) {
+          bool matchesFilters = true;
+
+          if (selectedUser != null && selectedUser!.isNotEmpty) {
+            if (!_matchesUser(req.memberName, selectedUser!)) {
+              matchesFilters = false;
+            }
+          }
+
+          if (matchesFilters &&
+              selectedPriority != null &&
+              selectedPriority!.isNotEmpty) {
+            if (req.priority.toLowerCase() != selectedPriority!.toLowerCase()) {
+              matchesFilters = false;
+            }
+          }
+
+          if (matchesFilters && searchQuery.isNotEmpty) {
+            if (!_matchesSearch(req.memberName, req.assetType)) {
+              matchesFilters = false;
+            }
+          }
+
+          if (matchesFilters) {
+            allAssetRequests.add(GetAllocatedAsset(
+              id: req.id,
+              memberName: req.memberName,
+              assetType: req.assetType,
+              status: req.status,
+              priority: req.priority,
+            ));
+          }
+        }
+        break;
+      case 'approved':
+        await getApprovedRequiest(selectedStatus);
+        allAssetRequests.clear();
+        for (var req in allocatedAssets) {
+          bool matchesFilters = true;
+
+          if (selectedUser != null && selectedUser!.isNotEmpty) {
+            if (!_matchesUser(req.memberName, selectedUser!)) {
+              matchesFilters = false;
+            }
+          }
+
+          if (matchesFilters &&
+              selectedPriority != null &&
+              selectedPriority!.isNotEmpty) {
+            if (req.priority.toLowerCase() != selectedPriority!.toLowerCase()) {
+              matchesFilters = false;
+            }
+          }
+
+          if (matchesFilters && searchQuery.isNotEmpty) {
+            if (!_matchesSearch(req.memberName, req.assetType)) {
+              matchesFilters = false;
+            }
+          }
+
+          if (matchesFilters) {
+            allAssetRequests.add(GetAllocatedAsset(
+              id: req.id,
+              memberName: req.memberName,
+              assetType: req.assetType,
+              status: req.status,
+              priority: req.priority,
+            ));
+          }
+        }
+        break;
+      case 'returned':
+      case 'disallocated':
+      case 'allocated':
+      case 'repaired':
+      case 'resolved':
+      case 'in progress':
+      case 'in_progress':
+      case 'rejected':
+      case 'replaced':
+      case 'all':
+      default:
+        await getAllRequiest(selectedStatus);
+        break;
+    }
+
+    isLoading = false;
+    update([assetsKey]);
+    update();
+  }
+
+  bool _matchesUser(String memberName, String filterUser) {
+    return memberName.toLowerCase().contains(filterUser.toLowerCase());
+  }
+
+  bool _matchesSearch(String memberName, String assetType) {
+    if (searchQuery.isEmpty) return true;
+    return memberName.toLowerCase().contains(searchQuery) ||
+           assetType.toLowerCase().contains(searchQuery);
+  }
+
+
+
+  void _applyAdditionalFilters() {
+    List<GetAllocatedAsset> filteredRequests = [];
+
+    for (var req in allAssetRequests) {
+      bool matchesFilters = true;
+
+      if (selectedUser != null && selectedUser!.isNotEmpty) {
+        if (!_matchesUser(req.memberName, selectedUser!)) {
+          matchesFilters = false;
+        }
+      }
+
+      if (matchesFilters &&
+          selectedPriority != null &&
+          selectedPriority!.isNotEmpty) {
+        if (req.priority.toLowerCase() != selectedPriority!.toLowerCase()) {
+          matchesFilters = false;
+        }
+      }
+
+      if (matchesFilters &&
+          selectedRequestType != null &&
+          selectedRequestType!.isNotEmpty) {
+      }
+
+      if (matchesFilters && searchQuery.isNotEmpty) {
+        if (!_matchesSearch(req.memberName, req.assetType)) {
+          matchesFilters = false;
+        }
+      }
+
+      if (matchesFilters) {
+        filteredRequests.add(req);
+      }
+    }
+
+    allAssetRequests.assignAll(filteredRequests);
+  }
+
+  void setAdvancedFilters({
+    String? user,
+    String? priority,
+    String? requestType,
+    String? status,
+  }) {
+    if (user != null) {
+      selectedUser = user;
+    }
+    if (priority != null) {
+      selectedPriority = priority;
+    }
+    if (requestType != null) {
+      selectedRequestType = requestType;
+    }
+    if (status != null && status.isNotEmpty) {
+      selectedStatus = status;
+    }
+  }
+
+  void clearAllFilters() {
+    selectedStatus = 'all';
+    selectedUser = null;
+    selectedPriority = null;
+    selectedRequestType = null;
+  }
+
+  Future<void> getWorkflowTriggerData({
+    required String clientId,
+    required String triggerId,
+  }) async {
+    try {
+      isLoadingWorkflow = true;
+      workflowError = null;
+      update([assetsKey]);
+
+      _workflowTriggerResponseModel = await _assetsRepo.getWorkflowTriggerData(
+        clientId: clientId,
+        triggerId: triggerId,
+      );
+
+      if (_workflowTriggerResponseModel == null) {
+        workflowError = "Failed to load workflow data";
+      } else {
+        LoggerService.log(
+            "Workflow data loaded successfully - ${_workflowTriggerResponseModel!.data.length} workflows found");
+      }
+
+      isLoadingWorkflow = false;
+      update([assetsKey]);
+    } catch (e) {
+      isLoadingWorkflow = false;
+      workflowError = "Error loading workflow data";
+      LoggerService.log("Error fetching workflow data: $e");
+      update([assetsKey]);
+
+      ToastServices.error(
+        "Error",
+        "Failed to load workflow information!",
+      );
+    }
+  }
+
+  void clearWorkflowData() {
+    _workflowTriggerResponseModel = null;
+    isLoadingWorkflow = false;
+    workflowError = null;
+    update([assetsKey]);
   }
 
   /// Fetch Pending Assets
-  Future<void> getPendingAssets() async {
+  Future<void> getPendingAssets([String? status]) async {
     try {
       isLoaddingCount = true;
       pendingPage = 1;
@@ -83,8 +415,22 @@ class AssetsController extends GetxController {
 
       Map<String, dynamic> data = {
         "type": "approver",
-        "status": "pending",
+        "exclude_request_type":"purchase"
       };
+      
+      if (searchQuery.isNotEmpty) {
+        data['k'] = searchQuery;
+      }
+
+      if (status != null && status != 'pending' && status != 'all') {
+        if (status == 'pending_approval' || status == 'pending approval') {
+          data["status"] = "pending_approval";
+        } else {
+          data["status"] = status;
+        }
+      } else {
+        data["status"] = "pending_approval";
+      }
 
       _assetsPendingRequiersResponseModel =
           await _assetsRepo.assetsRequiestPending(
@@ -95,17 +441,21 @@ class AssetsController extends GetxController {
 
       pendingRequests.value =
           _assetsPendingRequiersResponseModel?.requests?.map((req) {
+                String statusStr = _extractEnumValue(req.status);
+                String priorityStr = _extractEnumValue(req.priority);
+                String firstNameStr = _extractEnumValue(req.user?.firstName);
+                String lastNameStr = _extractEnumValue(req.user?.lastName);
+
                 return AssetRequest(
                   id: req.assetRequestId ?? '',
-                  approverId: (req.approvers != null &&
-                          req.approvers!.isNotEmpty)
+                  approverId:
+                      (req.approvers != null && req.approvers!.isNotEmpty)
                           ? (req.approvers!.first.id ?? '')
                           : '',
-                  memberName:
-                      "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
+                  memberName: "$firstNameStr $lastNameStr".trim(),
                   assetType: req.assetCategory?.name ?? '',
-                  status: req.status ?? '',
-                  priority: req.priority ?? '',
+                  status: statusStr,
+                  priority: priorityStr,
                 );
               }).toList() ??
               [];
@@ -133,12 +483,19 @@ class AssetsController extends GetxController {
       isPendingPaginating = true;
       update([assetsKey]);
 
+      Map<String, dynamic> pendingData = {
+        "exclude_request_type": "purchase",
+        "type": "approver",
+        "status": "pending",
+      };
+      
+      if (searchQuery.isNotEmpty) {
+        pendingData['k'] = searchQuery;
+      }
+      
       _assetsPendingRequiersResponseModel =
           await _assetsRepo.assetsRequiestPending(
-        data: {
-          "type": "approver",
-          "status": "pending",
-        },
+        data: pendingData,
         page: page,
         limit: pageSize,
       );
@@ -147,18 +504,24 @@ class AssetsController extends GetxController {
           _assetsPendingRequiersResponseModel!.requests != null &&
           _assetsPendingRequiersResponseModel!.requests!.isNotEmpty) {
         final newItems = _assetsPendingRequiersResponseModel!.requests!
-            .map((req) => AssetRequest(
-                  id: req.assetRequestId ?? '',
-                  approverId:
-                      (req.approvers != null && req.approvers!.isNotEmpty)
-                          ? (req.approvers!.first.id ?? '')
-                          : '',
-                  memberName:
-                      "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
-                  assetType: req.assetCategory?.name ?? '',
-                  status: req.status ?? '',
-                  priority: req.priority ?? '',
-                ))
+            .map((req) {
+          String statusStr = _extractEnumValue(req.status);
+          String priorityStr = _extractEnumValue(req.priority);
+          String firstNameStr = _extractEnumValue(req.user?.firstName);
+          String lastNameStr = _extractEnumValue(req.user?.lastName);
+
+          return AssetRequest(
+            id: req.assetRequestId ?? '',
+                approverId:
+                    (req.approvers != null && req.approvers!.isNotEmpty)
+                ? (req.approvers!.first.id ?? '')
+                : '',
+            memberName: "$firstNameStr $lastNameStr".trim(),
+            assetType: req.assetCategory?.name ?? '',
+            status: statusStr,
+            priority: priorityStr,
+          );
+            })
             .toList();
 
         pendingRequests.addAll(newItems);
@@ -181,7 +544,7 @@ class AssetsController extends GetxController {
   }
 
   /// Fetch Approved / Allocated Assets
-  Future<void> getApprovedRequiest() async {
+  Future<void> getApprovedRequiest([String? status]) async {
     try {
       isLoaddingCount = true;
       approvedPage = 1;
@@ -192,9 +555,14 @@ class AssetsController extends GetxController {
       update([assetsKey]);
 
       Map<String, dynamic> data = {
+        "exclude_request_type": "purchase",
         "type": "approver",
-        "status": "approved"
+        "status": status ?? "approved"
       };
+      
+      if (searchQuery.isNotEmpty) {
+        data['k'] = searchQuery;
+      }
 
       _assetsApprovedRequiersResponseModel =
           await _assetsRepo.assetsRequiestApproved(
@@ -209,12 +577,24 @@ class AssetsController extends GetxController {
       } else {
         allocatedAssets.value =
             _assetsApprovedRequiersResponseModel!.requests!.map((req) {
+          String statusStr = _extractEnumValue(req.status);
+          String priorityStr = _extractEnumValue(req.priority);
+          String firstNameStr = _extractEnumValue(req.user?.firstName);
+          String lastNameStr = _extractEnumValue(req.user?.lastName);
+
+          String assetTypeName = '';
+          if (req.assetCategory != null  && req.assetCategory != null) {
+            final category = req.assetCategory;
+            assetTypeName = category!.name ?? '';
+            
+          }
+        
+
           return AllocatedAsset(
-            assetType: req.assetCategory?.name ?? '',
-            memberName:
-                "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
-            status: req.status ?? '',
-            priority: req.priority ?? '',
+            assetType: assetTypeName.isNotEmpty ? assetTypeName : (req.assetCategory?.name ?? ''),
+            memberName: "$firstNameStr $lastNameStr".trim(),
+            status: statusStr,
+            priority: priorityStr,
             id: req.assetCategoryId ?? "",
             assetRequestId: req.assetRequestId ?? '',
           );
@@ -222,6 +602,19 @@ class AssetsController extends GetxController {
         totalApprovedRecords =
             _assetsApprovedRequiersResponseModel!.totalCount ?? 0;
         hasMoreApproved = allocatedAssets.length < totalApprovedRecords;
+      }
+
+      if (selectedStatus == 'approved') {
+        allAssetRequests.clear();
+        for (var req in allocatedAssets) {
+          allAssetRequests.add(GetAllocatedAsset(
+            id: req.id,
+            memberName: req.memberName,
+            assetType: req.assetType,
+            status: req.status,
+            priority: req.priority,
+          ));
+        }
       }
 
       isLoaddingCount = false;
@@ -245,25 +638,46 @@ class AssetsController extends GetxController {
       isApprovedPaginating = true;
       update([assetsKey]);
 
-      _assetsApprovedRequiersResponseModel =
-          await _assetsRepo.assetsRequiestApproved(data: {
+      Map<String, dynamic> approvedData = {
+        "exclude_request_type": "purchase",
         "type": "approver",
         "status": "approved",
-      }, page: page, limit: pageSize);
+      };
+      
+      if (searchQuery.isNotEmpty) {
+        approvedData['k'] = searchQuery;
+      }
+      
+      _assetsApprovedRequiersResponseModel =
+          await _assetsRepo.assetsRequiestApproved(data: approvedData, page: page, limit: pageSize);
 
       if (_assetsApprovedRequiersResponseModel != null &&
           _assetsApprovedRequiersResponseModel!.requests != null &&
           _assetsApprovedRequiersResponseModel!.requests!.isNotEmpty) {
         final newItems = _assetsApprovedRequiersResponseModel!.requests!
-            .map((req) => AllocatedAsset(
-                  assetType: req.assetCategory?.name ?? '',
-                  memberName:
-                      "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
-                  status: req.status ?? '',
-                  priority: req.priority ?? '',
-                  id: req.assetCategoryId ?? "",
-                  assetRequestId: req.assetRequestId ?? '',
-                ))
+            .map((req) {
+          String statusStr = _extractEnumValue(req.status);
+          String priorityStr = _extractEnumValue(req.priority);
+          String firstNameStr = _extractEnumValue(req.user?.firstName);
+          String lastNameStr = _extractEnumValue(req.user?.lastName);
+
+          String assetTypeName = '';
+          if (req.assetCategory != null  && req.assetCategory != null) {
+            final category = req.assetCategory;
+            assetTypeName = category!.name ?? '';
+            
+          }
+        
+
+          return AllocatedAsset(
+                assetType: assetTypeName.isNotEmpty ? assetTypeName : (req.assetCategory?.name ?? ''),
+            memberName: "$firstNameStr $lastNameStr".trim(),
+            status: statusStr,
+            priority: priorityStr,
+            id: req.assetCategoryId ?? "",
+            assetRequestId: req.assetRequestId ?? '',
+          );
+            })
             .toList();
 
         allocatedAssets.addAll(newItems);
@@ -285,8 +699,110 @@ class AssetsController extends GetxController {
     }
   }
 
-  /// Fetch All Requests (exclude pending & approved)
-  Future<void> getAllRequiest() async {
+  Future<void> getAssetFilteredRequests() async {
+    try {
+      isLoading = true;
+      allPage = 1;
+      hasMoreAll = true;
+      allRequests.clear();
+      errorMessage = null;
+      update([assetsKey]);
+
+      Map<String, dynamic> data = {
+        "type": "approver",
+        "exclude_request_type": "purchase",
+      };
+
+      if (searchQuery.isNotEmpty) {
+        data['k'] = searchQuery;
+      }
+
+      if (selectedStatus != null && selectedStatus!.isNotEmpty) {
+        String normalizedStatus = selectedStatus!;
+        if (selectedStatus == 'in progress') {
+          normalizedStatus = 'in_progress';
+        } else if (selectedStatus == 'pending_approval') {
+          normalizedStatus = 'pending_approval';
+        }
+        data["status"] = normalizedStatus;
+      }
+
+      if (selectedUser != null && selectedUser!.isNotEmpty) {
+        data["requester_id"] = selectedUser;
+      }
+      
+      if (selectedPriority != null && selectedPriority!.isNotEmpty) {
+        data["priority"] = selectedPriority;
+      }
+      
+      if (selectedRequestType != null && selectedRequestType!.isNotEmpty) {
+        data["request_type"] = selectedRequestType;
+      }
+
+      _getAllRequiersResponseModel = await _assetsRepo.getAllRequiest(
+        data: data,
+        page: allPage,
+        limit: pageSize,
+      );
+
+      final rawRequests = _getAllRequiersResponseModel?.requests ?? [];
+
+      if (_getAllRequiersResponseModel?.requests == null ||
+          _getAllRequiersResponseModel!.requests.isEmpty) {
+        allRequests.clear();
+      } else {
+        allRequests.value = rawRequests.map((req) {
+          String statusStr = req.status?.toString() ?? 'unknown';
+          String priorityStr = req.priority?.toString() ?? 'low';
+
+          String assetTypeName = '';
+          try {
+            if (req.items != null && req.items.isNotEmpty && req.items.first.assetCategory != null) {
+              final category = req.items.first.assetCategory;
+              assetTypeName = category.name ?? '';
+              if (category.subType != null && category.subType!.isNotEmpty) {
+                assetTypeName = '$assetTypeName - ${category.subType!.toUpperCase()}';
+              }
+            }
+          } catch (e) {
+          }
+
+          String memberName = '';
+          try {
+            if (req.user != null) {
+              String firstName = req.user.firstName?.toString() ?? '';
+              String lastName = req.user.lastName?.toString() ?? '';
+              memberName = "$firstName $lastName".trim();
+            }
+          } catch (e) {
+          }
+
+          return GetAllocatedAsset(
+            memberName: memberName.isEmpty ? 'Unknown' : memberName,
+            assetType: assetTypeName.isEmpty ? 'Unknown' : assetTypeName,
+            status: statusStr,
+            priority: priorityStr,
+          );
+        }).toList();
+      }
+
+      totalAllRecords = _getAllRequiersResponseModel?.totalCount ?? 0;
+      hasMoreAll = allRequests.length < totalAllRecords!;
+
+      allAssetRequests.clear();
+      allAssetRequests.addAll(allRequests);
+
+      isLoading = false;
+      update([assetsKey]);
+    } catch (e) {
+      isLoading = false;
+      allRequests.clear();
+      update([assetsKey]);
+      ToastServices.error("Error", "Failed to load requests!");
+    }
+  }
+
+  Future<void> getAllRequiest([String? status]) async {
     try {
       isLoaddingCount = true;
       allPage = 1;
@@ -297,52 +813,115 @@ class AssetsController extends GetxController {
       update([assetsKey]);
 
       Map<String, dynamic> data = {
-        "exclude_status": ["pending", "approved"],
-        "type": "approver"
+        "type": "approver",
+        "exclude_request_type": "purchase",
       };
+      
+      if (searchQuery.isNotEmpty) {
+        data['k'] = searchQuery;
+      }
+
+      if (status != null && status != 'all') {
+        String normalizedStatus = status;
+        if (status == 'in progress') {
+          normalizedStatus = 'in_progress';
+        } else if (status == 'pending_approval') {
+          normalizedStatus = 'pending_approval';
+        }
+        data["status"] = normalizedStatus;
+      }
+
+      if (selectedUser != null && selectedUser!.isNotEmpty) {
+        data["requester_id"] = selectedUser;
+      }
+      
+      if (selectedPriority != null && selectedPriority!.isNotEmpty) {
+        data["priority"] = selectedPriority;
+      }
+      
+      if (selectedRequestType != null && selectedRequestType!.isNotEmpty) {
+        data["request_type"] = selectedRequestType;
+      }
 
       LoggerService.log("=== ALL TAB API CALL ===");
       LoggerService.log("Request data: $data");
-      LoggerService.log("Page: 1, Limit: 0 (no pagination)");
+      LoggerService.log("Page: $allPage, Limit: $pageSize");
 
       _getAllRequiersResponseModel = await _assetsRepo.getAllRequiest(
         data: data,
-        page: 1, // Always use page 1
-        limit: 0, // Set to 0 to indicate no limit
+        page: allPage,
+        limit: pageSize,
       );
 
       final rawRequests = _getAllRequiersResponseModel?.requests ?? [];
       LoggerService.log("=== PROCESSING RAW REQUESTS ===");
       LoggerService.log("Raw requests count: ${rawRequests.length}");
-      
-      allRequests.value = rawRequests.map((req) {
-        return GetAllocatedAsset(
-          memberName:
-              "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
-          assetType: req.assetCategory?.name ?? '',
-          status: req.status ?? '',
-          priority: req.priority ?? '',
-        );
-      }).toList();
-      
+      if (_getAllRequiersResponseModel != null) {
+        LoggerService.log("Total count: ${_getAllRequiersResponseModel!.totalCount}");
+      }
+
+      if (_getAllRequiersResponseModel?.requests == null ||
+          _getAllRequiersResponseModel!.requests.isEmpty) {
+        allRequests.clear();
+      } else {
+        allRequests.value = rawRequests.map((req) {
+          String statusStr = '';
+          if (req.status != null) {
+            statusStr = req.status.toString();
+          }
+
+          String priorityStr = '';
+          if (req.priority != null) {
+            priorityStr = req.priority.toString();
+          }
+
+          String assetTypeName = '';
+          try {
+    if (req.items != null && req.items.isNotEmpty && req.items.first.assetCategory != null) {
+              final category = req.items.first.assetCategory;
+              assetTypeName = category.name ?? '';
+              if (category.subType != null && category.subType!.isNotEmpty) {
+        assetTypeName = '$assetTypeName - ${category.subType!.toUpperCase()}';
+              }
+            }
+  } catch (e) {
+  }
+
+          String memberName = '';
+          try {
+            if (req.user != null) {
+              String firstName = req.user.firstName?.toString() ?? '';
+              String lastName = req.user.lastName?.toString() ?? '';
+              memberName = "$firstName $lastName".trim();
+            }
+          } catch (e) {
+            LoggerService.log("Error getting user name: $e");
+          }
+
+          return GetAllocatedAsset(
+            memberName: memberName.isEmpty ? 'Unknown' : memberName,
+            assetType: assetTypeName.isEmpty ? 'Unknown' : assetTypeName,
+            status: statusStr.isEmpty ? 'unknown' : statusStr,
+            priority: priorityStr.isEmpty ? 'low' : priorityStr,
+          );
+        }).toList();
+      }
+
+      totalAllRecords = _getAllRequiersResponseModel?.totalCount ?? 0;
+      hasMoreAll = allRequests.length < totalAllRecords!;
+
       LoggerService.log("=== PROCESSED REQUESTS ===");
       LoggerService.log("Processed requests count: ${allRequests.length}");
-      totalAllRecords = _getAllRequiersResponseModel!.totalCount ?? 0;
-      hasMoreAll = false; // Disable pagination since we're loading all records
-      
-      LoggerService.log("All tab initial load - API returned: ${_getAllRequiersResponseModel?.requests?.length ?? 0} records");
-      LoggerService.log("All tab initial load - Processed: ${allRequests.length} records");
-      LoggerService.log("All tab initial load - Total count: $totalAllRecords");
-      LoggerService.log("All tab initial load - HasMore: $hasMoreAll");
+
+      allAssetRequests.clear();
+      allAssetRequests.addAll(allRequests);
 
       isLoaddingCount = false;
       update([assetsKey]);
       
-      // Force UI refresh
-      LoggerService.log("=== FORCING UI REFRESH ===");
-      update();
     } catch (e) {
       isLoaddingCount = false;
+      allRequests.clear();
       update([assetsKey]);
       LoggerService.log("Error fetching all requests: $e");
       ToastServices.error(
@@ -359,26 +938,113 @@ class AssetsController extends GetxController {
       isAllPaginating = true;
       update([assetsKey]);
 
-      final response = await _assetsRepo.getAllRequiest(data: {
-        "exclude_status": ["pending", "approved"],
+      Map<String, dynamic> requestData = {
+        "exclude_request_type": "purchase",
         "type": "approver",
-      }, page: 1, limit: 0); // Set to 0 to indicate no limit
+      };
+      
+      if (searchQuery.isNotEmpty) {
+        requestData['k'] = searchQuery;
+      }
+
+      if (selectedStatus != null) {
+        String normalizedStatus = selectedStatus;
+        if (selectedStatus == 'in progress') {
+          normalizedStatus = 'in_progress';
+        } else if (selectedStatus == 'pending_approval') {
+          normalizedStatus = 'pending_approval';
+        }
+        requestData["status"] = normalizedStatus;
+      }
+
+      if (selectedUser != null && selectedUser!.isNotEmpty) {
+        requestData["requester_id"] = selectedUser;
+      }
+      
+      if (selectedPriority != null && selectedPriority!.isNotEmpty) {
+        requestData["priority"] = selectedPriority;
+      }
+      
+      if (selectedRequestType != null && selectedRequestType!.isNotEmpty) {
+        requestData["request_type"] = selectedRequestType;
+      }
+
+      final response = await _assetsRepo.getAllRequiest(
+        data: requestData, 
+        page: page, 
+        limit: pageSize
+      );
 
       if (response != null && response.requests != null) {
         if (response.requests!.isNotEmpty) {
           // Append new items to existing list instead of replacing
           final newItems = response.requests!
-              .map((req) => GetAllocatedAsset(
-                    memberName:
-                        "${req.user?.firstName ?? ''} ${req.user?.lastName ?? ''}",
-                    assetType: req.assetCategory?.name ?? '',
-                    status: req.status ?? '',
-                    priority: req.priority ?? '',
-                  ))
+              .map((req) {
+            String statusStr = '';
+            if (req.status != null) {
+              if (req.status is String) {
+                statusStr = req.status;
+                  } else {
+                  }
+            }
+
+            String priorityStr = '';
+            if (req.priority != null) {
+              if (req.priority is String) {
+                priorityStr = req.priority;
+                  } else {
+                  }
+            }
+
+            String memberName = '';
+            try {
+              if (req.user != null) {
+                String firstName = '';
+                String lastName = '';
+
+                if (req.user.firstName is String) {
+                  firstName = req.user.firstName;
+                    } else if (req.user.firstName != null) {
+                    }
+
+                if (req.user.lastName is String) {
+                  lastName = req.user.lastName;
+                    } else if (req.user.lastName != null) {
+                    }
+
+                memberName = "$firstName $lastName".trim();
+              }
+            } catch (e) {
+              LoggerService.log("Error getting user name: $e");
+            }
+
+            String assetTypeName = '';
+            try {
+                  if (req.items.isNotEmpty && req.items.first.assetCategory != null) {
+                final category = req.items.first.assetCategory;
+                if (category.name is String) {
+                  assetTypeName = category.name as String;
+                    } else {
+                    }
+                if (category.subType != null && category.subType!.isNotEmpty) {
+                      assetTypeName = '$assetTypeName - ${category.subType!.toUpperCase()}';
+                }
+              }
+            } catch (e) {
+              LoggerService.log("Error getting asset type: $e");
+            }
+
+            return GetAllocatedAsset(
+              memberName: memberName,
+              assetType: assetTypeName,
+              status: statusStr,
+              priority: priorityStr,
+            );
+              })
               .toList();
 
           allRequests.addAll(newItems);
-          
+
           // Update the response model with the new data
           if (_getAllRequiersResponseModel == null) {
             _getAllRequiersResponseModel = response;
@@ -393,8 +1059,8 @@ class AssetsController extends GetxController {
 
           allPage = page;
           totalAllRecords = response.totalCount ?? 0;
-          hasMoreAll = false; // Disable pagination since we're loading all records
-          
+          hasMoreAll = allRequests.length < totalAllRecords!;
+
           LoggerService.log("All tab pagination - Page: $page, New items: ${newItems.length}, Total loaded: ${allRequests.length}, Total records: $totalAllRecords, HasMore: $hasMoreAll");
         } else {
           hasMoreAll = false;
@@ -409,7 +1075,7 @@ class AssetsController extends GetxController {
       isAllPaginating = false;
       update([assetsKey]);
       LoggerService.log("Error fetching all requests pagination: $e");
-      
+
       // Don't show error toast for pagination - just stop loading more
       hasMoreAll = false;
     }
@@ -442,8 +1108,7 @@ class AssetsController extends GetxController {
           response['message'] != null &&
           response['message'].toString().isNotEmpty) {
         ToastServices.success("Success", response['message']);
-        await getPendingAssets();
-        await getApprovedRequiest();
+        await getFilteredAssetRequests();
       } else {
         ToastServices.error("Error", "Approval request failed!");
       }
@@ -460,4 +1125,250 @@ class AssetsController extends GetxController {
     }
   }
 
+  Future<void> approveWorkflowRequest({
+    required String clientId,
+    required String approverId,
+    required String requestId,
+  }) async {
+    try {
+      showLoadingDialog();
+
+      Map<String, dynamic> data = {
+        "status": "approved",
+      };
+
+      final response = await _assetsRepo.approveWorkflowTriggerRequest(
+        clientId: clientId,
+        approverId: approverId,
+        data: data,
+      );
+
+      bool isSuccess = true;
+      if (response != null) {
+        if (response['success'] == true ||
+            response['success'] == "true" ||
+            response['success'] == 1 ||
+            response['success'] == "1") {
+          isSuccess = true;
+        }
+      }
+
+      if (isSuccess) {
+      ToastServices.success("Success", response?['message'] ?? "Request approved successfully");
+
+        _workflowTriggerResponseModel = null;
+        expandedLevels.clear();
+
+        update([assetsKey]);
+
+        await getWorkflowTriggerData(
+          clientId: clientId,
+          triggerId: requestId,
+        );
+
+        update([assetsKey]);
+        update();
+
+        update([assetsKey]);
+      } else {
+      ToastServices.error("Error", response?['message'] ?? "Failed to approve request");
+      }
+    } catch (e) {
+      LoggerService.log("Error approving workflow request: $e");
+      ToastServices.error("Error", "Failed to approve request");
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+  Future<void> rejectWorkflowRequest({
+    required String clientId,
+    required String approverId,
+    required String requestId,
+    required String reason,
+  }) async {
+    try {
+      if (reason.trim().isEmpty) {
+        ToastServices.error("Error", "Please provide a reason for rejection");
+        return;
+      }
+
+      showLoadingDialog();
+
+      Map<String, dynamic> data = {
+        "status": "rejected",
+        "reason": reason.trim(),
+      };
+
+      final response = await _assetsRepo.approveWorkflowTriggerRequest(
+        clientId: clientId,
+        approverId: approverId,
+        data: data,
+      );
+
+      bool isSuccess = true;
+      if (response != null) {
+        if (response['success'] == true ||
+            response['success'] == "true" ||
+            response['success'] == 1 ||
+            response['success'] == "1") {
+          isSuccess = true;
+        }
+      }
+
+      if (isSuccess) {
+      ToastServices.success("Success", response?['message'] ?? "Request rejected successfully");
+        rejectReasonController.clear();
+
+        _workflowTriggerResponseModel = null;
+        expandedLevels.clear();
+        update([assetsKey]);
+
+        await getWorkflowTriggerData(
+          clientId: clientId,
+          triggerId: requestId,
+        );
+
+        update([assetsKey]);
+        update();
+
+        update([assetsKey]);
+      } else {
+      ToastServices.error("Error", response?['message'] ?? "Failed to reject request");
+      }
+    } catch (e) {
+      LoggerService.log("Error rejecting workflow request: $e");
+      ToastServices.error("Error", "Failed to reject request");
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+  void showRejectDialog({
+    required BuildContext context,
+    required String clientId,
+    required String approverId,
+    required String requestId,
+  }) {
+    rejectReasonController.clear();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.cardBackgroundColor,
+        title: Text(
+          'Reject Request',
+          style: AppTextStyle.mediumHeader.copyWith(
+            color: AppColors.white,
+            fontSize: 18,
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Please provide a reason for rejection:',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.textGreyColor,
+                fontSize: 14,
+              ),
+            ),
+            16.height,
+            TextField(
+              controller: rejectReasonController,
+              maxLines: 3,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+              ),
+              decoration: InputDecoration(
+                hintText: 'Enter rejection reason...',
+                hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.textGreyColor.withOpacity(0.5),
+                ),
+                filled: true,
+                fillColor: AppColors.backgroundColor,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(
+                    color: AppColors.textGreyColor.withOpacity(0.3),
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(
+                    color: AppColors.textGreyColor.withOpacity(0.3),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: BorderSide(
+                    color: AppColors.parentBgColor,
+                    width: 2,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(
+              'Cancel',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.textGreyColor,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              rejectWorkflowRequest(
+                clientId: clientId,
+                approverId: approverId,
+                requestId: requestId,
+                reason: rejectReasonController.text,
+              );
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Color(0xffef4444),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Text(
+              'Reject',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void onSearchChanged(String query) {
+    searchQuery = query.toLowerCase();
+    _applySearchFilter();
+  }
+
+  void _applySearchFilter() {
+    getFilteredAssetRequests();
+  }
+
+  void clearSearch() {
+    searchController.clear();
+    searchQuery = '';
+    getFilteredAssetRequests();
+  }
+
+  @override
+  void dispose() {
+    rejectReasonController.dispose();
+    searchController.dispose(); 
+    super.dispose();
+  }
+ 
 }

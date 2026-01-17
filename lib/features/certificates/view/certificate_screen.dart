@@ -90,7 +90,6 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                 builder: (_) {
                                   final certificates =
                                       controller.allCertificateRequests;
-        
                                   if (certificates == null ||
                                       certificates.isEmpty) {
                                     return ListView(
@@ -107,14 +106,13 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                       ],
                                     );
                                   }
-        
                                   return PaginationWidget(
                                     totalRecords: controller.totalRequests,
                                     fetchData: (page, pageSize) =>
                                         controller.getAllCertificates(
                                             page: page, pageSize: pageSize),
-                                    itemCount:
-                                        controller.allCertificateRequests.length,
+                                    itemCount: controller
+                                        .allCertificateRequests.length,
                                     noResultFound:
                                         const DataNotFoundButtonWidget(),
                                     shimmer: const Center(
@@ -131,9 +129,11 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                         color: AppColors.bottomBarBackColor,
                                         elevation: 0,
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(8),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
                                         ),
-                                        margin: const EdgeInsets.only(bottom: 12),
+                                        margin:
+                                            const EdgeInsets.only(bottom: 12),
                                         child: Padding(
                                           padding: const EdgeInsets.all(12.0),
                                           child: Column(
@@ -147,41 +147,54 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                 children: [
                                                   Expanded(
                                                     child: Text(
-                                                      certificate.certificate?.name
+                                                      certificate
+                                                              .certificate?.name
                                                               .toString() ??
                                                           'Certificate Request',
                                                       style: AppTextStyle
                                                           .smallNormalText
                                                           .copyWith(
-                                                        fontWeight: FontWeight.bold,
+                                                        fontWeight:
+                                                            FontWeight.bold,
                                                         color: AppColors.white,
                                                         fontSize: 16,
                                                       ),
                                                     ),
                                                   ),
-                                                  if (certificate.status?.toLowerCase() == 'pending' || 
-                                                      certificate.status?.toLowerCase() == 'rejected')
+                                                  if (certificate.status
+                                                              ?.toLowerCase() ==
+                                                          'pending' ||
+                                                      certificate.status
+                                                              ?.toLowerCase() ==
+                                                          'rejected')
                                                     IconButton(
                                                       icon: const Icon(
                                                         Icons.delete_outline,
-                                                        color: AppColors.redColor,
+                                                        color:
+                                                            AppColors.redColor,
                                                         size: 20,
                                                       ),
                                                       onPressed: () {
-                                                        DeleteConfirmationDialog.show(
+                                                        DeleteConfirmationDialog
+                                                            .show(
                                                           context: context,
-                                                          title: "Delete Certificate",
-                                                          message: "Are you sure you want to delete this certificate request?",
+                                                          title:
+                                                              "Delete Certificate",
+                                                          message:
+                                                              "Are you sure you want to delete this certificate request?",
                                                           onCancel: () {},
                                                           onConfirm: () {
-                                                            controller.deleteCertificate(
-                                                              certificate.id ?? '',
+                                                            controller
+                                                                .deleteCertificate(
+                                                              certificate.id ??
+                                                                  '',
                                                             );
                                                           },
                                                         );
                                                       },
                                                       padding: EdgeInsets.zero,
-                                                      constraints: const BoxConstraints(),
+                                                      constraints:
+                                                          const BoxConstraints(),
                                                     ),
                                                 ],
                                               ),
@@ -244,7 +257,6 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                   ),
                                                 ],
                                               ),
-        
                                               // Show payment status if available
                                               if (certificate
                                                           .certificatePayment !=
@@ -253,8 +265,9 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                           ?.paymentStatus !=
                                                       null)
                                                 Padding(
-                                                  padding: const EdgeInsets.only(
-                                                      top: 4.0),
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          top: 4.0),
                                                   child: Row(
                                                     children: [
                                                       Text(
@@ -291,18 +304,17 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                     ],
                                                   ),
                                                 ),
-        
-                                              // Show approved by info if available
-                                              if (certificate.actionTakenBy != null &&
-                                                  certificate.actionTakenBy !=
+                                              if (certificate.actionTakenBy !=
                                                       null &&
-                                                  certificate.actionTakenBy
-                                                      .toString()
+                                                  (certificate.actionTakenBy
+                                                              ?.username ??
+                                                          '')
                                                       .trim()
                                                       .isNotEmpty)
                                                 Padding(
-                                                  padding: const EdgeInsets.only(
-                                                      top: 4.0),
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          top: 4.0),
                                                   child: Row(
                                                     children: [
                                                       Text(
@@ -317,11 +329,8 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                       Expanded(
                                                         child: Text(
                                                           certificate
-                                                                  .actionTakenBy
-                                                                  ?.username
-                                                                  ?.toString()
-                                                                  .toString() ??
-                                                              "",
+                                                              .actionTakenBy!
+                                                              .username!,
                                                           style: AppTextStyle
                                                               .smallNormalText
                                                               .copyWith(
@@ -336,11 +345,14 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                   ),
                                                 ),
 
-                                              if (certificate.status?.toLowerCase() == 'approved' &&
+                                              if (certificate.status
+                                                          ?.toLowerCase() ==
+                                                      'approved' &&
                                                   certificate.validTill != null)
                                                 Padding(
-                                                  padding: const EdgeInsets.only(
-                                                      top: 4.0),
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          top: 4.0),
                                                   child: Row(
                                                     children: [
                                                       Text(
@@ -356,7 +368,8 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                         child: Text(
                                                           DateTimeConversion
                                                               .formatDateTime(
-                                                                  certificate.validTill),
+                                                                  certificate
+                                                                      .validTill),
                                                           style: AppTextStyle
                                                               .smallNormalText
                                                               .copyWith(
@@ -370,9 +383,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                     ],
                                                   ),
                                                 ),
-        
                                               12.height,
-        
                                               // Download buttons row
                                               // Updated download buttons row in CertificateScreen
                                               Row(
@@ -427,16 +438,23 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                               )
                                                             : TextButton.icon(
                                                                 onPressed: () {
-                                                                  String clientId= GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+                                                                  String
+                                                                      clientId =
+                                                                      GetStorage().read(LocalStorageKeyStrings
+                                                                          .clientId
+                                                                          .toString());
                                                                   LoggerService.log(
                                                                       "Download certificate button pressed for ID: ${certificate.id}");
                                                                   controller.downloadCertificate(
                                                                       certificate
                                                                               .id ??
-                                                                          '',clientId);
+                                                                          '',
+                                                                      clientId);
                                                                 },
-                                                                icon: const Icon(
-                                                                  Icons.download,
+                                                                icon:
+                                                                    const Icon(
+                                                                  Icons
+                                                                      .download,
                                                                   color: AppColors
                                                                       .parentBgColor,
                                                                   size: 18,
@@ -446,7 +464,8 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                                   style: AppTextStyle
                                                                       .smallNormalText
                                                                       .copyWith(
-                                                                    fontSize: 14,
+                                                                    fontSize:
+                                                                        14,
                                                                     color: AppColors
                                                                         .parentBgColor,
                                                                   ),
@@ -480,7 +499,6 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                           .shrink();
                                                     },
                                                   ),
-        
                                                   // Payment receipt download button
                                                   if (certificate
                                                               .certificatePayment !=
@@ -543,8 +561,10 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                                         '',
                                                                   );
                                                                 },
-                                                                icon: const Icon(
-                                                                  Icons.download,
+                                                                icon:
+                                                                    const Icon(
+                                                                  Icons
+                                                                      .download,
                                                                   color: AppColors
                                                                       .parentBgColor,
                                                                   size: 18,
@@ -554,7 +574,8 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                                                   style: AppTextStyle
                                                                       .smallNormalText
                                                                       .copyWith(
-                                                                    fontSize: 14,
+                                                                    fontSize:
+                                                                        14,
                                                                     color: AppColors
                                                                         .parentBgColor,
                                                                   ),
@@ -587,51 +608,55 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    UserHeaderWidget(
-                      scaffoldKey: scaffoldKey,
-                    ),
-                    20.height,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        GetBuilder<CertificatesController>(
-                          id: controller.requestButtonKey,
-                          builder: (_) {
-                            if (bottomNavController.hasPermissionAction(
-                                'C', 'Request_Certificate')) {
-                              return PrimaryElevatedButton(
-                                label: "Request",
-                                onPressed: () => {
-                                  controller.getAllRequestCertificates(),
-                                  CommonBottomSheet.show(
-                                    body: const BottomsheetWidget(),
-                                    constraints: BoxConstraints(
-                                        maxWidth:
-                                            MediaQuery.of(context).size.width,
-                                        maxHeight:
-                                            MediaQuery.of(context).size.height),
-                                  ),
-                                },
-                                buttonColor: AppColors.backgroundColor,
-                                borderRadius: 10,
-                              );
-                            } else {
-                              return const PrimaryElevatedButton(
-                                label: "Request",
-                                onPressed: null,
-                                buttonColor: AppColors.textGreyColor,
-                                borderRadius: 10,
-                              );
-                            }
-                          },
-                        ),
-                      ],
-                    ),
-                  ],
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      UserHeaderWidget(
+                        scaffoldKey: scaffoldKey,
+                      ),
+                      20.height,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          GetBuilder<CertificatesController>(
+                            id: controller.requestButtonKey,
+                            builder: (_) {
+                              if (bottomNavController.hasPermissionAction(
+                                  'C', 'Request_Certificate')) {
+                                return PrimaryElevatedButton(
+                                  label: "Request",
+                                  onPressed: () => {
+                                    controller.getAllRequestCertificates(),
+                                    CommonBottomSheet.show(
+                                      body: const BottomsheetWidget(),
+                                      constraints: BoxConstraints(
+                                          maxWidth:
+                                              MediaQuery.of(context).size.width,
+                                          maxHeight: MediaQuery.of(context)
+                                              .size
+                                              .height),
+                                    ),
+                                  },
+                                  buttonColor: AppColors.backgroundColor,
+                                  borderRadius: 10,
+                                );
+                              } else {
+                                return const PrimaryElevatedButton(
+                                  label: "Request",
+                                  onPressed: null,
+                                  buttonColor: AppColors.textGreyColor,
+                                  borderRadius: 10,
+                                );
+                              }
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],

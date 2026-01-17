@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -12,13 +13,22 @@ import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
-import '../../library/widget/library_shimmer_loader.dart';
+import '../../notice_board/widget/search_widget.dart';
 import '../controller/add_allocation_controller.dart';
+import '../controller/asset_filter_controller.dart';
 import '../controller/assets_requiest_controller.dart';
+import '../controller/new_assets_controller.dart';
+import '../model/asset_request_details_model.dart';
 import '../widget/all_requiest_card.dart';
 import '../widget/allocated_asset_card.dart';
+import '../widget/asset_draggable_filter_fad.dart';
 import '../widget/assets_alloketed.dart';
 import '../widget/assets_requiest_pending_widget.dart';
+import '../widget/assets_pending.dart';
+import '../controller/asset_checkout_controller.dart';
+import '../widget/add_asset_checkout_card.dart';
+import '../widget/asset_filter_widget.dart';
+import '../widget/checkout_filter_widget.dart';
 
 class AssetRequestScreen extends StatefulWidget with BackNavigationHandler {
   const AssetRequestScreen({super.key});
@@ -27,365 +37,1270 @@ class AssetRequestScreen extends StatefulWidget with BackNavigationHandler {
   State<AssetRequestScreen> createState() => _AssetRequestScreenState();
 }
 
-class _AssetRequestScreenState extends State<AssetRequestScreen>
-    with TickerProviderStateMixin {
-  late TabController _tabController;
+class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   final AssetsController controller = Get.put(AssetsController());
   final AddAllocationController addAllocationController =
       Get.find<AddAllocationController>();
+  final AssetCheckoutController checkoutController =
+      Get.put(AssetCheckoutController());
+  late TabController _tabController;
+  int? _previousTabIndex;
+  final AssetFilterController filterController =
+      Get.find<AssetFilterController>();
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(() {
-      if (_tabController.indexIsChanging) return;
-      switch (_tabController.index) {
-        case 0:
-          controller.getPendingAssets();
-          break;
-        case 1:
-          controller.getApprovedRequiest();
-          break;
-        case 2:
-          controller.getAllRequiest();
-          break;
+      if (_previousTabIndex != _tabController.index) {
+        if (_tabController.index == 0) {
+          controller.searchController.clear();
+          controller.searchQuery = '';
+        } else {
+          checkoutController.searchController.clear();
+        }
       }
+      _previousTabIndex = _tabController.index;
+      setState(() {});
     });
-    controller.getPendingAssets();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.getSelectedStatus();
+      checkoutController.getAllAssetCheckoutRequest();
+      filterController.loadUsers();
+    });
   }
 
   @override
-  Widget build(BuildContext context) {
-    final List<Tab> tabs = [
-      Tab(
-        child: Text('Pending',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppColors.white,
-            )),
-      ),
-      Tab(
-        child: Text('Approved',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppColors.white,
-            )),
-      ),
-      Tab(
-        child: Text('All',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: AppColors.white,
-            )),
-      ),
-    ];
+  void dispose() {
+    _tabController.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 
-    return GetBuilder<AssetsController>(
-      id:controller.assetsKey,
-      builder: (controller) {
-        return PopScope(
-          canPop: false,
-          onPopInvoked: (bool didPop) async {
-            if (didPop) return;
-            bool shouldExit = await widget.handleBackPress(context);
-            if (shouldExit && context.mounted) {
-              Navigator.of(context).pop();
-            }
-          },
-          child: Scaffold(
-            backgroundColor: AppColors.backgroundColor,
-            body: Stack(
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    if (state == AppLifecycleState.paused) {
+      controller.clearSearch();
+      checkoutController.clearSearch();
+    } else if (state == AppLifecycleState.resumed && mounted) {
+      controller.getFilteredAssetRequests();
+    }
+  }
+
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
+
+    final AssetsController assetsController = controller;
+    final AssetCheckoutController checkoutController = this.checkoutController;
+
+    return PopScope(
+      canPop: false,
+      onPopInvoked: (bool didPop) async {
+        if (didPop) return;
+        bool shouldExit = await widget.handleBackPress(context);
+        if (shouldExit && context.mounted) {
+          Navigator.of(context).pop();
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.backgroundColor,
+        body: Stack(
+          children: [
+            Column(
               children: [
-                Column(
-                  children: [
-                    const BackgroundImageWidget(
-                      mobileHeightFactor: 0.25,
-                      webHeight: 0.2,
-                      imagePath: AppImages.dashboardScreenBgImage,
-                    ),
-                    Expanded(
-                      child: Column(
-                        children: [
-                          // TabBar
-                          Container(
-                            margin: const EdgeInsets.symmetric(
-                                horizontal: 20, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: AppColors.backgroundColor,
-                              borderRadius: BorderRadius.circular(25),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.3),
-                                  spreadRadius: 1,
-                                  blurRadius: 5,
-                                  offset: const Offset(0, 3),
+                const BackgroundImageWidget(
+                  mobileHeightFactor: 0.25,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
+                ),
+                
+                Expanded(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: SearchTextField(
+                          controller: _tabController.index == 0
+                              ? assetsController.searchController
+                              : checkoutController.searchController,
+                          hintText: _tabController.index == 0
+                              ? 'Search Asset Requests...'
+                              : 'Search Checkout Requests...',
+                          onChanged: _tabController.index == 0
+                              ? assetsController.onSearchChanged
+                              : checkoutController.onSearchChanged,
+                        ),
+                      ),
+                      10.height,
+                      Padding(
+                        padding: const EdgeInsets.only(top: 10, left: 20, right: 20, bottom: 10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            TabBar(
+                              controller: _tabController,
+                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                              labelPadding: const EdgeInsets.symmetric(horizontal: 1),
+                              isScrollable: false,
+                              indicatorSize: TabBarIndicatorSize.tab,
+                              indicator: BoxDecoration(
+                                color: AppColors.parentBgColor,
+                                borderRadius: BorderRadius.circular(22),
+                              ),
+                              indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
+                              labelColor: AppColors.white,
+                              unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                              labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                              unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                              dividerColor: Colors.transparent,
+                              overlayColor: const MaterialStatePropertyAll(Colors.transparent),
+                              tabs: [
+                                Tab(
+                                  child: AnimatedBuilder(
+                                    animation: _tabController.animation!,
+                                    builder: (context, child) {
+                                      final isSelected = _tabController.index == 0;
+                                      return Container(
+                                        padding: const EdgeInsets.symmetric(vertical: 2),
+                                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(22),
+                                          border: Border.all(
+                                            width: 1.5,
+                                            color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                          ),
+                                        ),
+                                        child: const Center(child: Text('Asset Requests')),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                Tab(
+                                  child: AnimatedBuilder(
+                                    animation: _tabController.animation!,
+                                    builder: (context, child) {
+                                      final isSelected = _tabController.index == 1;
+                                      return Container(
+                                        padding: const EdgeInsets.symmetric(vertical: 2),
+                                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(22),
+                                          border: Border.all(
+                                            width: 1.5,
+                                            color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                          ),
+                                        ),
+                                        child: const Center(child: Text('Checkout Requests')),
+                                      );
+                                    },
+                                  ),
                                 ),
                               ],
                             ),
-                            child: TabBar(
-                              controller: _tabController,
-                              indicator: BoxDecoration(
-                                borderRadius: BorderRadius.circular(25),
-                                color: AppColors.parentBgColor,
-                              ),
-                              labelColor: AppColors.white,
-                              unselectedLabelColor: AppColors.parentBgColor,
-                              indicatorSize: TabBarIndicatorSize.tab,
-                              dividerColor: Colors.transparent,
-                              tabs: tabs,
-                            ),
-                          ),
-
-                          // Tab Views
-                          Expanded(
-                            child: TabBarView(
-                              controller: _tabController,
-                              children: [
-                                // Pending Requests
-                                controller.isLoaddingCount
-                                    ? const LibraryShimmerLoader()
-                                    : controller.pendingRequests.isEmpty
-                                        ? const SingleChildScrollView(
-                                            child: DataNotFoundButtonWidget(
-                                              title: "No Pending Requests",
-                                              buttonActive: false,
-                                            ),
-                                          )
-                                        : RefreshIndicator.adaptive(
-                                            color: AppColors.parentBgColor,
-                                            backgroundColor:
-                                                AppColors.cardBackgroundColor,
-                                            onRefresh: () {
-                                              return controller
-                                                  .getPendingAssets();
-                                            },
-                                            child: PaginationWidget(
-                                              totalRecords: controller
-                                                  .totalPendingRecords,
-                                              fetchData: controller
-                                                  .fetchPendingRequests,
-                                              itemBuilder: (context, index) {
-                                                final reqList = controller.assetsPendingRequiersResponseModel?.requests;
-                                                final fullReq = (reqList != null && index < reqList.length)
-                                                    ? reqList[index]
-                                                    : null;
-                                                return AssetRequestCard(
-                                                  onApprove: () async {
-                                                    // Map logged-in user to approver entry ID from full request
-                                                    String? approverEntryId;
-                                                    try {
-                                                      final storage = GetStorage();
-                                                      final String? currentUserId = storage.read(LocalStorageKeyStrings.loggedInUserId);
-                                                      if (currentUserId != null && fullReq?.approvers != null) {
-                                                        final match = fullReq!.approvers!.firstWhere(
-                                                          (a) => (a.approverId ?? '') == currentUserId,
-                                                        );
-                                                        approverEntryId = match.id;
-                                                      }
-                                                    } catch (_) {}
-
-                                                    await controller.approvedRequiest(
-                                                      requiestId: controller.pendingRequests[index].id.toString(),
-                                                      approvedId: approverEntryId ?? controller.pendingRequests[index].approverId?.toString(),
-                                                      status: "approved",
-                                                    );
-                                                  },
-                                                  onReject: (value) async {
-                                                    String? approverEntryId;
-                                                    try {
-                                                      final storage = GetStorage();
-                                                      final String? currentUserId = storage.read(LocalStorageKeyStrings.loggedInUserId);
-                                                      if (currentUserId != null && fullReq?.approvers != null) {
-                                                        final match = fullReq!.approvers!.firstWhere(
-                                                          (a) => (a.approverId ?? '') == currentUserId,
-                                                        );
-                                                        approverEntryId = match.id;
-                                                      }
-                                                    } catch (_) {}
-
-                                                    await controller.approvedRequiest(
-                                                      requiestId: controller.pendingRequests[index].id.toString(),
-                                                      approvedId: approverEntryId ?? controller.pendingRequests[index].approverId?.toString(),
-                                                      status: "rejected",
-                                                      remarks: value,
-                                                    );
-                                                  },
-                                                  request: controller
-                                                      .pendingRequests[index],
-                                                  fullRequest: fullReq,
-                                                );
-                                              },
-                                              itemCount: (controller.assetsPendingRequiersResponseModel?.requests ?? []).length,
-                                              noResultFound:
-                                                  const DataNotFoundButtonWidget(),
-                                              shimmer: const Center(
-                                                child:
-                                                    CircularProgressIndicator(
-                                                  color:
-                                                      AppColors.parentBgColor,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-
-                                // Approved (Allocated Assets)
-
-                                controller.isLoaddingCount
-                                    ? const Center(
-                                        child: CircularProgressIndicator(
-                                          color: AppColors.parentBgColor,
-                                        ),
-                                      )
-                                    : controller.allocatedAssets.isEmpty
-                                        ? const SingleChildScrollView(
-                                            child: DataNotFoundButtonWidget(
-                                              title: "No Allocated Assets",
-                                              buttonActive: false,
-                                            ),
-                                          )
-                                        : RefreshIndicator.adaptive(
-                                            color: AppColors.parentBgColor,
-                                            backgroundColor:
-                                                AppColors.cardBackgroundColor,
-                                            onRefresh: () {
-                                              return controller
-                                                  .getApprovedRequiest();
-                                            },
-                                            child: PaginationWidget(
-                                              totalRecords: controller
-                                                  .totalApprovedRecords,
-                                              fetchData: controller
-                                                  .fetchApprovedRequests,
-                                              itemBuilder: (context, index) {
-                                                final reqList = controller.assetsApprovedRequiersResponseModel?.requests;
-                                                final req = (reqList != null && index < reqList.length)
-                                                    ? reqList[index]
-                                                    : null;
-                                                return AllocatedAssetCard(
-                                                  asset: controller
-                                                      .allocatedAssets[index],
-                                                  fullRequest: req,
-                                                  onAllocate: () async {
-                                                    LocalStorageKeyStrings
-                                                        .appNavKey
-                                                        .currentContext!
-                                                        .push(
-                                                            AppRoutes
-                                                                .addAllocationScreen,
-                                                            extra: {
-                                                          'memberName': controller
-                                                              .allocatedAssets[
-                                                                  index]
-                                                              .memberName,
-                                                          "assetType": controller
-                                                              .allocatedAssets[
-                                                                  index]
-                                                              .assetType,
-                                                          "assetRequestId":
-                                                              controller
-                                                                  .allocatedAssets[
-                                                                      index]
-                                                                  .assetRequestId
-                                                        });
-                                                    await addAllocationController
-                                                        .allocateAssetSerialNo(
-                                                      assetCategoryId:
-                                                          controller
-                                                              .allocatedAssets[
-                                                                  index]
-                                                              .id,
-                                                    );
-                                                  },
-                                                );
-                                              },
-                                              itemCount: (controller.assetsApprovedRequiersResponseModel?.requests ?? []).length,
-                                              noResultFound:
-                                                  const DataNotFoundButtonWidget(),
-                                              shimmer: const Center(
-                                                child:
-                                                    CircularProgressIndicator(
-                                                  color:
-                                                      AppColors.parentBgColor,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-
-                                // All Requests
-
-                                controller.isLoaddingCount
-                                    ? const Center(
-                                        child: CircularProgressIndicator(
-                                          color: AppColors.parentBgColor,
-                                        ),
-                                      )
-                                    : controller.allRequests.isEmpty
-                                        ? const SingleChildScrollView(
-                                            child: DataNotFoundButtonWidget(
-                                              title: "No Requests Found",
-                                              buttonActive: false,
-                                            ),
-                                          )
-                                        : RefreshIndicator.adaptive(
-                                            color: AppColors.parentBgColor,
-                                            backgroundColor:
-                                                AppColors.cardBackgroundColor,
-                                            onRefresh: () {
-                                              return controller
-                                                  .getAllRequiest();
-                                            },
-                                            child: ListView.builder(
-                                              itemCount: (controller.getAllRequiersResponseModel?.requests ?? []).length,
-                                              itemBuilder: (context, index) {
-                                                final reqList = controller.getAllRequiersResponseModel?.requests ?? [];
-                                                if (index >= reqList.length) {
-                                                  return const SizedBox.shrink();
-                                                }
-                                                final req = reqList[index];
-                                                final minimal = GetAllocatedAsset(
-                                                  memberName: [req.user?.firstName ?? '', req.user?.lastName ?? '']
-                                                      .where((e) => e.isNotEmpty)
-                                                      .join(' '),
-                                                  assetType: req.assetCategory?.name ?? '-',
-                                                  status: req.status ?? '-',
-                                                  priority: req.priority ?? '-',
-                                                );
-                                                return GetAllAssetCard(
-                                                  asset: minimal,
-                                                  fullRequest: req,
-                                                );
-                                              },
-                                            ),
-                                          ),
-                              ],
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    )
-                  ],
-                ),
-
-                // AppBar Title
-                Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      HcNormalAppbarWidget(title: 'Assets Request'),
+                      Expanded(
+                        child: TabBarView(
+                          controller: _tabController,
+                          children: [
+                            _buildAssetRequestsTab(controller, bottomPadding),
+                            _buildCheckoutRequestsTab(checkoutController, bottomPadding),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
                 ),
               ],
             ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HcNormalAppbarWidget(title: 'Assets Request'),
+                    20.height,
+                    Text(
+                      "REQUESTS",
+                      style: AppTextStyle.mediumHeader.copyWith(
+                        fontSize: 15,
+                        color: AppColors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            AssetDraggableFilterFab(
+              onTap: () => _openAdvancedFilterBottomSheet(context),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAssetRequestsTab(AssetsController controller, double bottomPadding) {
+    return GetBuilder<AssetsController>(
+      id: controller.assetsKey,
+      builder: (controller) {
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            bottom: bottomPadding > 0 ? bottomPadding : 16,
+          ),
+          child: RefreshIndicator.adaptive(
+            backgroundColor: AppColors.cardBackgroundColor,
+            color: AppColors.parentBgColor,
+            onRefresh: () async {
+              await controller.getFilteredAssetRequests();
+            },
+            child: _buildUnifiedContent(controller),
           ),
         );
       },
     );
+  }
+
+  Widget _buildCheckoutRequestsTab(AssetCheckoutController controller, double bottomPadding) {
+    return GetBuilder<AssetCheckoutController>(
+      id: controller.assetCheckoutKey,
+      builder: (controller) {
+        if (controller.isLoading) {
+          return const Center(
+            child: CircularProgressIndicator(
+              color: AppColors.parentBgColor,
+            ),
+          );
+        }
+
+        if (controller.checkoutList.isEmpty && !controller.isLoading) {
+          return RefreshIndicator.adaptive(
+            backgroundColor: AppColors.cardBackgroundColor,
+            color: AppColors.parentBgColor,
+            onRefresh: () async {
+              await controller.getAllAssetCheckoutRequest();
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: const DataNotFoundButtonWidget(
+                title: "No Checkout Requests Found",
+                buttonActive: false,
+              ),
+            ),
+          );
+        }
+
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            bottom: bottomPadding > 0 ? bottomPadding : 16,
+          ),
+          child: PaginationWidget(
+            totalRecords: controller.totalRecords,
+            itemCount: controller.checkoutList.length,
+            pageSize: controller.pageSize,
+            fetchData: (page, pageSize) => controller.fetchCheckoutRequests(page, pageSize),
+            shimmer: const Center(
+              child: CircularProgressIndicator(
+                color: AppColors.parentBgColor,
+              ),
+            ),
+            noResultFound: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: const DataNotFoundButtonWidget(
+                title: "No Checkout Requests Found",
+                buttonActive: false,
+              ),
+            ),
+            itemBuilder: (context, index) {
+              final request = controller.checkoutList[index];
+              final categoryName = request.asset.assetCategory.name;
+              final subType = request.asset.assetCategory.subType;
+              final assetName = (subType != null && subType.isNotEmpty)
+                  ? '$categoryName - $subType'
+                  : categoryName;
+
+              return Container(
+                  margin: const EdgeInsets.only(bottom: 10),
+                  child: InkWell(
+                    onTap: () {
+                      final clientId =
+                          GetStorage().read(LocalStorageKeyStrings.clientId);
+                      context.push(
+                        AppRoutes.assetRequestDetailWithTabsScreen,
+                        extra: {
+                          'requestId': request.id,
+                          'request': clientId,
+                          'isCheckout': true,
+                        },
+                      );
+                    },
+                    child: AddAssetCheckoutCard(
+                      assetName: assetName,
+                      uniqueIdentifier: request.asset.uniqueIdentifier,
+                      status: request.status,
+                      description: request.description,
+                      validTill: request.validTill,
+                      validFrom: request.validFrom,
+                      userName: request.user.firstName != null
+                          ? "${request.user.firstName} ${request.user.lastName ?? ''}".trim()
+                          : '-',
+                      showEditDeleteButtons: false,
+                    ),
+                  ));
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildUnifiedContent(AssetsController controller) {
+    if (controller.isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.parentBgColor,
+        ),
+      );
+    }
+
+    int itemCount = 0;
+    int totalRecords = 0;
+    Future<void> Function(int, int) fetchData;
+
+    if (controller.selectedStatus == 'pending' ||
+        controller.selectedStatus == 'pending_approval') {
+      itemCount = controller.pendingRequests.length;
+      totalRecords = controller.totalPendingRecords;
+      fetchData = (page, pageSize) => controller.fetchPendingRequests(page, pageSize);
+    } else if (controller.selectedStatus == 'approved') {
+      itemCount = controller.allocatedAssets.length;
+      totalRecords = controller.totalApprovedRecords;
+      fetchData = (page, pageSize) => controller.fetchApprovedRequests(page, pageSize);
+    } else {
+      itemCount = controller.allRequests.length;
+      totalRecords = controller.totalAllRecords ?? 0;
+      fetchData = (page, pageSize) => controller.fetchAllRequests(page, pageSize);
+    }
+
+    if (itemCount == 0 && !controller.isLoading) {
+      return SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: DataNotFoundButtonWidget(
+          title: "No ${_getStatusLabel(controller.selectedStatus)} Found",
+          buttonActive: false,
+        ),
+      );
+    }
+
+    return PaginationWidget(
+      totalRecords: totalRecords,
+      itemCount: itemCount,
+      pageSize: controller.pageSize,
+      fetchData: fetchData,
+      shimmer: const Center(
+        child: CircularProgressIndicator(
+          color: AppColors.parentBgColor,
+        ),
+      ),
+      noResultFound: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: DataNotFoundButtonWidget(
+          title: "No ${_getStatusLabel(controller.selectedStatus)} Found",
+          buttonActive: false,
+        ),
+      ),
+      itemBuilder: (context, index) {
+        dynamic request;
+        String status;
+
+        if (controller.selectedStatus == 'pending' ||
+            controller.selectedStatus == 'pending_approval') {
+          final assetRequest = controller.pendingRequests[index];
+          try {
+            request = controller.assetsPendingRequiersResponseModel?.requests?.firstWhere(
+              (r) => r.assetRequestId == assetRequest.id,
+            );
+          } catch (e) {
+            request = null;
+          }
+          status = assetRequest.status.toLowerCase();
+        } else if (controller.selectedStatus == 'approved') {
+          final allocatedAsset = controller.allocatedAssets[index];
+          try {
+            request = controller.assetsApprovedRequiersResponseModel?.requests?.firstWhere(
+              (r) => r.assetRequestId == allocatedAsset.assetRequestId,
+            );
+          } catch (e) {
+            request = null;
+          }
+          status = allocatedAsset.status.toLowerCase();
+        } else {
+          request = controller.getAllRequiersResponseModel?.requests?[index];
+          status = _getStatusAsString(request?.status).toLowerCase();
+        }
+
+        if (request == null) {
+          return const SizedBox.shrink();
+        }
+        return _buildRequestCard(controller, request, index, status);
+      },
+    );
+  }
+
+  Widget _buildRequestCard(
+    AssetsController controller,
+    dynamic request,
+    int index,
+    String status,
+  ) {
+    final bool isFromPendingModel = controller.selectedStatus == 'pending' ||
+        controller.selectedStatus == 'pending_approval';
+
+    switch (status) {
+      case 'pending':
+      case 'pending_approval':
+        if (isFromPendingModel) {
+          return _buildPendingCard(controller, request, index);
+        } else {
+          return _buildGenericCard(request);
+        }
+
+      case 'approved':
+        return _buildApprovedCard(controller, request, index);
+
+      default:
+        return _buildGenericCard(request);
+    }
+  }
+
+  Widget _buildPendingCard(
+    AssetsController controller,
+    dynamic request,
+    int index,
+  ) {
+    int? quantity;
+    try {
+      if (request.items != null && request.items.isNotEmpty) {
+        quantity = request.items.fold<int>(0, (sum, item) => sum + (item.quantity ?? 0));
+      }
+    } catch (e) {
+      quantity = null;
+    }
+
+    String assetType = '';
+    try {
+      if (request.items != null && request.items.isNotEmpty && request.items.first.assetCategory != null) {
+        final category = request.items.first.assetCategory;
+        final nameObj = category.name;
+        if (nameObj != null) {
+          assetType = (nameObj is String) ? nameObj : nameObj.toString();
+          if (assetType.contains('.')) {
+            assetType = assetType.split('.').last;
+          }
+          if (category.subType != null && category.subType.toString().isNotEmpty) {
+            assetType = '$assetType - ${category.subType.toString().toUpperCase()}';
+          }
+        }
+      }
+    } catch (e) {
+    }
+
+    if (assetType.isEmpty) {
+      try {
+        if (request.assetCategory?.name != null) {
+          String name = request.assetCategory!.name.toString();
+          if (name.contains('.')) {
+            name = name.split('.').last;
+          }
+          if (name == name.toUpperCase() && name.length > 1) {
+            name = name[0] + name.substring(1).toLowerCase();
+          }
+          assetType = name;
+
+          try {
+            if (request.assetCategory?.subType != null && request.assetCategory!.subType.toString().isNotEmpty) {
+              assetType = '$assetType - ${request.assetCategory!.subType.toString().toUpperCase()}';
+            }
+          } catch (e) {
+          }
+        }
+      } catch (e2) {
+        assetType = '';
+      }
+    }
+
+    String? approverId;
+    try {
+      if (request.approvers != null && (request.approvers as List).isNotEmpty) {
+        approverId = (request.approvers as List).first.id?.toString() ?? '';
+      }
+    } catch (e) {
+      approverId = null;
+    }
+
+    final AssetRequest assetRequest = AssetRequest(
+      id: request.assetRequestId ?? '',
+      approverId: approverId,
+      memberName: "${_getFirstNameAsString(request.user?.firstName ?? '')} ${_getLastNameAsString(request.user?.lastName ?? '')}".trim(),
+      assetType: assetType.isEmpty ? 'N/A' : assetType,
+      status: _getStatusAsString(request.status),
+      priority: _getPriorityAsString(request.priority),
+      quantity: quantity,
+      requestType: _getRequestTypeAsString(request.requestType),
+    );
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        context.push(
+          AppRoutes.assetRequestDetailWithTabsScreen,
+          extra: {
+            'requestId': request.assetRequestId ?? '',
+            'request': request.clientId ?? '',
+          },
+        );
+      },
+      child: AssetRequestCard(
+        onApprove: () async {
+          String? approverEntryId = _getApproverEntryId(request);
+
+          String? fallbackApproverId;
+          try {
+            if (request.approvers != null && (request.approvers as List).isNotEmpty) {
+              fallbackApproverId = (request.approvers as List).first.id?.toString();
+            }
+          } catch (e) {
+            fallbackApproverId = null;
+          }
+
+          await controller.approvedRequiest(
+            requiestId: request.assetRequestId ?? '',
+            approvedId: approverEntryId ?? fallbackApproverId,
+            status: "approved",
+          );
+        },
+        onReject: (value) async {
+          String? approverEntryId = _getApproverEntryId(request);
+
+          String? fallbackApproverId;
+          try {
+            if (request.approvers != null && (request.approvers as List).isNotEmpty) {
+              fallbackApproverId = (request.approvers as List).first.id?.toString();
+            }
+          } catch (e) {
+            fallbackApproverId = null;
+          }
+
+          await controller.approvedRequiest(
+            requiestId: request.assetRequestId ?? '',
+            approvedId: approverEntryId ?? fallbackApproverId,
+            status: "rejected",
+            remarks: value,
+          );
+        },
+        request: assetRequest,
+        fullRequest: request,
+      ),
+    );
+  }
+
+  Widget _buildApprovedCard(
+    AssetsController controller,
+    dynamic request,
+    int index,
+  ) {
+    int? quantity;
+    try {
+      if (request.items != null && request.items.isNotEmpty) {
+        quantity = request.items.fold<int>(0, (sum, item) => sum + (item.quantity ?? 0));
+      }
+    } catch (e) {
+      quantity = null;
+    }
+
+    String getAssetTypeName() {
+      try {
+        if (request.items != null && request.items.isNotEmpty) {
+          final category = request.items.first.assetCategory;
+          if (category != null) {
+            final nameObj = category.name;
+            if (nameObj != null) {
+              String assetName = (nameObj is String) ? nameObj : nameObj.toString();
+              if (assetName.contains('.')) {
+                assetName = assetName.split('.').last;
+              }
+              if (category.subType != null && category.subType.toString().isNotEmpty) {
+                assetName = '$assetName - ${category.subType.toString().toUpperCase()}';
+              }
+              return assetName;
+            }
+          }
+        }
+      } catch (e) {}
+      if (request.assetCategory?.name != null) {
+        String name = request.assetCategory!.name.toString();
+        if (name.contains('.')) {
+          name = name.split('.').last;
+        }
+        return name;
+      }
+      return '-';
+    }
+
+    AllocatedAsset? allocatedAsset;
+
+    try {
+      allocatedAsset = controller.allocatedAssets.firstWhere(
+        (asset) => asset.assetRequestId == (request.assetRequestId ?? ''),
+      );
+      if (allocatedAsset.quantity == null || allocatedAsset.requestType == null) {
+        allocatedAsset = AllocatedAsset(
+          memberName: allocatedAsset.memberName,
+          assetType: allocatedAsset.assetType,
+          status: allocatedAsset.status,
+          priority: allocatedAsset.priority,
+          assetRequestId: allocatedAsset.assetRequestId,
+          id: allocatedAsset.id,
+          quantity: allocatedAsset.quantity ?? quantity,
+          requestType: allocatedAsset.requestType ?? _getRequestTypeAsString(request.requestType),
+        );
+      }
+    } catch (e) {
+      allocatedAsset = AllocatedAsset(
+        memberName: [
+          _getFirstNameAsString(request.user?.firstName),
+          _getLastNameAsString(request.user?.lastName)
+        ].where((e) => e.isNotEmpty).join(' '),
+        assetType: getAssetTypeName(),
+        status: _getStatusAsString(request.status),
+        priority: _getPriorityAsString(request.priority),
+        assetRequestId: request.assetRequestId ?? '',
+        id: (request.items != null &&
+                request.items.isNotEmpty &&
+                request.items.first.assetCategory != null)
+            ? (request.items.first.assetCategory.assetCategoryId ?? '')
+            : '',
+        quantity: quantity,
+        requestType: _getRequestTypeAsString(request.requestType),
+      );
+    }
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        context.push(
+          AppRoutes.assetRequestDetailWithTabsScreen,
+          extra: {
+            'requestId': request.assetRequestId ?? '',
+            'request': request.clientId ?? '',
+          },
+        );
+      },
+      child: AllocatedAssetCard(
+        asset: allocatedAsset,
+        onTap: null,
+        onAllocate: () async {
+          LocalStorageKeyStrings.appNavKey.currentContext!
+              .push(AppRoutes.addAllocationScreen, extra: {
+            'memberName': allocatedAsset?.memberName ?? '',
+            'assetType': allocatedAsset?.assetType ?? '',
+            'assetRequestId': allocatedAsset?.assetRequestId ?? '',
+          });
+        },
+      ),
+    );
+  }
+
+  Widget _buildGenericCard(dynamic request) {
+    String getAssetTypeName() {
+      try {
+        if (request.items != null && request.items.isNotEmpty && request.items.first.assetCategory != null) {
+          final category = request.items.first.assetCategory;
+          final nameObj = category.name;
+          String assetName = '';
+
+          if (nameObj == null) {
+            assetName = '-';
+          } else if (nameObj is String) {
+            assetName = nameObj;
+          } else {
+            switch (nameObj.toString()) {
+              case 'Name.LAPTOP':
+                assetName = 'Laptop';
+                break;
+              case 'Name.CHAIR':
+                assetName = 'Chair';
+                break;
+              case 'Name.CHARGER':
+                assetName = 'Charger';
+                break;
+              case 'Name.REMOTE':
+                assetName = 'Remote';
+                break;
+              default:
+                assetName = nameObj.toString();
+            }
+          }
+
+          if (category.subType != null && category.subType!.isNotEmpty) {
+            assetName = '$assetName - ${category.subType!.toUpperCase()}';
+          }
+
+          return assetName;
+        }
+      } catch (e) {
+        print('Error getting asset type: $e');
+      }
+      return '-';
+    }
+
+    int? quantity;
+    try {
+      if (request.items != null && request.items.isNotEmpty) {
+        quantity = request.items.fold<int>(0, (sum, item) => sum + (item.quantity ?? 0));
+      }
+    } catch (e) {
+      quantity = null;
+    }
+
+    final asset = GetAllocatedAsset(
+      memberName: "${_getFirstNameAsString(request.user?.firstName)} ${_getLastNameAsString(request.user?.lastName)}".trim(),
+      assetType: getAssetTypeName(),
+      status: _getStatusAsString(request.status),
+      priority: _getPriorityAsString(request.priority),
+      quantity: quantity,
+      requestType: _getRequestTypeAsString(request.requestType),
+    );
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        context.push(
+          AppRoutes.assetRequestDetailWithTabsScreen,
+          extra: {
+            'requestId': request.assetRequestId ?? '',
+            'request': request.clientId ?? '',
+          },
+        );
+      },
+      child: GetAllAssetCard(
+        asset: asset,
+        fullRequest: request,
+      ),
+    );
+  }
+
+  String _getStatusAsString(dynamic status) {
+    if (status == null) return '';
+    if (status is String) {
+      if (status.contains('.')) {
+        return status.split('.').last;
+      }
+      return status;
+    }
+    String statusStr = status.toString();
+    if (statusStr.contains('.')) {
+      return statusStr.split('.').last;
+    }
+    return statusStr;
+  }
+
+  String _getPriorityAsString(dynamic priority) {
+    if (priority == null) return '';
+    if (priority is String) {
+      if (priority.contains('.')) {
+        return priority.split('.').last;
+      }
+      return priority;
+    }
+    String priorityStr = priority.toString();
+    if (priorityStr.contains('.')) {
+      return priorityStr.split('.').last;
+    }
+    return priorityStr;
+  }
+
+  String _getRequestTypeAsString(dynamic requestType) {
+    if (requestType == null) return 'new';
+    if (requestType is String) {
+      if (requestType.contains('.')) {
+        return requestType.split('.').last;
+      }
+      return requestType;
+    }
+    String requestTypeStr = requestType.toString();
+    if (requestTypeStr.contains('.')) {
+      return requestTypeStr.split('.').last;
+    }
+    return requestTypeStr;
+  }
+
+  String _getFirstNameAsString(dynamic firstName) {
+    if (firstName == null) return '';
+    if (firstName is String) {
+      if (firstName.contains('.')) {
+        return firstName.split('.').last;
+      }
+      return firstName;
+    }
+    String firstNameStr = firstName.toString();
+    if (firstNameStr.contains('.')) {
+      return firstNameStr.split('.').last;
+    }
+    return firstNameStr;
+  }
+
+  String _getLastNameAsString(dynamic lastName) {
+    if (lastName == null) return '';
+    if (lastName is String) {
+      if (lastName.contains('.')) {
+        return lastName.split('.').last;
+      }
+      return lastName;
+    }
+    String lastNameStr = lastName.toString();
+    if (lastNameStr.contains('.')) {
+      return lastNameStr.split('.').last;
+    }
+    return lastNameStr;
+  }
+
+  String? _getApproverEntryId(dynamic request) {
+    try {
+      final storage = GetStorage();
+      final String? currentUserId =
+          storage.read(LocalStorageKeyStrings.loggedInUserId);
+
+      if (currentUserId != null) {
+        try {
+          final approvers = request.approvers;
+          if (approvers != null && (approvers is List) && approvers.isNotEmpty) {
+            final match = approvers.firstWhere(
+              (a) => (a.approverId ?? '') == currentUserId,
+              orElse: () => null,
+            );
+            if (match != null) {
+              return match.id?.toString();
+            }
+          }
+        } catch (e) {
+          return null;
+        }
+      }
+    } catch (_) {
+      return null;
+    }
+    return null;
+  }
+
+  void _openFilterBottomSheet(BuildContext context) {
+    final List<Map<String, dynamic>> statuses = [
+      {
+        'value': 'all',
+        'label': 'All Requests',
+        'icon': Icons.list_alt_rounded,
+        'color': Colors.blue,
+      },
+      {
+        'value': 'pending_approval',
+        'label': 'Pending Approval',
+        'icon': Icons.schedule_rounded,
+        'color': Colors.orange,
+      },
+      {
+        'value': 'replaced',
+        'label': 'Replaced',
+        'icon': Icons.autorenew_rounded,
+        'color': Colors.purple,
+      },
+      {
+        'value': 'approved',
+        'label': 'Approved',
+        'icon': Icons.check_circle_rounded,
+        'color': Colors.green,
+      },
+      {
+        'value': 'rejected',
+        'label': 'Rejected',
+        'icon': Icons.cancel_rounded,
+        'color': Colors.red,
+      },
+      {
+        'value': 'in_progress',
+        'label': 'In Progress',
+        'icon': Icons.hourglass_empty_rounded,
+        'color': Colors.amber,
+      },
+      {
+        'value': 'resolved',
+        'label': 'Resolved',
+        'icon': Icons.task_alt_rounded,
+        'color': Colors.teal,
+      },
+      {
+        'value': 'repaired',
+        'label': 'Repaired',
+        'icon': Icons.build_rounded,
+        'color': Colors.cyan,
+      },
+      {
+        'value': 'allocated',
+        'label': 'Allocated',
+        'icon': Icons.assignment_turned_in_rounded,
+        'color': Colors.indigo,
+      },
+      {
+        'value': 'disallocated',
+        'label': 'Disallocated',
+        'icon': Icons.assignment_return_rounded,
+        'color': Colors.brown,
+      },
+      {
+        'value': 'returned',
+        'label': 'Returned',
+        'icon': Icons.keyboard_return_rounded,
+        'color': Colors.blueGrey,
+      },
+    ];
+
+    String currentStatus = controller.selectedStatus;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) {
+        String tempSelection = currentStatus;
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return Container(
+              decoration: BoxDecoration(
+                color: AppColors.cardBackgroundColor,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.3),
+                    blurRadius: 20,
+                    offset: const Offset(0, -5),
+                  ),
+                ],
+              ),
+              child: SafeArea(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    left: 20,
+                    right: 20,
+                    top: 8,
+                    bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 20),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.3),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: AppColors.parentBgColor.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              Icons.filter_list_rounded,
+                              color: AppColors.parentBgColor,
+                              size: 24,
+                            ),
+                          ),
+                          12.width,
+                          Text(
+                            'Filter Requests',
+                            style: AppTextStyle.mediumHeader.copyWith(
+                              color: AppColors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const Spacer(),
+                          IconButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            icon: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.close_rounded,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      20.height,
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: MediaQuery.of(context).size.height * 0.5,
+                        ),
+                        child: ListView.builder(
+                          shrinkWrap: true,
+                          itemCount: statuses.length,
+                          itemBuilder: (context, i) {
+                            final statusData = statuses[i];
+                            final statusValue = statusData['value'] as String;
+                            final selected = tempSelection == statusValue;
+
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 12),
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  onTap: () async {
+                                    controller.setSelectedStatus(statusValue);
+                                    if (context.mounted) Navigator.pop(context);
+                                    await controller.getFilteredAssetRequests();
+                                  },
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 16,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: selected
+                                          ? AppColors.parentBgColor
+                                              .withOpacity(0.15)
+                                          : Colors.white.withOpacity(0.05),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: selected
+                                            ? AppColors.parentBgColor
+                                            : Colors.white.withOpacity(0.1),
+                                        width: selected ? 2 : 1,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(10),
+                                          decoration: BoxDecoration(
+                                            color: (statusData['color'] as Color)
+                                                    .withOpacity(0.15),
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: Icon(
+                                            statusData['icon'] as IconData,
+                                            color: statusData['color'] as Color,
+                                            size: 22,
+                                          ),
+                                        ),
+                                        16.width,
+                                        Expanded(
+                                          child: Text(
+                                            statusData['label'] as String,
+                                            style: AppTextStyle.mediumNormalText
+                                                .copyWith(
+                                              color: AppColors.white,
+                                              fontSize: 15,
+                                              fontWeight: selected
+                                                  ? FontWeight.w600
+                                                  : FontWeight.normal,
+                                            ),
+                                          ),
+                                        ),
+                                        AnimatedContainer(
+                                          duration:
+                                              const Duration(milliseconds: 200),
+                                          width: 24,
+                                          height: 24,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: selected
+                                                ? AppColors.parentBgColor
+                                                : Colors.transparent,
+                                            border: Border.all(
+                                              color: selected
+                                                  ? AppColors.parentBgColor
+                                                  : Colors.white
+                                                      .withOpacity(0.4),
+                                              width: 2,
+                                            ),
+                                          ),
+                                          child: selected
+                                              ? const Icon(
+                                                  Icons.check,
+                                                  color: Colors.white,
+                                                  size: 16,
+                                                )
+                                              : null,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      20.height,
+                      SizedBox(
+                        width: double.infinity,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                AppColors.parentBgColor,
+                                AppColors.parentBgColor.withOpacity(0.8),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.parentBgColor.withOpacity(0.4),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                            ),
+                            onPressed: () async {
+                              controller.setSelectedStatus(tempSelection);
+                              await controller.getFilteredAssetRequests();
+                              if (context.mounted) Navigator.of(context).pop();
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.check_circle_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                                8.width,
+                                Text(
+                                  'Apply Filter',
+                                  style:
+                                      AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _openAdvancedFilterBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) {
+        // Show different filter widget based on the current tab
+        if (_tabController.index == 0) { // Asset Requests tab
+          return AssetFilterWidget(
+            onApplyFilters: (filters) async {
+              controller.setAdvancedFilters(
+                user: filters['user'],
+                priority: filters['priority'],
+                requestType: filters['requestType'],
+                status: filters['status'],
+              );
+              await controller.getAssetFilteredRequests();
+            },
+           
+          );
+        } else { // Checkout Requests tab
+          return GetBuilder<AssetFilterController>(
+            builder: (filterCtrl) {
+              // Ensure users are loaded when checkout filter is opened
+              if (filterCtrl.users.isEmpty && !filterCtrl.isLoadingUsers) {
+                filterCtrl.loadUsers();
+              }
+              return GetBuilder<AssetCheckoutController>(
+                builder: (checkoutCtrl) {
+                  return CheckoutFilterWidget(
+                    onApplyFilters: (filters) async {
+                      Navigator.of(context).pop();
+                      // Apply filters to checkout controller
+                      await checkoutCtrl.applyCheckoutFilters(filters: filters);
+                    },
+                  );
+                },
+              );
+            },
+          );
+        }
+      },
+    );
+  }
+
+  String _getStatusLabel(String status) {
+    switch (status) {
+      case 'pending':
+      case 'pending_approval':
+        return 'Pending Requests';
+      case 'approved':
+        return 'Approved Requests';
+      case 'rejected':
+        return 'Rejected Requests';
+      case 'in_progress':
+      case 'in progress':
+        return 'In Progress Requests';
+      case 'resolved':
+        return 'Resolved Requests';
+      case 'allocated':
+        return 'Allocated Requests';
+      case 'all':
+      default:
+        return 'Requests';
+    }
   }
 }

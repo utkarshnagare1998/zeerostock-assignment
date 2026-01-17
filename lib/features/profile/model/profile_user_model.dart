@@ -146,6 +146,7 @@ class UserMapping {
   Managers? managers;
   bool? isMachinePunch;
   bool isGeofencing;
+   bool isIpAddressBased;
   Shift? shift;
     bool isRemote;
 
@@ -160,6 +161,7 @@ class UserMapping {
     this.managers,
     this.isMachinePunch,
     required this.isGeofencing,
+    required this.isIpAddressBased,
     this.shift,
         required this.isRemote,
   });
@@ -177,6 +179,7 @@ class UserMapping {
         managers: json["managers"] == null ? null : Managers.fromJson(json["managers"]),
         isMachinePunch: json["is_machine_punch"],
         isGeofencing: json["is_geofencing"],
+         isIpAddressBased: json["is_ip_address_based"],
         shift: json["shift"] == null ? null : Shift.fromJson(json["shift"]),
            isRemote: json["is_remote"],
       );
@@ -193,6 +196,7 @@ class UserMapping {
         "is_machine_punch": isMachinePunch,
         "shift": shift?.toJson(),
         "is_geofencing": isGeofencing,
+        "is_ip_address_based": isIpAddressBased,
              "is_remote": isRemote,
       };
 }

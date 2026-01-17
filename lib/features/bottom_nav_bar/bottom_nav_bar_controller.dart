@@ -1,14 +1,12 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/utils/dependency_locator.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-
 import '../../utils/constants/app_colors.dart';
 import '../../utils/constants/app_images.dart';
 import '../../utils/constants/local_storage_key_strings.dart';
@@ -18,7 +16,6 @@ import '../../utils/navigation/app_routes.dart';
 import '../../utils/networks/end_point.dart';
 import '../../utils/networks/toast_services/toast_services.dart';
 import '../../utils/themes/app_text_style.dart';
-import '../../features/dashboard/controller/dashboard_controller.dart';
 import '../../features/dashboard/controller/calendar_controller.dart';
 import '../../features/dashboard/controller/shift_controller.dart';
 import '../../features/profile/controller/profile_controller.dart';
@@ -57,8 +54,16 @@ class BottomNavBarController extends GetxController {
   List<int> _navigationHistory = [0]; // Start with dashboard (index 0)
   bool _isNavigating = false; // Add this flag
 
-  void navigateToTabByRoute(String targetRoute) {
+  Future<void> navigateToTabByRoute(String targetRoute) async {
     final controller = Get.find<BottomNavBarController>();
+    
+    // If navigation routes are empty, we need to fetch data first
+    // This often happens when navigating from a terminated state via notification
+    if (controller._navigationRoutes.isEmpty) {
+      LoggerService.log("Navigation routes empty in navigateToTabByRoute, fetching data...");
+      await controller.fetchBottomNavData();
+    }
+
     final targetIndex = controller._navigationRoutes.indexOf(targetRoute);
     if (targetIndex != -1) {
       controller.updateBottomNavIndex(targetIndex);
@@ -163,12 +168,26 @@ class BottomNavBarController extends GetxController {
     ),
 
     // Trip Details Module
-    //  NavigationItem(
-    //   moduleName: 'Timetable',
-    //   iconIndex: 16,
-    //   route: AppRoutes.tripDetailsScreen,
-    //   permissionCode: 'WT',
-    // ),
+     NavigationItem(
+      moduleName: 'transport_management',
+      iconIndex: 16,
+      route: AppRoutes.tripDetailsScreen,
+      permissionCode: 'TM',
+    ),
+
+    // Hostel Attendance Screen
+     NavigationItem(
+      moduleName: 'hostel_attendance',
+      iconIndex: 17,
+      route: AppRoutes.hostelAttendanceScreen,
+      permissionCode: 'HLA',
+    ),
+     NavigationItem(
+      moduleName: 'My HRMS',
+      iconIndex: 18,
+      route: AppRoutes.hostelAttendanceDetailScreen,
+      permissionCode: 'LM',
+    ),
   ];
 
   // Getters

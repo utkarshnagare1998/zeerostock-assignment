@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/configuration/controller/configuration_controller.dart';
 import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
@@ -10,6 +11,7 @@ import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/date_conversion.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
@@ -45,9 +47,20 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
  
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(seconds: 1), () async {
+        // Double check we are still on the dashboard before proceeding with background init
+        // This prevents initialization logic from overriding a notification navigation 
+        // that might have happened during the 1 second delay.
+        // if (context.mounted) {
+        //   final String currentPath = GoRouterState.of(context).uri.path;
+        //   if (currentPath != AppRoutes.dashboardScreen && currentPath != AppRoutes.defaultLocation) {
+        //      LoggerService.log("Not on Dashboard anymore ($currentPath), skipping background initialization");
+        //      return;
+        //   }
+        // }
+
         ConfigurationController().getAllConfigurations();
         await bottomNavBarController.fetchBottomNavData();
-        bottomNavBarController.updateBottomNavIndex(0);
+        // bottomNavBarController.updateBottomNavIndex(0); // Removed to prevent overriding notification navigation
         await calendarController.getAttendanceData();
         if (dashboardController.isActive == true) {
           dashboardController.toggleAttendanceView();

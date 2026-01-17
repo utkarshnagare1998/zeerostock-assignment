@@ -142,7 +142,7 @@ class ReserveBookCard extends StatelessWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
                   return const Icon(
-                    Icons.book,
+                    Icons.menu_book_rounded,
                     size: 40,
                     color: AppColors.parentBgColor,
                   );
@@ -150,7 +150,7 @@ class ReserveBookCard extends StatelessWidget {
               ),
             )
           : const Icon(
-              Icons.book,
+              Icons.menu_book_rounded,
               size: 40,
               color: AppColors.parentBgColor,
             ),

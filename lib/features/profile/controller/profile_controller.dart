@@ -377,5 +377,25 @@ class ProfileController extends GetxController {
     _tooltipOverlay = null;
     activeTooltipValue = null;
   }
+  String getAttendanceType(UserMapping? userMapping) {
+    if (userMapping == null) return '-';
+
+    List<String> activeTypes = [];
+
+    if (userMapping.isGeofencing == true) {
+      activeTypes.add('Geofencing');
+    }
+    if (userMapping.isRemote == true) {
+      activeTypes.add('Remote');
+    }
+    if (userMapping.isMachinePunch == true) {
+      activeTypes.add('Machine Punch');
+    }
+    if (userMapping.isIpAddressBased == true) {
+      activeTypes.add('IP Based');
+    }
+
+    return activeTypes.isEmpty ? '-' : activeTypes.join(', ');
+  }
 }
  

@@ -160,7 +160,7 @@ class _AddAllocationScreenState extends State<AddAllocationScreen> {
                                         {
                                           "id": "NA",
                                             "name":
-                                                "No unique identifier found",
+                                                "No assets available for this asset type",
                                           "enable": false
                                         }
                                       ];

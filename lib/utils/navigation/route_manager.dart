@@ -3,9 +3,16 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/asset_managment/controller/add_allocation_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/asset_checkout_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/asset_management_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/assets_requiest_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/new_asset_manager_action_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/repair_manager_action_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/retired_manager_action_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/return_manager_action_controller.dart';
+import 'package:office_book_app/features/asset_managment/controller/replacement_manager_action_controller.dart';
 import 'package:office_book_app/features/asset_managment/view/add_allocation_screen.dart';
+import 'package:office_book_app/features/asset_managment/view/add_checkout_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/assets_requiest_screen.dart';
 import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
@@ -16,6 +23,7 @@ import 'package:office_book_app/features/holiday_calendar/controller/holiday_cal
 import 'package:office_book_app/features/holiday_calendar/view/holiday_screen.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/view/hoste_fees_screen.dart';
+import 'package:office_book_app/features/hostel_attendance/controller/hostel_attendance_screen.dart';
 import 'package:office_book_app/features/leave/view/leave_types_screen.dart';
 import 'package:office_book_app/features/login/controller/forgot_controller.dart';
 import 'package:office_book_app/features/login/view/forgot_password_screen.dart';
@@ -28,9 +36,15 @@ import 'package:office_book_app/features/timetable/view/time_table_screen.dart';
 import 'package:office_book_app/features/trip_details/controller/trip_details_controller.dart';
 import 'package:office_book_app/features/trip_details/view/trip_details_screen.dart';
 
+import '../../features/asset_managment/controller/asset_draaggable_fab_controller.dart';
+import '../../features/asset_managment/controller/asset_filter_controller.dart';
 import '../../features/asset_managment/controller/new_assets_controller.dart';
+import '../../features/asset_managment/model/get_all_checkout_requests.dart';
+import '../../features/asset_managment/view/asset_request_details_screen.dart';
 import '../../features/asset_managment/view/new_assets_screen.dart';
 import '../../features/asset_managment/widget/add_new_asset_widget.dart';
+import '../../features/asset_managment/widget/asset_detail_request_with_tabs_screen.dart';
+import '../../features/asset_managment/widget/checkout_details_screen.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar.dart';
 import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../features/bottom_nav_bar/permission_denied_screen.dart';
@@ -57,6 +71,9 @@ import '../../features/hostel/getpass/model/getpass_response_model.dart';
 import '../../features/hostel/getpass/view/create_gatepass_screen.dart';
 import '../../features/hostel/getpass/view/gate_pass_request_screen.dart';
 import '../../features/hostel/getpass/view/gatepass_screen.dart';
+import '../../features/hostel_attendance/view/hostel_attendance_screen.dart';
+import '../../features/hostel_attendance_calender/controller/hostel_attendance_data_controller.dart';
+import '../../features/hostel_attendance_calender/screen/hostel_attendance_screen.dart';
 import '../../features/leave/controller/leave_controller.dart';
 import '../../features/leave/view/leave_screen.dart';
 import '../../features/leave/widget/apply_leave_widget.dart';
@@ -75,6 +92,7 @@ import '../../features/profile/view/delete_account_screen.dart';
 import '../../features/profile/view/edit_profile_screen.dart';
 import '../../features/profile/view/profile_screen.dart';
 import '../../features/regulation_request/controller/regulation_controller.dart';
+import '../../features/regulation_request/view/leave_workflow_screen.dart';
 import '../../features/regulation_request/view/regulation_request_screen.dart';
 import '../../features/scanner/controller/scanner_controller.dart';
 import '../../features/scanner/view/scanner_data_show_screen.dart';
@@ -459,8 +477,69 @@ class AppRouter {
                 () => AddAllocationController());
                    Get.lazyPut<BottomNavBarController>(
                 () => BottomNavBarController());
+                 Get.lazyPut<AssetDraggableFabController>(
+                () => AssetDraggableFabController());
+                  Get.lazyPut<AssetFilterController>(
+                () => AssetFilterController());
             return hcCustomTransitionPage(const AssetRequestScreen());
           }),
+         GoRoute(
+  path: '/checkout-details-screen',
+  builder: (context, state) {
+    final extra = state.extra as Map<String, dynamic>;
+    
+    String rawEmployeeName = extra['employeeName'] as String;
+    String cleanedName = rawEmployeeName
+        .replaceAll('FirstName.', '')
+        .replaceAll('LastName.', '')
+        .trim();
+    
+    return CheckoutDetailsScreen(
+      assetName: extra['assetName'] as String,
+      assetCategory: extra['assetCategory'] as String,
+      status: extra['status'] as String,
+      employeeName: cleanedName,
+    email: extra['email']?.toString() ?? '',
+phone: extra['phone']?.toString() ?? '',
+      serialNumber: extra['serialNumber'] as String,
+      uniqueIdentifier: extra['uniqueIdentifier'] as String,
+      assetCode: extra['assetCode'] as String,
+      createdDate: extra['createdDate'] as DateTime,
+      validFrom: extra['validFrom'] as DateTime,
+      validTill: extra['validTill'] as DateTime?,
+      description: extra['description'] as String?,
+    );
+  },
+),
+GoRoute(
+  path: AppRoutes.assetRequestDetailsScreen,
+  builder: (context, state) {
+    final data = state.extra as Map<String, dynamic>;
+    return AssetRequestDetailsScreen(data: data);
+  },
+),  
+    GoRoute(
+  path: AppRoutes.assetRequestDetailWithTabsScreen,
+  builder: (context, state) {
+    final extra = state.extra as Map<String, dynamic>?;
+    Get.lazyPut<NewAssetsController>(() => NewAssetsController());
+    Get.lazyPut<AssetsController>(() => AssetsController());
+        Get.lazyPut<NewAssetManagerActionController>(() => NewAssetManagerActionController());
+        Get.lazyPut<RepairManagerActionController>(() => RepairManagerActionController());
+        Get.lazyPut<ReturnManagerActionController>(() => ReturnManagerActionController());
+        Get.lazyPut<ReplacementManagerActionController>(() => ReplacementManagerActionController());
+        Get.lazyPut<RetiredManagerActionController>(() => RetiredManagerActionController());
+    Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
+
+    return AssetRequestDetailWithTabsScreen(
+      requestId: extra?['requestId'] as String? ?? '',
+      request: extra?['request'] as String?,
+      isCheckout: extra?['isCheckout'] as bool? ?? false,
+    );
+  },
+),
+
+
       GoRoute(
           path: AppRoutes.documentScreen,
           pageBuilder: (context, state) {
@@ -531,6 +610,8 @@ class AppRouter {
           path: AppRoutes.assetManagmentScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<NewAssetsController>(() => NewAssetsController());
+                        Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
+      Get.lazyPut<AddAllocationController>(() => AddAllocationController());
             return hcCustomTransitionPage(const NewAssetsScreen());
           }),
       GoRoute(
@@ -568,6 +649,26 @@ class AppRouter {
         },
       ),
 
+     // Hostel Attendance Screen 
+       GoRoute(
+        path: AppRoutes.hostelAttendanceScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<HostelAttendanceScreenController>(() => HostelAttendanceScreenController());
+          return hcCustomTransitionPage( const HostelAttendanceScreen());
+        },
+      ),
+    
+    // Hostel Attendance detail Screen
+        GoRoute(
+        path: AppRoutes.hostelAttendanceDetailScreen,
+        pageBuilder: (context, state) {
+        Get.lazyPut<HostelAttendanceDataController>(() => HostelAttendanceDataController());
+
+          return hcCustomTransitionPage( const HostelAttendanceDetailsScreen());
+        },
+      ),
+
+
 
       GoRoute(
         path: AppRoutes.addAllocationScreen,
@@ -587,11 +688,28 @@ class AppRouter {
           ));
         },
       ),
+      GoRoute(
+        path: AppRoutes.addCheckoutScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
+          return hcCustomTransitionPage(const AddCheckoutScreen());
+        },
+      ),
        GoRoute(
         path: AppRoutes.holidayCalendarScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<HolidayController>(() => HolidayController());
           return hcCustomTransitionPage(const HolidayScreen());
+        },
+      ),
+      GoRoute(
+        path: '/leave-workflow',
+        builder: (context, state) {
+          final triggerId = state.extra as String;
+          return LeaveWorkflowScreen(
+            triggerId: triggerId,
+            title: 'Leave Approval Workflow',
+          );
         },
       ),
     ],

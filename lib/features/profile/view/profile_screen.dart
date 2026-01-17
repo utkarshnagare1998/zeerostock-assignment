@@ -167,6 +167,7 @@ class ProfileScreen extends StatelessWidget {
                                                           ?.toString() ??
                                                       '-',
                                                 ),
+                                                attendanceType: profileController.getAttendanceType(currentMapping),
                                                 emailvalue: profileData.user?.email ?? '-',
                                                 locationvalue: locationDeptData['location']!,
                                                 deptvalue: locationDeptData['department']!

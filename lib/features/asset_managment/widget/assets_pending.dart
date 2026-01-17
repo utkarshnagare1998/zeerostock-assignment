@@ -5,6 +5,8 @@ class AssetRequest {
   final String status;
   final String priority;
   final String ? approverId;
+  final int? quantity;
+  final String? requestType;
 
   AssetRequest({
     required this.memberName,
@@ -13,6 +15,8 @@ class AssetRequest {
     required this.priority,
     this.id = '',
     this.approverId,
+    this.quantity,
+    this.requestType,
   });
 
   factory AssetRequest.fromJson(Map<String, dynamic> json) {
@@ -23,6 +27,8 @@ class AssetRequest {
       priority: json['priority'] ?? '',
       id: json['id'] ?? '',
       approverId: json['approverId'] ?? '',
+      quantity: json['quantity'],
+      requestType: json['requestType'],
     );
   }
 }

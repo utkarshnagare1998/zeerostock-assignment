@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:dio/dio.dart';
+import 'package:office_book_app/features/asset_managment/repo/asset_checkout_repo.dart';
 import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/logger_service.dart';
@@ -8,9 +11,16 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import 'package:go_router/go_router.dart';
 
+import '../model/asset_list_response.dart' as asset_list;
 import '../model/asset_list_response.dart';
+import '../model/asset_request_details_model.dart';
+import '../model/asset_request_response.dart' as asset_request;
 import '../model/asset_request_response.dart';
+import '../model/get_asset_allocation_response_model.dart' as asset_data;
 import '../repo/new_asset_management_repo.dart';
+import '../model/asset_request_details_model.dart' as asset_details;
+import 'assets_requiest_controller.dart';
+import '../model/get_asset_category_model.dart' as asset_category_model;
 
 class NewAssetsController extends GetxController {
 //keys
@@ -18,6 +28,7 @@ class NewAssetsController extends GetxController {
   final String createButtonKey = 'createButtonKey';
   final String applyButtonKey = 'applyButtonKey';
   final String listKey = 'listKey';
+  final String assetDetailsKey = 'assetDetailsKey';
 
 // Loading states
   bool isLoading = false;
@@ -38,28 +49,68 @@ class NewAssetsController extends GetxController {
   String? resolutionNotes;
   String? selectedPriority;
   String? selectedRequestType = 'new';
+  int? selectedQuantity;
+  String? editingRequestId; 
+List<String> requestTypeList = ['new', 'return', 'replacement', 'repair', 'retired'];
+
+List<Map<String, String>> get requestTypeDropdownItems =>
+    requestTypeList.map((p) => {"id": p, "name": p}).toList();
 
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController resolutionNotesController =
       TextEditingController();
+  final TextEditingController quantityController = TextEditingController(text: "1");
+  final TextEditingController searchController = TextEditingController();
+  Timer? _debounce;
+
+  void onSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      getAllAssetCategories(search: query);
+    });
+  }
+
+  void clearSearch() {
+    searchController.clear();
+    getAllAssetCategories(); 
+  }
 
   // Lists
-  List<Request> assetRequestList = [];
-  List<AssetCategory> assetCategoryList = [];
+  List<asset_request.Request> assetRequestList = [];
+  List<asset_details.Request> assetDetailsList = [];
+  List<asset_request.AssetCategory> assetCategoryList = [];
+  List<asset_category_model.Asset> retiredAssetsList = [];
+  String? selectedRetiredAssetId;
+
+
+  asset_details.Request? selectedAssetDetails;
+  asset_data.Data? selectedAssetData;
+  bool isLoadingDetails = false;
+
   Map<String, String> assetsIdByName = {};
   List<String> priorityList = ['low', 'medium', 'high', 'urgent'];
-  List<String> requestTypeList = ['new', 'issue', 'return', 'replacement', 'repair'];
+  String? quantityApiError;
+  int? fetchedQuantity;
+    String searchQuery = '';
+
 
   @override
-  void onInit() {
-    getAllAssetCategories();
-    getAssetsNames(currentPage, pageAssetSize, isRefresh: true);
-    super.onInit();
-  }
+void onInit() {
+  searchController.clear();
+  searchQuery = '';
+  
+  getAllAssetCategories();
+  getAssetsNames(currentPage, pageAssetSize, isRefresh: true);
+  super.onInit();
+}
 
   @override
   void dispose() {
     descriptionController.clear();
+    resolutionNotesController.clear();
+    quantityController.dispose();
+    searchController.dispose();
+    _debounce?.cancel();
     update([assetRequestKey]);
     super.dispose();
   }
@@ -68,17 +119,25 @@ class NewAssetsController extends GetxController {
   AssetListResponse? assetListResponse;
 
   final INewAssetManagementRepo _assetRepo = NewAssetManagementRepo();
+  final INewAssetCheckoutRepo checkoutRepo = NewAssetCheckoutRepo();
 
-List<Map<String, dynamic>> get getAssetList {
-  if (assetsIdByName.isEmpty) {
-    return [
-      {"id": "NA", "name": "No assets available", "enable": false}
-    ];
+  List<Map<String, dynamic>> get getAssetList {
+    if (assetsIdByName.isEmpty) {
+      return [
+        {"id": "NA", "name": "No assets available", "enable": false}
+      ];
+    }
+    return assetsIdByName.entries
+        .map((e) => {'id': e.key, 'name': e.value})
+        .toList();
   }
-  return assetsIdByName.entries
-      .map((e) => {'id': e.key, 'name': e.value})
-      .toList();
-}
+
+  List<Map<String, String>> get retiredAssetDropdownItems {
+     return retiredAssetsList
+        .where((e) => e.uniqueIdentifier != null && e.uniqueIdentifier!.isNotEmpty)
+        .map((e) => {"id": e.uniqueIdentifier!, "name": e.uniqueIdentifier!})
+        .toList();
+  }
 
 
   // Select asset
@@ -91,10 +150,8 @@ List<Map<String, dynamic>> get getAssetList {
   List<Map<String, String>> get priorityDropdownItems =>
       priorityList.map((p) => {"id": p, "name": p}).toList();
 
-  List<Map<String, String>> get requestTypeDropdownItems =>
-      requestTypeList.map((p) => {"id": p, "name": p}).toList();
 
-  Future<void> getAllAssetCategories() async {
+  Future<void> getAllAssetCategories({String? search}) async {
     try {
       isLoading = true;
       currentPage = 1;
@@ -103,10 +160,17 @@ List<Map<String, dynamic>> get getAssetList {
       update([assetRequestKey]);
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      final Map<String,dynamic> myOwnData = {'type': 'myown'};
+      final Map<String, dynamic> myOwnData = {
+        'exclude_request_type': 'purchase',
+        'type': 'myown',
+        if (search != null && search.isNotEmpty) 'k': search
+      };
 
       final response = await _assetRepo.assetRequests(
-          clientId: clientId, page: currentPage, limit: pageSize, data: myOwnData);
+          clientId: clientId,
+          page: currentPage,
+          limit: pageSize,
+          data: myOwnData);
 
       if (response != null) {
         assetRequestResponse = response;
@@ -133,21 +197,65 @@ List<Map<String, dynamic>> get getAssetList {
     }
   }
 
+  Future<asset_details.Request?> getAssetRequestDetails(String requestId) async {
+    try {
+      isLoadingDetails = true;
+      update([assetDetailsKey]);
+
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+      final response = await checkoutRepo.getAssetDetailsData(
+        clientId: clientId,
+        requestId: requestId,
+      );
+
+      if (response != null && response.request != null) {
+        selectedAssetDetails = response.request;
+        isLoadingDetails = false;
+        update([assetDetailsKey]);
+        return response.request;
+      } else {
+        isLoadingDetails = false;
+        update([assetDetailsKey]);
+        LoggerService.log("No data received for request: $requestId");
+        ToastServices.error("Error", "Failed to load asset details");
+        return null;
+      }
+    } catch (e) {
+      isLoadingDetails = false;
+      update([assetDetailsKey]);
+      LoggerService.log("Error fetching asset request details: $e");
+      ToastServices.error("Error", "Failed to load asset details");
+      return null;
+    }
+  }
+
+  void clearAssetDetails() {
+    selectedAssetDetails = null;
+    update([assetDetailsKey]);
+  }
+
   // fetching requests for pagination
   Future<void> fetchAssetRequests(int page, int pageSize) async {
     if (isPaginating || !hasMoreData) return;
-    
+
     try {
       isPaginating = true;
       update([assetRequestKey]);
-      
+
       final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       final nextPage = currentPage + 1;
 
-      final Map<String,dynamic> myOwnData = {'type': 'myown'};
+      final Map<String, dynamic> myOwnData = {
+        'type': 'myown',
+        if (searchController.text.isNotEmpty) 'k': searchController.text
+      };
       final response = await _assetRepo.assetRequests(
-          clientId: clientId, page: nextPage, limit: pageSize, data: myOwnData);
-      
+          clientId: clientId,
+          page: nextPage,
+          limit: pageSize,
+          data: myOwnData);
+
       if (response != null && response.requests != null) {
         if (response.requests!.isNotEmpty) {
           final newItems = response.requests!
@@ -171,14 +279,14 @@ List<Map<String, dynamic>> get getAssetList {
       } else {
         hasMoreData = false;
       }
-      
+
       isPaginating = false;
       update([assetRequestKey]);
     } catch (e) {
       isPaginating = false;
       update([assetRequestKey]);
       LoggerService.log("Error fetching asset requests pagination: $e");
-      
+
       // Don't show error toast for pagination - just stop loading more
       hasMoreData = false;
     }
@@ -203,7 +311,11 @@ List<Map<String, dynamic>> get getAssetList {
 
       if (response != null && response.data != null) {
         for (var asset in response.data!) {
-          assetsIdByName[asset.assetCategoryId ?? ""] = asset.name ?? '';
+          String name = asset.name ?? '';
+          if (asset.subType != null && asset.subType!.isNotEmpty) {
+          name = "$name - ${asset.subType}";
+          }
+          assetsIdByName[asset.assetCategoryId ?? (asset as dynamic).id] = name;
         }
       }
 
@@ -217,95 +329,147 @@ List<Map<String, dynamic>> get getAssetList {
   }
 
   Future<void> createAssetRequest() async {
-    try {
-      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      if (selectedAssetId == null) {
-        ToastServices.error('Error', 'Please Select a asset name');
-        return;
-      }
-
-      showLoadingDialog();
-      isCreating = true;
-      update([applyButtonKey]);
-
-      final Map<String, dynamic> assetRequest = {
-        'asset_category_id': selectedAssetId,
-        'client_id': clientId,
-        'description': descriptionController.text.trim(),
-        'priority': selectedPriority,
-        'request_type': selectedRequestType ?? 'new',
-        'resolution_notes': resolutionNotesController.text.trim().isEmpty
-            ? "N/A"
-            : resolutionNotesController.text.trim(),
-      };
-      LoggerService.log("Payload Data :$assetRequest");
-
-      final response = await _assetRepo.createRequest(
-        clientId: clientId,
-        data: assetRequest,
-      );
-
-      if (response["success"] == true) {
-        ToastServices.success("Success", response["message"]);
-         await getAllAssetCategories();
-        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-        clearData();
-      } else {
-        ToastServices.error("Error", response["message"]);
-      }
-    } catch (e) {
-      isCreating = false;
-      update([applyButtonKey]);
-      ToastServices.error("error", "Failed to create asset request");
-    } finally {
-      hideLoadingDialog();
-      isCreating = false;
-      update([applyButtonKey]);
+  try {
+    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    if (selectedAssetId == null) {
+      ToastServices.error('Error', 'Please Select a asset name');
+      return;
     }
+
+    showLoadingDialog();
+    isCreating = true;
+    update([applyButtonKey]);
+
+    final Map<String, dynamic> assetRequest = {
+      'asset_category_id': selectedAssetId,
+      'client_id': clientId,
+      'description': descriptionController.text.trim(),
+      'priority': selectedPriority,
+      'request_type': selectedRequestType ?? 'new',
+      'quantity': selectedQuantity ?? 1,
+      'resolution_notes': resolutionNotesController.text.trim().isEmpty
+          ? "N/A"
+          : resolutionNotesController.text.trim(),
+          "requester_id": GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
+    };
+    
+    // Check if we need to add unique identifier logic for retired
+    // if (selectedRequestType == 'retired' && selectedRetiredAssetId != null) {
+    //     assetRequest['unique_identifier'] = selectedRetiredAssetId;
+    //     assetRequest['quantity'] = 1; 
+    // }
+
+    final response = await _assetRepo.createRequest(
+      clientId: clientId,
+      data: assetRequest,
+    );
+
+    if (response["success"] == true) {
+      ToastServices.success("Success", response["message"]);
+      clearData();
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+    } else {
+      ToastServices.error("Error", response["message"]);
+    }
+  } catch (e) {
+    isCreating = false;
+    update([applyButtonKey]);
+    ToastServices.error("error", "Failed to create asset request");
+  } finally {
+    hideLoadingDialog();
+    isCreating = false;
+    update([applyButtonKey]);
   }
+}
 
   void clearData() {
     selectedAssetId = null;
     selectedAssetName = null;
-
+    selectedQuantity = 1;
+    quantityController.text = "1";
     descriptionController.clear();
     resolutionNotesController.clear();
     selectedPriority = null;
     selectedRequestType = 'new';
     formSubmitted = false;
+    quantityApiError = null;
+    retiredAssetsList.clear();
+    selectedRetiredAssetId = null;
+    fetchedQuantity = null;
   }
 
-  Color getAssetStatusColor(String? status) {
+  Color getCheckoutStatusColor(String? status) {
     if (status == null) return Colors.grey;
 
     switch (status.toLowerCase()) {
       case 'pending':
-        return AppColors.yellowColor;
+        return Color(0xfffacc15);
       case 'allocated':
-        return AppColors.blueColor;
+        return Color(0xff60a5fa);
       case 'approved':
-        return AppColors.greenColor;
+        return Color(0xff4ade80);
       case 'rejected':
-        return AppColors.redColor;
+        return Color(0xffef4444);
+      case 'replaced':
+        return Color(0xff22d3ee);
+      case 'in_progress' || 'in progress':
+        return Color(0xffc084fc);
+      case 'replaced':
+        return Color(0xff22d3ee);
+      case 'returned':
+        return Color(0xff818cf8);
+      case 'pending approval' || 'pending_approval':
+        return Color(0xfffacc15);
+      case 'disallocated':
+        return Color(0xfffb923c);
+        case 'resolved':
+        return Color(0xff22c55e);
+        case 'repaired':
+        return Color(0xff2dd4bf);
+
       default:
         return AppColors.lightGrey;
     }
   }
 
   String getFormattedAssetStatus(String? status) {
-    if (status == null) return 'Unknown';
+    if (status == null || status.isEmpty) return 'Unknown';
 
-    switch (status.toLowerCase()) {
+    final cleanStatus = status.trim().toLowerCase();
+
+    final statusValue =
+        cleanStatus.contains('.') ? cleanStatus.split('.').last : cleanStatus;
+
+    switch (statusValue) {
       case 'pending':
         return 'Pending';
+      case 'in_progress':
+      case 'inprogress': 
+        return 'In Progress';
       case 'allocated':
         return 'Allocated';
       case 'approved':
         return 'Approved';
       case 'rejected':
         return 'Rejected';
+      case 'replaced':
+        return 'Replaced';
+      case 'returned':
+        return 'Returned';
+      case 'pending_approval':
+      case 'pendingapproval': 
+        return 'Pending Approval';
+      case 'resolved':
+        return 'Resolved';
+      case 'repaired':
+        return 'Repaired';
+      case 'disallocated':
+        return 'Disallocated';
       default:
-        return status.toUpperCase();
+        return statusValue
+            .split('_')
+            .map((word) => word[0].toUpperCase() + word.substring(1))
+            .join(' ');
     }
   }
 
@@ -340,6 +504,164 @@ List<Map<String, dynamic>> get getAssetList {
         return 'URGENT';
       default:
         return priority.toUpperCase();
+    }
+  }
+  Future<void> getAllocationQuantityDetails(String asstesTypeId) async {
+    quantityApiError = null;
+    try {
+      isLoadingDetails = true;
+      update([assetDetailsKey]);
+
+      final String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId);
+
+      if (clientId == null || clientId.isEmpty) {
+        ToastServices.error("Error", "Client ID not found");
+        return;
+      }
+
+      final response = await checkoutRepo.getAllocationQuantityDetails(
+        clientId: clientId,
+        asstesTypeId: asstesTypeId,
+      );
+
+      if (response.data != null) {
+        final qty = response.data?.allocatedQuantity ?? 1;
+        selectedQuantity = qty;
+        quantityController.text = qty.toString();
+        fetchedQuantity = qty;
+        quantityApiError = null;
+        update([applyButtonKey, listKey]); 
+      } else {
+        selectedQuantity = 1;
+        quantityController.text = "1";
+        fetchedQuantity = null;
+        quantityApiError = null;
+        update([applyButtonKey, listKey]);
+      }
+    } catch (e) {
+      LoggerService.log("Error fetching allocation quantity: $e");
+      String errorMsg = "Failed to fetch allocation details";
+
+      if (e is DioException) {
+          if (e.response != null && e.response?.data != null && e.response?.data is Map) {
+             errorMsg = e.response?.data['message'] ?? e.message ?? "Unknown error";
+          } else {
+             errorMsg = e.message ?? "Unknown error";
+          }
+      } else {
+          errorMsg = e.toString().replaceAll("Exception:", "").trim();
+      }
+
+      quantityApiError = errorMsg;
+      
+      selectedQuantity = 1;
+      quantityController.text = "1";
+      update([applyButtonKey, listKey]);
+
+    } finally {
+      isLoadingDetails = false;
+      update([assetDetailsKey]);
+    }
+  }
+
+  Future<void> getAssetCategoryDetails(String assetTypeId) async {
+    retiredAssetsList.clear();
+    selectedRetiredAssetId = null;
+    update([listKey]); 
+
+    try {
+      isLoadingDetails = true;
+      update([assetDetailsKey, listKey]);
+
+      final String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId);
+
+      if (clientId == null || clientId.isEmpty) {
+        ToastServices.error("Error", "Client ID not found");
+        return;
+      }
+
+      final response = await checkoutRepo.getAssetCategoryDetails(
+        clientId: clientId,
+        assetTypeId: assetTypeId,
+      );
+
+      if (response != null && response.assets != null) {
+         retiredAssetsList = response.assets!;
+      }
+      
+      update([listKey]);
+
+    } catch (e) {
+      LoggerService.log("Error fetching asset category details: $e");
+      ToastServices.error("Error", "Failed to fetch asset details");
+      
+    } finally {
+      isLoadingDetails = false;
+      update([assetDetailsKey, listKey]);
+    }
+  }
+  
+  Future<bool> updateAssetRequest(String requestId, Map<String, dynamic> data) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+      
+      if (clientId == null || userId == null) {
+        ToastServices.error("Error", "Client or user ID not found");
+        return false;
+      }
+      
+      data['client_id'] = clientId;
+      data['requester_id'] = userId;
+      
+      bool success = await _assetRepo.updateAssetRequest(
+        requestId: requestId,
+        clientId: clientId,
+        data: data,
+      );
+      
+      if (success) {
+        await refreshData();
+        ToastServices.success("Success", "Asset request updated successfully");
+        return true;
+      } else {
+        ToastServices.error("Error", "Failed to update asset request");
+        return false;
+      }
+    } catch (e) {
+      LoggerService.log("Error updating asset request: $e");
+      ToastServices.error("Error", "Failed to update asset request");
+      return false;
+    }
+  }
+  
+  Future<bool> deleteAssetRequest(String requestId) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      
+      if (clientId == null) {
+        ToastServices.error("Error", "Client ID not found");
+        return false;
+      }
+      
+      bool success = await _assetRepo.deleteAssetRequest(
+        clientId: clientId,
+        requestId: requestId,
+      );
+      
+      if (success) {
+        await refreshData();
+        ToastServices.success("Success", "Asset request deleted successfully");
+        return true;
+      } else {
+        ToastServices.error("Error", "Failed to delete asset request");
+        return false;
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Failed to delete asset request");
+      return false;
     }
   }
 }

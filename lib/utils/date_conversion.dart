@@ -521,4 +521,14 @@ static String formatTimeWithIST(DateTime? time) {
   }
 }
 
+  static String formatDateWithTime(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return '--';
+    try {
+      final dateTime = DateTime.parse(dateStr).toLocal();
+      return DateFormat('dd/MM/yyyy h:mm a').format(dateTime);
+    } catch (e) {
+      LoggerService.log('Error formatting date with time: $e');
+      return '--';
+    }
+  }
 }

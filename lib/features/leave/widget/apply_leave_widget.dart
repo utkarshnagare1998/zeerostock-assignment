@@ -510,57 +510,57 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                   maxLines: 3,
                                 ),
                               ),
-                              20.height,
-                              Text(
-                                  isUsingSelfApproval
-                                      ? "Self Approval"
-                                      : "Manager Name",
-                                  style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: AppColors.textGreyColor,
-                                    fontSize: 16,
-                                  )),
-                              5.height,
-                              TextField(
-                              controller: TextEditingController(text: displayText),
-                                readOnly: true,
-                                style: TextStyle(
-                                    color: isUsingSelfApproval
-                                        ? AppColors.parentBgColor
-                                        : AppColors.disabledBackgroundColor),
-                                decoration: InputDecoration(
-                                  border: InputBorder.none,
-                                  enabledBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(
-                                        color: isUsingSelfApproval
-                                            ? AppColors.parentBgColor
-                                            : AppColors.greyTextColor,
-                                        width: 2),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(
-                                        color: isUsingSelfApproval
-                                            ? AppColors.parentBgColor
-                                            : AppColors.greyTextColor,
-                                        width: 2),
-                                  ),
-                                  contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 8),
-                                  suffixIcon: isUsingSelfApproval
-                                      ? const Icon(Icons.verified_user,
-                                          color: AppColors.parentBgColor)
-                                      : null,
-                                ),
-                              ),
-                              if (isUsingSelfApproval)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 5.0),
-                                  child: Text(
-                                    "You have self-approval permission",
-                                  style: AppTextStyle.smallNormalText.copyWith(
-                                      color: AppColors.parentBgColor, fontSize: 12),
-                                  ),
-                                ),
-                              30.height,
+                              // 20.height,
+                              // Text(
+                              //     isUsingSelfApproval
+                              //         ? "Self Approval"
+                              //         : "Manager Name",
+                              //     style: AppTextStyle.mediumNormalText.copyWith(
+                              //       color: AppColors.textGreyColor,
+                              //       fontSize: 16,
+                              //     )),
+                              // 5.height,
+                              // TextField(
+                              // controller: TextEditingController(text: displayText),
+                              //   readOnly: true,
+                              //   style: TextStyle(
+                              //       color: isUsingSelfApproval
+                              //           ? AppColors.parentBgColor
+                              //           : AppColors.disabledBackgroundColor),
+                              //   decoration: InputDecoration(
+                              //     border: InputBorder.none,
+                              //     enabledBorder: OutlineInputBorder(
+                              //       borderSide: BorderSide(
+                              //           color: isUsingSelfApproval
+                              //               ? AppColors.parentBgColor
+                              //               : AppColors.greyTextColor,
+                              //           width: 2),
+                              //     ),
+                              //     focusedBorder: OutlineInputBorder(
+                              //       borderSide: BorderSide(
+                              //           color: isUsingSelfApproval
+                              //               ? AppColors.parentBgColor
+                              //               : AppColors.greyTextColor,
+                              //           width: 2),
+                              //     ),
+                              //     contentPadding: const EdgeInsets.symmetric(
+                              //         horizontal: 12, vertical: 8),
+                              //     suffixIcon: isUsingSelfApproval
+                              //         ? const Icon(Icons.verified_user,
+                              //             color: AppColors.parentBgColor)
+                              //         : null,
+                              //   ),
+                              // ),
+                              // if (isUsingSelfApproval)
+                              //   Padding(
+                              //     padding: const EdgeInsets.only(top: 5.0),
+                              //     child: Text(
+                              //       "You have self-approval permission",
+                              //     style: AppTextStyle.smallNormalText.copyWith(
+                              //         color: AppColors.parentBgColor, fontSize: 12),
+                              //     ),
+                              //   ),
+                              // 30.height,
                               SafeArea(
                                 bottom: true,
                                 child: Row(

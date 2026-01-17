@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/asset_managment/controller/new_assets_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/title_dropdown_widget/title_dropdown.dart';
@@ -16,7 +17,9 @@ import '../../../utils/widgets/buttons/primary_outlined_button.dart';
 import 'package:go_router/go_router.dart';
 
 class AddNewAssetWidget extends StatefulWidget {
-  const AddNewAssetWidget({super.key});
+  final String? assetRequestId;
+  final bool isEditing;
+  const AddNewAssetWidget({super.key, this.assetRequestId, this.isEditing = false});
 
   @override
   State<AddNewAssetWidget> createState() => _AssignAssetWidgetState();
@@ -30,7 +33,10 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
   @override
   void initState() {
     super.initState();
-    controller.clearData();
+    if (widget.isEditing) {
+} else {
+      controller.clearData();
+    }
   }
 
   @override
@@ -53,7 +59,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
               Padding(
                 padding: const EdgeInsets.only(left: 20),
                 child: Text(
-                  "Add Asset Request",
+                  widget.isEditing ? "Update Asset Request" : "Add Asset Request",
                   style: AppTextStyle.mediumNormalText.copyWith(
                       color: AppColors.white,
                       fontSize: 16,
@@ -64,7 +70,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
               Padding(
                 padding: const EdgeInsets.only(left: 20),
                 child: Text(
-                  "Add the asset request information",
+                  widget.isEditing ? "Update the asset request information" : "Add the asset request information",
                   style: AppTextStyle.mediumNormalText.copyWith(
                     color: AppColors.textGreyColor,
                     fontSize: 15,
@@ -106,6 +112,21 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                               onChanged: (value) {
                                 if (value == "NA") return;
                                 controller.selectAsset(value.toString());
+                                controller.quantityApiError = null;
+                                controller.fetchedQuantity = null;
+                                controller.update([controller.listKey]);
+                                if (controller.selectedRequestType ==
+                                    'retired') {
+                                  if (controller.selectedAssetId != null) {
+                                    controller.getAssetCategoryDetails(
+                                        controller.selectedAssetId!);
+                                  }
+                                } else if (controller.selectedRequestType !=
+                                        'new' &&
+                                    controller.selectedAssetId != null) {
+                                  controller.getAllocationQuantityDetails(
+                                      controller.selectedAssetId!);
+                                }
                               },
                               isTitleRequired: true,
                               hintTextColor: AppColors.white,
@@ -138,12 +159,10 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                               items: controller.priorityDropdownItems,
                               selectedValue: controller.selectedPriority,
                               onChanged: (value) {
-                                      controller.selectedPriority =
-                                          value.toString();
+                                controller.selectedPriority = value.toString();
                                 controller.update([controller.listKey]);
                               },
                               isTitleRequired: true,
-
                               hintTextColor: AppColors.white,
                               isSearchable: true,
                               hintText: "Select priority",
@@ -155,6 +174,192 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                               },
                               autovalidateMode:
                                   AutovalidateMode.onUserInteraction,
+                            );
+                          },
+                        ),
+                        17.height,
+                        GetBuilder<NewAssetsController>(
+                          id: controller.listKey,
+                          builder: (controller) {
+                            return TitleDropdown(
+                              title: "Request Type ",
+                              isDence: true,
+                              textStyle: AppTextStyle.largeNormalText
+                                  .copyWith(color: AppColors.white),
+                              items: controller.requestTypeDropdownItems,
+                              selectedValue: controller.selectedRequestType,
+                              onChanged: (value) {
+                                controller.selectedRequestType =
+                                    value.toString();
+                                controller.update([controller.listKey]);
+                                if (controller.selectedRequestType == 'new') {
+                                  controller.quantityApiError = null;
+                                  controller.fetchedQuantity = null;
+                                  controller.update([controller.listKey]);
+                                } else if (controller.selectedRequestType ==
+                                    'retired') {
+                                  controller.quantityApiError = null;
+                                  controller.quantityController.text = "1";
+                                  controller.fetchedQuantity = null;
+                                  if (controller.selectedAssetId != null) {
+                                    controller.getAssetCategoryDetails(
+                                        controller.selectedAssetId!);
+                                  }
+                                } else if (controller.selectedAssetId != null) {
+                                  controller.getAllocationQuantityDetails(
+                                      controller.selectedAssetId!);
+                                }
+                              },
+                              isTitleRequired: true,
+                              hintTextColor: AppColors.white,
+                              isSearchable: false,
+                              hintText: "Select request type",
+                              validator: (value) {
+                                if (value == null) {
+                                  return "Request type is required";
+                                }
+                                return null;
+                              },
+                              autovalidateMode:
+                                  AutovalidateMode.onUserInteraction,
+                            );
+                          },
+                        ),
+                        20.height,
+
+                        GetBuilder<NewAssetsController>(
+                          id: controller.listKey,
+                          builder: (controller) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (controller.selectedRequestType ==
+                                    'retired') ...[
+                                  TitleDropdown(
+                                    title: "Select Asset to Retire",
+                                    isDence: true,
+                                    textStyle: AppTextStyle.largeNormalText
+                                        .copyWith(color: AppColors.white),
+                                    items: controller.retiredAssetDropdownItems,
+                                    selectedValue:
+                                        controller.selectedRetiredAssetId,
+                                    onChanged: (value) {
+                                      controller.selectedRetiredAssetId =
+                                          value.toString();
+                                      controller.update([controller.listKey]);
+                                    },
+                                    isTitleRequired: true,
+                                    hintTextColor: AppColors.white,
+                                    isSearchable: true,
+                                    hintText: "Search and select asset",
+                                    validator: (value) {
+                                      if (value == null) {
+                                        return "Asset selection is required for retire request";
+                                      }
+                                      return null;
+                                    },
+                                    autovalidateMode:
+                                        AutovalidateMode.onUserInteraction,
+                                  ),
+                                  17.height,
+                                ],
+                                Text(
+                                  'Quantity',
+                                  style: AppTextStyle.smallNormalText.copyWith(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.white,
+                                  ),
+                                ),
+                                8.height,
+                                TextFormField(
+                                  controller: controller.quantityController,
+                                  keyboardType: TextInputType.number,
+                                  enabled: controller.selectedRequestType !=
+                                          'retired' &&
+                                      controller.fetchedQuantity == null,
+                                  readOnly: controller.fetchedQuantity != null,
+                                  style: AppTextStyle.smallNormalText.copyWith(
+                                    color: AppColors.white,
+                                    fontSize: 16,
+                                  ),
+                                  decoration: InputDecoration(
+                                    errorText: controller.quantityApiError,
+                                    errorMaxLines: 2,
+                                    hintText: 'Enter Quantity',
+                                    hintStyle:
+                                        AppTextStyle.smallNormalText.copyWith(
+                                      color: AppColors.textGreyColor,
+                                      fontSize: 14,
+                                    ),
+                                    filled: true,
+                                    fillColor:
+                                        AppColors.white.withOpacity(0.06),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide(
+                                        color: Colors.grey.withOpacity(0.4),
+                                      ),
+                                    ),
+                                    disabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide(
+                                        color: Colors.grey.withOpacity(0.2),
+                                      ),
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: const BorderSide(
+                                        color: AppColors.parentBgColor,
+                                      ),
+                                    ),
+                                    errorBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: const BorderSide(
+                                        color: Colors.red,
+                                      ),
+                                    ),
+                                    focusedErrorBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: const BorderSide(
+                                        color: Colors.red,
+                                      ),
+                                    ),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 12,
+                                    ),
+                                  ),
+                                  onChanged: (value) {
+                                    if (value.isEmpty) {
+                                      controller.selectedQuantity = null;
+                                    } else {
+                                      controller.selectedQuantity =
+                                          int.tryParse(value);
+                                    }
+                                  },
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Quantity is required';
+                                    }
+                                    final quantity = int.tryParse(value);
+                                    if (quantity == null) {
+                                      return 'Please enter a valid number';
+                                    }
+                                    if (quantity <= 0) {
+                                      return 'Quantity must be greater than 0';
+                                    }
+                                    if (controller.fetchedQuantity != null &&
+                                        quantity !=
+                                            controller.fetchedQuantity) {
+                                      return 'Quantity cannot exceed allocated quantity of ${controller.fetchedQuantity}';
+                                    }
+                                    return null;
+                                  },
+                                  autovalidateMode:
+                                      AutovalidateMode.onUserInteraction,
+                                ),
+                              ],
                             );
                           },
                         ),
@@ -201,8 +406,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                               vertical: 12,
                             ),
                           ),
-                          autovalidateMode:
-                              AutovalidateMode.onUserInteraction,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
                         ),
                         25.height,
 
@@ -218,8 +422,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                   builder: (controller) =>
                                       PrimaryElevatedButton(
                                     label: controller.isCreating
-                                        ? 'Applying...'
-                                        : 'Apply',
+                                        ? (widget.isEditing ? 'Updating...' : 'Applying...')
+                                        : (widget.isEditing ? 'Update' : 'Apply'),
                                     onPressed: controller.isCreating
                                         ? null
                                         : () {
@@ -234,14 +438,17 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                               if (controller
                                                       .selectedAssetName ==
                                                   null) {
-                                      ToastServices.error(
-                                                          'Error',
+                                                ToastServices.error('Error',
                                                     'Please select an asset');
                                                 return;
                                               }
 
-                                                    controller
-                                                        .createAssetRequest();
+                                              if (widget.isEditing && widget.assetRequestId != null) {
+                                                controller.editingRequestId = widget.assetRequestId;
+                                                _updateAssetRequest(controller, widget.assetRequestId!);
+                                              } else {
+                                                controller.createAssetRequest();
+                                              }
                                             }
                                           },
                                     buttonColor: AppColors.parentBgColor,
@@ -282,11 +489,39 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
             left: 20,
             right: 20,
             child: HcNormalAppbarWidget(
-              title: 'Create Request',
+              title: widget.isEditing ? 'Update Asset Request' : 'Create Asset Request',
             ),
           ),
         ],
       ),
     );
+  }
+  
+  void _updateAssetRequest(NewAssetsController controller, String requestId) async {
+    try {
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      final requesterId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+      
+      final updateData = {
+        'asset_category_id': controller.selectedAssetId,
+        'client_id': clientId,
+        'requester_id': requesterId,
+        'description': controller.descriptionController.text.trim(),
+        'priority': controller.selectedPriority,
+        'request_type': controller.selectedRequestType,
+        'quantity': controller.selectedQuantity ?? 1,
+        'resolution_notes': controller.resolutionNotesController.text.trim().isEmpty
+            ? "N/A"
+            : controller.resolutionNotesController.text.trim(),
+      };
+
+      bool success = await controller.updateAssetRequest(requestId, updateData);
+      
+      if (success) {
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Failed to update asset request: ${e.toString()}");
+    }
   }
 }

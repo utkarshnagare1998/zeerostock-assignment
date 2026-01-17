@@ -1132,6 +1132,9 @@ void removeAdjustmentEntry(int index) {
                 10.height,
                 if (attendanceAdjustmentEntry) ...[
                   Obx(() {
+                    if (!attendanceAdjustmentEntry) {
+                     return const SizedBox.shrink(); 
+                         }
                     return Column(
                       children: [
                         Row(
@@ -1177,7 +1180,7 @@ void removeAdjustmentEntry(int index) {
                     );
                   }),
                 ],
-                15.height,
+                10.height,
                 GetBuilder<AttendanceRegularizationController>(
                   id: controller.errorWidgetkey,
                   builder: (controller) => TitleTextFormField(

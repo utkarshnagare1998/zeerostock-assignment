@@ -51,10 +51,12 @@ class Datum {
     DateTime? updatedAt;
     String? createdBy;
     String? updatedBy;
+    String? subType;
 
     Datum({
         this.assetCategoryId,
         this.name,
+        this.subType,
         this.clientId,
         this.code,
         this.description,
@@ -69,6 +71,7 @@ class Datum {
     factory Datum.fromJson(Map<String, dynamic> json) => Datum(
         assetCategoryId: json["asset_category_id"],
         name: json["name"],
+        subType: json["sub_type"],
         clientId: json["client_id"],
         code: json["code"],
         description: json["description"],
@@ -83,6 +86,7 @@ class Datum {
     Map<String, dynamic> toJson() => {
         "asset_category_id": assetCategoryId,
         "name": name,
+        "sub_type": subType,
         "client_id": clientId,
         "code": code,
         "description": description,

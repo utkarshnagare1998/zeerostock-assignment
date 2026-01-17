@@ -41,7 +41,7 @@ class Data {
     String? routeId;
     String? vehicleId;
     String? driverId;
-    dynamic caretakerId;
+    String? caretakerId;
     String? type;
     String? status;
     bool? isDeleted;
@@ -53,7 +53,9 @@ class Data {
     Route? route;
     Driver? driver;
     Vehicle? vehicle;
-    dynamic caretaker;
+    Caretaker? caretaker;
+    IngPoint? boardingPoint;
+    IngPoint? droppingPoint;
 
     Data({
         this.tripsId,
@@ -77,6 +79,8 @@ class Data {
         this.driver,
         this.vehicle,
         this.caretaker,
+        this.boardingPoint,
+        this.droppingPoint,
     });
 
     factory Data.fromJson(Map<String, dynamic> json) => Data(
@@ -100,7 +104,9 @@ class Data {
         route: json["route"] == null ? null : Route.fromJson(json["route"]),
         driver: json["driver"] == null ? null : Driver.fromJson(json["driver"]),
         vehicle: json["vehicle"] == null ? null : Vehicle.fromJson(json["vehicle"]),
-        caretaker: json["caretaker"],
+        caretaker: json["caretaker"] == null ? null : Caretaker.fromJson(json["caretaker"]),
+        boardingPoint: json["boarding_point"] == null ? null : IngPoint.fromJson(json["boarding_point"]),
+        droppingPoint: json["dropping_point"] == null ? null : IngPoint.fromJson(json["dropping_point"]),
     );
 
     Map<String, dynamic> toJson() => {
@@ -124,7 +130,81 @@ class Data {
         "route": route?.toJson(),
         "driver": driver?.toJson(),
         "vehicle": vehicle?.toJson(),
-        "caretaker": caretaker,
+        "caretaker": caretaker?.toJson(),
+        "boarding_point": boardingPoint?.toJson(),
+        "dropping_point": droppingPoint?.toJson(),
+    };
+}
+
+class IngPoint {
+    String? id;
+    int? boardingId;
+    String? boardingPoint;
+    Coordinates? coordinates;
+
+    IngPoint({
+        this.id,
+        this.boardingId,
+        this.boardingPoint,
+        this.coordinates,
+    });
+
+    factory IngPoint.fromJson(Map<String, dynamic> json) => IngPoint(
+        id: json["id"],
+        boardingId: json["boarding_id"],
+        boardingPoint: json["boarding_point"],
+        coordinates: json["coordinates"] == null ? null : Coordinates.fromJson(json["coordinates"]),
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "boarding_id": boardingId,
+        "boarding_point": boardingPoint,
+        "coordinates": coordinates?.toJson(),
+    };
+}
+
+class Coordinates {
+    double? lat;
+    double? lng;
+
+    Coordinates({
+        this.lat,
+        this.lng,
+    });
+
+    factory Coordinates.fromJson(Map<String, dynamic> json) => Coordinates(
+        lat: json["lat"]?.toDouble(),
+        lng: json["lng"]?.toDouble(),
+    );
+
+    Map<String, dynamic> toJson() => {
+        "lat": lat,
+        "lng": lng,
+    };
+}
+
+class Caretaker {
+    String? id;
+    String? firstName;
+    String? lastName;
+
+    Caretaker({
+        this.id,
+        this.firstName,
+        this.lastName,
+    });
+
+    factory Caretaker.fromJson(Map<String, dynamic> json) => Caretaker(
+        id: json["id"],
+        firstName: json["first_name"],
+        lastName: json["last_name"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "first_name": firstName,
+        "last_name": lastName,
     };
 }
 
@@ -193,8 +273,8 @@ class Vehicle {
     String? vehicleNumber;
     String? vehicleType;
     int? capacity;
-    dynamic insuranceNumber;
-    dynamic insuranceExpiryDate;
+    String? insuranceNumber;
+    DateTime? insuranceExpiryDate;
 
     Vehicle({
         this.id,
@@ -211,7 +291,7 @@ class Vehicle {
         vehicleType: json["vehicle_type"],
         capacity: json["capacity"],
         insuranceNumber: json["insurance_number"],
-        insuranceExpiryDate: json["insurance_expiry_date"],
+        insuranceExpiryDate: json["insurance_expiry_date"] == null ? null : DateTime.parse(json["insurance_expiry_date"]),
     );
 
     Map<String, dynamic> toJson() => {
@@ -220,6 +300,6 @@ class Vehicle {
         "vehicle_type": vehicleType,
         "capacity": capacity,
         "insurance_number": insuranceNumber,
-        "insurance_expiry_date": insuranceExpiryDate,
+        "insurance_expiry_date": insuranceExpiryDate?.toIso8601String(),
     };
 }

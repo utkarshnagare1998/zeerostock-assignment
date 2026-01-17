@@ -21,6 +21,7 @@ class LeaveRequestController extends GetxController {
 
   bool isLoading = true;
   bool isPaginationLoading = false;
+  bool _isFetching = false;
 
   // Pagination properties
   List<LeaveRequest> _allLeaveRequests = [];
@@ -29,7 +30,7 @@ class LeaveRequestController extends GetxController {
   int _totalLeaveRequests = 0;
   final int _pageSize = 20; // Updated to match your URL
 
-  List<LeaveAttachmentMapping> allAttachments = [];
+  //List<LeaveAttachmentMapping> allAttachments = [];
 
   @override
   void onInit() {
@@ -117,6 +118,8 @@ class LeaveRequestController extends GetxController {
 
   /// Initial load of leave requests (first page)
   Future<void> getAllLeaveRequest() async {
+    if (_isFetching) return;
+    _isFetching = true;
     try {
       _safeUpdate(() {
         isLoading = true;
@@ -137,6 +140,8 @@ class LeaveRequestController extends GetxController {
 
       ToastServices.error(
           "Error", "Something went wrong. Please try again later!");
+    } finally {
+      _isFetching = false;
     }
   }
 
@@ -185,15 +190,15 @@ class LeaveRequestController extends GetxController {
         _safeUpdate(() {
           _leaveRequestResponse = response;
           // Using your model property names
-          _totalLeaveRequests = response.totalRecords ?? 0;
-          _totalPages = response.totalPages ?? 1;
-          _currentPage = response.currentPage ?? page;
+          _totalLeaveRequests = response.pagination?.total ?? 0;
+          _totalPages = response.pagination?.totalPages ?? 1;
+          _currentPage = response.pagination?.page ?? page;
 
-          if (response.leaveRequests != null) {
+          if (response.data != null) {
             if (page == 1) {
-              _allLeaveRequests = List<LeaveRequest>.from(response.leaveRequests!);
+              _allLeaveRequests = List<LeaveRequest>.from(response.data!);
             } else {
-              _allLeaveRequests.addAll(response.leaveRequests!);
+              _allLeaveRequests.addAll(response.data!);
             }
           }
 
@@ -201,10 +206,8 @@ class LeaveRequestController extends GetxController {
           _leaveRequestResponse = LeaveApproveRejectModel(
             success: response.success,
             message: response.message,
-            leaveRequests: _allLeaveRequests,
-            totalRecords: _totalLeaveRequests,
-            totalPages: _totalPages,
-            currentPage: _currentPage,
+            data: _allLeaveRequests,
+            pagination: response.pagination,
           );
           
           if (_selectedLeaveIds.isNotEmpty) {

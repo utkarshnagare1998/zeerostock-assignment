@@ -17,7 +17,7 @@ class AssetRequestCard extends StatelessWidget {
   final AssetRequest request;
   final VoidCallback onApprove;
   final ValueChanged<String> onReject;
-  final pending.Request? fullRequest;
+  final dynamic fullRequest;
 
   const AssetRequestCard({
     super.key,
@@ -33,29 +33,7 @@ class AssetRequestCard extends StatelessWidget {
         Get.find<BottomNavBarController>();
     final AssetsController assetController = Get.find<AssetsController>();
     final bool currentUserPendingApprover = _isCurrentUserPendingApprover(fullRequest);
-    return InkWell(
-      onTap: () {
-        if (fullRequest != null) {
-          AssetRequestDetailsDialog.showForPending(context, fullRequest!);
-        } else {
-          // Fallback minimal mapping
-          AssetRequestDetailsDialog.showForPending(
-            context,
-            pending.Request(
-              assetRequestId: request.id,
-              status: request.status,
-              priority: request.priority,
-              requestType: '-',
-              description: '-',
-              user: pending.User(firstName: request.memberName, lastName: ''),
-              assetCategory: pending.AssetCategory(name: request.assetType),
-              approvers: [],
-              createdAt: null,
-            ),
-          );
-        }
-      },
-      child: Card(
+    return Card(
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -98,7 +76,7 @@ class AssetRequestCard extends StatelessWidget {
                     request.status.toUpperCase(),
                     style:  AppTextStyle.largeHeader.copyWith(
                       fontSize: 11,
-                      color: AppColors.orange,
+                      color: _getStatusColor(request.status),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -107,12 +85,17 @@ class AssetRequestCard extends StatelessWidget {
             ),
             8.height,
 
-            // Asset Info
-            _buildInfoRow(
-               "Asset", request.assetType),
-            4.height,
-            _buildInfoRow(
-              "Priority", request.priority),
+            if (request.assetType.isNotEmpty)
+              _buildInfoRow("Asset Type", request.assetType),
+            if (request.assetType.isNotEmpty && request.quantity != null) 4.height,
+            if (request.quantity != null)
+              _buildInfoRow("Quantity", request.quantity.toString()),
+            if (request.quantity != null && request.priority.isNotEmpty) 4.height,
+            if (request.priority.isNotEmpty)
+              _buildInfoRow("Priority", request.priority),
+            if (request.priority.isNotEmpty && request.requestType != null && request.requestType!.isNotEmpty) 4.height,
+            if (request.requestType != null && request.requestType!.isNotEmpty)
+              _buildInfoRow("Request Type", request.requestType!),
 
             const SizedBox(height: 10),
 
@@ -180,11 +163,22 @@ class AssetRequestCard extends StatelessWidget {
           ],
         ),
       ),
-    ));
+    );
   }
 
-  bool _isCurrentUserPendingApprover(pending.Request? req) {
-    if (req == null || req.approvers == null || req.approvers!.isEmpty) {
+  bool _isCurrentUserPendingApprover(dynamic req) {
+    if (req == null) {
+      return false;
+    }
+
+    dynamic approvers;
+    try {
+      approvers = req.approvers;
+    } catch (e) {
+      return false;
+    }
+
+    if (approvers == null || (approvers is List && approvers.isEmpty)) {
       return false;
     }
 
@@ -194,13 +188,47 @@ class AssetRequestCard extends StatelessWidget {
       return false;
     }
 
-    final approver = req.approvers!.firstWhere(
-      (a) => (a.approverId ?? '') == currentUserId,
-      orElse: () => pending.Approver(),
-    );
+    String requestStatus = '';
+    try {
+      requestStatus = (req.status ?? '').toString().toLowerCase();
+    } catch (e) {
+      return false;
+    }
+    
+    final bool isRequestPending = requestStatus == 'pending' || 
+                                   requestStatus == 'pending_approval' ||
+                                   requestStatus.contains('pending');
 
-    final String status = (approver.status ?? '').toLowerCase();
-    return status.isEmpty || status == 'pending';
+    if (!isRequestPending) {
+      return false;
+    }
+
+    try {
+      if (approvers is List && approvers.isNotEmpty) {
+        final approver = approvers.firstWhere(
+          (a) {
+            try {
+              return (a.approverId ?? '').toString() == currentUserId;
+            } catch (e) {
+              return false;
+            }
+          },
+        );
+
+        String approverStatus = '';
+        try {
+          approverStatus = (approver.status ?? '').toString().toLowerCase();
+        } catch (e) {
+          return false;
+        }
+        
+        return approverStatus.isEmpty || approverStatus == 'pending';
+      }
+    } catch (e) {
+      return false;
+    }
+    
+    return false;
   }
   void _showRejectDialog(BuildContext context) {
     final TextEditingController _remarksController = TextEditingController();
@@ -347,13 +375,31 @@ class AssetRequestCard extends StatelessWidget {
   }
 
   Color _getStatusColor(String status) {
-    switch (status.toLowerCase()) {
+    final statusLower = status.toLowerCase();
+    switch (statusLower) {
       case "approved":
-        return Colors.green.shade400;
+        return Color(0xff4ade80);
       case "pending":
-        return Colors.orange.shade400;
+      case "pending_approval":
+      case "pending approval":
+        return Color(0xfffacc15);
       case "rejected":
-        return Colors.red.shade400;
+        return Color(0xffef4444);
+      case "allocated":
+        return Color(0xff60a5fa);
+      case "replaced":
+        return Color(0xff22d3ee);
+      case "in_progress":
+      case "in progress":
+        return Color(0xffc084fc);
+      case "returned":
+        return Color(0xff818cf8);
+      case "disallocated":
+        return Color(0xfffb923c);
+      case "resolved":
+        return Color(0xff22c55e);
+      case "repaired":
+        return Color(0xff2dd4bf);
       default:
         return Colors.grey.shade400;
     }

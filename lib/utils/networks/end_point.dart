@@ -37,6 +37,7 @@ class EndPoint {
   static const String regulizationPendingRequestBase = '/auth/api/regularizations/client/';
   static const String comoffRequestUrl = '/auth/api/compensatory-off/client/';
   static const String regulizationApproveRejectUrl = '/auth/api/regularizations/client/';
+  static const String workflowTriggerUrl = '/auth/api/workflow-trigger/client/'; // Added: workflow trigger URL
   static const String compOffUrl = '/auth/api/compensatory-off';
   static const String compOffApproveRejectUrl = '/auth/api/compensatory-off/client/';
   static const String profileUserUrl = '/auth/api/users/';
@@ -77,11 +78,15 @@ class EndPoint {
   // hostel urls
   static const String getAllGatepassesUrl = '/auth/api/hostel/gatepass/client/';
   static const String getAllHostelFeesUrl = '/auth/api/fees-installment/getalldetails';
+  static const String hostelAdmissionsUrl = '/auth/api/hostel/admissions/client/';
+  static const String hostelAttendanceUrl = '/auth/api/hostel/attendance/client/';
+  static const String hostelAttendanceDetailsUrl = '/auth/api/hostel/admissions/client';
 
   // trips Urls
   static const String getAllRecentTripsUrl =  '/auth/api/transport-trips/client/';
   static const String getTripParticipantsUrl = '/auth/api/route-participants/client/';
   static const String updateActiveTripLocationUrl ='/auth/api/active/trip/client/';
+  static const String getActiveTripUrl = '/auth/api/active/trip/client/';
   static const String getAllRouteUrl = '/auth/api/vehicle-driver-mapping/client/';
   static const String getNextStopUrl = '/auth/api/routes/client/';
   static const String getStaticsticsUrl = '/auth/api/routes/client/';
@@ -115,7 +120,7 @@ class EndPoint {
   // Asset Management
   static const String assetCategories = '/auth/api/asset-categories/client/';
   static const String assetRequests = '/auth/api/asset-request/client/';
-
+  static const String assetRequestdetail = '/auth/api/asset-request-detail/client/';
   static const String deleteCertificate = '/auth/api/certificate_requests/client/';
   static const String payrollPayslipUrl = '/auth/api/payslip/client/';
 }

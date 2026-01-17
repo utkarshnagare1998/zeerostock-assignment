@@ -1,6 +1,7 @@
 import UIKit
 import Flutter
 import flutter_background_service_ios
+import GoogleMaps
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
@@ -8,6 +9,7 @@ import flutter_background_service_ios
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+        GMSServices.provideAPIKey("AIzaSyDudO3HyvNvrPtuUvbCa4qme_CCIPbQlY8")
         
         // Register Flutter plugins first
         GeneratedPluginRegistrant.register(with: self)

@@ -27,6 +27,10 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
 
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyDudO3HyvNvrPtuUvbCa4qme_CCIPbQlY8" />
+
         <!-- Background Service (flutter_background_service) -->
         <service
             android:name="id.flutter.flutter_background_service.BackgroundService"

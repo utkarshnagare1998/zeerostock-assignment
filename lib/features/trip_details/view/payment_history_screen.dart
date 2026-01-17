@@ -4,6 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/trip_details/model/payment_history_model.dart';
 import 'package:office_book_app/features/trip_details/model/payment_summary_model.dart';
 import 'package:office_book_app/features/trip_details/model/trip_installment_model.dart';
+import 'package:office_book_app/features/payement_gateway/widget/payment_bottom_sheet.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
@@ -123,7 +124,7 @@ class _SummaryCards extends StatelessWidget {
           
           decoration: BoxDecoration(
             border: Border.all(color: AppColors.parentBgColor),
-            gradient: LinearGradient(
+            gradient: const LinearGradient(
               colors: [
                 AppColors.transparent,
                 AppColors.transparent,
@@ -132,11 +133,11 @@ class _SummaryCards extends StatelessWidget {
               end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(20),
-            boxShadow: [
+            boxShadow: const [
               BoxShadow(
                 color: AppColors.transparent,
                 blurRadius: 12,
-                offset: const Offset(0, 6),
+                offset: Offset(0, 6),
               ),
             ],
           ),
@@ -264,7 +265,7 @@ class _InstallmentSection extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.receipt_long,
                   color: AppColors.white,
                   size: 20,
@@ -327,7 +328,7 @@ class _PaymentHistorySection extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.history,
                   color: AppColors.white,
                   size: 20,
@@ -546,7 +547,48 @@ class _InstallmentCard extends StatelessWidget {
   }
 
   void _handlePayment(BuildContext context) {
-    ToastServices.info('Info', 'Payment flow not configured');
+    if ((installment.routeParticipantId ?? '').isEmpty) {
+      ToastServices.error('Error', 'Route participant information is missing.');
+      return;
+    }
+
+    final String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId)?.toString();
+    if (userId == null || userId.isEmpty) {
+      ToastServices.error('Error', 'User information is missing. Please login again.');
+      return;
+    }
+
+    final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString();
+    if (clientId == null || clientId.isEmpty) {
+      ToastServices.error('Error', 'Client information is missing. Please login again.');
+      return;
+    }
+
+    final double amount = double.tryParse(installment.remainingAmount ?? '0') ?? 0.0;
+    if (amount <= 0) {
+      ToastServices.error('Error', 'Invalid payment amount.');
+      return;
+    }
+
+    PaymentBottomSheet.show(
+      context: context,
+      clientId: clientId,
+      feesDetailsId: '',
+      installmentId: installment.id ?? '',
+      academicSessionId: '',
+      amount: amount,
+      referenceId: installment.routeParticipantId!,
+      userId: userId,
+      receivedBy: userId,
+      type: 'transport',
+      requestedBy: userId,
+      installment: null,
+      template: null,
+      templateId: null,
+      returnUrl: null,
+      subtype: null,
+      paymentMode: null,
+    );
   }
 }
 

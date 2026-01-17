@@ -5,13 +5,16 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../constants/local_storage_key_strings.dart';
 import '../logger_service.dart';
 import '../navigation/app_routes.dart';
 
-import 'toaster_web_notification_toaster.dart'; 
+import '../navigation/route_manager.dart';
+import 'toaster_web_notification_toaster.dart';
 
 
 class NotificationService {
@@ -84,43 +87,44 @@ class NotificationService {
   }
 
   //Fetch FCM Token
-Future<String?> getDeviceToken() async {
-  NotificationSettings settings = await messaging.requestPermission(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
-
-  if (settings.authorizationStatus != AuthorizationStatus.authorized) {
-    LoggerService.log("User denied notifications permission.");
-    return null;
-  }
-
-  String? token;
-  if (kIsWeb) {
-    token = await messaging.getToken(
-      vapidKey: "BH73M1PiGUn3PhZeNScELKI80zAM4_j6KIjax1phAoa3cjC6a3f86Ev4qQ4GmiRbdqtPehFN5yb8IvT7kBTTrg8", // required for web
+  Future<String?> getDeviceToken() async {
+    NotificationSettings settings = await messaging.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
     );
-  } else {
-    token = await messaging.getToken();
-  }
 
-  if (token == null) {
-    LoggerService.log("FCM Token is null.");
-    return null;
-  }
+    if (settings.authorizationStatus != AuthorizationStatus.authorized) {
+      LoggerService.log("User denied notifications permission.");
+      return null;
+    }
 
-  LoggerService.log("FCM Token => $token");
-  return token;
-}
+    String? token;
+    if (kIsWeb) {
+      token = await messaging.getToken(
+        vapidKey:
+            "BH73M1PiGUn3PhZeNScELKI80zAM4_j6KIjax1phAoa3cjC6a3f86Ev4qQ4GmiRbdqtPehFN5yb8IvT7kBTTrg8", // required for web
+      );
+    } else {
+      token = await messaging.getToken();
+    }
+
+    if (token == null) {
+      LoggerService.log("FCM Token is null.");
+      return null;
+    }
+
+    LoggerService.log("FCM Token => $token");
+    return token;
+  }
 
   //function to initialise flutter local notification plugin to show notifications for android when app is active
   void initLocalNotifications(
       BuildContext context, RemoteMessage message) async {
     // var androidInitializationSettings =
     //     const AndroidInitializationSettings('@mipmap/launcher_icon');
-      var androidInitializationSettings =
-      const AndroidInitializationSettings('@mipmap/ic_launcher'); // Changed from launcher_icon
+    var androidInitializationSettings = const AndroidInitializationSettings(
+        '@mipmap/ic_launcher'); // Changed from launcher_icon
 
     var iosInitializationSettings = const DarwinInitializationSettings();
 
@@ -134,37 +138,37 @@ Future<String?> getDeviceToken() async {
     });
   }
 
-void firebaseInit(BuildContext context) {
-  FirebaseMessaging.onMessage.listen((message) {
-
-    if (kIsWeb) {
-              String? title = message.notification?.title ?? message.data['title'];
-              String? body = message.notification?.body ?? message.data['body'];
-            final context = LocalStorageKeyStrings.appNavKey.currentContext;
-          WebToastNotificationService.showNotificationToast(
+  void firebaseInit(BuildContext context) {
+    FirebaseMessaging.onMessage.listen((message) {
+      if (kIsWeb) {
+        String? title = message.notification?.title ?? message.data['title'];
+        String? body = message.notification?.body ?? message.data['body'];
+        final context = LocalStorageKeyStrings.appNavKey.currentContext;
+        WebToastNotificationService.showNotificationToast(
           title: title!,
           body: body!,
-          iconUrl: '/icons/Icon-192.png', 
+          iconUrl: '/icons/Icon-192.png',
           duration: const Duration(seconds: 6),
           onTap: () {
             handleMessage(context!, message);
           },
           onClose: () {
             LoggerService.log("Web notification closed");
-          },);
-    }else {
-      RemoteNotification? notification = message.notification;
+          },
+        );
+      } else {
+        RemoteNotification? notification = message.notification;
 
-      if (Platform.isIOS) {
-        forgroundMessage();
+        if (Platform.isIOS) {
+          forgroundMessage();
+        }
+        if (Platform.isAndroid) {
+          initLocalNotifications(context, message);
+          showNotification(message);
+        }
       }
-      if (Platform.isAndroid) {
-        initLocalNotifications(context, message);
-        showNotification(message);
-      }
-    }
-  });
-}
+    });
+  }
 
   //handle tap on notification when app is in background or terminated
   Future<void> setupInteractMessage(BuildContext context) async {
@@ -298,49 +302,184 @@ void firebaseInit(BuildContext context) {
   //   });
   // }
   Future<void> handleMessage(
-  BuildContext context,
-  RemoteMessage message,
-) async {
-  // stopCustomSound();
-  LoggerService.log(
-      "Navigating to appointments screen. Hit here to handle the message. Message data: ${message.data}");
-  
-  // Extract title and visitorId
-  String? title = message.notification?.title;
-  String? visitorId = message.data['visitorId'];
-  
-  LoggerService.log("Title: $title, VisitorId: $visitorId"); // Debug LoggerService.log
-  
-  await Future.delayed(Duration.zero, () {
-    if (title != null) {
-      switch (title) {
-        case 'Splash':
-          LocalStorageKeyStrings.appNavKey.currentContext
-              ?.push(AppRoutes.splash);
+    BuildContext context,
+    RemoteMessage message,
+  ) async {
+    // stopCustomSound();
+    LoggerService.log(
+        "Handling notification message. Message data: ${message.data}");
+
+    // We will use AppRouter.router directly to avoid "No GoRouter found in context" errors
+    // but we still log if the context might be available for other purposes.
+    final navContext = context ?? LocalStorageKeyStrings.appNavKey.currentContext;
+    if (navContext == null) {
+      LoggerService.log("Note: Navigator context is null, but we will attempt to use global router.");
+    }
+
+    // Extract title from notification or data payload
+    String? title = message.notification?.title ?? message.data['title'];
+    
+    // Support for direct route string in data
+    String? customRoute = message.data['route'] ?? message.data['screen'];
+    String? leaveRequestId =
+        message.data['leave_request_id'];
+
+    // Wait for context/initialization if needed
+    await Future.delayed(Duration.zero);
+    
+    if (customRoute != null) {
+      final bottomNavController = Get.find<BottomNavBarController>();
+      switch (customRoute) {
+        case AppRoutes.splash:
+          navContext?.push(AppRoutes.splash);
           break;
-        case 'Visitor':
-          // if (visitorId != null && visitorId.isNotEmpty) {
-          //   LoggerService.log("Navigating to visitor approval with ID: $visitorId"); 
-          //   LocalStorageKeyStrings.appNavKey.currentContext
-          //       ?.push("${AppRoutes.visiterApprovelScreen}/$visitorId");
-          // } else {
-          //   if (kDebugMode) {
-          //     LoggerService.log("Visitor ID is null or invalid.");
-          //   }
-          // }
+        case "leave-details-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.leave);
           break;
+        case "compensatory-off-details-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.leave);
+          break;
+        case "leave-requests":
+          if (leaveRequestId != null) {
+            LoggerService.log("Navigating to leave workflow screen with ID: $leaveRequestId");
+            AppRouter.router.push(
+              '/leave-workflow',
+              extra: leaveRequestId,
+            );
+          }
+          break;
+        case AppRoutes.leaveApplyScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.leaveApplyScreen);
+          break;
+
+        case AppRoutes.leaveTypeScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.leaveTypeScreen);
+          break;
+
+        case "dashboard-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.dashboardScreen);
+          break;
+        case "regularization-request-screen":
+          AppRouter.router.push(AppRoutes.regularizationRequestScreen);
+          break;
+        case "compensatory-off-request-screen":
+          AppRouter.router.push(AppRoutes.regularizationRequestScreen);
+          break;
+        case "certificate-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.certificateScreen);
+          break;
+        case "payment-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.feesPaymentScreen);
+          break;
+        case AppRoutes.accountDeleteScreen:
+          AppRouter.router.push(AppRoutes.accountDeleteScreen);
+          break;  
+        case "libarary-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.libraryScreen);
+          break;
+        case "gatepass-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.gatePassScreen);
+          break;
+        case "gatepass-reaquest-screen":
+          AppRouter.router.push(AppRoutes.gatepassRequestScreen);
+          break;
+        case AppRoutes.currentTripScreen:
+          AppRouter.router.push(AppRoutes.currentTripScreen);
+          break;
+        case AppRoutes.recentTripScreen:
+          AppRouter.router.push(AppRoutes.recentTripScreen);
+          break;
+        case "trip-main-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.tripMainScreen);
+          break;
+        case "document-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.documentScreen);
+          break;
+        case "hostel-fess-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.hostelFess);
+          break;
+        case AppRoutes.hostelFeesDetailsScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.hostelFeesDetailsScreen);
+          break;
+        case "fees-details-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.feesDetailsScreen);
+          break;
+        case "assignment-details-screen":
+        // Navigate to assignment screen tab Id 
+          await bottomNavController.navigateToTabByRoute(AppRoutes.assigmentScreen);
+          break;
+        case AppRoutes.noticeBoardScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.noticeBoardScreen);
+          break;
+        case AppRoutes.forgotPasswordScreen:
+          AppRouter.router.push(AppRoutes.forgotPasswordScreen);
+          break;
+        case AppRoutes.syllabusScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.syllabusScreen);
+          break;
+        case AppRoutes.timeTableScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.timeTableScreen);
+          break;
+        case AppRoutes.assetManagmentScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.assetManagmentScreen);
+          break;
+
+        case AppRoutes.assignAssetScreen:
+          AppRouter.router.push(AppRoutes.assignAssetScreen);
+          break;
+
+        case AppRoutes.addAssetRequiestScreen:
+          AppRouter.router.push(AppRoutes.addAssetRequiestScreen);
+          break;
+
+        case AppRoutes.addAllocationScreen:
+          AppRouter.router.push(AppRoutes.addAllocationScreen);
+          break;
+
+        case AppRoutes.addCheckoutScreen:
+          AppRouter.router.push(AppRoutes.addCheckoutScreen);
+          break;
+
+        case AppRoutes.holidayCalendarScreen:
+          AppRouter.router.push(AppRoutes.holidayCalendarScreen);
+          break;
+
+        case AppRoutes.payrollScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.payrollScreen);
+          break;
+        case "trip-details-screen":
+          await bottomNavController.navigateToTabByRoute(AppRoutes.tripDetailsScreen);
+          break;
+        case AppRoutes.checkoutDetailsScreen:
+          AppRouter.router.push(AppRoutes.checkoutDetailsScreen);
+          break;
+
+        case AppRoutes.assetRequestDetailsScreen:
+          AppRouter.router.push(AppRoutes.assetRequestDetailsScreen);
+          break;
+
+        case AppRoutes.assetRequestDetailWithTabsScreen:
+          AppRouter.router.push(AppRoutes.assetRequestDetailWithTabsScreen);
+          break;
+        case AppRoutes.hostelAttendanceScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.hostelAttendanceScreen);
+          break;
+        case AppRoutes.hostelAttendanceDetailScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.hostelAttendanceDetailScreen);
+          break;
+
         default:
-          LocalStorageKeyStrings.appNavKey.currentContext
-              ?.push(AppRoutes.defaultLocation);
+          LoggerService.log("No specific route found for title: $title. Navigating to default.");
+          navContext?.push(AppRoutes.defaultLocation);
           break;
       }
+
     } else {
       if (kDebugMode) {
-        LoggerService.log("Title is null. Unable to navigate properly.");
+        LoggerService.log("Title and Route are null. Unable to navigate properly.");
       }
     }
-  });
-}
+  }
 }
 
 

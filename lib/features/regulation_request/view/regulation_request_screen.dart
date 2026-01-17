@@ -24,6 +24,7 @@ import '../widget/regulation_widget.dart';
 import '../widget/draggable_filter_fab.dart';
 import '../model/regulation_request_response_model.dart';
 import '../widget/cancel_regularization_bottom_sheet.dart';
+import 'leave_workflow_screen.dart';
 
 
 class RegulationRequestScreen extends StatefulWidget {
@@ -443,10 +444,9 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
     final double screenHeight = MediaQuery.of(context).size.height;
     final double headerHeight = screenHeight * 0.17;
-
-    if (controller.selectedType != 'regularization') {
-      controller.resetToDefaultTab();
-    }
+    // if (controller.selectedType != 'regularization') {
+    //   controller.resetToDefaultTab();
+    // }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final LeaveRequestController leaveRequestController = Get.find<LeaveRequestController>();
@@ -882,16 +882,16 @@ TabBar(
                           label: 'Select all',
                         ),
                         const Spacer(),
-                        if (hasSelections)
-                          _buildApproveButton(
-                            selectedCount: selectedCount,
-                            onPressed: () async {
-                              final confirmed = await _showEnhancedApproveDialog(context, selectedCount);
-                              if (confirmed == true) {
-                                await controller.bulkApproveSelected();
-                              }
-                            },
-                          ),
+                        // if (hasSelections)
+                        //   _buildApproveButton(
+                        //     selectedCount: selectedCount,
+                        //     onPressed: () async {
+                        //       final confirmed = await _showEnhancedApproveDialog(context, selectedCount);
+                        //       if (confirmed == true) {
+                        //         await controller.bulkApproveSelected();
+                        //       }
+                        //     },
+                        //   ),
                       ],
                     ),
                   );
@@ -1116,6 +1116,7 @@ TabBar(
                 color: AppColors.parentBgColor,
                 backgroundColor: AppColors.cardBackgroundColor,
                 onRefresh: () async {
+                  leaveCtrl.clearSelections();
                   await controller.getAllLeaveRequest();
                 },
                 child: PaginationWidget(
@@ -1180,24 +1181,24 @@ TabBar(
                         fromDate: fromDate,
                         toDate: toDate,
                         reason: request.leaveReason ?? "No reason provided",
-                        showApprovalButtons: showApprovalButtons && (canApprove || canReject),
                         isApproved: isApproved,
-                        onApprove: canApprove
-                            ? () {
-                                controller.approveLeave(request.id, "approved");
-                              }
-                            : () {},
-                        onReject: canReject
-                            ? () {
-                                AddReasonSheet.showCommentSheet(
-                                  addCallBack: (value) async {
-                                    if (value.isNotEmpty) {
-                                      controller.approveLeave(request.id, "rejected", reason: value);
-                                    }
-                                  },
-                                );
-                              }
-                            : () {},
+                        onApprove: null, 
+                        onReject: null, 
+                        showApprovalButtons: false, 
+                        showWorkflowIndicator: true, 
+                        onTap: () {
+                           if (request.id != null) {
+                             Navigator.push(
+                               context,
+                               MaterialPageRoute(
+                                 builder: (context) => LeaveWorkflowScreen(
+                                   triggerId: request.id!,
+                                   title: 'Leave Approval Workflow',
+                                 ),
+                               ),
+                             );
+                           }
+                        },
                         noOfDays: _formatNoOfDays(request.noOfDays),
                         leaveRequest: request,
                         showCancelButton: showCancelButton,
@@ -1223,7 +1224,7 @@ TabBar(
                                 controller.approveLeave(request.id, "cancelled");
                               }
                             : null,
-                        approvedBy: '${request.approvedBy?.firstName ?? ""} ${request.approvedBy?.lastName ?? ""}',
+                        // approvedBy: '${request.approvedBy?.firstName ?? ""} ${request.approvedBy?.lastName ?? ""}',
                         showSelection: showCheckbox,
                         isSelected: controller.isCardSelected(request.id ?? ''),
                         onSelectionChanged: (v) {
@@ -1232,14 +1233,22 @@ TabBar(
                             controller.toggleCardSelection(id, v ?? false);
                           }
                         },
-                        showViewButton: request.leaveAttachmentMapping.isNotEmpty &&
-                                (canApprove || canReject),
-                        onViewAttachment: request.leaveAttachmentMapping.isNotEmpty
-                            ? () {
-                               
-                                controller.viewLeaveAttachment(request.leaveAttachmentMapping,context );
-                              }
-                            : null,
+                        showViewButton: (request.leaveAttachmentMapping != null &&
+                request.leaveAttachmentMapping!.isNotEmpty &&
+                request.leaveAttachmentMapping!.first.leaveAttachment != null &&
+                request.leaveAttachmentMapping!.first.leaveAttachment!.isNotEmpty &&
+                (canApprove || canReject)),
+onViewAttachment: (request.leaveAttachmentMapping != null &&
+                request.leaveAttachmentMapping!.isNotEmpty &&
+                request.leaveAttachmentMapping!.first.leaveAttachment != null &&
+                request.leaveAttachmentMapping!.first.leaveAttachment!.isNotEmpty)
+    ? () {
+        controller.viewLeaveAttachment(
+          request.leaveAttachmentMapping,
+          context,
+        );
+      }
+    : null,
                       ),
                     );
                   },

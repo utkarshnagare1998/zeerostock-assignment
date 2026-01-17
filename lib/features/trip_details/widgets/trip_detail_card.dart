@@ -11,12 +11,14 @@ class TripDetailCard extends StatelessWidget {
     super.key,
     required this.trip,
     this.onViewPressed,
+    this.onLiveTrackingPressed,
     this.onTap,
     this.margin,
   });
 
   final Datum trip;
   final VoidCallback? onViewPressed;
+  final VoidCallback? onLiveTrackingPressed;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry? margin;
 
@@ -25,6 +27,7 @@ class TripDetailCard extends StatelessWidget {
     final String driverName = _buildDriverName(trip.driver);
     final String startTime = _formatTime(trip.startTime);
     final String endTime = _formatTime(trip.endTime?.toString());
+    final bool isActiveTrip = _isActiveTrip(trip.status);
 
     return Material(
       color: AppColors.transparent,
@@ -163,6 +166,7 @@ class TripDetailCard extends StatelessWidget {
                               2.height,
                               Text(
                                 trip.route?.boardingPoint ?? 'Not specified',
+                               // trip.boardingPoint?.boardingPoint ?? 'Not specified',
                                 style: AppTextStyle.mediumHeader.copyWith(
                                   color: AppColors.white,
                                   fontSize: 15,
@@ -226,6 +230,7 @@ class TripDetailCard extends StatelessWidget {
                               2.height,
                               Text(
                                 trip.route?.droppingPoint ?? 'Not specified',
+                              //  trip.droppingPoint?.boardingPoint ?? 'Not specified',
                                 style: AppTextStyle.mediumHeader.copyWith(
                                   color: AppColors.white,
                                   fontSize: 15,
@@ -295,6 +300,62 @@ class TripDetailCard extends StatelessWidget {
 
                     20.height,
 
+                    // Caretaker Section
+                    if (trip.caretaker != null) ...[
+                      Text(
+                        'CARETAKER DETAILS',
+                        style: AppTextStyle.smallHeader.copyWith(
+                          color: AppColors.hintTextColor,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1.2,
+                        ),
+                      ),
+                      12.height,
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.purple.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.purple.withOpacity(0.3),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: Colors.purple.withOpacity(0.2),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.person_outline,
+                                color: Colors.purple,
+                                size: 20,
+                              ),
+                            ),
+                            12.width,
+                            Expanded(
+                              child: Text(
+                                _buildCaretakerName(trip.caretaker),
+                                style: AppTextStyle.mediumHeader.copyWith(
+                                  color: AppColors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      20.height,
+                    ],
+
+                    20.height,
+
                     // Trip Info Grid
                     Text(
                       'TRIP INFORMATION',
@@ -355,40 +416,85 @@ class TripDetailCard extends StatelessWidget {
                 ),
               ),
 
-              // Action Button
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: onViewPressed ?? onTap,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _getStatusColor(),
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.visibility, size: 20),
-                        10.width,
-                        Text(
-                          'View Full Details',
-                          style: AppTextStyle.mediumHeader.copyWith(
-                            color: Colors.white,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 50,
+                        child: ElevatedButton(
+                          onPressed: onViewPressed ?? onTap,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _getStatusColor(),
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.visibility, size: 20),
+                              10.width,
+                              Flexible(
+                                child: Text(
+                                  'View Details',
+                                  style: AppTextStyle.mediumHeader.copyWith(
+                                    color: Colors.white,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 1,
+                                ),
+                              ),
+                              8.width,
+                              const Icon(Icons.arrow_forward, size: 18),
+                            ],
                           ),
                         ),
-                        8.width,
-                        const Icon(Icons.arrow_forward, size: 18),
-                      ],
+                      ),
                     ),
-                  ),
+                    if (isActiveTrip) 12.width,
+                    if (isActiveTrip)
+                      Expanded(
+                        child: SizedBox(
+                          height: 50,
+                          child: ElevatedButton(
+                            onPressed: onLiveTrackingPressed,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.parentBgColor,
+                              foregroundColor: Colors.white,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.directions_bus, size: 20),
+                                10.width,
+                                Flexible(
+                                  child: Text(
+                                    'Live Tracking',
+                                    style: AppTextStyle.mediumHeader.copyWith(
+                                      color: Colors.white,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                    maxLines: 1,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ],
@@ -396,6 +502,11 @@ class TripDetailCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  bool _isActiveTrip(String? status) {
+    final normalized = status?.toLowerCase().trim();
+    return normalized == 'active' || normalized == 'ongoing';
   }
 
   Color _getStatusColor() {
@@ -437,6 +548,15 @@ class TripDetailCard extends StatelessWidget {
     final String combined =
         [title, first, last].where((e) => e.isNotEmpty).join(' ');
     return combined.isEmpty ? 'Driver not assigned' : combined;
+  }
+
+  String _buildCaretakerName(Caretaker? caretaker) {
+    if (caretaker == null) return 'Not assigned';
+    final String first = caretaker.firstName?.trim() ?? '';
+    final String last = caretaker.lastName?.trim() ?? '';
+    final String combined =
+        [first, last].where((e) => e.isNotEmpty).join(' ');
+    return combined.isEmpty ? 'Not assigned' : combined;
   }
 
   String _formatTime(String? time) {

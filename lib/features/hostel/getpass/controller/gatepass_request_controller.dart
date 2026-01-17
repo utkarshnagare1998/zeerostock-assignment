@@ -187,6 +187,45 @@ class GatepassRequestController extends GetxController {
 
   /// Refresh data (for pull-to-refresh)
   Future<void> refreshGatepassRequests() async {
-    await getAllGatepassRequest(page: currentPage,pageSize: pageSize);
+    await getAllGatepassRequest(page: 1, pageSize: pageSize);
+  }
+  Future<bool> updateGatepassStatus({
+    required String gatepassId,
+    required Map<String, dynamic> data,
+  }) async {
+    try {
+       showLoadingDialog();
+      isLoading = true; 
+      update([gatepassRequestWidgetKey]);
+      
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      if (clientId == null) {
+        ToastServices.error('Error', 'Client ID not found');
+        return false;
+      }
+
+      final success = await _gatepassRepo.updateAttendanceGatepass(
+          clientId: clientId.toString(),
+          gatepassId: gatepassId,
+          data: data,
+      );
+
+      if (success) {
+        ToastServices.success('Success', 'Updated successfully');
+        await getAllGatepassRequest(page: currentPage,pageSize: pageSize);
+        return true;
+      } else {
+        ToastServices.error('Error', 'Failed to update');
+        return false;
+      }
+      
+    } catch (e) {
+      ToastServices.error('Error', e.toString());
+      return false;
+    } finally {
+       hideLoadingDialog();
+      isLoading = false;
+      update([gatepassRequestWidgetKey]);
+    }
   }
 }
