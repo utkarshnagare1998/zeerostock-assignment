@@ -391,42 +391,71 @@ Widget _buildNotesField(
         ),
       ),
       8.height,
-      Container(
-        constraints: const BoxConstraints(
-          minHeight: 100,
-          maxHeight: 200,
-        ),
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: AppColors.greyTextColor,
-            width: 1.2,
+      
+      if (isReadOnly)
+        Container(
+           constraints: const BoxConstraints(
+            minHeight: 100,
+            maxHeight: 200,
           ),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: TextFormField(
-          controller: controller.notesController,
-          maxLines: null,
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: AppColors.greyTextColor,
+            ),
+          ),
+          child: SingleChildScrollView(
+            child: Text(
+              controller.notesController.text.isNotEmpty
+                  ? controller.notesController.text
+                  : 'No notes provided',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.textGreyColor,
+                fontSize: 16,
+                height: 1.5,
+              ),
+            ),
+          ),
+        )
+      else
+        Container(
+          constraints: const BoxConstraints(
+            minHeight: 100,
+            maxHeight: 200,
+          ),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: AppColors.greyTextColor,
+              width: 1.2,
+            ),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: TextFormField(
+            controller: controller.notesController,
+            maxLines: null,
           readOnly: isReadOnly,
           enabled: !isReadOnly,
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.white,
             fontSize: 14,
-          ),
-          decoration: InputDecoration(
-            hintText: 'Notes',
-            hintStyle: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.textGreyColor,
-              fontSize: 14,
             ),
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            errorBorder: InputBorder.none,
-            focusedErrorBorder: InputBorder.none,
-            contentPadding: const EdgeInsets.all(12),
+            decoration: InputDecoration(
+              hintText: 'Notes',
+              hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.textGreyColor,
+              fontSize: 14,
+              ),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              errorBorder: InputBorder.none,
+              focusedErrorBorder: InputBorder.none,
+              contentPadding: const EdgeInsets.all(12),
+            ),
           ),
         ),
-      ),
     ],
   );
 }
@@ -450,35 +479,64 @@ Widget _buildAssignedDateField(
         ),
       ),
       8.height,
-      GestureDetector(
-        onTap: isReadOnly ? null : () async {
-          final DateTime? pickedDate =
-              await CalendarHelper.showCustomCalendar(
-            context: context,
-            initialDate: DateTime.now(),
-            firstDate: DateTime.now(),
-            lastDate: DateTime.now(),
-          );
-          if (pickedDate != null) {
-            controller.setAssignedDate(pickedDate);
-          }
-        },
-        child: AbsorbPointer(
-          child: CustomTextField(
-            controller: controller.assignedDateController,
-            hintText: 'Select date',
-            readOnly: true,
-            border: true, 
-            enabled: !isReadOnly,
-            suffixIcon: Icon(
-              Icons.calendar_today,
-              color: isReadOnly 
-                  ? AppColors.textGreyColor.withOpacity(0.5)
-                  : AppColors.textGreyColor,
+      
+      if (isReadOnly)
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(
+              color: AppColors.greyTextColor,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  controller.assignedDateController.text.isNotEmpty
+                      ? controller.assignedDateController.text
+                      : 'No date selected',
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 16,
+                    color: AppColors.textGreyColor,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.calendar_today,
+                color: AppColors.textGreyColor.withOpacity(0.5),
+              ),
+            ],
+          ),
+        )
+      else
+        GestureDetector(
+          onTap: () async {
+            final DateTime? pickedDate =
+                await CalendarHelper.showCustomCalendar(
+              context: context,
+              initialDate: controller.selectedAssignedDate ?? DateTime.now(),
+              firstDate: DateTime(2000),
+              lastDate: DateTime.now(),
+            );
+            if (pickedDate != null) {
+              controller.setAssignedDate(pickedDate);
+            }
+          },
+          child: AbsorbPointer(
+            child: CustomTextField(
+              controller: controller.assignedDateController,
+              hintText: 'Select date',
+              readOnly: true,
+              border: true,
+              enabled: true,
+              suffixIcon: Icon(
+                Icons.calendar_today,
+                color: AppColors.textGreyColor,
+              ),
             ),
           ),
         ),
-      ),
     ],
   );
 }
@@ -730,7 +788,9 @@ Widget _buildAssetDropdown(
 
           _buildVerticalInfoField(
             label: 'Assigned Date',
-            value: dateFormatter.format(allocation.assignedDate),
+            value: controller.selectedAssignedDate != null
+                ? dateFormatter.format(controller.selectedAssignedDate!)
+                : 'N/A',
             isRequired: true,
           ),
           16.height,
