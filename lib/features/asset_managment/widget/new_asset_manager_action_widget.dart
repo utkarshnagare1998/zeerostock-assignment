@@ -210,7 +210,7 @@ Widget _buildAssetImageSection(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        'Asset Image (Optional)',
+        'Asset Image ',
         style: AppTextStyle.mediumNormalText.copyWith(
           fontSize: 14,
           color: AppColors.textGreyColor,
@@ -719,7 +719,7 @@ Widget _buildAssetDropdown(
           30.height,
 
           Text(
-            'Asset Image (Optional)',
+            'Asset Image ',
             style: AppTextStyle.mediumNormalText.copyWith(
               fontSize: 14,
               color: AppColors.textGreyColor,

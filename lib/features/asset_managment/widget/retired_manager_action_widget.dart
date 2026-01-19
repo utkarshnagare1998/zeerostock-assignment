@@ -195,7 +195,7 @@ class _RetiredManagerActionWidgetState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Asset Image (Optional)',
+          'Asset Image',
           style: AppTextStyle.mediumNormalText.copyWith(
             fontSize: 14,
             color: AppColors.textGreyColor,

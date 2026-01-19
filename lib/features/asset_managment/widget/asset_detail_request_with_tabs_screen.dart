@@ -608,38 +608,7 @@ class _AssetRequestDetailWithTabsScreenState
                   ],
                 ),
 
-              if (request.resolutionNotes != null &&
-                  request.resolutionNotes.toString() != 'null' &&
-                  request.resolutionNotes.toString().trim().isNotEmpty)
-                Column(
-                  children: [
-                    _buildSectionCard(
-                      title: 'Resolution Notes',
-                      children: [
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppColors.backgroundColor,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: AppColors.textGreyColor.withOpacity(0.3),
-                            ),
-                          ),
-                          child: Text(
-                            request.resolutionNotes.toString(),
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                              fontSize: 14,
-                              color: AppColors.white,
-                              height: 1.5,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    20.height,
-                  ],
-                ),
+              
 
              if (request.allocations != null && request.allocations.isNotEmpty) ...[
   _buildAllocatedItemsSection(request.allocations),
