@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'dart:async';
 import 'package:get_storage/get_storage.dart';
 
 import '../../../../utils/constants/local_storage_key_strings.dart';
@@ -71,7 +72,7 @@ class GatepassRequestController extends GetxController {
     try {
       isLoading = true;
       currentPage = 1;
-      allGatepassRequests.clear();
+      allGatepassRequests.clear(); 
       hasMoreData = true;
       update([gatepassRequestWidgetKey]);
 
@@ -112,19 +113,27 @@ class GatepassRequestController extends GetxController {
   Future<void> _fetchGatepassRequests({required int page, required int pageSize}) async {
     String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
 
+     String apiStatus = _selectedStatus;
+    if (_selectedStatus.toLowerCase() == 'late') {
+      apiStatus = 'approved'; 
+    } else if (_selectedStatus.toLowerCase() == 'approved') {
+       apiStatus = 'approved'; 
+    } else if (_selectedStatus.toLowerCase() == 'in') {
+      apiStatus = 'approved'; 
+    }
+
     Map<String, dynamic> queryParams = {
       "page": page.toString(),
       "limit": pageSize.toString(),
     };
 
-    if (_selectedStatus.toLowerCase() != 'all') {
-      queryParams["status"] = _selectedStatus;
+    if (apiStatus.toLowerCase() != 'all') {
+      queryParams["status"] = apiStatus;
     }
-
     final response = await _gatepassRepo.getAllGatepassesReqeust(
       clientId: clientId, 
       data: queryParams
-    );
+    ); 
 
     if (response != null) {
       gatepassRequestResponse = response;
@@ -133,24 +142,20 @@ class GatepassRequestController extends GetxController {
       totalRecords = response.totalGatepass ?? 0;
       currentPage = response.currentPage ?? page;
 
+      List<Gatepass> fetchedItems = response.gatepass ?? [];
+
+
       // Add new items to the list
-      if (response.gatepass != null) {
-        if (page == 1) {
-          // First page - replace all data
-          allGatepassRequests = List<Gatepass>.from(response.gatepass!);
-        } else {
-          // Subsequent pages - append data
-          allGatepassRequests.addAll(response.gatepass!);
-        }
+      if (page == 1) {
+        // First page - replace all data
+        allGatepassRequests = fetchedItems;
+      } else {
+        // Subsequent pages - append data
+        allGatepassRequests.addAll(fetchedItems);
       }
 
       // Check if there's more data
-      hasMoreData = allGatepassRequests.length < totalRecords;
-
-      // Update the response object with all accumulated data
-      // gatepassRequestResponse = gatepassRequestResponse!.copyWith(
-      //   gatepass: allGatepassRequests,
-      // );
+      hasMoreData = (response.gatepass?.isNotEmpty ?? false) && (allGatepassRequests.length < totalRecords || response.currentPage!  < totalRecords);
 
       update([gatepassRequestWidgetKey]);
     }
