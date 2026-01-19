@@ -209,6 +209,9 @@ class InformationContainerWidget extends StatelessWidget {
           SingleChildScrollView(
             child: Column(
               children: [
+             15.height,
+                        _buildAvailabilityDropdown(),
+                           10.height,
                 // Personal Details
                 if (_hasPersonalInfo())
                   _buildContainer(
@@ -338,6 +341,86 @@ class InformationContainerWidget extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+   Widget _buildAvailabilityDropdown() {
+    final controller = Get.find<ProfileController>();
+    
+    final int currentAvailability = controller.profileUserDataResponse?.user?.userMappings!.first.userAvailability ?? 1;
+    
+    final Map<int, Map<String, dynamic>> availabilityOptions = {
+      1: {'label': 'Available', 'color': Colors.green},
+      3: {'label': 'Busy', 'color': Colors.red},
+      2: {'label': 'Be right back', 'color': Colors.orange},
+      0: {'label': 'Appear offline', 'color': Colors.grey},
+    };
+    return GetBuilder<ProfileController>(
+      id: ProfileController.profileUserDataWidgetKey,
+      builder: (_) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Availability',
+              style: AppTextStyle.veryLargeHeader
+                  .copyWith(color: AppColors.textGreyColor, fontSize: 13),
+            ),
+            4.height,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                color: AppColors.backgroundColor.withOpacity(0.5),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: AppColors.textGreyColor.withOpacity(0.3),
+                ),
+              ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<int>(
+                  value: currentAvailability,
+                  isExpanded: true,
+                  dropdownColor: AppColors.bottomBarBackColor,
+                  icon: const Icon(Icons.arrow_drop_down, color: AppColors.white),
+                  style: AppTextStyle.veryLargeHeader.copyWith(
+                    color: AppColors.white,
+                    fontSize: 14,
+                  ),
+                  items: availabilityOptions.entries.map((entry) {
+                    return DropdownMenuItem<int>(
+                      value: entry.key,
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: entry.value['color'],
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          8.width,
+                          Text(
+                            entry.value['label'],
+                            style: AppTextStyle.veryLargeHeader.copyWith(
+                              color: AppColors.white,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (int? newValue) {
+                    if (newValue != null && newValue != currentAvailability) {
+                      controller.updateUserAvailability(newValue);
+                    }
+                  },
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 

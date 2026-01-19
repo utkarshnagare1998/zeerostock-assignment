@@ -16,6 +16,7 @@ abstract class IProfileRepo {
   Future<ProfileUserModel?> getProfileUserData({String? clientId});
   Future<AdmissionDetailsResponseModel?> getAdmissionUserData({String? clientId, String? userId});
   Future<void> updateProfileUserData(Map<String, dynamic> data, String uuid, String clientId);
+    Future<bool> userAvailability(String clientId, String userId, int availability);
 }
 
 class ProfileRepo implements IProfileRepo {
@@ -131,6 +132,28 @@ class ProfileRepo implements IProfileRepo {
           "Profile update response: ${response.toString().substring(0, 100)}...");
     } catch (e) {
       LoggerService.log("Error updating profile data: $e");
+    }
+  }
+  
+   @override
+  Future<bool> userAvailability(String clientId, String userId, int availability) async {
+    try {      
+      final Map<String, dynamic> data = {
+        "user_availability": availability,
+      };
+      
+      final response = await _service.putRequest(
+        "${EndPoint.profileUserUrl}client/$clientId/user/$userId/update-availability",
+        body: data,
+      );
+      
+      if (response != null) {
+        return true;
+      }
+      return false;
+    } catch (e) {
+      LoggerService.log("Error updating user availability: $e");
+      return false;
     }
   }
 }
