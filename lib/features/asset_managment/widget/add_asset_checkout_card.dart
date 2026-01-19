@@ -16,7 +16,7 @@ class AddAssetCheckoutCard extends StatelessWidget {
   final DateTime? validTill;
   final DateTime validFrom;
   final String? userName;
-  final checkout_request.Datum? checkoutRequest; 
+  final checkout_request.Datum? checkoutRequest;
   final bool showEditDeleteButtons;
 
   const AddAssetCheckoutCard({
@@ -28,7 +28,7 @@ class AddAssetCheckoutCard extends StatelessWidget {
     this.validTill,
     required this.validFrom,
     this.userName,
-    this.checkoutRequest, 
+    this.checkoutRequest,
     this.showEditDeleteButtons = true,
   });
 
@@ -136,113 +136,123 @@ class AddAssetCheckoutCard extends StatelessWidget {
             ),
             10.height,
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      RichText(
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: 'Unique Identifier:\n',
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.white,
+                  child: Align(
+                    alignment: Alignment.topLeft,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        RichText(
+                          text: TextSpan(
+                            children: [
+                              TextSpan(
+                                text: 'Unique Identifier:\n',
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w400,
+                                  color: AppColors.white,
+                                ),
                               ),
-                            ),
-                            TextSpan(
-                              text: uniqueIdentifier ?? '--',
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.textGreyColor,
+                              TextSpan(
+                                text: uniqueIdentifier ?? '--',
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w400,
+                                  color: AppColors.textGreyColor,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      10.height,
-                      RichText(
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: 'Valid From:\n',
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.white,
+                        10.height,
+                        RichText(
+                          text: TextSpan(
+                            children: [
+                              TextSpan(
+                                text: 'Valid From:\n',
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w400,
+                                  color: AppColors.white,
+                                ),
                               ),
-                            ),
-                            TextSpan(
-                              text: controller.formatDate(validFrom),
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.textGreyColor,
+                              TextSpan(
+                                text: controller.formatDate(validFrom),
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w400,
+                                  color: AppColors.textGreyColor,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 16.width,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      RichText(
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: 'User Name:\n',
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.white,
-                              ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Align(
+                      alignment: Alignment.topLeft,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          RichText(
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: 'User Name:\n',
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w400,
+                                    color: AppColors.white,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: userName ?? '--',
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w400,
+                                    color: AppColors.textGreyColor,
+                                  ),
+                                ),
+                              ],
                             ),
-                            TextSpan(
-                              text: userName ?? '--',
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.textGreyColor,
-                              ),
+                          ),
+                          10.height,
+                          RichText(
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: 'Valid Till:\n',
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w400,
+                                    color: AppColors.white,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: validTill != null
+                                      ? controller.formatDate(validTill!)
+                                      : '--',
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w400,
+                                    color: AppColors.textGreyColor,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
-                      10.height,
-                      RichText(
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: 'Valid Till:\n',
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.white,
-                              ),
-                            ),
-                            TextSpan(
-                              text: validTill != null
-                                  ? controller.formatDate(validTill!)
-                                  : '--',
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w400,
-                                color: AppColors.textGreyColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -251,7 +261,7 @@ class AddAssetCheckoutCard extends StatelessWidget {
       ),
     );
   }
-  
+
   void _handleEdit(BuildContext context, AssetCheckoutController controller, checkout_request.Datum? checkoutRequest) async {
     if (checkoutRequest != null) {
       Navigator.of(context).push(
@@ -265,7 +275,7 @@ class AddAssetCheckoutCard extends StatelessWidget {
       );
     }
   }
-  
+
   void _showDeleteConfirmationDialog(BuildContext context, AssetCheckoutController controller, String assetName, String? requestId) {
     showDialog(
       context: context,
