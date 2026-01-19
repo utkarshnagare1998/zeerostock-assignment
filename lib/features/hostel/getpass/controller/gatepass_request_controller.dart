@@ -110,56 +110,86 @@ class GatepassRequestController extends GetxController {
   }
 
   /// Private method to fetch gatepass requests from API
-  Future<void> _fetchGatepassRequests({required int page, required int pageSize}) async {
-    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+ Future<void> _fetchGatepassRequests({required int page, required int pageSize}) async {
+  String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
 
-     String apiStatus = _selectedStatus;
-    if (_selectedStatus.toLowerCase() == 'late') {
-      apiStatus = 'approved'; 
-    } else if (_selectedStatus.toLowerCase() == 'approved') {
-       apiStatus = 'approved'; 
-    } else if (_selectedStatus.toLowerCase() == 'in') {
-      apiStatus = 'approved'; 
-    }
+  String apiStatus = _selectedStatus;
+  if (_selectedStatus.toLowerCase() == 'late') {
+    apiStatus = 'in'; 
+  } else if (_selectedStatus.toLowerCase() == 'approved') {
+    apiStatus = 'approved'; 
+  } else if (_selectedStatus.toLowerCase() == 'in') {
+    apiStatus = 'in'; 
+  }
 
-    Map<String, dynamic> queryParams = {
-      "page": page.toString(),
-      "limit": pageSize.toString(),
-    };
+  Map<String, dynamic> queryParams = {
+    "page": page.toString(),
+    "limit": pageSize.toString(),
+  };
 
-    if (apiStatus.toLowerCase() != 'all') {
-      queryParams["status"] = apiStatus;
-    }
-    final response = await _gatepassRepo.getAllGatepassesReqeust(
-      clientId: clientId, 
-      data: queryParams
-    ); 
+  if (apiStatus.toLowerCase() != 'all') {
+    queryParams["status"] = apiStatus;
+  }
+  final response = await _gatepassRepo.getAllGatepassesReqeust(
+    clientId: clientId, 
+    data: queryParams
+  ); 
 
-    if (response != null) {
-      gatepassRequestResponse = response;
+  if (response != null) {
+    gatepassRequestResponse = response;
 
       // Update pagination info
-      totalRecords = response.totalGatepass ?? 0;
-      currentPage = response.currentPage ?? page;
+    totalRecords = response.totalGatepass ?? 0;
+    currentPage = response.currentPage ?? page;
 
-      List<Gatepass> fetchedItems = response.gatepass ?? [];
+    List<Gatepass> fetchedItems = response.gatepass ?? [];
 
+    if (_selectedStatus.toLowerCase() == 'in') {
+      fetchedItems = fetchedItems.where((gatepass) {
+        if (gatepass.returnedDate != null && gatepass.startDate != null) {
+          final returned = gatepass.returnedDate!.toLocal();
+          final start = gatepass.startDate!.toLocal();
+          
+          final returnedDay = DateTime(returned.year, returned.month, returned.day);
+          final startDay = DateTime(start.year, start.month, start.day);
 
-      // Add new items to the list
-      if (page == 1) {
-        // First page - replace all data
-        allGatepassRequests = fetchedItems;
-      } else {
-        // Subsequent pages - append data
-        allGatepassRequests.addAll(fetchedItems);
-      }
+          return !returnedDay.isAfter(startDay);
+        }
+        return true; 
+      }).toList();
+    } else if (_selectedStatus.toLowerCase() == 'late') {
+      fetchedItems = fetchedItems.where((gatepass) {
+        if (gatepass.returnedDate != null && gatepass.startDate != null) {
+          final returned = gatepass.returnedDate!.toLocal();
+          final start = gatepass.startDate!.toLocal();
+          
+          final returnedDay = DateTime(returned.year, returned.month, returned.day);
+          final startDay = DateTime(start.year, start.month, start.day);
 
-      // Check if there's more data
-      hasMoreData = (response.gatepass?.isNotEmpty ?? false) && (allGatepassRequests.length < totalRecords || response.currentPage!  < totalRecords);
-
-      update([gatepassRequestWidgetKey]);
+          return returnedDay.isAfter(startDay); 
+        }
+        return false; 
+      }).toList();
     }
+
+    totalRecords = fetchedItems.length;
+
+    // Add new items to the list
+    if (page == 1) {
+        // First page - replace all data
+      allGatepassRequests = fetchedItems;
+    } else {
+        // Subsequent pages - append data
+      allGatepassRequests.addAll(fetchedItems);
+    }
+
+    hasMoreData = (response.gatepass?.isNotEmpty ?? false) && 
+                  (allGatepassRequests.length < totalRecords || 
+                   response.currentPage! < totalRecords);
+
+    update([gatepassRequestWidgetKey]);
   }
+}
 
   /// Approve or reject gatepass request
   Future<void> approveGatepass(String? gatepassId, String action,
