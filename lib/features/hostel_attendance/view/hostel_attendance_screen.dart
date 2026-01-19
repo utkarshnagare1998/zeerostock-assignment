@@ -26,23 +26,22 @@ class HostelAttendanceScreen extends StatefulWidget {
   State<HostelAttendanceScreen> createState() => _HostelAttendanceScreenState();
 }
 
-class _HostelAttendanceScreenState extends State<HostelAttendanceScreen> with BackNavigationHandler {
+class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
+    with BackNavigationHandler {
+  final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final controller = Get.put(HostelAttendanceController());
-      controller.fetchHostelStudents(isInitialLoad: true);
-    });
+    final controller = Get.put(HostelAttendanceController());
+    controller.resetFilters();
   }
 
   @override
   Widget build(BuildContext context) {
-    final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final controller = Get.put(HostelAttendanceController());
-   WidgetsBinding.instance.addPostFrameCallback((_) {
-     controller.resetUIState();
-    });
+
+
     return PopScope(
       canPop: false,
       onPopInvoked: (didPop) async {

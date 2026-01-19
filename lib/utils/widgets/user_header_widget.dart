@@ -275,7 +275,7 @@ class UserHeaderWidget extends StatelessWidget {
               child: _buildImageWidget(profileImageUrl),
             ),
             Positioned(
-              right: 0,
+              right: 2,
               bottom: 0,
               child: Container(
                 width: 12,
