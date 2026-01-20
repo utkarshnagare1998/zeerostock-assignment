@@ -109,7 +109,11 @@ class ProfileController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
       if (userId != null) {
         _profileUserResponseData = await _profileRepo.getProfileUserData();
-         Get.find<DashboardController>().update([DashboardController.punchInKey]);
+                if (_profileUserResponseData?.user!.userMappings!.first.userAvailability != null) {
+          GetStorage().write('user_availability', _profileUserResponseData!.user!.userMappings!.first.userAvailability);
+        }
+        
+        Get.find<DashboardController>().update([DashboardController.punchInKey]);
       }
       isLoading = false;
       update([profileUserDataWidgetKey]);
@@ -396,6 +400,35 @@ class ProfileController extends GetxController {
     }
 
     return activeTypes.isEmpty ? '-' : activeTypes.join(', ');
+  }
+
+  Future<void> updateUserAvailability(int availability) async {
+    try {
+      final String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+      final String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+      
+      final bool success = await _profileRepo.userAvailability(clientId, userId, availability);
+      
+      if (success) {
+        _profileUserResponseData?.user!.userMappings!.first.userAvailability = availability;
+        
+        await getAllProfileUserData();
+        
+        GetStorage().write('user_availability', availability);
+        
+        try {
+          final ImageUploadController imageController = Get.find<ImageUploadController>();
+          imageController.update(['profileImage']);
+        } catch (e) {
+        }
+        
+        ToastServices.success("Success", "Availability status updated!");
+      } else {
+        ToastServices.error("Error", "Failed to update availability status");
+      }
+    } catch (e) {
+      ToastServices.error("Error", "An error occurred while updating availability");
+    }
   }
 }
  

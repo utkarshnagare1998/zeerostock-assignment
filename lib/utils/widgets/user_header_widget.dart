@@ -248,25 +248,50 @@ class UserHeaderWidget extends StatelessWidget {
         }
       },
       borderRadius: BorderRadius.circular(20),
-      child: Container(
+      child: SizedBox(
         height: 40,
         width: 40,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.15),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              height: 40,
+              width: 40,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.15),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+                border: Border.all(
+                  color: Colors.white,
+                  width: 2.5,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: _buildImageWidget(profileImageUrl),
+            ),
+            Positioned(
+              right: 2,
+              bottom: 0,
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: _getAvailabilityColor(),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white,
+                    width: 2,
+                  ),
+                ),
+              ),
             ),
           ],
-          border: Border.all(
-            color: Colors.white,
-            width: 2.5,
-          ),
         ),
-        clipBehavior: Clip.antiAlias,
-        child: _buildImageWidget(profileImageUrl),
       ),
     );
   }
@@ -369,11 +394,6 @@ class UserHeaderWidget extends StatelessWidget {
         init: controller,
         id: "profileImage",
         builder: (ctrl) {
-          // WidgetsBinding.instance.addPostFrameCallback((_) {
-          //   ctrl.uploadedImageUrl =
-          //       GetStorage().read(LocalStorageKeyStrings.profileImage) ?? "";
-          //       controller?.update(['profileImage']);
-          // });
           try {
             // Show loading indicator if uploading
             if (ctrl.isLoading) {
@@ -418,32 +438,57 @@ class UserHeaderWidget extends StatelessWidget {
             ?.push(AppRoutes.profileScreen);
       },
       borderRadius: BorderRadius.circular(20),
-      child: Container(
+      child: SizedBox(
         height: 40,
         width: 40,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            colors: [
-              AppColors.parentBgColor.withOpacity(0.9),
-              AppColors.parentBgColor.withOpacity(0.7),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.15),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              height: 40,
+              width: 40,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [
+                    AppColors.parentBgColor.withOpacity(0.9),
+                    AppColors.parentBgColor.withOpacity(0.7),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.15),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+                border: Border.all(
+                  color: Colors.white,
+                  width: 2.5,
+                ),
+              ),
+              child: _buildDefaultProfileContent(),
+            ),
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: _getAvailabilityColor(),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white,
+                    width: 2,
+                  ),
+                ),
+              ),
             ),
           ],
-          border: Border.all(
-            color: Colors.white,
-            width: 2.5,
-          ),
         ),
-        child: _buildDefaultProfileContent(),
       ),
     );
   }
@@ -555,5 +600,27 @@ class UserHeaderWidget extends StatelessWidget {
       LoggerService.log("Error getting user initials: $e");
     }
     return "OB";
+  }
+
+  Color _getAvailabilityColor() {
+    try {
+      final availability = GetStorage().read('user_availability') ?? 1;
+      
+      switch (availability) {
+        case 1: 
+          return Colors.green;
+        case 0:
+          return Colors.grey;
+        case 2: 
+          return Colors.orange;
+        case 3: 
+          return Colors.red;
+        default:
+          return Colors.green;
+      }
+    } catch (e) {
+      LoggerService.log("Error getting availability color: $e");
+      return Colors.green;
+    }
   }
 }
