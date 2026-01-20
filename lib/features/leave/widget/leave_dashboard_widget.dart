@@ -88,13 +88,20 @@ class LeaveDashboardWidget extends StatelessWidget {
         GetBuilder<LeaveController>(
           id: LeaveController.leaveCountWidgetKey,
           builder: (controller) {
-            final leaveStatistics =
-                controller.leaveDataResponseCount?.leaveStatistics;
+             final leaveStatistics = controller.leaveDataResponseCount?.leaveStatistics;
+            final filteredList = leaveStatistics?.where((group) {
+              if (group.leaveType == null || group.remaining == null) {
+                return false;
+              }
+              final total = _toDouble(group.total);
+              final taken = _toDouble(group.taken);
+              return total > 0 || taken > 0;
+            }).toList() ?? [];
 
             return Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                if (leaveStatistics != null && leaveStatistics.length > 2)
+                if (filteredList.length > 2)
                   GestureDetector(
                      onTap: () {
                         if (controller.isLeaveTypesExpanded) {
@@ -134,7 +141,7 @@ class LeaveDashboardWidget extends StatelessWidget {
           builder: (controller) {
             final leaveStatistics =
                 controller.leaveDataResponseCount?.leaveStatistics;
-            if (leaveStatistics == null || leaveStatistics.isEmpty) {
+             if (leaveStatistics == null || leaveStatistics.isEmpty) {
               return Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -149,53 +156,40 @@ class LeaveDashboardWidget extends StatelessWidget {
                 ],
               );
             }
+            final filteredLeaveStatistics = leaveStatistics?.where((group) {
+              if (group.leaveType == null || group.remaining == null) {
+                return false;
+              }
+
+              final totalValue = _toDouble(group.total);
+              final takenValue = _toDouble(group.taken);
+              return totalValue > 0 || takenValue > 0;
+            }).toList() ?? [];
+
+            if (filteredLeaveStatistics.isEmpty) {
+              return const SizedBox.shrink();
+            }
 
             if (controller.isLeaveTypesExpanded) {
-              final filteredLeaveStatistics = leaveStatistics.where((group) {
-                if (group.leaveType == null || group.remaining == null) {
-                  return false;
-                }
-                
-                if (group.leaveType?.toLowerCase() == 'unpaid_leave') {
-                  return true;
-                }
-                
-                final takenValue = _toDouble(group.taken);
-                return takenValue > 0;
-              }).toList();
-
               return Flexible(
                 child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    ...filteredLeaveStatistics.map((group) {
-                      return CustomLeaveBalanceCardWidget(
-                        title: _displayLeaveType(group.leaveType),
-                        used: _toDouble(group.taken),
-                        total: _toDouble(group.total),
-                      );
-                    }).toList(),
-                  ],
+                  physics: const BouncingScrollPhysics(),
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      ...filteredLeaveStatistics.map((group) {
+                        return CustomLeaveBalanceCardWidget(
+                          title: _displayLeaveType(group.leaveType),
+                          used: _toDouble(group.taken),
+                          total: _toDouble(group.total),
+                        );
+                      }).toList(),
+                    ],
                   ),
                 ),
               );
             } else {
-              final filteredLeaveStatistics = leaveStatistics.where((group) {
-                if (group.leaveType == null || group.remaining == null) {
-                  return false;
-                }
-                
-                if (group.leaveType?.toLowerCase() == 'unpaid_leave') {
-                  return true;
-                }
-                
-                final takenValue = _toDouble(group.taken);
-                return takenValue > 0;
-              }).toList();
-
               return SizedBox(
                 height: 85,
                 child: ListView.builder(
