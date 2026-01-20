@@ -321,16 +321,6 @@ void regularizationRequest(
     return;
   }
 
-  String formattedDate = date;
-  if (!date.contains("T00:00:00.000Z")) {
-    try {
-      DateTime parsedDate = DateTime.parse(date);
-      formattedDate = DateFormat("yyyy-MM-dd'T00:00:00.000Z'").format(parsedDate);
-    } catch (e) {
-    }
-  }
-
-  // Get approver ID
   String? approverId;
   final String? mappedManagerId = GetStorage().read(LocalStorageKeyStrings.searchManagerId);
   
@@ -356,23 +346,13 @@ void regularizationRequest(
     return;
   }
 
-  List<Map<String, String>> logsList = [];
-  
-  if (adjustmentTimes != null && adjustmentTimes.isNotEmpty) {
-    logsList = adjustmentTimes;
-  } else if (startTime != null && endTime != null) {
-    logsList.add({
-      "in_time": formatTimeOfDayToUTC(startTime),
-      "out_time": formatTimeOfDayToUTC(endTime),
-    });
-  }
+  final regularizetion = calencontroller.regularizetionConfigration;
+  final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
+      regularizetion!.configuration!.attendanceAdjustmentAllowed == true);
 
   Map<String, dynamic> payload = {
     "client_id": clientId,
     "approved_by": [approverId],
-    "in_time": formatTimeOfDayToUTC(startTime),
-    "out_time": formatTimeOfDayToUTC(endTime),
-    "logs": logsList, 
     "date": formatDateToISO(calencontroller.selectedDate),
     "reason": reasonControllerr.text.trim(),
     "shift_id": [shiftId],
@@ -380,9 +360,36 @@ void regularizationRequest(
     "status": "RR",
   };
 
+  List<Map<String, String>> logsList = [];
+
+  if (attendanceAdjustmentEntry) {
+    if (adjustmentTimes != null && adjustmentTimes.isNotEmpty) {
+      logsList = adjustmentTimes;
+    } else if (startTime != null && endTime != null) {
+      logsList.add({
+        "in_time": formatTimeOfDayToUTC(startTime),
+        "out_time": formatTimeOfDayToUTC(endTime),
+      });
+    }
+  } else {
+    if (startTime != null && endTime != null) {
+      logsList.add({
+        "in_time": formatTimeOfDayToUTC(startTime),
+        "out_time": formatTimeOfDayToUTC(endTime),
+      });
+    }
+  }
+
+  if (logsList.isNotEmpty) {
+    payload["logs"] = logsList;
+    payload["in_time"] = logsList.first["in_time"]!;
+    payload["out_time"] = logsList.last["out_time"]!;
+  }
+
+
   showLoadingDialog();
   try {
-      bool response = await dashboardRepo.regulationalRequest(data: payload);
+    bool response = await dashboardRepo.regulationalRequest(data: payload);
     if (response) {
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       ToastServices.success(AppStrings.successText, AppStrings.regularizationRequestText);
@@ -407,7 +414,7 @@ void regularizationRequest(
   }
 }
 
-  void updateRegularizationRequest({
+void updateRegularizationRequest({
   required String regularizationId,
   required String date,
   String? shiftId,
@@ -420,15 +427,6 @@ void regularizationRequest(
   if (shiftId == null || shiftId.isEmpty) {
     ToastServices.error("Error", "Please select a shift");
     return;
-  }
-
-    String formattedDate = date;
-    if (!date.contains("T00:00:00.000Z")) {
-      try {
-        DateTime parsedDate = DateTime.parse(date);
-        formattedDate = DateFormat("yyyy-MM-dd'T00:00:00.000Z'").format(parsedDate);
-  } catch (e) {
-      }
   }
 
   String? approverId;
@@ -456,15 +454,36 @@ void regularizationRequest(
     return;
   }
 
+  final regularizetion = calencontroller.regularizetionConfigration;
+  final attendanceAdjustmentEntry = (regularizetion?.configuration != null &&
+      regularizetion!.configuration!.attendanceAdjustmentAllowed == true);
+
+  Map<String, dynamic> payload = {
+    "client_id": clientId,
+    "approved_by": [approverId],
+    "date": formatDateToISO(calencontroller.selectedDate),
+    "reason": reasonControllerr.text.trim(),
+    "shift_id": [shiftId],
+  };
+
   List<Map<String, String>> logsList = [];
 
-  if (adjustmentTimes != null && adjustmentTimes.isNotEmpty) {
-    logsList = adjustmentTimes;
-  } else if (startTime != null && endTime != null) {
-    logsList.add({
-      "in_time": formatTimeOfDayToUTC(startTime),
-      "out_time": formatTimeOfDayToUTC(endTime),
-    });
+  if (attendanceAdjustmentEntry) {
+    if (adjustmentTimes != null && adjustmentTimes.isNotEmpty) {
+      logsList = adjustmentTimes;
+    } else if (startTime != null && endTime != null) {
+      logsList.add({
+        "in_time": formatTimeOfDayToUTC(startTime),
+        "out_time": formatTimeOfDayToUTC(endTime),
+      });
+    }
+  } else {
+    if (startTime != null && endTime != null) {
+      logsList.add({
+        "in_time": formatTimeOfDayToUTC(startTime),
+        "out_time": formatTimeOfDayToUTC(endTime),
+      });
+    }
   }
 
   if (logsList.isEmpty) {
@@ -472,19 +491,9 @@ void regularizationRequest(
     return;
   }
 
-  final String topLevelIn = logsList.first["in_time"]!;
-  final String topLevelOut = logsList.last["out_time"]!;
-
-  Map<String, dynamic> payload = {
-    "client_id": clientId,
-    "approved_by": [approverId],
-    "date": formattedDate, 
-    "in_time": topLevelIn,
-    "out_time": topLevelOut,
-    "logs": logsList,
-    "reason": reasonControllerr.text.trim(),
-    "shift_id": [shiftId], 
-  };
+  payload["logs"] = logsList;
+  payload["in_time"] = logsList.first["in_time"]!;
+  payload["out_time"] = logsList.last["out_time"]!;
 
   try {
     log("[RegularizationUpdate] ID=$regularizationId payload=${jsonEncode(payload)}");
@@ -507,7 +516,7 @@ void regularizationRequest(
             : null;
         await leaveCtrl?.refreshRegularizationData();
       } catch (_) {}
-      } else {
+    } else {
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       ToastServices.error("Error", "Something went wrong. Please try again later!");
     }
