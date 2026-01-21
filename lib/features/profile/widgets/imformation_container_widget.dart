@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -8,7 +9,12 @@ import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../group/controller/group_controller.dart';
 import '../controller/profile_controller.dart';
+import '../controller/resignation_controller.dart';
+import 'resignation_request_screen.dart';
+import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
+import 'resignation_requests_list.dart';
 
 class InformationContainerWidget extends StatelessWidget {
   final String statusLabel;
@@ -137,6 +143,51 @@ class InformationContainerWidget extends StatelessWidget {
     );
   }
 
+  Widget _buildResignButton(BuildContext context) {
+    return ElevatedButton(
+      onPressed: () {
+        final controller = Get.find<ResignationController>();
+        controller.getResignationConfiguration();
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const Scaffold(
+              backgroundColor: AppColors.backgroundColor,
+              body: SafeArea(
+                child: ResignationRequestScreen(),
+              ),
+            ),
+          ),
+        );
+      },
+      style: ElevatedButton.styleFrom(
+        backgroundColor: AppColors.redColorDark,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: Colors.white.withOpacity(0.2)),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        minimumSize: Size.zero, 
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.exit_to_app, color: Colors.white, size: 16),
+          8.width,
+          Text(
+            "Resign",
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildContainer(
       {required String title, required Widget child, Widget? trailing}) {
     return Container(
@@ -209,9 +260,11 @@ class InformationContainerWidget extends StatelessWidget {
           SingleChildScrollView(
             child: Column(
               children: [
-             15.height,
+                   10.height,
+                        _buildResignButton(context),
+                        10.height,
                         _buildAvailabilityDropdown(),
-                           10.height,
+                        10.height,
                 // Personal Details
                 if (_hasPersonalInfo())
                   _buildContainer(
@@ -252,7 +305,7 @@ class InformationContainerWidget extends StatelessWidget {
                             );
                           },
                         ),
-                        
+                     
                       ],
                     ),
                   ),
@@ -320,6 +373,15 @@ class InformationContainerWidget extends StatelessWidget {
                 _buildEmergencyContactSection(),
                 10.height,
 
+                // Resign from job
+                _buildMenuItem("Resignation Requests", () {
+                  CommonBottomSheet.show(
+                    body: const ResignationRequestsList(),
+                  );
+                }),
+
+                5.height,
+
                 // Delete Account Permanently
                 _buildMenuItem("Delete Account Permanently", () {
                   LocalStorageKeyStrings.appNavKey.currentContext
@@ -331,6 +393,8 @@ class InformationContainerWidget extends StatelessWidget {
                 // Log Out
                 _buildMenuItem("Log Out", () async {
                   if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
+    final groupController = Get.find<GroupController>();
+    await groupController.handleLogout();
                     _exitAppDialog(context);
                   } else {
                     _showTripDialog(context);
