@@ -81,7 +81,7 @@ class AllocateAssetsRepo implements IAllocateAssetsRepo {
         body: data,
       );
 
-      return response['assets'] ?? [];
+      return response['assets'] ?? [] ;
     } on DioException catch (e) {
       final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
       LoggerService.error("API Error: $errorMessage");
