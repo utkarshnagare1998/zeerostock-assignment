@@ -30,6 +30,8 @@ import 'package:office_book_app/features/login/view/forgot_password_screen.dart'
 import 'package:office_book_app/features/notice_board/view/notice_screen.dart';
 import 'package:office_book_app/features/payroll/controller/payroll_controller.dart';
 import 'package:office_book_app/features/payroll/view/payroll_screen.dart';
+import 'package:office_book_app/features/profile/controller/resignation_controller.dart';
+import 'package:office_book_app/features/profile/widgets/resignation_request_screen.dart';
 import 'package:office_book_app/features/syllabus/view/syllabus_screen.dart';
 import 'package:office_book_app/features/timetable/controller/time_table_calendar_controller.dart';
 import 'package:office_book_app/features/timetable/view/time_table_screen.dart';
@@ -306,8 +308,8 @@ class AppRouter {
           Get.lazyPut<ImageUploadController>(
             () => ImageUploadController(),
           );
-            Get.lazyPut<GroupController>(
-            () => GroupController(),
+           Get.lazyPut<ResignationController>(
+            () => ResignationController(),
           );
           Get.lazyPut<DashboardController>(() => DashboardController());
           return hcCustomTransitionPage(const ProfileScreen());
@@ -326,6 +328,16 @@ class AppRouter {
             () => HolidayController(),
           );
           return hcCustomTransitionPage(const ApplyLeaveWidget());
+        },
+      ),
+       GoRoute(
+        path: AppRoutes.resignationSheet,
+        pageBuilder: (context, state) {
+          Get.lazyPut<ResignationController>(
+            () => ResignationController(),
+          );
+          
+          return hcCustomTransitionPage(const ResignationRequestScreen());
         },
       ),
       GoRoute(

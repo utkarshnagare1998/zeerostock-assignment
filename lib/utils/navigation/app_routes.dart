@@ -47,10 +47,12 @@ class AppRoutes {
   static const String holidayCalendarScreen= '/holiday-calendar-screen';
   static const String leaveTypeScreen = '/leave-type-screen';
   static const String payrollScreen = '/payroll-screen';
-    static const String tripDetailsScreen = '/trip-details-screen';
-    static const String checkoutDetailsScreen = '/checkout-details-screen';
+  static const String tripDetailsScreen = '/trip-details-screen';
+  static const String checkoutDetailsScreen = '/checkout-details-screen';
     static const String assetRequestDetailsScreen = '/asset-request-details-screen';
     static const String assetRequestDetailWithTabsScreen = '/asset-request-detail-with-tabs';
-    static const String hostelAttendanceScreen = '/hostel-attendance-screen';
-    static const String hostelAttendanceDetailScreen = '/hostel-attendance-detail-screen';
+  static const String hostelAttendanceScreen = '/hostel-attendance-screen';
+  static const String hostelAttendanceDetailScreen =
+      '/hostel-attendance-detail-screen';
+  static const String resignationSheet = 'resignation-sheet';
 }

@@ -1,16 +1,23 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/networks/app_interceptor.dart';
 import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/mic/download_utility.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../../../utils/profile_data_saver_helper.dart';
 import '../model/admission_details_response_model.dart';
+import '../model/get_resignation_request_model.dart';
 import '../model/profile_user_model.dart';
+import '../model/resignation_configuration_model.dart';
 
 abstract class IProfileRepo {
   Future<ProfileUserModel?> getProfileUserData({String? clientId});
@@ -20,6 +27,22 @@ abstract class IProfileRepo {
       Map<String, dynamic> data, String uuid, String clientId);
   Future<bool> userAvailability(
       String clientId, String userId, Map<String, dynamic> payload);
+  Future<ResignationConfigurationModel?> getResignationConfiguration(
+      {int page, int limit, String type});
+  Future<Map<String, dynamic>> submitResignationRequest(
+      Map<String, dynamic> payload);
+  Future<GetResignationRequestModel?> getResignationRequests(
+      {int page, int limit});
+  Future<bool> updateResignationRequest(
+      String resignationId, Map<String, dynamic> payload);
+  Future<List<int>?> getResignationLetterPdfUrl({
+    required String clientId,
+    required String resignationId,
+  });
+  Future<bool> downloadResignationLetter({
+    required String clientId,
+    required String resignationId,
+  });
 }
 
 class ProfileRepo implements IProfileRepo {
@@ -144,7 +167,7 @@ class ProfileRepo implements IProfileRepo {
     try {
       final response = await _service.putRequest(
         "${EndPoint.profileUserUrl}client/$clientId/user/$userId/update-availability",
-        body: payload, 
+        body: payload,
       );
 
       if (response != null) {
@@ -153,6 +176,176 @@ class ProfileRepo implements IProfileRepo {
       return false;
     } catch (e) {
       LoggerService.log("Error updating user availability: $e");
+      return false;
+    }
+  }
+
+  @override
+  Future<ResignationConfigurationModel?> getResignationConfiguration(
+      {int page = 1,
+      int limit = 10,
+      String type = 'resignation_configuration'}) async {
+    try {
+      String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+
+      final Map<String, dynamic> queryParams = {
+        "page": page.toString(),
+        "limit": limit.toString(),
+        "type": type,
+      };
+
+      final response = await _service.getRequest(
+        "${EndPoint.getConfigurationUrl}$clientId",
+        queryParameters: queryParams,
+      );
+
+      if (response != null) {
+        return ResignationConfigurationModel.fromJson(response);
+      }
+      return null;
+    } catch (e) {
+      LoggerService.log("Error getResignationConfiguration: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> submitResignationRequest(
+      Map<String, dynamic> payload) async {
+    try {
+      String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+
+      final response = await _service.postRequest(
+        "/auth/api/users/client/$clientId/resignation-request",
+        body: payload,
+      );
+
+      return {
+        'success': true,
+        'message': response['message'] ?? 'Resignation submitted successfully',
+      };
+    } on DioException catch (e) {
+      return {
+        'success': false,
+        'message':
+            e.response?.data?['message'] ?? 'Failed to submit resignation',
+      };
+    } catch (e) {
+      return {
+        'success': false,
+        'message': 'Something went wrong',
+      };
+    }
+  }
+
+  @override
+  Future<GetResignationRequestModel?> getResignationRequests(
+      {int page = 1, int limit = 10}) async {
+    try {
+      String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+
+      final Map<String, dynamic> queryParams = {
+        "page": page.toString(),
+        "limit": limit.toString(),
+      };
+
+      final response = await _service.getRequest(
+        "/auth/api/users/client/$clientId/resignation-request",
+        queryParameters: queryParams,
+      );
+
+      if (response != null) {
+        return GetResignationRequestModel.fromJson(response);
+      }
+      return null;
+    } catch (e) {
+      LoggerService.log("Error getResignationRequests: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> updateResignationRequest(
+      String resignationId, Map<String, dynamic> payload) async {
+    try {
+      String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+      final response = await _service.putRequest(
+        "/auth/api/users/client/$clientId/resignation-request/$resignationId",
+        body: payload,
+      );
+      if (response != null) {
+        return true;
+      }
+      return false;
+    } catch (e) {
+      LoggerService.log("Error updateResignationRequest: $e");
+      return false;
+    }
+  }
+
+@override
+  Future<List<int>?> getResignationLetterPdfUrl({
+    required String clientId,
+    required String resignationId,
+  }) async {
+    try {
+      final url = '/auth/api/users/client/$clientId/resignation-letter';
+
+      final queryParams = {
+        'admission_id': resignationId,
+        'template_type': 'resignation_letter',
+        'type': 'resignation_letter',
+        'client_id': clientId,
+      };
+
+      final bytes =
+          await _service.getPdfRequest(url, queryParameters: queryParams);
+
+      return bytes;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> downloadResignationLetter({
+    required String clientId,
+    required String resignationId,
+  }) async {
+    try {
+      final formatter = DateFormat('dd-MM-yyyy_HHmmss');
+      final formattedDate = formatter.format(DateTime.now());
+      final filename = 'resignation_letter_$formattedDate.pdf';
+
+      final url = '/auth/api/users/client/$clientId/resignation-letter';
+
+      final queryParams = {
+        'admission_id': resignationId,
+        'template_type': 'resignation_letter',
+        'type': 'resignation_letter',
+        'client_id': clientId,
+      };
+
+      final bytes =
+          await _service.getPdfRequest(url, queryParameters: queryParams);
+
+      if (bytes != null && bytes.isNotEmpty) {
+        final tempFile = File('${Directory.systemTemp.path}/$filename');
+        await tempFile.writeAsBytes(bytes);
+
+        await DownloadUtility.downloadFile(
+          url: tempFile.path,
+          filename: filename,
+        );
+        return true;
+      }
+
+      return false;
+    } catch (e) {
       return false;
     }
   }
