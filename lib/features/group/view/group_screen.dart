@@ -10,11 +10,13 @@ import '../../../utils/notification_service/notification_service.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
+import '../../../utils/mic/device_helper.dart';
 import '../../../utils/widgets/header_widget.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../bottom_nav_bar/repo/bottom_bar_repo.dart';
 import '../../profile/repo/profile_repo.dart';
+import '../../login/controller/login_controller.dart';
 import '../controller/group_controller.dart';
 import '../widget/custom_group_card_widget.dart';
 
@@ -196,59 +198,117 @@ class GroupScreen extends StatelessWidget {
                                 }
 
                                 return Padding(
-                                  padding: const EdgeInsets.only(bottom: 8.0),
-                                  child: GroupCustomWidget(
-                                      title: orgnDetails.orgnName ?? "",
-                                      subtitle: orgnDetails.address ?? "",
-                                      path: orgnDetails.logo,
-                                      isNetworkImage: true,
-                                    onTap: () async {
-                                    showLoadingDialog();
-                                    try {
-                                      final String? clientId = group.id;
+                                    padding: const EdgeInsets.only(bottom: 8.0),
+                                    child: GroupCustomWidget(
+                                        title: orgnDetails.orgnName ?? "",
+                                        subtitle: orgnDetails.address ?? "",
+                                        path: orgnDetails.logo,
+                                        isNetworkImage: true,
+                                        onTap: () async {
+                                          showLoadingDialog();
+                                          try {
+                                            final String? clientId = group.id;
+                                            final String userId = GetStorage()
+                                                .read(LocalStorageKeyStrings
+                                                    .loggedInUserId)
+                                                .toString();
+                                            final String? oldClientId =
+                                                GetStorage().read(
+                                                    LocalStorageKeyStrings
+                                                        .clientId);
 
-                                       final bottomBarRepo = BottomRepoImpl();
-                                        final dateFormatResult =
-                                            await bottomBarRepo
+                                            if (oldClientId != null &&
+                                                oldClientId != "null" &&
+                                                oldClientId.isNotEmpty &&
+                                                oldClientId != clientId) {
+                                            
+
+                                              final Map<String, dynamic>
+                                                  offlinePayload =
+                                                  await DeviceHelper()
+                                                      .generateAvailabilityPayload(
+                                                userId,
+                                                4,
+                                              );
+
+                                              await profileRepo
+                                                  .userAvailability(oldClientId,
+                                                      userId, offlinePayload);
+                                           
+                                            }
+
+                                            final bottomBarRepo =
+                                                BottomRepoImpl();
+                                            final dateFormatResult =
+                                                await bottomBarRepo
                                                 .dateformatDeviceCheck(clientId);
                                       await controller.getCheckDeviceData(clientId: clientId);
 
-                                      final userId = GetStorage()
-                                          .read(LocalStorageKeyStrings.loggedInUserId)
-                                          .toString();
-
-                                      final response = await profileRepo.getProfileUserData(clientId: clientId);
-                                      await profileRepo.getAdmissionUserData(
-                                        clientId: clientId,
-                                        userId: userId,
-                                      );
+                                            final response = await profileRepo
+                                                .getProfileUserData(
+                                                    clientId: clientId);
+                                            await profileRepo
+                                                .getAdmissionUserData(
+                                              clientId: clientId,
+                                              userId: userId,
+                                            );
 
                                       String? token = await notificationService.getDeviceToken();
 
-                                      if (response != null) {
-                                        
-                                        bottomNavBarController.handleGroupSwitch();
+                                            if (response != null) {
+                                              GetStorage().write(
+                                                  LocalStorageKeyStrings
+                                                      .clientId,
+                                                  clientId);
+                                              GetStorage().write(
+                                                  LocalStorageKeyStrings
+                                                      .clientName,
+                                                  orgnDetails.orgnName);
+                                              GetStorage().write(
+                                                  LocalStorageKeyStrings
+                                                      .isLogin,
+                                                  true);                                             
 
-                                        GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
-                                        GetStorage().write(
-                                            LocalStorageKeyStrings.clientName, orgnDetails.orgnName);
-                                        GetStorage().write(LocalStorageKeyStrings.isLogin, true);
+                                              final Map<String, dynamic>
+                                                  availablePayload =
+                                                  await DeviceHelper()
+                                                      .generateAvailabilityPayload(
+                                                userId,
+                                                1, 
+                                              );
 
-                                        await bottomNavBarController.fetchBottomNavData(navigateAfterFetch: true);
+                                              final bool success =
+                                                  await profileRepo
+                                                      .userAvailability(
+                                                          clientId!,
+                                                          userId,
+                                                          availablePayload);
 
-                                        await bottomNavBarController.refreshAllControllers();
+                                              if (success) {
+                                                GetStorage().write(
+                                                    'user_availability', 1);
+                                                
+                                              }
+
+                                              bottomNavBarController
+                                                  .handleGroupSwitch();
+                                              await bottomNavBarController
+                                                  .fetchBottomNavData(
+                                                      navigateAfterFetch: true);
+                                              await bottomNavBarController
+                                                  .refreshAllControllers();
 
                                         await controller.saveFirebaseToken(token ?? "");
-                                       hideLoadingDialog();
+                                              hideLoadingDialog();
 
-                                      } else {
-                                       hideLoadingDialog();
+                                            } else {
+                                              hideLoadingDialog();
                                         ToastServices.error("Error", "Something went wrong, please try again later!");
-                                      }
-                                    } catch (e) {
-                                       hideLoadingDialog();
+                                            }
+                                          } catch (e) {
+                                            hideLoadingDialog();
                                       ToastServices.error("Error", "An unexpected error occurred.");
-                                    }
+                                          }
                                   }
                                   )
                                 );

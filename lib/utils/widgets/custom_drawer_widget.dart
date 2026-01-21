@@ -479,6 +479,7 @@ import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controlle
 import 'package:office_book_app/features/login/controller/group_helper.dart';
 import 'package:office_book_app/features/login/controller/login_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../features/group/controller/group_controller.dart';
 import '../../features/visitor/controller/image_upload_controller.dart';
 import '../constants/app_colors.dart';
 import '../constants/local_storage_key_strings.dart';
@@ -495,7 +496,7 @@ class CustomDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final BottomNavBarController controller =
         Get.find<BottomNavBarController>();
-    
+
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
     return Drawer(
@@ -617,16 +618,16 @@ class CustomDrawer extends StatelessWidget {
                                   context, AppRoutes.gatepassRequestScreen);
                             },
                           ),
-                            EnhancedDrawerItem(
-                            permissionCode: 'ASRT',
-                            requiredActions: const ['read'],
-                            title: "Assets Request",
-                            icon: Icons.laptop_mac_outlined,
-                            onTap: () {
-                              _navigateAndPop(
-                                  context, AppRoutes.addAssetRequiestScreen);
-                            },
-                          ),
+                        EnhancedDrawerItem(
+                          permissionCode: 'ASRT',
+                          requiredActions: const ['read'],
+                          title: "Assets Request",
+                          icon: Icons.laptop_mac_outlined,
+                          onTap: () {
+                            _navigateAndPop(
+                                context, AppRoutes.addAssetRequiestScreen);
+                          },
+                        ),
                         // _buildDrawerItem(
                         //   title: "Holiday Calendar",
                         //   icon: Icons.calendar_month,
@@ -673,10 +674,10 @@ class CustomDrawer extends StatelessWidget {
                 ),
               ),
             ),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 16),
+            Padding(
+              padding: const EdgeInsets.only(left: 16),
                         child: _buildSectionHeader("(${GetStorage().read(LocalStorageKeyStrings.clientName)})"),
-                      ),
+            ),
 
             if (GroupHelper.hasMultipleGroups())
               Padding(
@@ -756,13 +757,18 @@ class CustomDrawer extends StatelessWidget {
               ),
 
             Padding(
-              padding: const EdgeInsets.only(left: 16,right: 16),
+              padding: const EdgeInsets.only(left: 16, right: 16),
               child: _buildDrawerItem(
                 title: "Logout",
                 icon: Icons.logout_outlined,
-                onTap: () {
-                  if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
+                onTap: () async {
+                  if (GetStorage().read(LocalStorageKeyStrings.tripsId) ==
+                      null) {
                     _showLogoutDialog(context);
+                    String clientId =
+                        GetStorage().read(LocalStorageKeyStrings.clientId);
+                    final groupController = Get.find<GroupController>();
+                    await groupController.handleLogin(clientId);
                   } else {
                     showDialog(
                       context: context,

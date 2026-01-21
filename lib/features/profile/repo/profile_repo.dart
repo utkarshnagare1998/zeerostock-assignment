@@ -14,9 +14,12 @@ import '../model/profile_user_model.dart';
 
 abstract class IProfileRepo {
   Future<ProfileUserModel?> getProfileUserData({String? clientId});
-  Future<AdmissionDetailsResponseModel?> getAdmissionUserData({String? clientId, String? userId});
-  Future<void> updateProfileUserData(Map<String, dynamic> data, String uuid, String clientId);
-    Future<bool> userAvailability(String clientId, String userId, int availability);
+  Future<AdmissionDetailsResponseModel?> getAdmissionUserData(
+      {String? clientId, String? userId});
+  Future<void> updateProfileUserData(
+      Map<String, dynamic> data, String uuid, String clientId);
+  Future<bool> userAvailability(
+      String clientId, String userId, Map<String, dynamic> payload);
 }
 
 class ProfileRepo implements IProfileRepo {
@@ -71,34 +74,33 @@ class ProfileRepo implements IProfileRepo {
   @override
   Future<AdmissionDetailsResponseModel?> getAdmissionUserData({String? clientId, String? userId}) async {
     try {
-      String id = clientId ?? 
+      String id = clientId ??
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-      String userIds = userId ?? 
+      String userIds = userId ??
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
-      
+
       Map<String, dynamic> data = {"user_id": userIds, "client_id": id};
-      
+
       // Print for debugging
       LoggerService.log("Fetching admission data with params: $data");
       LoggerService.log("Endpoint URL: ${EndPoint.admissionDetailsUrl}");
-      
+
       try {
         final response = await _service.getRequest(
-          "${EndPoint.admissionDetailsUrl}$id/getaddmissionbyuserid",
-          queryParameters: data
-        );
-        
+            "${EndPoint.admissionDetailsUrl}$id/getaddmissionbyuserid",
+            queryParameters: data);
+
         LoggerService.log("API Response: $response");
-        
+
         // Check if the response contains the admission data before storing
-        if (response != null && 
-            response['success'] == true && 
+        if (response != null &&
+            response['success'] == true &&
             response['admission'] != null) {
           
           final admissionData = response['admission'];
-          
+
           _dataSaver.saveAdmissionDetails(admissionData);
-          
+
           return AdmissionDetailsResponseModel.fromJson(response);
         } else {
           LoggerService.log("Failed to get valid admission data from response: $response");
@@ -108,12 +110,12 @@ class ProfileRepo implements IProfileRepo {
         LoggerService.log("DioException in API call: ${dioError.message}");
         LoggerService.log("Status code: ${dioError.response?.statusCode}");
         LoggerService.log("Response data: ${dioError.response?.data}");
-        
+
         // Error handling suggestions:
         if (dioError.response?.statusCode == 404) {
           LoggerService.log("SOLUTION: Verify that the endpoint URL is correct. Check for typos in endpoint name");
         }
-        
+
         return null;
       }
     } catch (e) {
@@ -126,27 +128,25 @@ class ProfileRepo implements IProfileRepo {
   Future<void> updateProfileUserData(
       Map<String, dynamic> data, String uuid, String clientId) async {
     try {
-      final response = await _service
-          .putRequest("${EndPoint.profileUserUrl}client/$clientId/users/$uuid", body: data);
+      final response = await _service.putRequest(
+          "${EndPoint.profileUserUrl}client/$clientId/users/$uuid",
+          body: data);
       LoggerService.log(
           "Profile update response: ${response.toString().substring(0, 100)}...");
     } catch (e) {
       LoggerService.log("Error updating profile data: $e");
     }
   }
-  
-   @override
-  Future<bool> userAvailability(String clientId, String userId, int availability) async {
-    try {      
-      final Map<String, dynamic> data = {
-        "user_availability": availability,
-      };
-      
+
+  @override
+  Future<bool> userAvailability(
+      String clientId, String userId, Map<String, dynamic> payload) async {
+    try {
       final response = await _service.putRequest(
         "${EndPoint.profileUserUrl}client/$clientId/user/$userId/update-availability",
-        body: data,
+        body: payload, 
       );
-      
+
       if (response != null) {
         return true;
       }
