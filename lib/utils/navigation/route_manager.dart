@@ -306,6 +306,9 @@ class AppRouter {
           Get.lazyPut<ImageUploadController>(
             () => ImageUploadController(),
           );
+            Get.lazyPut<GroupController>(
+            () => GroupController(),
+          );
           Get.lazyPut<DashboardController>(() => DashboardController());
           return hcCustomTransitionPage(const ProfileScreen());
         },

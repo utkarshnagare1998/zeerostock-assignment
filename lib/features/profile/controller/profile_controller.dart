@@ -9,6 +9,8 @@ import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
  
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
+import '../../../utils/mic/device_helper.dart';
 import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -402,33 +404,59 @@ class ProfileController extends GetxController {
     return activeTypes.isEmpty ? '-' : activeTypes.join(', ');
   }
 
-  Future<void> updateUserAvailability(int availability) async {
-    try {
-      final String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-      final String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+Future<void> updateUserAvailability(int availability) async {
+  try {
+    final String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+    final String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+    
+    final Map<String, dynamic> payload = await DeviceHelper().generateAvailabilityPayload(
+      userId,
+      availability,
+    );
+    
+    
+    final bool success = await _profileRepo.userAvailability(
+      clientId, 
+      userId, 
+      payload, 
+    );
+    
+    if (success) {
+      _profileUserResponseData?.user!.userMappings!.first.userAvailability = availability;
       
-      final bool success = await _profileRepo.userAvailability(clientId, userId, availability);
+      await getAllProfileUserData();
       
-      if (success) {
-        _profileUserResponseData?.user!.userMappings!.first.userAvailability = availability;
-        
-        await getAllProfileUserData();
-        
-        GetStorage().write('user_availability', availability);
-        
-        try {
-          final ImageUploadController imageController = Get.find<ImageUploadController>();
-          imageController.update(['profileImage']);
-        } catch (e) {
-        }
-        
-        ToastServices.success("Success", "Availability status updated!");
-      } else {
-        ToastServices.error("Error", "Failed to update availability status");
+      GetStorage().write('user_availability', availability);
+      
+      try {
+        final ImageUploadController imageController = Get.find<ImageUploadController>();
+        imageController.update(['profileImage']);
+      } catch (e) {
       }
-    } catch (e) {
-      ToastServices.error("Error", "An error occurred while updating availability");
+    
+        ToastServices.success("Success", "Availability status updated!");
+    } else {
+      ToastServices.error("Error", "Failed to update availability status");
     }
+  } catch (e) {
+    ToastServices.error("Error", "An error occurred while updating availability");
   }
+}
+Future<void> handleLogoutWithAvailability() async {
+  try {
+    final String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+    final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    
+    if (clientId != null && clientId.isNotEmpty) {      
+      final Map<String, dynamic> offlinePayload = await DeviceHelper().generateAvailabilityPayload(
+        userId,
+        4, 
+      );
+      
+      await _profileRepo.userAvailability(clientId, userId, offlinePayload);
+    }
+  } catch (e) {
+  }
+}
 }
  

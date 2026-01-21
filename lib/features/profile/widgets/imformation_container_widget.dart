@@ -8,6 +8,7 @@ import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../group/controller/group_controller.dart';
 import '../controller/profile_controller.dart';
 
 class InformationContainerWidget extends StatelessWidget {
@@ -329,13 +330,15 @@ class InformationContainerWidget extends StatelessWidget {
                 5.height,
 
                 // Log Out
-                _buildMenuItem("Log Out", () async {
-                  if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
-                    _exitAppDialog(context);
-                  } else {
-                    _showTripDialog(context);
-                  }
-                }),
+_buildMenuItem("Log Out", () async {
+  if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
+    final groupController = Get.find<GroupController>();
+    await groupController.handleLogout();
+    _exitAppDialog(context);
+  } else {
+    _showTripDialog(context);
+  }
+}),
               ],
             ),
           ),

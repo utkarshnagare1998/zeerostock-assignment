@@ -10,8 +10,10 @@ import 'package:office_book_app/features/login/controller/login_controller.dart'
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
+import '../../../utils/mic/device_helper.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../profile/repo/profile_repo.dart';
 import '../model/group_reponse_model.dart';
 import '../repo/group_repo.dart';
 
@@ -164,4 +166,78 @@ class GroupController extends GetxController {
       ToastServices.error("error", "Notification Token Is Not Set !");
     }
   }
+
+Future<void> updateAvailabilityAfterGroupSelection(String clientId) async {
+  try {
+    final String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+    final String? currentClientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    final ProfileRepo profileRepo = ProfileRepo();
+    
+    if (currentClientId != null && currentClientId.isNotEmpty && currentClientId != clientId) {
+      
+      final Map<String, dynamic> offlinePayload = await DeviceHelper().generateAvailabilityPayload(
+        userId,
+        4, 
+      );
+      await profileRepo.userAvailability(currentClientId, userId, offlinePayload);
+    }
+    
+    await GetStorage().write(LocalStorageKeyStrings.clientId, clientId);
+    
+    
+    final Map<String, dynamic> availablePayload = await DeviceHelper().generateAvailabilityPayload(
+      userId,
+      1,
+    );
+    
+    final bool success = await profileRepo.userAvailability(clientId, userId, availablePayload);
+    
+    if (success) {
+      GetStorage().write('user_availability', 1);
+    } else {
+      LoggerService.log(" Failed to set new group availability");
+    }
+  } catch (e) {
+    LoggerService.log(" Error updating user availability after group selection: $e");
+  }
+}
+
+Future<void> handleLogout() async {
+  try {
+    final String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+    final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    final ProfileRepo profileRepo = ProfileRepo();
+    
+    if (clientId != null && clientId.isNotEmpty) {      
+      final Map<String, dynamic> offlinePayload = await DeviceHelper().generateAvailabilityPayload(
+        userId,
+        4, 
+      );
+      
+      await profileRepo.userAvailability(clientId, userId, offlinePayload);
+    }
+  } catch (e) {
+    LoggerService.log(" Error setting offline on logout: $e");
+  }
+}
+
+Future<void> handleLogin(String clientId) async {
+  try {
+    final String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+    final ProfileRepo profileRepo = ProfileRepo();
+    
+    final Map<String, dynamic> availablePayload = await DeviceHelper().generateAvailabilityPayload(
+      userId,
+      1, 
+    );
+    
+    final bool success = await profileRepo.userAvailability(clientId, userId, availablePayload);
+    
+    if (success) {
+      GetStorage().write('user_availability', 1);
+    }
+  } catch (e) {
+    LoggerService.log(" Error setting available on login: $e");
+  }
+}
 }
