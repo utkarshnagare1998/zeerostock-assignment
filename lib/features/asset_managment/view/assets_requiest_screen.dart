@@ -803,21 +803,33 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       ),
     );
   }
+  String _formatStatusForDisplay(String status) {
+  if (status.isEmpty) return '';
+  
+  String formatted = status.replaceAll('_', ' ');
+  
+  return formatted.split(' ').map((word) {
+    if (word.isEmpty) return word;
+    return word[0].toUpperCase() + word.substring(1).toLowerCase();
+  }).join(' ');
+}
 
   String _getStatusAsString(dynamic status) {
-    if (status == null) return '';
-    if (status is String) {
-      if (status.contains('.')) {
-        return status.split('.').last;
-      }
-      return status;
-    }
-    String statusStr = status.toString();
-    if (statusStr.contains('.')) {
-      return statusStr.split('.').last;
-    }
-    return statusStr;
+  if (status == null) return '';
+  
+  String statusStr;
+  if (status is String) {
+    statusStr = status;
+  } else {
+    statusStr = status.toString();
   }
+  
+  if (statusStr.contains('.')) {
+    statusStr = statusStr.split('.').last;
+  }
+  
+  return _formatStatusForDisplay(statusStr);
+}
 
   String _getPriorityAsString(dynamic priority) {
     if (priority == null) return '';

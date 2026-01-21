@@ -123,15 +123,7 @@ final isReadOnly = isReplaced;
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Manager Action',
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        fontSize: 24,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.white,
-                      ),
-                    ),
-                    30.height,
+                   
 
                     LayoutBuilder(
                       builder: (context, constraints) {
@@ -288,12 +280,6 @@ Widget _buildAssetsField(ReplacementManagerActionController controller, int quan
       else if (controller.isLoadingUniqueIdentifiers)
         Container(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: AppColors.greyTextColor.withOpacity(0.3),
-            ),
-            borderRadius: BorderRadius.circular(8),
-          ),
           child: Row(
             children: [
               const SizedBox(
@@ -367,7 +353,6 @@ Widget _buildAssetsField(ReplacementManagerActionController controller, int quan
                             color: Colors.red,
                             size: 28,
                           ),
-                          tooltip: 'Remove',
                         ),
                       ),
                   ],
@@ -460,13 +445,7 @@ Widget _buildUniqueIdentifierDropdown(
         }).toList();
 
   return Container(
-    decoration: BoxDecoration(
-      border: Border.all(
-        color: AppColors.greyTextColor,
-        width: 1.2,
-      ),
-      borderRadius: BorderRadius.circular(8),
-    ),
+
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
     child: TitleDropdown(
       title: null,
@@ -939,10 +918,6 @@ Widget _buildAllocationAssetsField(
               hintText: assetName,
               readOnly: true,
               border: true,
-              suffixIcon: const Icon(
-                Icons.check_circle,
-                color: Colors.green,
-              ),
             ),
           );
         }).toList()
@@ -954,12 +929,6 @@ Widget _buildAllocationAssetsField(
                 controller.allocationAssetDropdownItems.isEmpty)
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: AppColors.greyTextColor.withOpacity(0.3),
-                  ),
-                  borderRadius: BorderRadius.circular(8),
-                ),
                 child: Row(
                   children: [
                     const SizedBox(
@@ -984,13 +953,6 @@ Widget _buildAllocationAssetsField(
             
             else if (controller.allocationAssetDropdownItems.isEmpty)
               Container(
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: AppColors.greyTextColor,
-                    width: 1.2,
-                  ),
-                  borderRadius: BorderRadius.circular(8),
-                ),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                 child: Row(
                   children: [
@@ -1063,7 +1025,6 @@ Widget _buildAllocationAssetsField(
                               color: Colors.red,
                               size: 28,
                             ),
-                            tooltip: 'Remove',
                           ),
                         ),
                     ],
@@ -1071,45 +1032,7 @@ Widget _buildAllocationAssetsField(
                 );
               }).toList(),
             
-            if (controller.allocationAssetDropdownItems.isNotEmpty &&
-                controller.allocationSelectedAssetIds.where((id) => 
-                  id != null && id.toString().trim().isNotEmpty
-                ).length < quantity &&
-                controller.allocationSelectedAssetIds.where((id) => 
-                  id != null && id.toString().trim().isNotEmpty
-                ).length > 0)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.yellowColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: AppColors.yellowColor.withOpacity(0.3),
-                    ),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.warning_amber_rounded,
-                        size: 16,
-                        color: AppColors.yellowColor,
-                      ),
-                      8.width,
-                      Expanded(
-                        child: Text(
-                          'Please select ${quantity - controller.allocationSelectedAssetIds.where((id) => id != null && id.toString().trim().isNotEmpty).length} more asset(s) for allocation',
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 12,
-                            color: AppColors.white,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+           
           ],
         )
       
@@ -1118,10 +1041,7 @@ Widget _buildAllocationAssetsField(
           hintText: 'No assets selected',
           readOnly: true,
           border: true,
-          suffixIcon: const Icon(
-            Icons.info_outline,
-            color: AppColors.textGreyColor,
-          ),
+         
         ),
     ],
   );
@@ -1147,13 +1067,7 @@ Widget _buildAllocationAssetDropdown(
   }
 
   return Container(
-    decoration: BoxDecoration(
-      border: Border.all(
-        color: AppColors.greyTextColor,
-        width: 1.2,
-      ),
-      borderRadius: BorderRadius.circular(8),
-    ),
+ 
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
     child: TitleDropdown(
       title: null,
@@ -1202,41 +1116,37 @@ Widget _buildAllocationAssetDropdown(
           ),
         ),
         8.height,
-        GestureDetector(
-          onTap: isReadOnly
-              ? null
-              : () async {
-                final DateTime today = DateTime(
-  DateTime.now().year,
-  DateTime.now().month,
-  DateTime.now().day,
-);
-
-                  final DateTime? pickedDate = await CalendarHelper.showCustomCalendar(
-                    context: context,
-                    initialDate: controller.selectedAssignedDate ?? DateTime.now(),
-                   firstDate: today,
-                   
-                    lastDate: DateTime.now().add(const Duration(days: 365)),
-                    title: 'Select Assigned Date',
-                  );
-                  if (pickedDate != null) {
-                    controller.setAssignedDate(pickedDate);
-                  }
-                },
-          child: AbsorbPointer(
-            child: CustomTextField(
-              controller: controller.assignedDateController,
-              hintText: 'Select date',
-              readOnly: true,
-              border: true,
-              suffixIcon: const Icon(
-                Icons.calendar_today,
-                color: AppColors.textGreyColor,
-              ),
-            ),
-          ),
-        ),
+       GestureDetector(
+  onTap: isReadOnly 
+    ? null 
+    : () async {
+        final DateTime now = DateTime.now();
+        final DateTime today = DateTime(now.year, now.month, now.day); // Start of today
+        
+        final DateTime? pickedDate = await CalendarHelper.showCustomCalendar(
+          context: context,
+          initialDate: controller.selectedAssignedDate ?? now,
+          firstDate: DateTime(2000),
+          lastDate: today, 
+          title: 'Select Assigned Date',
+        );
+        if (pickedDate != null) {
+          controller.setAssignedDate(pickedDate);
+        }
+      },
+  child: AbsorbPointer(
+    child: CustomTextField(
+      controller: controller.assignedDateController,
+      hintText: 'Select date',
+      readOnly: true,
+      border: true,
+      suffixIcon: const Icon(
+        Icons.calendar_today,
+        color: AppColors.textGreyColor,
+      ),
+    ),
+  ),
+),
       ],
     );
   }
@@ -1317,7 +1227,7 @@ Widget _buildAllocationAssetDropdown(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        'Asset Image (Optional)',
+        'Asset Image',
         style: AppTextStyle.mediumNormalText.copyWith(
           fontSize: 14,
           color: AppColors.textGreyColor,

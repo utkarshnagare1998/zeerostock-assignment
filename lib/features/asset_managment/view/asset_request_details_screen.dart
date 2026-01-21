@@ -186,38 +186,7 @@ class AssetRequestDetailsScreen extends StatelessWidget {
                 ],
               ),
         
-            if (data['resolutionNotes'] != null &&
-                data['resolutionNotes'] != '--' 
-            )
-              Column(
-                children: [
-                  _buildSectionCard(
-                    title: 'Resolution Notes',
-                    children: [
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.backgroundColor,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: AppColors.textGreyColor.withOpacity(0.3),
-                          ),
-                        ),
-                        child: Text(
-                          data['resolutionNotes'],
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 14,
-                            color: AppColors.white,
-                            height: 1.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  20.height,
-                ],
-              ),
+         
         
             if (allocatedItems != null && allocatedItems.isNotEmpty) ...[
               _buildAllocatedItemsSection(allocatedItems),
@@ -310,16 +279,14 @@ class AssetRequestDetailsScreen extends StatelessWidget {
                   ),
                   const Divider(color: AppColors.textGreyColor, height: 16),
                   _buildItemDetailRow(
-                      'Serial Number', itemMap['serialNumber'] ?? 'N/A'),
+                      'Serial Number', itemMap['serialNumber'] ?? '-'),
                   _buildItemDetailRow(
-                      'Unique ID', itemMap['uniqueIdentifier'] ?? 'N/A'),
+                      'Unique ID', itemMap['uniqueIdentifier'] ?? '-'),
                   _buildItemDetailRow('Assigned Date',
-                      itemMap['assignedDateFormatted'] ?? 'N/A'),
-                  if (itemMap['returnDate'] != null)
-                    _buildItemDetailRow(
-                        'Return Date', itemMap['returnDateFormatted'] ?? 'N/A'),
+                      itemMap['assignedDateFormatted'] ?? '-'),
+                
                   _buildItemDetailRow(
-                      'Asset Status', itemMap['assetStatus'] ?? 'N/A'),
+                      'Asset Status', itemMap['assetStatus'] ?? '-'),
                 ],
               ),
             );

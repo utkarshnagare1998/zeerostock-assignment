@@ -44,14 +44,14 @@ class Datum {
     String assetId;
     String clientId;
     String userId;
-    dynamic assetRequestId;
+    String? assetRequestId;
     DateTime assignedDate;
     dynamic returnDate;
     bool isActive;
     bool isDeleted;
     dynamic metadata;
-    dynamic notes;
-    dynamic imageUrl;
+    String? notes;
+    String? imageUrl;
     String status;
     String createdBy;
     String updatedBy;
@@ -59,7 +59,7 @@ class Datum {
     DateTime updatedAt;
     Asset asset;
     User user;
-    dynamic presignedImageUrl;
+    String? presignedImageUrl;
 
     Datum({
         required this.id,
@@ -133,7 +133,7 @@ class Datum {
 
 class Asset {
     String status;
-    String serialNumber;
+    String? serialNumber;
     String uniqueIdentifier;
     DateTime createdAt;
     DateTime updatedAt;
@@ -172,7 +172,7 @@ class AssetCategory {
     String name;
     String code;
     bool isActive;
-    dynamic subType;
+    String subType;
 
     AssetCategory({
         required this.assetCategoryId,
