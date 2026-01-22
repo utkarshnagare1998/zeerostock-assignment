@@ -5,6 +5,7 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../constants/app_colors.dart';
 import '../constants/local_storage_key_strings.dart';
 import '../logger_service.dart';
+import '../navigation/app_routes.dart';
 import '../themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
 
@@ -24,11 +25,14 @@ class HcNormalAppbarWidget extends StatelessWidget {
           children: [
             InkWell(
               onTap: () {
-                if (LocalStorageKeyStrings.appNavKey.currentContext?.canPop() ??
-                    false) {
-                  LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+                final context =
+                    LocalStorageKeyStrings.appNavKey.currentContext;
+
+                if (context != null && Navigator.of(context).canPop()) {
+                  Navigator.of(context).pop();
                 } else {
-                  LoggerService.log("handle is not working");
+                  // pop possible nahi → dashboard la ja
+                  context?.go(AppRoutes.defaultLocation);
                 }
               },
               child:  Padding(

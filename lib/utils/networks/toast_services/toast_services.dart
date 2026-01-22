@@ -189,52 +189,55 @@ static void showProgressWithPercentage(String title, int percentage) {
                     bubbleColor: AppColors.successBubbleColor,
                     title: currentTitle,
                     message: progress == 100 ? 'Completing...' : 'Please wait...',
-                    customContent: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                currentTitle,
+                    customContent: Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  currentTitle,
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: Colors.white,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                             8.width,
+                              Text(
+                                '$progress%',
                                 style: AppTextStyle.mediumNormalText.copyWith(
                                   color: Colors.white,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                           8.width,
-                            Text(
-                              '$progress%',
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                       8.height,
-                        LinearProgressIndicator(
-                          value: progress / 100,
-                          backgroundColor: Colors.white.withOpacity(0.2),
-                          valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
-                          minHeight: 4,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                       4.height,
-                        Text(
-                          progress == 100 ? 'Completing...' : 'Please wait...',
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            color: Colors.white.withOpacity(0.8),
-                            fontSize: 12,
+                            ],
                           ),
-                        ),
-                      ],
+                         8.height,
+                          LinearProgressIndicator(
+                            value: progress / 100,
+                            backgroundColor: Colors.white.withOpacity(0.2),
+                            valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                            minHeight: 4,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                         4.height,
+                          Text(
+                            progress == 100 ? 'Completing...' : 'Please wait...',
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              color: Colors.white.withOpacity(0.8),
+                              fontSize: 12,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   );
                 },

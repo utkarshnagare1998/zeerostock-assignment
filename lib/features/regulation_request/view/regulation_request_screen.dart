@@ -1116,6 +1116,7 @@ TabBar(
                 color: AppColors.parentBgColor,
                 backgroundColor: AppColors.cardBackgroundColor,
                 onRefresh: () async {
+                  leaveCtrl.clearSelections();
                   await controller.getAllLeaveRequest();
                 },
                 child: PaginationWidget(
@@ -1232,14 +1233,22 @@ TabBar(
                             controller.toggleCardSelection(id, v ?? false);
                           }
                         },
-                        // showViewButton: request.leaveAttachmentMapping.isNotEmpty &&
-                        //         (canApprove || canReject),
-                        // onViewAttachment: request.leaveAttachmentMapping.isNotEmpty
-                        //     ? () {
-                               
-                        //         controller.viewLeaveAttachment(request.leaveAttachmentMapping,context );
-                        //       }
-                        //     : null,
+                        showViewButton: (request.leaveAttachmentMapping != null &&
+                request.leaveAttachmentMapping!.isNotEmpty &&
+                request.leaveAttachmentMapping!.first.leaveAttachment != null &&
+                request.leaveAttachmentMapping!.first.leaveAttachment!.isNotEmpty &&
+                (canApprove || canReject)),
+onViewAttachment: (request.leaveAttachmentMapping != null &&
+                request.leaveAttachmentMapping!.isNotEmpty &&
+                request.leaveAttachmentMapping!.first.leaveAttachment != null &&
+                request.leaveAttachmentMapping!.first.leaveAttachment!.isNotEmpty)
+    ? () {
+        controller.viewLeaveAttachment(
+          request.leaveAttachmentMapping,
+          context,
+        );
+      }
+    : null,
                       ),
                     );
                   },

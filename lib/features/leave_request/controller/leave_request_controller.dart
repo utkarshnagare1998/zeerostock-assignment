@@ -21,6 +21,7 @@ class LeaveRequestController extends GetxController {
 
   bool isLoading = true;
   bool isPaginationLoading = false;
+  bool _isFetching = false;
 
   // Pagination properties
   List<LeaveRequest> _allLeaveRequests = [];
@@ -117,6 +118,8 @@ class LeaveRequestController extends GetxController {
 
   /// Initial load of leave requests (first page)
   Future<void> getAllLeaveRequest() async {
+    if (_isFetching) return;
+    _isFetching = true;
     try {
       _safeUpdate(() {
         isLoading = true;
@@ -137,6 +140,8 @@ class LeaveRequestController extends GetxController {
 
       ToastServices.error(
           "Error", "Something went wrong. Please try again later!");
+    } finally {
+      _isFetching = false;
     }
   }
 
@@ -406,46 +411,46 @@ Future<void> viewLeaveAttachment(dynamic attachmentData, BuildContext context) a
   try {
     List<String> attachmentUrls = [];
 
-    // if (attachmentData is List<LeaveAttachmentMapping>) {      
-    //   for (var mapping in attachmentData) {
-    //     final url = mapping.leaveAttachment;
-    //     if (url != null && url.isNotEmpty) {
-    //       attachmentUrls.add(url);
-    //     }
-    //   }
-    // } 
-    // else if (attachmentData is List) {
-    //   LoggerService.log("📎 Processing generic List with ${attachmentData.length} items");
+    if (attachmentData is List<LeaveAttachmentMapping>) {      
+      for (var mapping in attachmentData) {
+        final url = mapping.leaveAttachment;
+        if (url != null && url.isNotEmpty) {
+          attachmentUrls.add(url);
+        }
+      }
+    } 
+    else if (attachmentData is List) {
+      LoggerService.log("📎 Processing generic List with ${attachmentData.length} items");
       
-    //   for (var item in attachmentData) {
-    //     String? url;
+      for (var item in attachmentData) {
+        String? url;
         
-    //     if (item is LeaveAttachmentMapping) {
-    //       url = item.leaveAttachment;
-    //     } else if (item is Map<String, dynamic>) {
-    //       url = item['leave_attachment'] ?? 
-    //             item['key'] ?? 
-    //             item['attachment_key'] ?? 
-    //             item['file_key'];
-    //     } else if (item is String) {
-    //       url = item;
-    //     }
+        if (item is LeaveAttachmentMapping) {
+          url = item.leaveAttachment;
+        } else if (item is Map<String, dynamic>) {
+          url = item['leave_attachment'] ?? 
+                item['key'] ?? 
+                item['attachment_key'] ?? 
+                item['file_key'];
+        } else if (item is String) {
+          url = item;
+        }
         
-    //     if (url != null && url.isNotEmpty) {
-    //       attachmentUrls.add(url);
-    //     }
-    //   }
-    // }
-    // else if (attachmentData is String && attachmentData.isNotEmpty) {
-    //   LoggerService.log(" Processing single String");
-    //   attachmentUrls.add(attachmentData);
-    // }
-    // else if (attachmentData is LeaveAttachmentMapping) {
-    //   final url = attachmentData.leaveAttachment;
-    //   if (url != null && url.isNotEmpty) {
-    //     attachmentUrls.add(url);
-    //   }
-    // }
+        if (url != null && url.isNotEmpty) {
+          attachmentUrls.add(url);
+        }
+      }
+    }
+    else if (attachmentData is String && attachmentData.isNotEmpty) {
+      LoggerService.log(" Processing single String");
+      attachmentUrls.add(attachmentData);
+    }
+    else if (attachmentData is LeaveAttachmentMapping) {
+      final url = attachmentData.leaveAttachment;
+      if (url != null && url.isNotEmpty) {
+        attachmentUrls.add(url);
+      }
+    }
 
 
     if (attachmentUrls.isEmpty) {

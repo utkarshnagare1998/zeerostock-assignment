@@ -410,6 +410,31 @@ class LoginController extends GetxController {
       hideLoadingDialog();
     }
   }
+Future<void> updateUserAvailabilityOnLogin({
+  required String clientId,
+  required String userId,
+  required int availability,
+}) async {
+  try {
+    final ProfileRepo profileRepo = ProfileRepo();
+    
+    final Map<String, dynamic> payload = await DeviceHelper().generateAvailabilityPayload(
+      userId,
+      availability,
+    );
+    
+    final bool success = await profileRepo.userAvailability(clientId, userId, payload);
+    
+    if (success) {
+      LoggerService.log(" User availability updated successfully to ${availability == 1 ? 'AVAILABLE' : 'OFFLINE'}");
+    } else {
+      LoggerService.log(" Failed to update user availability - API returned false");
+    }
+  } catch (e) {
+    LoggerService.log(" Error updating user availability: $e");
+    rethrow;
+  }
+}
 
   Future<void> _handleGroupSelectionFlow() async {
     try {
@@ -438,7 +463,24 @@ class LoginController extends GetxController {
         return;
       }
 
+
       GroupHelper.saveUserGroups(validClients);
+    final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+    final firstClientId = validClients.first.id;
+    
+    if (firstClientId != null && userId.isNotEmpty) {
+      
+      try {
+        await updateUserAvailabilityOnLogin(
+          clientId: firstClientId,
+          userId: userId,
+          availability: 1, 
+        );
+      } catch (e) {
+      }
+    } else {
+    }
+
 
       if (validClients.length == 1) {
         final group = validClients.first;
@@ -453,7 +495,7 @@ class LoginController extends GetxController {
     }
   }
 
-Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
+Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool skipAvailabilityCall = false}) async {
     try {
       showLoadingDialog();
 
@@ -483,8 +525,16 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails) async {
         // Save selected group for future reference
         GroupHelper.saveSelectedGroup(group);
 
-        hideLoadingDialog();
-      LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.dashboardScreen);
+        hideLoadingDialog(); 
+        if (!skipAvailabilityCall && clientId != null) {
+          await updateUserAvailabilityOnLogin(
+            clientId: clientId,
+            userId: userId,
+            availability: 1,
+          );
+        } else {
+        }
+        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.dashboardScreen);
       } else {
         hideLoadingDialog();
       ToastServices.error("Error", "Something went wrong, please try again later!");

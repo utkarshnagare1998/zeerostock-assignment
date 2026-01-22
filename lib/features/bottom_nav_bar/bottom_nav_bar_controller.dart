@@ -54,8 +54,16 @@ class BottomNavBarController extends GetxController {
   List<int> _navigationHistory = [0]; // Start with dashboard (index 0)
   bool _isNavigating = false; // Add this flag
 
-  void navigateToTabByRoute(String targetRoute) {
+  Future<void> navigateToTabByRoute(String targetRoute) async {
     final controller = Get.find<BottomNavBarController>();
+    
+    // If navigation routes are empty, we need to fetch data first
+    // This often happens when navigating from a terminated state via notification
+    if (controller._navigationRoutes.isEmpty) {
+      LoggerService.log("Navigation routes empty in navigateToTabByRoute, fetching data...");
+      await controller.fetchBottomNavData();
+    }
+
     final targetIndex = controller._navigationRoutes.indexOf(targetRoute);
     if (targetIndex != -1) {
       controller.updateBottomNavIndex(targetIndex);
@@ -169,10 +177,10 @@ class BottomNavBarController extends GetxController {
 
     // Hostel Attendance Screen
      NavigationItem(
-      moduleName: 'My HRMS',
+      moduleName: 'hostel_attendance',
       iconIndex: 17,
       route: AppRoutes.hostelAttendanceScreen,
-      permissionCode: 'LM',
+      permissionCode: 'HLA',
     ),
      NavigationItem(
       moduleName: 'My HRMS',

@@ -1,5 +1,8 @@
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../leave_request/widget/comment_bottom_sheet_widget.dart';
 import 'package:get/get.dart';
@@ -10,6 +13,7 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/leave_workflow_controller.dart';
 import '../model/leave_work_flow_model.dart';
+import '../../leave_request/controller/leave_request_controller.dart';
 
 class LeaveWorkflowScreen extends StatefulWidget {
   final String triggerId;
@@ -54,7 +58,18 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
               child: Row(
                 children: [
                   InkWell(
-                    onTap: () => Navigator.pop(context),
+                    onTap: () {
+                  final context =
+                    LocalStorageKeyStrings.appNavKey.currentContext;
+                      if (context != null && Navigator.of(context).canPop()) {
+                        Navigator.of(context).pop();
+                      if (Get.isRegistered<LeaveRequestController>()) {
+                        Get.find<LeaveRequestController>().refreshLeaveRequests();
+                      }
+                      } else {
+                        context?.go(AppRoutes.defaultLocation);
+                      }
+                    },
                     borderRadius: BorderRadius.circular(20),
                     child: const Padding(
                       padding: EdgeInsets.all(8.0),

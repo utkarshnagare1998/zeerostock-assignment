@@ -167,10 +167,15 @@ class TripDetailsController extends GetxController {
         builder: (_) => const Center(child: AppLottieLoader()),
       );
 
+      Map<String, dynamic>? queryParams = {
+       'type': trip.type
+      };
+
       final card_detail.TripsCardDetailsModel? response =
           await _tripDetailsRepo.getTripDetail(
         clientId: clientId,
         tripId: trip.tripsId!,
+       queryParams: queryParams
       );
 
       _closeLoader(context); // close loader

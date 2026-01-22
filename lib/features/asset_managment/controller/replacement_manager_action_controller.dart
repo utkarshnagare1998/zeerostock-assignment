@@ -671,19 +671,6 @@ void addAssetField({int? maxQuantity}) {
       update([replacementManagerActionKey]);
     }
   }
-  bool validateAssetSelection(int requiredQuantity) {
-  final selectedCount = selectedAssetIds.where((id) => id != null && id.toString().isNotEmpty).length;
-  
-  if (selectedCount < requiredQuantity) {
-    ToastServices.error(
-      'Incomplete Selection', 
-      'Please select $requiredQuantity asset(s). Currently selected: $selectedCount'
-    );
-    return false;
-  }
-  
-  return true;
-}
 
 Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allocationQuantity}) async {
   if (!formKey.currentState!.validate()) {
@@ -700,14 +687,6 @@ Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allo
     return false;
   }
 
-  if (requiredQuantity != null && !validateAssetSelection(requiredQuantity)) {
-    return false;
-  }
-
-  if (allocationQuantity != null && !validateAllocationAssets(allocationQuantity)) {
-    return false;
-  }
-
   final hasAllocationAssets = allocationSelectedAssetIds
       .any((id) => id != null && id.toString().isNotEmpty);
   if (hasAllocationAssets && selectedAssignedDate == null) {
@@ -717,6 +696,7 @@ Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allo
 
   final savedReason = reasonController.text.trim();
   final savedCondition = assetConditionController.text.trim();
+  final savedSelectedAssets = List<String?>.from(selectedAssets);
 
   isSaving = true;
   update([replacementManagerActionKey]);
@@ -758,24 +738,14 @@ Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allo
         }
       }
 
-      repairData = null;
-      allocationDetailData = null;
+      replacementRequestStatus = "in_progress";
+      hasExistingData = true;
       
       try {
         await newAssetsController.getAssetRequestDetails(requestId!);
-        await Future.delayed(const Duration(milliseconds: 300));
       } catch (e) {
         LoggerService.error('Error refreshing request details: $e');
       }
-      
-      try {
-        await loadReplacementData(forceReload: true);
-      } catch (e) {
-        LoggerService.error('Error loading replacement data after save: $e');
-      }
-      
-      reasonController.text = savedReason;
-      assetConditionController.text = savedCondition;
       
       try {
         await loadAllocationData();
@@ -783,11 +753,11 @@ Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allo
         LoggerService.error('Error loading allocation data after save: $e');
       }
       
-      if (replacementRequestStatus == null) {
-        replacementRequestStatus = "in_progress";
-      }
-      hasExistingData = true;
-      dataLoadKey++; 
+      reasonController.text = savedReason;
+      assetConditionController.text = savedCondition;
+      selectedAssetIds = savedSelectedAssets;
+      
+      dataLoadKey++;
       update([replacementManagerActionKey]);
       
       hideLoadingDialog();
@@ -905,21 +875,6 @@ Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allo
     update([replacementManagerActionKey]);
   }
 
-  bool validateAllocationAssets(int requiredQuantity) {
-    final selectedCount = allocationSelectedAssetIds
-        .where((id) => id != null && id.isNotEmpty)
-        .length;
-    
-    if (selectedCount < requiredQuantity) {
-      ToastServices.error(
-        'Incomplete Selection',
-        'Please select all $requiredQuantity asset(s) for allocation. Currently selected: $selectedCount'
-      );
-      return false;
-    }
-    
-    return true;
-  }
 
   Future<bool> assignAllocationAssets() async {
     try {

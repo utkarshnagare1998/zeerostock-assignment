@@ -292,277 +292,332 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
     );
   }
 
-  void _openFilterBottomSheet(BuildContext context) {
-    final GatepassRequestController controller = Get.find<GatepassRequestController>();
+ void _openFilterBottomSheet(BuildContext context) {
+  final GatepassRequestController controller = Get.find<GatepassRequestController>();
 
-    final List<Map<String, dynamic>> statuses = [
-      {
-        'value': 'all',
-        'label': 'All Requests',
-        'icon': Icons.list_alt_rounded,
-        'color': Colors.blue,
-      },
-      {
-        'value': 'pending',
-        'label': 'Pending',
-        'icon': Icons.schedule_rounded,
-        'color': Colors.orange,
-      },
-    ];
+  final List<Map<String, dynamic>> statuses = [
+    {
+      'value': 'all',
+      'label': 'All Requests',
+      'icon': Icons.list_alt_rounded,
+      'color': Colors.blue,
+    },
+    {
+      'value': 'pending',
+      'label': 'Pending',
+      'icon': Icons.schedule_rounded,
+      'color': Colors.orange,
+    },
+    {
+      'value': 'approved',
+      'label': 'Approved',
+      'icon': Icons.check_circle_rounded,
+      'color': Colors.green,
+    },
+    {
+      'value': 'rejected',
+      'label': 'Rejected',
+      'icon': Icons.cancel_rounded,
+      'color': Colors.red,
+    },
+    {
+      'value': 'in', 
+      'label': 'In',
+      'icon': Icons.login_rounded,
+      'color': Colors.teal,
+    },
+    {
+      'value': 'out',
+      'label': 'Out',
+      'icon': Icons.logout_rounded,
+      'color': Colors.purple,
+    },
+    {
+      'value': 'late',
+      'label': 'Late',
+      'icon': Icons.warning_rounded,
+      'color': Colors.amber,
+    },
+  ];
 
-    String currentStatus = controller.selectedStatus;
+  String currentStatus = controller.selectedStatus;
 
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (_) {
-        String tempSelection = currentStatus;
-        return StatefulBuilder(
-          builder: (context, setState) {
-            return Container(
-              decoration: BoxDecoration(
-                color: AppColors.cardBackgroundColor,
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(28),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
-                    blurRadius: 20,
-                    offset: const Offset(0, -5),
-                  ),
-                ],
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+    builder: (_) {
+      String tempSelection = currentStatus;
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return Container(
+            decoration: BoxDecoration(
+              color: AppColors.cardBackgroundColor,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
               ),
-              child: SafeArea(
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    left: 20,
-                    right: 20,
-                    top: 8,
-                    bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 40,
-                        height: 4,
-                        margin: const EdgeInsets.only(bottom: 20),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.3),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.3),
+                  blurRadius: 20,
+                  offset: const Offset(0, -5),
+                ),
+              ],
+            ),
+            child: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  top: 8,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 20),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.3),
+                        borderRadius: BorderRadius.circular(2),
                       ),
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(10),
+                    ),
+                                        Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: AppColors.parentBgColor.withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.filter_list_rounded,
+                            color: AppColors.parentBgColor,
+                            size: 24,
+                          ),
+                        ),
+                        12.width,
+                        Text(
+                          'Filter Requests',
+                          style: AppTextStyle.mediumHeader.copyWith(
+                            color: AppColors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: Container(
+                            padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: AppColors.parentBgColor.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(12),
+                              color: Colors.white.withOpacity(0.1),
+                              shape: BoxShape.circle,
                             ),
-                            child: Icon(
-                              Icons.filter_list_rounded,
-                              color: AppColors.parentBgColor,
-                              size: 24,
-                            ),
-                          ),
-                          12.width,
-                          Text(
-                            'Filter Requests',
-                            style: AppTextStyle.mediumHeader.copyWith(
-                              color: AppColors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
+                            child: const Icon(
+                              Icons.close_rounded,
+                              color: Colors.white,
+                              size: 20,
                             ),
                           ),
-                          const Spacer(),
-                          IconButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            icon: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.1),
-                                shape: BoxShape.circle,
+                        ),
+                      ],
+                    ),
+                    20.height,
+                                        ConstrainedBox(
+                      constraints: BoxConstraints(
+                          maxHeight: MediaQuery.of(context).size.height * 0.5,
+                      ),
+                      child: ListView.builder(
+                        shrinkWrap: true,
+                        itemCount: statuses.length,
+                        itemBuilder: (context, i) {
+                          final statusData = statuses[i];
+                          final statusValue = statusData['value'] as String;
+                          final selected = tempSelection == statusValue;
+
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: Material(
+                              color: Colors.transparent,
+                              child: InkWell(
+                                onTap: () {
+                                  setState(() => tempSelection = statusValue);
+                                },
+                                borderRadius: BorderRadius.circular(16),
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
+                                    vertical: 16,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: selected
+                                        ? AppColors.parentBgColor.withOpacity(0.15)
+                                        : Colors.white.withOpacity(0.05),
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: selected
+                                          ? AppColors.parentBgColor
+                                          : Colors.white.withOpacity(0.1),
+                                      width: selected ? 2 : 1,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          color: (statusData['color'] as Color).withOpacity(0.15),
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Icon(
+                                          statusData['icon'] as IconData,
+                                          color: statusData['color'] as Color,
+                                          size: 22,
+                                        ),
+                                      ),
+                                      16.width,
+                                      Expanded(
+                                        child: Text(
+                                          statusData['label'] as String,
+                                          style: AppTextStyle.mediumNormalText.copyWith(
+                                            color: AppColors.white,
+                                            fontSize: 15,
+                                            fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
+                                          ),
+                                        ),
+                                      ),
+                                      AnimatedContainer(
+                                        duration: const Duration(milliseconds: 200),
+                                        width: 24,
+                                        height: 24,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: selected ? AppColors.parentBgColor : Colors.transparent,
+                                          border: Border.all(
+                                            color: selected
+                                                ? AppColors.parentBgColor
+                                                : Colors.white.withOpacity(0.4),
+                                            width: 2,
+                                          ),
+                                        ),
+                                        child: selected
+                                            ? const Icon(
+                                                Icons.check,
+                                                color: Colors.white,
+                                                size: 16,
+                                              )
+                                            : null,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                              child: const Icon(
-                                Icons.close_rounded,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    20.height,
+                    SizedBox(
+                      width: double.infinity,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              AppColors.parentBgColor,
+                              AppColors.parentBgColor.withOpacity(0.8),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.parentBgColor.withOpacity(0.4),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                          ),
+                          onPressed: () async {
+                            controller.setSelectedStatus(tempSelection);
+                            if (context.mounted) Navigator.of(context).pop();
+                          },
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(
+                                Icons.check_circle_rounded,
                                 color: Colors.white,
                                 size: 20,
                               ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      20.height,
-                      ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxHeight: MediaQuery.of(context).size.height * 0.5,
-                        ),
-                        child: ListView.builder(
-                          shrinkWrap: true,
-                          itemCount: statuses.length,
-                          itemBuilder: (context, i) {
-                            final statusData = statuses[i];
-                            final statusValue = statusData['value'] as String;
-                            final selected = tempSelection == statusValue;
-
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  onTap: () {
-                                    setState(() => tempSelection = statusValue);
-                                  },
-                                  borderRadius: BorderRadius.circular(16),
-                                  child: AnimatedContainer(
-                                    duration: const Duration(milliseconds: 200),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                      vertical: 16,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: selected
-                                          ? AppColors.parentBgColor.withOpacity(0.15)
-                                          : Colors.white.withOpacity(0.05),
-                                      borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(
-                                        color: selected
-                                            ? AppColors.parentBgColor
-                                            : Colors.white.withOpacity(0.1),
-                                        width: selected ? 2 : 1,
-                                      ),
-                                    ),
-                                    child: Row(
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.all(10),
-                                          decoration: BoxDecoration(
-                                            color: (statusData['color'] as Color).withOpacity(0.15),
-                                            borderRadius: BorderRadius.circular(12),
-                                          ),
-                                          child: Icon(
-                                            statusData['icon'] as IconData,
-                                            color: statusData['color'] as Color,
-                                            size: 22,
-                                          ),
-                                        ),
-                                        16.width,
-                                        Expanded(
-                                          child: Text(
-                                            statusData['label'] as String,
-                                            style: AppTextStyle.mediumNormalText.copyWith(
-                                              color: AppColors.white,
-                                              fontSize: 15,
-                                              fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
-                                            ),
-                                          ),
-                                        ),
-                                        AnimatedContainer(
-                                          duration: const Duration(milliseconds: 200),
-                                          width: 24,
-                                          height: 24,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: selected ? AppColors.parentBgColor : Colors.transparent,
-                                            border: Border.all(
-                                              color: selected
-                                                  ? AppColors.parentBgColor
-                                                  : Colors.white.withOpacity(0.4),
-                                              width: 2,
-                                            ),
-                                          ),
-                                          child: selected
-                                              ? const Icon(
-                                                  Icons.check,
-                                                  color: Colors.white,
-                                                  size: 16,
-                                                )
-                                              : null,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                              8.width,
+                              Text(
+                                'Apply Filter',
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: AppColors.white,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
                                 ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                      20.height,
-                      SizedBox(
-                        width: double.infinity,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                AppColors.parentBgColor,
-                                AppColors.parentBgColor.withOpacity(0.8),
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.parentBgColor.withOpacity(0.4),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
                               ),
                             ],
                           ),
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              shadowColor: Colors.transparent,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                            ),
-                            onPressed: () async {
-                              controller.setSelectedStatus(tempSelection);
-                              if (context.mounted) Navigator.of(context).pop();
-                            },
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(
-                                  Icons.check_circle_rounded,
-                                  color: Colors.white,
-                                  size: 20,
-                                ),
-                                8.width,
-                                Text(
-                                  'Apply Filter',
-                                  style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: AppColors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-            );
-          },
-        );
-      },
-    );
-  }
+            ),
+          );
+        },
+      );
+    },
+  );
+}
   void _showStatusUpdateDialog(BuildContext context, String gatepassId, String status, {DateTime? startDate, DateTime? returnDate, DateTime? outTime}) {
-    // Default to current time as requested
-    final DateTime initialDateTime = DateTime.now(); 
-    final ValueNotifier<DateTime> selectedDateTimeNotifier = ValueNotifier(initialDateTime);
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+    
+    final ValueNotifier<DateTime> selectedDateTimeNotifier = ValueNotifier(now);
+    final ValueNotifier<String?> dateErrorNotifier = ValueNotifier<String?>(null);
+    final ValueNotifier<String?> timeErrorNotifier = ValueNotifier<String?>(null);
+    
+    final TextEditingController dateController = TextEditingController(text: DateTimeConversion.formatDateString(now.toString()));
+    final TextEditingController timeController = TextEditingController(text: DateFormat('hh:mm a').format(now));
 
     final isCheckOut = status == 'out';
     final String actionText = isCheckOut ? "Check Out" : "Check In";
+
+    void validateFields(DateTime selected) {
+        final DateTime validationNow = DateTime.now();
+        // Date check
+        if (selected.year != today.year || selected.month != today.month || selected.day != today.day) {
+            dateErrorNotifier.value = "Only today's date (${DateTimeConversion.formatDateString(today.toString())}) is allowed";
+        } else {
+            dateErrorNotifier.value = null;
+        }
+
+        // Time check
+        if (selected.isAfter(validationNow)) {
+            timeErrorNotifier.value = "Future time is not allowed. Please select a past or current time.";
+        } else if (!isCheckOut && outTime != null && selected.isBefore(outTime.toLocal())) {
+            timeErrorNotifier.value = "Check-in time cannot be before check-out time (${DateFormat('hh:mm a').format(outTime.toLocal())})";
+        } else {
+            timeErrorNotifier.value = null;
+        }
+    }
 
     showDialog(
       context: context,
@@ -620,33 +675,52 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
               ),
             ),
             6.height,
-            ValueListenableBuilder<DateTime>(
-              valueListenable: selectedDateTimeNotifier,
-              builder: (context, selectedDateTime, child) {
-                return InkWell(
+            ValueListenableBuilder<String?>(
+              valueListenable: dateErrorNotifier,
+              builder: (context, dateError, _) {
+                return TextFormField(
+                  controller: dateController,
+                  readOnly: true,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                  decoration: InputDecoration(
+                    errorText: dateError,
+                    errorMaxLines: 2,
+                    errorStyle: const TextStyle(color: AppColors.redColorDark),
+                    suffixIcon: const Icon(Icons.calendar_today, color: AppColors.textGreyColor),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(color: AppColors.textGreyColor.withOpacity(0.4), width: 1.5),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Color(0xFFCDDC39), width: 1.5),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: AppColors.redColorDark, width: 1.5),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: AppColors.redColorDark, width: 1.5),
+                    ),
+                  ),
                   onTap: () async {
-                    DateTime minDate = isCheckOut 
-                          ? (startDate?.toLocal() ?? DateTime.now().subtract(const Duration(days: 365))) 
-                          : (outTime?.toLocal() ?? DateTime.now().subtract(const Duration(days: 365)));
-                    DateTime maxDate = isCheckOut 
-                          ? (returnDate?.toLocal() ?? DateTime.now().add(const Duration(days: 365))) 
-                          : DateTime.now().add(const Duration(days: 365));
-                    
-                    if (selectedDateTime.isBefore(minDate)) minDate = selectedDateTime;
-                    if (selectedDateTime.isAfter(maxDate)) maxDate = selectedDateTime;
-                    if (minDate.isAfter(maxDate)) maxDate = minDate.add(const Duration(days: 1));
-
                     final date = await showDatePicker(
                       context: context,
-                      initialDate: selectedDateTime,
-                      firstDate: minDate,
-                      lastDate: maxDate,
+                      initialDate: today,
+                      firstDate: today,
+                      lastDate: today,
                       builder: (BuildContext context, Widget? child) {
                         return Theme(
                           data: ThemeData.dark().copyWith(
                             colorScheme: const ColorScheme.dark(
-                              primary: Color(0xFFCDDC39), // Lime color
-                              surface: AppColors.bottomBarBackColor, // Dark Blue Grey
+                              primary: Color(0xFFCDDC39),
+                              surface: AppColors.bottomBarBackColor,
                               onSurface: Colors.white,
                               onPrimary: Colors.black,
                             ),
@@ -664,40 +738,19 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                       },
                     );
                     if (date != null) {
-                      final currentTime = DateTime.now();
-                      selectedDateTimeNotifier.value = DateTime(
+                      final currentSelect = selectedDateTimeNotifier.value;
+                      final updated = DateTime(
                         date.year,
                         date.month,
                         date.day,
-                        currentTime.hour,
-                        currentTime.minute,
+                        currentSelect.hour,
+                        currentSelect.minute,
                       );
+                      selectedDateTimeNotifier.value = updated;
+                      dateController.text = DateTimeConversion.formatDateString(date.toString());
+                      validateFields(updated);
                     }
                   },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: AppColors.textGreyColor.withOpacity(0.4),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          DateTimeConversion.formatDateString(selectedDateTime.toString()),
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            color: AppColors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                        ),
-                        const Icon(Icons.calendar_today, color: AppColors.textGreyColor),
-                      ],
-                    ),
-                  ),
                 );
               },
             ),
@@ -723,19 +776,49 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
               ),
             ),
             8.height,
-            ValueListenableBuilder<DateTime>(
-              valueListenable: selectedDateTimeNotifier,
-              builder: (context, selectedDateTime, child) {
-                return InkWell(
+            ValueListenableBuilder<String?>(
+              valueListenable: timeErrorNotifier,
+              builder: (context, timeError, _) {
+                return TextFormField(
+                  controller: timeController,
+                  readOnly: true,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                  decoration: InputDecoration(
+                    errorText: timeError,
+                    errorMaxLines: 2,
+                    errorStyle: const TextStyle(color: AppColors.redColorDark),
+                    suffixIcon: const Icon(Icons.access_time, color: AppColors.textGreyColor),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide(color: AppColors.textGreyColor.withOpacity(0.4), width: 1.5),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: Color(0xFFCDDC39), width: 1.5),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: AppColors.redColorDark, width: 1.5),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: AppColors.redColorDark, width: 1.5),
+                    ),
+                  ),
                   onTap: () async {
                     final time = await showTimePicker(
                       context: context,
-                      initialTime: TimeOfDay.fromDateTime(selectedDateTime),
+                      initialTime: TimeOfDay.fromDateTime(selectedDateTimeNotifier.value),
                       builder: (BuildContext context, Widget? child) {
                         return Theme(
                           data: ThemeData.dark().copyWith(
-                            colorScheme: ColorScheme.dark(
-                              primary: const Color(0xFFCDDC39),
+                            colorScheme: const ColorScheme.dark(
+                              primary: Color(0xFFCDDC39),
                               surface: AppColors.cardBackgroundColor,
                               onSurface: Colors.white,
                               onPrimary: Colors.black,
@@ -784,50 +867,19 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                       },
                     );
                     if (time != null) {
-                      final newDateTime = DateTime(
-                        selectedDateTime.year,
-                        selectedDateTime.month,
-                        selectedDateTime.day,
+                      final currentSelect = selectedDateTimeNotifier.value;
+                      final updated = DateTime(
+                        currentSelect.year,
+                        currentSelect.month,
+                        currentSelect.day,
                         time.hour,
                         time.minute,
                       );
-                      if (!isCheckOut && outTime != null && newDateTime.isBefore(outTime.toLocal())) {
-                        Get.snackbar(
-                          "Invalid Time",
-                          "Check-in time cannot be before check-out time",
-                          backgroundColor: Colors.red.withOpacity(0.8),
-                          colorText: Colors.white,
-                          snackPosition: SnackPosition.BOTTOM,
-                        );
-                        return;
-                      }
-                      selectedDateTimeNotifier.value = newDateTime;
+                      selectedDateTimeNotifier.value = updated;
+                      timeController.text = DateFormat('hh:mm a').format(updated);
+                      validateFields(updated);
                     }
                   },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: AppColors.textGreyColor.withOpacity(0.4),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          DateFormat('hh:mm a').format(selectedDateTime),
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            color: AppColors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                        ),
-                        const Icon(Icons.access_time, color: AppColors.textGreyColor),
-                      ],
-                    ),
-                  ),
                 );
               },
             ),
@@ -840,6 +892,24 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: () async {
+              validateFields(selectedDateTimeNotifier.value);
+              
+              if (timeErrorNotifier.value != null || dateErrorNotifier.value != null) {
+                String fullErrorMessage = "";
+                if (dateErrorNotifier.value != null) fullErrorMessage += "${dateErrorNotifier.value}\n";
+                if (timeErrorNotifier.value != null) fullErrorMessage += timeErrorNotifier.value!;
+                
+                Get.snackbar(
+                  "Validation Error",
+                  fullErrorMessage.trim(),
+                  backgroundColor: Colors.red.withOpacity(0.8),
+                  colorText: Colors.white,
+                  snackPosition: SnackPosition.BOTTOM,
+                  duration: const Duration(seconds: 4),
+                );
+                return;
+              }
+
               final selectedDateTime = selectedDateTimeNotifier.value;
               Map<String, dynamic> data = {
                 'action': isCheckOut ? 'hostel_out' : 'hostel_in',

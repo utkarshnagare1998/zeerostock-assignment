@@ -45,9 +45,9 @@ class _HostelUserAttendanceScreenState extends State<HostelUserAttendanceScreen>
         tag: widget.userId,
         builder: (_) {
           if (controller.isLoading && controller.userAttendanceData == null) {
-             return const Center(child: CircularProgressIndicator());
+            return const Center(child: CircularProgressIndicator());
           }
-          
+
           if (controller.errorMessage != null && controller.userAttendanceData == null) {
             return Center(
               child: Text(
@@ -106,11 +106,11 @@ class _HostelUserAttendanceScreenState extends State<HostelUserAttendanceScreen>
               shape: BoxShape.circle,
             ),
             child: Text(
-               _getUserInitials(user),
-               style: AppTextStyle.largeHeader.copyWith(
-                 color: AppColors.white,
-                 fontWeight: FontWeight.bold,
-               ),
+              _getUserInitials(user),
+              style: AppTextStyle.largeHeader.copyWith(
+                color: AppColors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
           16.width,
@@ -207,155 +207,166 @@ class _HostelUserAttendanceScreenState extends State<HostelUserAttendanceScreen>
         ),
         16.width,
         
- PopupMenuButton<int>(
-  initialValue: controller.currentMonth.year,
-  onSelected: (int year) {
-    controller.updateYear(year);
-  },
-  color: AppColors.cardBackgroundColor,
-  offset: const Offset(0, 46),
-  constraints: const BoxConstraints(
-    minWidth: 120, 
-  ),
-  shape: RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(8),
-  ),
-  itemBuilder: (context) {
-    final currentYear = DateTime.now().year;
-    return List.generate(5, (index) {
-      final y = currentYear - 2 + index;
-      return PopupMenuItem<int>(
-        value: y,
-        height: 40,
-        child: SizedBox(
-          width: double.infinity, 
-          child: Text(
-            '$y',
+        PopupMenuButton<int>(
+          initialValue: controller.currentMonth.year,
+          onSelected: (int year) {
+            controller.updateYear(year);
+          },
+          color: AppColors.cardBackgroundColor,
+          offset: const Offset(0, 46),
+          constraints: const BoxConstraints(
+            minWidth: 120,
+          ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(8),
+          ),
+          itemBuilder: (context) {
+            final currentYear = DateTime.now().year;
+            return List.generate(5, (index) {
+              final y = currentYear - 2 + index;
+              return PopupMenuItem<int>(
+                value: y,
+                height: 40,
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Text(
+                    '$y',
             style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white),
-          ),
-        ),
-      );
-    });
-  },
-  child: Container(
-    height: 46,
-    width: 120, 
-    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-    decoration: BoxDecoration(
-      color: AppColors.cardBackgroundColor,
-      borderRadius: BorderRadius.circular(8),
-      border: Border.all(color: AppColors.divideColor.withOpacity(0.1)),
-    ),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          '${controller.currentMonth.year}',
-          style: AppTextStyle.mediumHeader.copyWith(
-            color: AppColors.white,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+                  ),
+                ),
+              );
+            });
+          },
+          child: Container(
+            height: 46,
+            width: 120,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.cardBackgroundColor,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.divideColor.withOpacity(0.1)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '${controller.currentMonth.year}',
+                  style: AppTextStyle.mediumHeader.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
         const Icon(Icons.keyboard_arrow_down, color: AppColors.white, size: 16),
-      ],
-    ),
-  ),
-),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
 
  Widget _buildCalendarSection(BuildContext context, HostelUserAttendanceController controller) {
-  return Container(
-    decoration: BoxDecoration(
-      color: AppColors.bottomBarBackColor,
-      borderRadius: BorderRadius.circular(16),
-    ),
-    padding: const EdgeInsets.all(16),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              _buildLegendItem(AppColors.greenColor, 'Present', 
-              ),
-              16.width,
-              _buildLegendItem(AppColors.redColorDark, 'Absent', 
-                            ),
-              16.width,
-              _buildLegendItem(const Color(0xffFFC107), 'First Half', 
-              ),
-              16.width,
-              _buildLegendItem(const Color(0xff4fc3f7), 'Second Half',
-               ),
-            ],
-          ),
-        ),
-        20.height,
-        _buildCalendarGrid(controller),
-      ],
-    ),
-  );
-}
-
-Widget _buildLegendItem(Color color, String label, ) {
-  return Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Container(
-        width: 12,
-        height: 12,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-        ),
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.bottomBarBackColor,
+        borderRadius: BorderRadius.circular(16),
       ),
-      8.width,
-      Column(
+      padding: const EdgeInsets.all(16),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: AppTextStyle.smallHeader.copyWith(color: AppColors.hintTextColor),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                _buildLegendItem(
+                  AppColors.greenColor,
+                  'Present',
+                ),
+                16.width,
+                _buildLegendItem(
+                  AppColors.redColorDark,
+                  'Absent',
+                ),
+                16.width,
+                _buildLegendItem(
+                  const Color(0xffFFC107),
+                  'First Half Present',
+                ),
+                16.width,
+              _buildLegendItem(const Color(0xff4fc3f7), 'Second Half Present', 
+                ),
+                16.width,
+                _buildLegendItem(
+                  const Color(0xFFFFA1AD),
+                  'OFF Boarded',
+                ),
+              ],
+            ),
           ),
+          20.height,
+          _buildCalendarGrid(controller),
         ],
       ),
-    ],
-  );
-}
+    );
+  }
+
+Widget _buildLegendItem(Color color, String label, ) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 12,
+          height: 12,
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+          ),
+        ),
+        8.width,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+            style: AppTextStyle.smallHeader.copyWith(color: AppColors.hintTextColor),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 
   Widget _buildCalendarGrid(HostelUserAttendanceController controller) {
  
     final daysOfWeek = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-    
+
     final year = controller.currentMonth.year;
     final month = controller.currentMonth.month;
-    
+
     final firstDayOfMonth = DateTime(year, month, 1);
     final lastDayOfMonth = DateTime(year, month + 1, 0);
-    
-    final daysInMonth = lastDayOfMonth.day;
-    final startingWeekday = firstDayOfMonth.weekday % 7; 
 
-    final totalCells = startingWeekday + daysInMonth; 
-    
+    final daysInMonth = lastDayOfMonth.day;
+    final startingWeekday = firstDayOfMonth.weekday % 7;
+
+    final totalCells = startingWeekday + daysInMonth;
+
     return Column(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: daysOfWeek.map((day) => Expanded(
-            child: Center(
-              child: Text(
-                day,
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
+                    child: Center(
+                      child: Text(
+                        day,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
           )).toList(),
         ),
         12.height,
@@ -363,115 +374,113 @@ Widget _buildLegendItem(Color color, String label, ) {
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: totalCells + ((7 - totalCells % 7) % 7), 
+          itemCount: totalCells + ((7 - totalCells % 7) % 7),
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 7,
             mainAxisSpacing: 8,
             crossAxisSpacing: 8,
-            childAspectRatio: 1, 
+            childAspectRatio: 1,
           ),
           itemBuilder: (context, index) {
             if (index < startingWeekday) {
-              return const SizedBox(); 
+              return const SizedBox();
             }
-            
+
             final day = index - startingWeekday + 1;
             if (day > daysInMonth) {
-              return const SizedBox(); 
+              return const SizedBox();
             }
-            
+
             final date = DateTime(year, month, day);
             final status = _getAttendanceStatusForDate(date, controller);
-            
+
             return _buildCalendarDay(day, status,controller);
           },
         ),
       ],
     );
   }
-  
-  String? _getAttendanceStatusForDate(DateTime date, HostelUserAttendanceController controller) {
-     final data = controller.userAttendanceData?.data?.attendance;
-     if (data == null) return null;
-     
-     final dateStr = DateFormat('yyyy-MM-dd').format(date);
-     
-     for (var att in data) {
-        if (att.attendanceDate != null) {
-           final attDateStr = DateFormat('yyyy-MM-dd').format(att.attendanceDate!);
-           if (attDateStr == dateStr) {
 
-               if (att.status == Status.P) return 'P';
-               if (att.status == Status.A) return 'A';
-                if (att.status == Status.SH) return 'SH';
-               if (att.status == Status.FH) return 'FH';
-               return null;
-           }
+  String? _getAttendanceStatusForDate(DateTime date, HostelUserAttendanceController controller) {
+    final data = controller.userAttendanceData?.data?.attendance;
+    if (data == null) return null;
+
+    final dateStr = DateFormat('yyyy-MM-dd').format(date);
+
+    for (var att in data) {
+      if (att.attendanceDate != null) {
+        final attDateStr = DateFormat('yyyy-MM-dd').format(att.attendanceDate!);
+        if (attDateStr == dateStr) {
+
+          if (att.status == Status.P) return 'P';
+          if (att.status == Status.A) return 'A';
+          if (att.status == Status.SH) return 'SH';
+          if (att.status == Status.FH) return 'FH';
+          if (att.status == Status.OFF) return 'OFF';
+          return null;
         }
-     }
-     return null;
+      }
+    }
+    return null;
   }
 Widget _buildCalendarDay(int day, String? status, HostelUserAttendanceController controller) {
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
   final date = DateTime(controller.currentMonth.year, controller.currentMonth.month, day);
-  final isToday = date.isAtSameMomentAs(today);
-  final isFuture = date.isAfter(today);
-  
-  Color cellColor = AppColors.backgroundColor;
-  Color textColor = AppColors.white;
-  
-  if (isToday) {
-    cellColor = Colors.green;  
-  } else if (isFuture) {
-    cellColor = AppColors.backgroundColor;  
-  }
-  
-  if (isFuture) {
-    textColor = AppColors.textGreyColor;
-  } else if (status == 'P') {
-    textColor = const Color(0xff3fe817);
-  } else if (status == 'A') {
-    textColor = const Color(0xffDC3545);
-  } else if (status == 'FH') {
-    textColor = const Color(0xffFFC107);
-  } else if (status == 'SH') {
-    textColor = const Color(0xff4fc3f7);
-  } else if (status == null && !isToday) {
-    textColor = AppColors.textGreyColor;
-  }
-  
-  return Container(
-    decoration: BoxDecoration(
-      color: cellColor,
-      borderRadius: BorderRadius.circular(12),
+    final isToday = date.isAtSameMomentAs(today);
+    final isFuture = date.isAfter(today);
+
+    Color cellColor = AppColors.backgroundColor;
+    Color textColor = AppColors.white;
+
+
+    if (isFuture) {
+      textColor = AppColors.textGreyColor;
+    } else if (status == 'P') {
+      textColor = const Color(0xff3fe817);
+    } else if (status == 'A') {
+      textColor = const Color(0xffDC3545);
+    } else if (status == 'FH') {
+      textColor = const Color(0xffFFC107);
+    } else if (status == 'SH') {
+      textColor = const Color(0xff4fc3f7);
+    } else if (status == 'OFF') {
+      textColor = const Color(0xFFFFA1AD);
+    } else if (status == null && !isToday) {
+      textColor = const Color.fromARGB(255, 109, 108, 108);
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: cellColor,
+        borderRadius: BorderRadius.circular(12),
         // No border
-    ),
-    child: Center(
-      child: Text(
-        '$day',
-        style: AppTextStyle.mediumNormalText.copyWith(
-          color: textColor,
-          fontSize: 18,
-          fontWeight: FontWeight.w500,
+      ),
+      child: Center(
+        child: Text(
+          '$day',
+          style: AppTextStyle.mediumNormalText.copyWith(
+            color: textColor,
+            fontSize: 18,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   String _getUserInitials(User? user) {
     if (user == null) return 'St';
-    
+
     String initials = '';
     if (user.firstName != null && user.firstName!.isNotEmpty) {
       initials += user.firstName![0].toUpperCase();
     }
-    
+
     if (user.lastName != null && user.lastName!.isNotEmpty) {
       initials += user.lastName![0].toUpperCase();
     }
-    
+
     if (initials.isEmpty) return 'St';
     return initials;
   }

@@ -35,7 +35,7 @@ class Data {
     bool isDeleted;
     dynamic metadata;
     String notes;
-    dynamic imageUrl;
+    String imageUrl;
     String status;
     String createdBy;
     String updatedBy;
@@ -43,7 +43,7 @@ class Data {
     DateTime updatedAt;
     Asset asset;
     User user;
-    dynamic presignedImageUrl;
+    String presignedImageUrl;
 
     Data({
         required this.id,
@@ -160,7 +160,7 @@ class Category {
     String name;
     String code;
     dynamic description;
-    String subType;
+    dynamic subType;
 
     Category({
         required this.assetCategoryId,

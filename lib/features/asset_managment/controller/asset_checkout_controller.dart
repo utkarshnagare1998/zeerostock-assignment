@@ -22,6 +22,7 @@ class AssetCheckoutController extends GetxController {
   final String createFormKey = "createFormKey";
   final String applyButtonKey = 'applyButtonKey';
   final String listKey = 'listKey';
+   final String uniqueIdentifierKey = 'uniqueIdentifierKey';
 
   final TextEditingController reasonController = TextEditingController();
   final TextEditingController startDateController = TextEditingController();
@@ -43,6 +44,8 @@ class AssetCheckoutController extends GetxController {
   List<Map<String, String>> filterAssetTypes = [];
   List<Map<String, String>> filterStatuses = [];
   bool isLoadingFilters = false;
+  String? selectedUniqueIdentifier;
+  String? selectedAssetIdForIdentifier;
   
   Timer? _debounce;
 
@@ -96,34 +99,91 @@ class AssetCheckoutController extends GetxController {
   checkout_details.Data? selectedCheckoutDetails;
   bool isLoadingDetails = false;
 
-
-  List<Map<String, dynamic>> get getAssetCheckoutList {
-    if (checkoutIdByName.isEmpty) {
+  List<Map<String, dynamic>> get getUniqueIdentifiersForSelectedAsset {
+    if (selectedCheckoutName == null) {
       return [
-        {"id": "NA", "name": "No assets available", "enable": false}
+        {"id": "NA", "name": "Select asset type first", "assetId": null, "enable": false}
       ];
     }
-    return checkoutIdByName.entries
-        .map((e) => {'id': e.key, 'name': e.value})
-        .toList();
+
+    List<Map<String, dynamic>> identifiers = [];
+    
+    checkoutNamesDataById.forEach((assetId, assetData) {
+      String assetName = assetData.asset.assetCategory.name;
+      
+      if (assetData.asset.assetCategory.subType != null && 
+          assetData.asset.assetCategory.subType!.isNotEmpty) {
+        assetName += ' - ${assetData.asset.assetCategory.subType}';
+      }
+      
+      if (assetName == selectedCheckoutName) {
+        String uniqueId = assetData.asset.uniqueIdentifier ?? "N/A";
+        if (uniqueId.isNotEmpty && uniqueId != "N/A") {
+          identifiers.add({
+            "id": uniqueId,
+            "name": uniqueId,
+            "assetId": assetId, 
+          });
+        }
+      }
+    });
+
+    if (identifiers.isEmpty) {
+      return [
+        {"id": "NA", "name": "No unique identifiers available", "assetId": null, "enable": false}
+      ];
+    }
+
+    return identifiers;
   }
+
+
+  List<Map<String, dynamic>> get getAssetCheckoutList {
+  if (checkoutIdByName.isEmpty) {
+    return [
+      {"id": "NA", "name": "No assets available", "enable": false}
+    ];
+  }
+  
+  Map<String, String> uniqueAssets = {};
+  
+  checkoutIdByName.forEach((id, name) {
+    if (!uniqueAssets.containsValue(name)) {
+      uniqueAssets[id] = name;
+    }
+  });
+  
+  return uniqueAssets.entries
+      .map((e) => {'id': e.key, 'name': e.value})
+      .toList();
+}
 
   void selectAssetCheckout(String? assetId) {
     selectedCheckoutId = assetId;
     selectedCheckoutName = assetId != null ? checkoutIdByName[assetId] : null;
     
-    if (assetId != null && checkoutNamesDataById.containsKey(assetId)) {
-      final selectedAsset = checkoutNamesDataById[assetId];
-      uniqueIdentifierController.text = selectedAsset?.asset.uniqueIdentifier ?? '';
+    selectedUniqueIdentifier = null;
+    selectedAssetIdForIdentifier = null;
+    uniqueIdentifierController.clear();
+    
+    update([assetCheckoutKey, listKey, uniqueIdentifierKey]);
+  }
+
+  void selectUniqueIdentifier(String? uniqueId, String? assetId) {
+    selectedUniqueIdentifier = uniqueId;
+    selectedAssetIdForIdentifier = assetId;
+    
+    if (uniqueId != null) {
+      uniqueIdentifierController.text = uniqueId;
     } else {
       uniqueIdentifierController.clear();
     }
     
-    update([assetCheckoutKey, listKey]);
+    update([uniqueIdentifierKey, createFormKey]);
   }
 
   String formatDate(DateTime date) {
-    return DateFormat('MM-dd-yyyy').format(date);
+    return DateFormat('yyyy-MM-dd').format(date);
   }
 
   // Set start date
@@ -272,17 +332,16 @@ class AssetCheckoutController extends GetxController {
   Future<void> createCheckoutRequest() async {
     try {
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      if (selectedCheckoutId == null) {
-        ToastServices.error('Error', 'Please Select a asset name');
+     if (selectedAssetIdForIdentifier == null) {
+        ToastServices.error('Error', 'Please select a unique identifier');
         return;
       }
-
       showLoadingDialog();
       isCreating = true;
       update([applyButtonKey]);
 
       final Map<String, dynamic> assetRequest = {
-        'asset_id': selectedCheckoutId,
+        'asset_id': selectedAssetIdForIdentifier,
         'client_id': clientId,
         'description': reasonController.text.trim(),
         'valid_from': selectedStartDate != null

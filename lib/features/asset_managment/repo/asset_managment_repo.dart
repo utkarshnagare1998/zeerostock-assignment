@@ -4,10 +4,12 @@ import 'package:office_book_app/features/asset_managment/model/get_asset_allocat
 import '../../../../utils/dependency_locator.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/networks/network_service.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/asset_response_model.dart';
 import '../model/asset_user_response_model.dart';
 import '../model/asset_allocation_response_model.dart';
 import '../model/get_asset_user_response.dart';
+import '../model/my_asset_response_model.dart';
 
 abstract class IAssetRepo {
   Future<AssetResponse?> getAllAssetMappings({
@@ -37,6 +39,9 @@ abstract class IAssetRepo {
   });
   Future<GetAssetUserResponse?> getAssetUsers(
   {required String clientId, int page = 1, int limit = 100, Map<String, dynamic>? data});
+
+   Future<MyAssetResponseModel?> myAssetList(
+      {required String clientId, required int page, required int limit , required String userId , String? status,String? search});
 }
 
 class AssetRepo implements IAssetRepo {
@@ -176,6 +181,40 @@ class AssetRepo implements IAssetRepo {
       return AssetAllocationResponseModel.fromJson(response);
     } catch (e) {
       LoggerService.error("Error fetching asset allocations: $e");
+      return null;
+    }
+  }
+   
+   @override
+   Future<MyAssetResponseModel?> myAssetList({
+    required String clientId,
+    required int page,
+    required int limit,
+    required String userId,
+    String? status,String? search
+  }) async {
+    try {
+      Map<String, dynamic> data = {
+        'page': page,
+        'limit': limit,
+        'user_id': userId,
+        'status': status,
+        if (search != null && search.isNotEmpty) 'k': search,
+      };
+
+      final response = await _service.postRequest(
+        "/auth/api/asset/client/$clientId/asset-mapping",
+        body: data,
+      );
+
+      if (response == null) {
+        ToastServices.error("Error", "No response from server");
+        return null;
+      }      
+      return  MyAssetResponseModel.fromJson(response);
+      
+    } catch (e) {
+      ToastServices.error("Error", "Failed to fetch assets: ${e.toString()}");
       return null;
     }
   }

@@ -65,9 +65,9 @@ class HostelAttendanceController extends GetxController {
 
     if (newQuery.isEmpty) {
       if (searchQuery.isNotEmpty) {
-        searchQuery = '';
+      searchQuery = '';
         update(['search_control', 'stats_section']);
-        fetchHostelStudents(isInitialLoad: true);
+      fetchHostelStudents(isInitialLoad: true);
       }
       return;
     }
@@ -99,10 +99,10 @@ class HostelAttendanceController extends GetxController {
     }
   }
 
-  void toggleFilterExpansion() {
-    isFilterExpanded = !isFilterExpanded;
-    update(['filter_expansion']);
-  }
+void toggleFilterExpansion() {
+  isFilterExpanded = !isFilterExpanded;
+  update(['filter_expansion']);
+}
 
   Future<void> fetchHostelStudents({
     bool isInitialLoad = false,
@@ -248,46 +248,37 @@ class HostelAttendanceController extends GetxController {
     }
   }
 
-  void _filterStudents() {
-    final selectedDateOnly = DateTime(
-      selectedDate.year,
-      selectedDate.month,
-      selectedDate.day,
-    );
+ void _filterStudents() {
+  final selectedDateOnly = DateTime(
+    selectedDate.year,
+    selectedDate.month,
+    selectedDate.day,
+  );
 
-    filteredStudents = allStudents.where((student) {
-      final id = student.hostelAddmissionId ?? '';
-      if (id.isEmpty) return false;
+  filteredStudents = allStudents.where((student) {
+    final id = student.hostelAddmissionId ?? '';
+    if (id.isEmpty) return false;
 
-      final onboardedDate = student.onboardedDate;
-      if (onboardedDate != null) {
-        final onboardedDateOnly = DateTime(
-          onboardedDate.year,
-          onboardedDate.month,
-          onboardedDate.day,
-        );
+    final onboardedDate = student.onboardedDate;
+    if (onboardedDate != null) {
+      final onboardedDateOnly = DateTime(
+        onboardedDate.year,
+        onboardedDate.month,
+        onboardedDate.day,
+      );
 
-        if (selectedDateOnly.isBefore(onboardedDateOnly)) {
-          return false;
-        }
+      if (selectedDateOnly.isBefore(onboardedDateOnly)) {
+        return false;
       }
+    }
 
-      final offboardedDate = student.offboardedDate;
-      if (offboardedDate != null) {
-        final offboardedDateOnly = DateTime(
-          offboardedDate.year,
-          offboardedDate.month,
-          offboardedDate.day,
-        );
-
-        if (selectedDateOnly.isAfter(offboardedDateOnly)) {
-          return false;
-        }
-      }
-      return true;
-    }).toList();
-    update();
-  }
+    if (student.status == 'Offboarded') {
+      return false;
+    }
+    return true;
+  }).toList();
+  update(['students_list']);
+}
 
   void setAttendanceDate(DateTime date) {
     selectedDate = date;
@@ -298,7 +289,7 @@ class HostelAttendanceController extends GetxController {
   void markAttendance(String hostelAddmissionId, String status) {
     if (status == 'P' || status == 'A' || status == 'FH' || status == 'SH') {
       attendanceMap[hostelAddmissionId] = status;
-      update(['attendance_$hostelAddmissionId']);
+      update(['attendance_$hostelAddmissionId', 'filter_expansion']);
 
       final isPresent = status == 'P' || status == 'FH' || status == 'SH';
       String statusText = status == 'P' 
@@ -363,12 +354,13 @@ class HostelAttendanceController extends GetxController {
     }
     
     update();
+    update(['filter_expansion']);
     Get.back();
   }
 
   Future<void> submitAttendance() async {
     if (!hasChanges()) {
-      ToastServices.info(
+      ToastServices.error(
         'No Changes',
         'No attendance changes to save.',
       );
@@ -462,24 +454,45 @@ class HostelAttendanceController extends GetxController {
   }
 
   void clearSearch() {
-    _searchDebounceTimer?.cancel();
-    
-    // Remove listener to prevent double triggers during manual clear
-    searchController.removeListener(_onSearchChanged);
-    searchController.clear();
-    searchQuery = '';
-    searchController.addListener(_onSearchChanged);
-    
-    update(['search_control', 'stats_section']);
-    
-    fetchHostelStudents(isInitialLoad: true);
-  }
+  _searchDebounceTimer?.cancel();
+  
+  // Remove listener to prevent double triggers during manual clear
+  searchController.removeListener(_onSearchChanged);
+  searchController.clear();
+  searchQuery = '';
+  searchController.addListener(_onSearchChanged);
+  
+  isSearching = true; 
+  update(['search_control', 'stats_section']);
+  
+  isLoading = true;
+  allStudents.clear();
+  filteredStudents.clear();
+  attendanceMap.clear();
+  originalAttendanceMap.clear();
+  update(['students_list']);
+  
+  fetchHostelStudents(isInitialLoad: true);
+}
 
+  void resetFilters() {
+    isFilterExpanded = false;
+    clearSearch();
+    update(['filter_expansion']);
+  }
 
   Future<void> refreshData() async {
-    resetUIState();
-    await fetchHostelStudents(isInitialLoad: true, isRefresh: true);
-  }
+  isLoading = true;
+  errorMessage = null;
+  allStudents.clear();
+  filteredStudents.clear();
+  attendanceMap.clear();
+  originalAttendanceMap.clear();
+  
+  update(['students_list']);
+  resetUIState();
+  await fetchHostelStudents(isInitialLoad: true, isRefresh: true);
+}
 
   void previousMonth() {
     currentMonth = DateTime(currentMonth.year, currentMonth.month - 1, 1);

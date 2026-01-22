@@ -51,6 +51,18 @@ class LeaveTypesScreen extends StatelessWidget {
             );
           }
 
+          final filteredLeaveStatistics = leaveStatistics.where((group) {
+            if (group.leaveType == null || group.remaining == null) {
+              return false;
+            }
+            
+
+            
+            final totalValue = (group.total ?? 0).toDouble();
+            final takenValue = (group.taken ?? 0).toDouble();
+            return totalValue > 0 || takenValue > 0;
+          }).toList();
+
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             padding: const EdgeInsets.all(16),
@@ -58,10 +70,7 @@ class LeaveTypesScreen extends StatelessWidget {
               spacing: 12,
               runSpacing: 12,
               children: [
-                ...leaveStatistics.map((group) {
-                  if (group.leaveType == null || group.remaining == null) {
-                    return const SizedBox();
-                  }
+                ...filteredLeaveStatistics.map((group) {
                   return CustomLeaveBalanceCardWidget(
                     title: _displayLeaveType(group.leaveType),
                     used: (group.taken ?? 0).toDouble(),

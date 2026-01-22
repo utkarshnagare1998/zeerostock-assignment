@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/environment_config/env_paths.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/date_conversion.dart';
@@ -62,152 +63,154 @@ class NewAssetManagerActionController extends GetxController {
     super.onClose();
   }
 
-void initializeData(String requestId) async {
-  if (this.requestId != requestId) {
-    clearData();
-    allocationData = null;
-  } else {
-    notesController.clear();
-    assignedDateController.clear();
-    selectedAssignedDate = null;
-    selectedImageFile = null; 
-    selectedAssets = [];
-    assetDropdownItems = [];
-  }
+  void initializeData(String requestId) async {
+    if (this.requestId != requestId) {
+      clearData();
+      allocationData = null;
+    } else {
+      notesController.clear();
+      assignedDateController.clear();
+      selectedAssignedDate = null;
+      selectedImageFile = null;
+      selectedAssets = [];
+      assetDropdownItems = [];
+    }
 
-  this.requestId = requestId;
+    this.requestId = requestId;
 
-  final requestDetails = newAssetsController.selectedAssetDetails;
-  if (requestDetails == null) {
-    update([managerActionKey]);
-    return;
-  }
-
-  final requestStatus = requestDetails.status.toLowerCase();
-
-  if (requestStatus == 'allocated' && 
-      requestDetails.allocations != null && 
-      requestDetails.allocations.isNotEmpty) {
-    await fetchAllocationData();
-    
-    if (allocationData != null) {
+    final requestDetails = newAssetsController.selectedAssetDetails;
+    if (requestDetails == null) {
       update([managerActionKey]);
       return;
     }
-  }
 
-  if (requestDetails.items.isEmpty) {
-    update([managerActionKey]);
-    return;
-  }
+    final requestStatus = requestDetails.status.toLowerCase();
 
-  final item = requestDetails.items.first;
-  assetCategoryId = item.assetCategory.assetCategoryId;
+    if (requestStatus == 'allocated' &&
+        requestDetails.allocations != null &&
+        requestDetails.allocations.isNotEmpty) {
+      await fetchAllocationData();
 
-  if (requestStatus == 'allocated' && requestDetails.allocations.isNotEmpty) {
-    final allocations = requestDetails.allocations;
-
-    if (allocations.isNotEmpty) {
-      try {
-        final allocationMap = allocations.first;
-        
-        if (allocationMap.assignedDate != null) {
-          selectedAssignedDate = DateTime.parse(allocationMap.assignedDate.toString());
-          final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
-          assignedDateController.text = dateFormatter.format(selectedAssignedDate!);
-        }
-
-      } catch (e) {
-        LoggerService.error('Error occur to allocation data: $e');
+      if (allocationData != null) {
+        update([managerActionKey]);
+        return;
       }
     }
 
-    if (requestDetails.resolutionNotes != null &&
-        requestDetails.resolutionNotes.toString().trim().isNotEmpty &&
-        notesController.text.isEmpty) {
-      notesController.text = requestDetails.resolutionNotes.toString().trim();
-    }
-
-    final allocationAssetIds = allocations
-        .map((allocation) {
-          try {
-            final allocationMap = allocation;
-            return allocationMap.assetId.toString();
-          } catch (e) {
-            LoggerService.error('Error extracting asset_id: $e');
-            return null;
-          }
-        })
-        .where((id) => id != null)
-        .cast<String?>()
-        .toList();
-
-    loadAssets().then((_) {
-      final Map<String, Map<String, dynamic>> uniqueAssets = {};
-
-      for (var item in assetDropdownItems) {
-        final id = item['id']?.toString();
-        if (id != null) {
-          uniqueAssets[id] = item;
-        }
-      }
-
-      for (var allocation in allocations) {
-        try {
-          final allocationMap = allocation as Map<String, dynamic>;
-          final assetId = allocationMap['asset_id']?.toString();
-          final asset = allocationMap['asset'] as Map<String, dynamic>?;
-
-          if (assetId != null && asset != null) {
-            final assetCategory = asset['asset_category'] as Map<String, dynamic>?;
-            
-            String displayName;
-            final uniqueId = asset['unique_identifier']?.toString() ?? '';
-            final serialNo = asset['serial_number']?.toString() ?? '';
-            
-            if (uniqueId.isNotEmpty && uniqueId != 'null') {
-              displayName = uniqueId;
-            } else if (serialNo.isNotEmpty && serialNo != 'null') {
-              displayName = serialNo;
-            } else {
-              displayName = assetId;
-            }
-            
-            uniqueAssets[assetId] = {
-              "id": assetId,
-              "name": displayName,
-              "categoryId": assetCategory?['asset_category_id']?.toString() ?? '',
-              "assetName": assetCategory?['name']?.toString() ?? '',
-              "assetRequestId": requestId,
-            };
-          }
-        } catch (e) {
-          LoggerService.error('Error processing allocation: $e');
-        }
-      }
-
-      assetDropdownItems = uniqueAssets.values.toList();
-      
-      selectedAssets = allocationAssetIds.where((id) => id != null).cast<String?>().toList();
-      
-      if (selectedAssets.isEmpty) {
-        selectedAssets = [null];
-      }
-        
+    if (requestDetails.items.isEmpty) {
       update([managerActionKey]);
-    });
-  } else {
-    selectedAssets = [null];
-    loadAssets();
-  }
+      return;
+    }
+
+    final item = requestDetails.items.first;
+    assetCategoryId = item.assetCategory.assetCategoryId;
+
+    if (requestStatus == 'allocated' && requestDetails.allocations.isNotEmpty) {
+      final allocations = requestDetails.allocations;
+
+      if (allocations.isNotEmpty) {
+        try {
+          final allocationMap = allocations.first;
+
+          if (allocationMap.assignedDate != null) {
+          selectedAssignedDate = DateTime.parse(allocationMap.assignedDate.toString());
+            final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
+          assignedDateController.text = dateFormatter.format(selectedAssignedDate!);
+          }
+
+        } catch (e) {
+          LoggerService.error('Error occur to allocation data: $e');
+        }
+      }
+
+      if (requestDetails.resolutionNotes != null &&
+          requestDetails.resolutionNotes.toString().trim().isNotEmpty &&
+          notesController.text.isEmpty) {
+        notesController.text = requestDetails.resolutionNotes.toString().trim();
+      }
+
+      final allocationAssetIds = allocations
+          .map((allocation) {
+            try {
+              final allocationMap = allocation;
+              return allocationMap.assetId.toString();
+            } catch (e) {
+              LoggerService.error('Error extracting asset_id: $e');
+              return null;
+            }
+          })
+          .where((id) => id != null)
+          .cast<String?>()
+          .toList();
+
+      loadAssets().then((_) {
+        final Map<String, Map<String, dynamic>> uniqueAssets = {};
+
+        for (var item in assetDropdownItems) {
+          final id = item['id']?.toString();
+          if (id != null) {
+            uniqueAssets[id] = item;
+          }
+        }
+
+        for (var allocation in allocations) {
+          try {
+            final assetId = allocation.assetId;
+            final asset = allocation.asset;
+
+            if (assetId.isNotEmpty) {
+              final assetCategory = asset.assetCategory;
+
+              String displayName;
+              final uniqueId = asset.uniqueIdentifier;
+              final serialNo = asset.serialNumber ?? '';
+
+              if (uniqueId.isNotEmpty && uniqueId != 'null') {
+                displayName = uniqueId;
+              } else if (serialNo.isNotEmpty && serialNo != 'null') {
+                displayName = serialNo;
+              } else {
+                displayName = assetId;
+              }
+
+              uniqueAssets[assetId] = {
+                "id": assetId,
+                "name": displayName,
+                "categoryId": assetCategory.assetCategoryId,
+                "assetName": assetCategory.name,
+                "assetRequestId": requestId,
+              };
+            }
+          } catch (e) {
+            LoggerService.error('Error processing allocation: $e');
+          }
+        }
+
+        assetDropdownItems = uniqueAssets.values.toList();
+
+        selectedAssets = allocationAssetIds
+            .where((id) => id != null)
+            .cast<String?>()
+            .toList();
+
+        if (selectedAssets.isEmpty) {
+          selectedAssets = [null];
+        }
+
+        update([managerActionKey]);
+      });
+    } else {
+      selectedAssets = [null];
+      loadAssets();
+    }
 }  void loadAssetsFromAllocationData() {
-    
+
     if (allocationData == null) {
       assetDropdownItems = [];
       update([managerActionKey]);
       return;
     }
-    
+
     if (allocationData!.data.asset == null) {
       assetDropdownItems = [];
       update([managerActionKey]);
@@ -215,13 +218,13 @@ void initializeData(String requestId) async {
     }
 
     final asset = allocationData!.data.asset;
-        String uniqueIdentifier;
-    
+    String uniqueIdentifier;
+
     if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.isNotEmpty) {
       uniqueIdentifier = asset.uniqueIdentifier.trim();
-    } else if (asset.serialNumber != null && 
-               asset.serialNumber.toString().trim().isNotEmpty && 
-               asset.serialNumber.toString().trim() != 'null') {
+    } else if (asset.serialNumber != null &&
+        asset.serialNumber.toString().trim().isNotEmpty &&
+        asset.serialNumber.toString().trim() != 'null') {
       uniqueIdentifier = asset.serialNumber.toString().trim();
     } else {
       uniqueIdentifier = asset.id;
@@ -306,11 +309,11 @@ void initializeData(String requestId) async {
     return true;
   }
 
-  void setAssignedDate(DateTime date) {
-    selectedAssignedDate = date;
+void setAssignedDate(DateTime date) {
+  selectedAssignedDate = date; 
     assignedDateController.text = DateTimeConversion.formatDateTime(date);
-    update([managerActionKey]);
-  }
+  update([managerActionKey]); 
+}
 
   void addAssetDropdown(int quantity) {
     if (selectedAssets.length < quantity) {
@@ -397,198 +400,198 @@ void initializeData(String requestId) async {
     update([managerActionKey]);
   }
 
-Future<void> saveAllocations() async {
-  final requestDetails = newAssetsController.selectedAssetDetails;
-  if (requestDetails == null || requestDetails.items.isEmpty) return;
+  Future<void> saveAllocations() async {
+    final requestDetails = newAssetsController.selectedAssetDetails;
+    if (requestDetails == null || requestDetails.items.isEmpty) return;
 
-  final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-  final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
 
-  if (clientId == null || userId == null) {
-    ToastServices.error('Error', 'Client ID or User ID not found');
-    return;
-  }
+    if (clientId == null || userId == null) {
+      ToastServices.error('Error', 'Client ID or User ID not found');
+      return;
+    }
 
-  if (selectedAssignedDate == null) {
-    ToastServices.error('Error', 'Please select assigned date');
-    return;
-  }
+    if (selectedAssignedDate == null) {
+      ToastServices.error('Error', 'Please select assigned date');
+      return;
+    }
 
     if (requestDetails == null || requestDetails.items.isEmpty) {
       ToastServices.error('Error', 'Request details not found');
       return;
     }
 
-  final quantity = requestDetails.items.first.quantity;
+    final quantity = requestDetails.items.first.quantity;
 
-  final validAssets = selectedAssets
-      .where((asset) => asset != null && asset != "NA")
-      .toList();
-
-  if (validAssets.length != quantity) {
-    ToastServices.error('Error', 'Please select all $quantity assets');
-    formKey.currentState?.validate();
-    return;
-  }
-
-  if (validAssets.isEmpty) {
-    ToastServices.error('Error', 'Please select at least one asset');
-    return;
-  }
-
-  isSaving = true;
-  update([managerActionKey]);
-
-  showLoadingDialog();
-
-  try {
-    final DateFormat dateFormatter = DateFormat('yyyy-MM-dd');
-    final assignedDateStr = dateFormatter.format(selectedAssignedDate!);
-
-    final firstAssetData = assetDropdownItems.firstWhere(
-      (asset) => asset['id'] == validAssets.first,
-      orElse: () => {},
-    );
-
-    if (firstAssetData.isEmpty) {
-      hideLoadingDialog();
-      isSaving = false;
-      update([managerActionKey]);
-      ToastServices.error('Error', 'Invalid asset selection');
-      return;
-    }
-
-    final List<String> assetIdArray = validAssets
-        .map((assetId) {
-          final assetData = assetDropdownItems.firstWhere(
-            (asset) => asset['id'] == assetId,
-            orElse: () => {},
-          );
-          return assetData['id'] as String?;
-        })
-        .where((id) => id != null)
-        .cast<String>()
+    final validAssets = selectedAssets
+        .where((asset) => asset != null && asset != "NA")
         .toList();
 
-    final requestStatus = requestDetails.status.toLowerCase();
-    final isUpdate = requestStatus == 'allocated';
+    if (validAssets.length != quantity) {
+      ToastServices.error('Error', 'Please select all $quantity assets');
+      formKey.currentState?.validate();
+      return;
+    }
 
-    final Map<String, dynamic> assignAllocationData = {
-      "asset_category_id": firstAssetData['categoryId'],
-      "asset_id": assetIdArray,
-      "asset_request_id": requestId,
-      "assigned_date": assignedDateStr,
-      "client_id": clientId,
-      "is_active": true,
+    if (validAssets.isEmpty) {
+      ToastServices.error('Error', 'Please select at least one asset');
+      return;
+    }
+
+    isSaving = true;
+    update([managerActionKey]);
+
+    showLoadingDialog();
+
+    try {
+      final DateFormat dateFormatter = DateFormat('yyyy-MM-dd');
+      final assignedDateStr = dateFormatter.format(selectedAssignedDate!);
+
+      final firstAssetData = assetDropdownItems.firstWhere(
+        (asset) => asset['id'] == validAssets.first,
+        orElse: () => {},
+      );
+
+      if (firstAssetData.isEmpty) {
+        hideLoadingDialog();
+        isSaving = false;
+        update([managerActionKey]);
+        ToastServices.error('Error', 'Invalid asset selection');
+        return;
+      }
+
+      final List<String> assetIdArray = validAssets
+          .map((assetId) {
+            final assetData = assetDropdownItems.firstWhere(
+              (asset) => asset['id'] == assetId,
+              orElse: () => {},
+            );
+            return assetData['id'] as String?;
+          })
+          .where((id) => id != null)
+          .cast<String>()
+          .toList();
+
+      final requestStatus = requestDetails.status.toLowerCase();
+      final isUpdate = requestStatus == 'allocated';
+
+      final Map<String, dynamic> assignAllocationData = {
+        "asset_category_id": firstAssetData['categoryId'],
+        "asset_id": assetIdArray,
+        "asset_request_id": requestId,
+        "assigned_date": assignedDateStr,
+        "client_id": clientId,
+        "is_active": true,
         "notes": notesController.text
             .trim(),
-      "return_date": null,
-      "user_id": userId,
-    };
+        "return_date": null,
+        "user_id": userId,
+      };
 
-    final response = await _allocateAssetsRepo.assignAsset(
-      clientId: clientId,
-      data: assignAllocationData,
-      imageFile: selectedImageFile,
-      isUpdate: isUpdate,
-    );
+      final response = await _allocateAssetsRepo.assignAsset(
+        clientId: clientId,
+        data: assignAllocationData,
+        imageFile: selectedImageFile,
+        isUpdate: isUpdate,
+      );
 
-    if (!response) {
+      if (!response) {
+        hideLoadingDialog();
+        isSaving = false;
+        update([managerActionKey]);
+        ToastServices.error('Error', 'Failed to assign asset');
+        return;
+      }
+
+      await newAssetsController.getAssetRequestDetails(requestId ?? '');
+      await assetsController.getAllRequiest();
+      allocationData = null;
+      await fetchAllocationData();
+
       hideLoadingDialog();
       isSaving = false;
       update([managerActionKey]);
-      ToastServices.error('Error', 'Failed to assign asset');
+      ToastServices.success('Success', 'Assets allocated successfully');
+    } catch (e) {
+      hideLoadingDialog();
+      isSaving = false;
+      update([managerActionKey]);
+      ToastServices.error('Error', 'Failed to allocate assets: $e');
+    }
+  }
+
+  Future<void> fetchAllocationData() async {
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    final requestDetails = newAssetsController.selectedAssetDetails;
+
+    if (clientId == null || requestId == null || requestDetails == null) {
+      LoggerService.log('Missing required data for fetching allocation');
+      return;
+    }
+  if (requestDetails.allocations == null || requestDetails.allocations.isEmpty) {
+      LoggerService.log('No allocations found for this request');
       return;
     }
 
-    await newAssetsController.getAssetRequestDetails(requestId ?? '');
-    await assetsController.getAllRequiest();
-    allocationData = null;
-        await fetchAllocationData();
-
-    hideLoadingDialog();
-    isSaving = false;
+    isLoadingAllocation = true;
     update([managerActionKey]);
-    ToastServices.success('Success', 'Assets allocated successfully');
-  } catch (e) {
-    hideLoadingDialog();
-    isSaving = false;
-    update([managerActionKey]);
-    ToastServices.error('Error', 'Failed to allocate assets: $e');
-  }
-}
 
-Future<void> fetchAllocationData() async {
-  final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-  final requestDetails = newAssetsController.selectedAssetDetails;
-  
-  if (clientId == null || requestId == null || requestDetails == null) {
-    LoggerService.log('Missing required data for fetching allocation');
-    return;
-  }
-  if (requestDetails.allocations == null || requestDetails.allocations.isEmpty) {
-    LoggerService.log('No allocations found for this request');
-    return;
-  }
+    try {
+      final firstAllocation = requestDetails.allocations.first;
+      String? allocationId;
 
-  isLoadingAllocation = true;
-  update([managerActionKey]);
-
-  try {
-    final firstAllocation = requestDetails.allocations.first;
-    String? allocationId;
-    
-    if (firstAllocation is Map<String, dynamic>) {
+      if (firstAllocation is Map<String, dynamic>) {
       allocationId = firstAllocation.id.toString() ?? 
                      firstAllocation.id.toString();
-      LoggerService.log('Extracted allocation ID from map: $allocationId');
-    } else {
-      try {
-        allocationId = (firstAllocation as dynamic).id?.toString();
+        LoggerService.log('Extracted allocation ID from map: $allocationId');
+      } else {
+        try {
+          allocationId = (firstAllocation as dynamic).id?.toString();
       } catch (e) {
       }
-    }
+      }
 
-    if (allocationId == null || allocationId.isEmpty) {
+      if (allocationId == null || allocationId.isEmpty) {
+        isLoadingAllocation = false;
+        update([managerActionKey]);
+        return;
+      }
+
+      allocationData = await _assetRepo.getAllocationsByRequestId(
+        id: allocationId,
+        clientId: clientId,
+      );
+
+      if (allocationData != null && allocationData!.success) {
+      
+        final allocation = allocationData!.data;
+
+        if (allocation.notes.trim().isNotEmpty) {
+          notesController.text = allocation.notes.trim();
+        } else {
+          notesController.text = '';
+        }
+
+        selectedAssignedDate = allocation.assignedDate;
+        final DateFormat dateFormatter = DateFormat('dd/MM/yyyy');
+      assignedDateController.text = dateFormatter.format(selectedAssignedDate!);
+
+        loadAssetsFromAllocationData();
+      } else {
+        if (allocationData != null) {
+          LoggerService.error('Error message: ${allocationData!.message}');
+        }
+      }
+    } catch (e, stackTrace) {
+      LoggerService.error('Error fetching allocation data: $e');
+      LoggerService.error('Stack trace: $stackTrace');
+      allocationData = null;
+    } finally {
       isLoadingAllocation = false;
       update([managerActionKey]);
-      return;
     }
-
-    allocationData = await _assetRepo.getAllocationsByRequestId(
-      id: allocationId,
-      clientId: clientId,
-    );
-
-    if (allocationData != null && allocationData!.success) {
-      
-      final allocation = allocationData!.data;
-      
-      if (allocation.notes.trim().isNotEmpty) {
-        notesController.text = allocation.notes.trim();
-      } else {
-        notesController.text = '';
-      }
-      
-      selectedAssignedDate = allocation.assignedDate;
-      final DateFormat dateFormatter = DateFormat('dd/MM/yyyy');
-      assignedDateController.text = dateFormatter.format(selectedAssignedDate!);
-      
-      loadAssetsFromAllocationData();
-    } else {
-      if (allocationData != null) {
-        LoggerService.error('Error message: ${allocationData!.message}');
-      }
-    }
-  } catch (e, stackTrace) {
-    LoggerService.error('Error fetching allocation data: $e');
-    LoggerService.error('Stack trace: $stackTrace');
-    allocationData = null;
-  } finally {
-    isLoadingAllocation = false;
-    update([managerActionKey]);
   }
-}
 
   void clearData() {
     notesController.clear();

@@ -34,7 +34,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
   void initState() {
     super.initState();
     if (widget.isEditing) {
-} else {
+    } else {
       controller.clearData();
     }
   }
@@ -292,7 +292,6 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                       color: AppColors.textGreyColor,
                                       fontSize: 14,
                                     ),
-                                    filled: true,
                                     fillColor:
                                         AppColors.white.withOpacity(0.06),
                                     enabledBorder: OutlineInputBorder(
@@ -387,7 +386,6 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                               color: AppColors.textGreyColor,
                               fontSize: 14,
                             ),
-                            filled: true,
                             fillColor: AppColors.white.withOpacity(0.06),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
@@ -496,12 +494,12 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
       ),
     );
   }
-  
+
   void _updateAssetRequest(NewAssetsController controller, String requestId) async {
     try {
       final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       final requesterId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-      
+
       final updateData = {
         'asset_category_id': controller.selectedAssetId,
         'client_id': clientId,
@@ -511,12 +509,12 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
         'request_type': controller.selectedRequestType,
         'quantity': controller.selectedQuantity ?? 1,
         'resolution_notes': controller.resolutionNotesController.text.trim().isEmpty
-            ? "N/A"
-            : controller.resolutionNotesController.text.trim(),
+                ? "N/A"
+                : controller.resolutionNotesController.text.trim(),
       };
 
       bool success = await controller.updateAssetRequest(requestId, updateData);
-      
+
       if (success) {
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       }

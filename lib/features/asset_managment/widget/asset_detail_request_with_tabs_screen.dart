@@ -509,7 +509,12 @@ class _AssetRequestDetailWithTabsScreenState
                 title: 'Requested by',
                 children: [
                   _buildDetailRow('Name',
-                      '${request.user.firstName ?? ''} ${request.user.lastName ?? ''}'.trim().isEmpty ? 'N/A' : '${request.user.firstName ?? ''} ${request.user.lastName ?? ''}'.trim()),
+                      '${request.user.firstName ?? ''} ${request.user.middleName ?? ''} ${request.user.lastName ?? ''}'
+                              .trim()
+                              .isEmpty
+                          ? 'N/A'
+                          : '${request.user.firstName ?? ''} ${request.user.middleName ?? ''} ${request.user.lastName ?? ''}'
+                              .trim().replaceAll(RegExp(r'\s+'), ' ')),
                   _buildDetailRow('Email', request.user.email ?? 'N/A'),
                   _buildDetailRow('Phone', request.user.phone ?? 'N/A'),
                 ],
@@ -603,38 +608,7 @@ class _AssetRequestDetailWithTabsScreenState
                   ],
                 ),
 
-              if (request.resolutionNotes != null &&
-                  request.resolutionNotes.toString() != 'null' &&
-                  request.resolutionNotes.toString().trim().isNotEmpty)
-                Column(
-                  children: [
-                    _buildSectionCard(
-                      title: 'Resolution Notes',
-                      children: [
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: AppColors.backgroundColor,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: AppColors.textGreyColor.withOpacity(0.3),
-                            ),
-                          ),
-                          child: Text(
-                            request.resolutionNotes.toString(),
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                              fontSize: 14,
-                              color: AppColors.white,
-                              height: 1.5,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    20.height,
-                  ],
-                ),
+              
 
              if (request.allocations != null && request.allocations.isNotEmpty) ...[
   _buildAllocatedItemsSection(request.allocations),
@@ -737,7 +711,7 @@ class _AssetRequestDetailWithTabsScreenState
                 final index = entry.key;
                 final level = entry.value;
                 final isLast = index == workflowData.levels.length - 1;
-                return _buildWorkflowLevelCard(level, isLast, index);
+                return _buildWorkflowLevelCard(level, isLast, index, workflowData.levels);
               }).toList(),
             ],
           ),
@@ -746,12 +720,11 @@ class _AssetRequestDetailWithTabsScreenState
     );
   }
 
-Widget _buildWorkflowLevelCard(Level level, bool isLast, int levelIndex) {
-  final workflowData =
-      assetcontroller.workflowTriggerResponseModel!.data.first;
+  Widget _buildWorkflowLevelCard(
+      Level level, bool isLast, int levelIndex, List<Level> allLevels) {
 
   String actualStatus =
-      _getActualLevelStatus(level, levelIndex, workflowData.levels);
+      _getActualLevelStatus(level, levelIndex, allLevels);
 
   final isCompleted = actualStatus.toLowerCase() == 'completed';
   final isRejected = actualStatus.toLowerCase() == 'rejected';
@@ -825,9 +798,8 @@ Widget _buildWorkflowLevelCard(Level level, bool isLast, int levelIndex) {
                             color: AppColors.white,
                           ),
                         ),
-                        if (level.role != null)
                           Text(
-                            level.role!.name,
+                            level.role?.name ?? '',
                             style: AppTextStyle.mediumNormalText.copyWith(
                               fontSize: 12,
                               color: AppColors.textGreyColor,
@@ -1052,7 +1024,13 @@ String _getActualLevelStatus(
     );
   }
 Widget _buildApproverRow(Approver approver, bool showActionButtons, Level level) {
-  final fullName = '${approver.levelApprover.approverUser.firstName} ${approver.levelApprover.approverUser.lastName}';
+final firstName = approver.levelApprover.approverUser?.firstName?.trim();
+final lastName  = approver.levelApprover.approverUser?.lastName?.trim();
+
+final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? false))
+    ? '${firstName ?? ''} ${lastName ?? ''}'.trim()
+    : '-';
+
   final approverName = '${approver.approvedBy.firstName} ${approver.approvedBy.lastName}';
   final leavelApprover = level.recipientType.name;
   final isApproved = approver.status.toLowerCase() == 'approved';
@@ -1085,7 +1063,9 @@ Widget _buildApproverRow(Approver approver, bool showActionButtons, Level level)
               radius: 24,
               backgroundColor: AppColors.parentBgColor.withOpacity(0.3),
               child: Text(
-                fullName.isNotEmpty ? fullName.substring(0, 1).toUpperCase() : '?',
+              fullName != '-' && fullName.isNotEmpty
+                ? fullName[0].toUpperCase()
+                : 'U',
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.white,
                   fontWeight: FontWeight.bold,
@@ -1151,7 +1131,7 @@ Widget _buildApproverRow(Approver approver, bool showActionButtons, Level level)
                             ),
                           );
                           await assetcontroller.approveWorkflowRequest(
-                            clientId: widget.request!,
+                            clientId: widget.request ?? '',
                             approverId: approver.id,
                             requestId: widget.requestId,
                           );
@@ -1183,7 +1163,7 @@ Widget _buildApproverRow(Approver approver, bool showActionButtons, Level level)
                         onPressed: () {
                           assetcontroller.showRejectDialog(
                             context: context,
-                            clientId: widget.request!,
+                            clientId: widget.request ?? '',
                             approverId: approver.id,
                             requestId: widget.requestId,
                           );
@@ -1254,7 +1234,7 @@ Widget _buildApproverRow(Approver approver, bool showActionButtons, Level level)
               ),
               6.width,
               Text(
-                _formatDate(approver.updatedAt.toString()),
+                _formatWorkFlowDate(approver.updatedAt.toString()),
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 11,
                   color: AppColors.textGreyColor,
@@ -1523,6 +1503,18 @@ String _formatDate(String? isoDate) {
   
   try {
     return DateFormat('MM/dd/yyyy')
+        .format(DateTime.parse(isoDate).toLocal());
+  } catch (e) {
+    return 'Invalid Date';
+  }
+}
+String _formatWorkFlowDate(String? isoDate) {
+  if (isoDate == null || isoDate.isEmpty || isoDate == 'null') {
+    return 'N/A';
+  }
+  
+  try {
+    return DateFormat('MM/dd/yyyy, hh:mm a')
         .format(DateTime.parse(isoDate).toLocal());
   } catch (e) {
     return 'Invalid Date';

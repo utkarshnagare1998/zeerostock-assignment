@@ -214,6 +214,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                           children: [
                             _buildAssetRequestsTab(controller, bottomPadding),
                             _buildCheckoutRequestsTab(checkoutController, bottomPadding),
+                            // _buildCheckoutRequestsTab(checkoutController, bottomPadding),
                           ],
                         ),
                       ),
@@ -275,109 +276,124 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       },
     );
   }
+  Widget _buildCheckoutRequestsTab(
+    AssetCheckoutController checkoutController,
+    double bottomPadding,
+) {
+  return Padding(
+    padding: const EdgeInsets.all(20),
+    child: Center(
+      child: DataNotFoundButtonWidget(
+        title: "asset checkout requests not implemented yet",
+        buttonActive: false,
+      ),
+    ),
+  );
+}
 
-  Widget _buildCheckoutRequestsTab(AssetCheckoutController controller, double bottomPadding) {
-    return GetBuilder<AssetCheckoutController>(
-      id: controller.assetCheckoutKey,
-      builder: (controller) {
-        if (controller.isLoading) {
-          return const Center(
-            child: CircularProgressIndicator(
-              color: AppColors.parentBgColor,
-            ),
-          );
-        }
 
-        if (controller.checkoutList.isEmpty && !controller.isLoading) {
-          return RefreshIndicator.adaptive(
-            backgroundColor: AppColors.cardBackgroundColor,
-            color: AppColors.parentBgColor,
-            onRefresh: () async {
-              await controller.getAllAssetCheckoutRequest();
-            },
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: const DataNotFoundButtonWidget(
-                title: "No Checkout Requests Found",
-                buttonActive: false,
-              ),
-            ),
-          );
-        }
+  // Widget _buildCheckoutRequestsTab(AssetCheckoutController controller, double bottomPadding) {
+  //   return GetBuilder<AssetCheckoutController>(
+  //     id: controller.assetCheckoutKey,
+  //     builder: (controller) {
+  //       if (controller.isLoading) {
+  //         return const Center(
+  //           child: CircularProgressIndicator(
+  //             color: AppColors.parentBgColor,
+  //           ),
+  //         );
+  //       }
 
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            bottom: bottomPadding > 0 ? bottomPadding : 16,
-          ),
-          child: RefreshIndicator.adaptive(
-            backgroundColor: AppColors.cardBackgroundColor,
-            color: AppColors.parentBgColor,
-            onRefresh: () async {
-              await controller.getAllAssetCheckoutRequest();
-            },
-            child: PaginationWidget(
-              totalRecords: controller.totalRecords,
-              itemCount: controller.checkoutList.length,
-              pageSize: controller.pageSize,
-              fetchData: (page, pageSize) => controller.fetchCheckoutRequests(page, pageSize),
-              shimmer: const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.parentBgColor,
-                ),
-              ),
-              noResultFound: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: const DataNotFoundButtonWidget(
-                  title: "No Checkout Requests Found",
-                  buttonActive: false,
-                ),
-              ),
-              itemBuilder: (context, index) {
-                final request = controller.checkoutList[index];
-                final categoryName = request.asset.assetCategory.name;
-                final subType = request.asset.assetCategory.subType;
-                final assetName = (subType != null && subType.isNotEmpty)
-                    ? '$categoryName - $subType'
-                    : categoryName;
+  //       if (controller.checkoutList.isEmpty && !controller.isLoading) {
+  //         return RefreshIndicator.adaptive(
+  //           backgroundColor: AppColors.cardBackgroundColor,
+  //           color: AppColors.parentBgColor,
+  //           onRefresh: () async {
+  //             await controller.getAllAssetCheckoutRequest();
+  //           },
+  //           child: SingleChildScrollView(
+  //             physics: const AlwaysScrollableScrollPhysics(),
+  //             child: const DataNotFoundButtonWidget(
+  //               title: "No Checkout Requests Found",
+  //               buttonActive: false,
+  //             ),
+  //           ),
+  //         );
+  //       }
+
+  //       return Padding(
+  //         padding: EdgeInsets.only(
+  //           left: 20,
+  //           right: 20,
+  //           bottom: bottomPadding > 0 ? bottomPadding : 16,
+  //         ),
+  //         child: RefreshIndicator.adaptive(
+  //           backgroundColor: AppColors.cardBackgroundColor,
+  //           color: AppColors.parentBgColor,
+  //           onRefresh: () async {
+  //             await controller.getAllAssetCheckoutRequest();
+  //           },
+  //           child: PaginationWidget(
+  //             totalRecords: controller.totalRecords,
+  //             itemCount: controller.checkoutList.length,
+  //             pageSize: controller.pageSize,
+  //             fetchData: (page, pageSize) => controller.fetchCheckoutRequests(page, pageSize),
+  //             shimmer: const Center(
+  //               child: CircularProgressIndicator(
+  //                 color: AppColors.parentBgColor,
+  //               ),
+  //             ),
+  //             noResultFound: SingleChildScrollView(
+  //               physics: const AlwaysScrollableScrollPhysics(),
+  //               child: const DataNotFoundButtonWidget(
+  //                 title: "No Checkout Requests Found",
+  //                 buttonActive: false,
+  //               ),
+  //             ),
+  //             itemBuilder: (context, index) {
+  //               final request = controller.checkoutList[index];
+  //               final categoryName = request.asset.assetCategory.name;
+  //               final subType = request.asset.assetCategory.subType;
+  //               final assetName = (subType != null && subType.isNotEmpty)
+  //                   ? '$categoryName - $subType'
+  //                   : categoryName;
   
-                return Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    child: InkWell(
-                      onTap: () async {
-                        final clientId =
-                            GetStorage().read(LocalStorageKeyStrings.clientId);
-                        await context.push(
-                          AppRoutes.assetRequestDetailWithTabsScreen,
-                          extra: {
-                            'requestId': request.id,
-                            'request': clientId,
-                            'isCheckout': true,
-                          },
-                        );
-                        controller.clearSearch();
-                      },
-                      child: AddAssetCheckoutCard(
-                        assetName: assetName,
-                        uniqueIdentifier: request.asset.uniqueIdentifier,
-                        status: request.status,
-                        description: request.description,
-                        validTill: request.validTill,
-                        validFrom: request.validFrom,
-                        userName: request.user.firstName != null
-                            ? "${request.user.firstName} ${request.user.lastName ?? ''}".trim()
-                            : '-',
-                        showEditDeleteButtons: false,
-                      ),
-                    ));
-              },
-            ),
-          ),
-        );
-      },
-    );
-  }
+  //               return Container(
+  //                   margin: const EdgeInsets.only(bottom: 10),
+  //                   child: InkWell(
+  //                     onTap: () async {
+  //                       final clientId =
+  //                           GetStorage().read(LocalStorageKeyStrings.clientId);
+  //                       await context.push(
+  //                         AppRoutes.assetRequestDetailWithTabsScreen,
+  //                         extra: {
+  //                           'requestId': request.id,
+  //                           'request': clientId,
+  //                           'isCheckout': true,
+  //                         },
+  //                       );
+  //                       controller.clearSearch();
+  //                     },
+  //                     child: AddAssetCheckoutCard(
+  //                       assetName: assetName,
+  //                       uniqueIdentifier: request.asset.uniqueIdentifier,
+  //                       status: request.status,
+  //                       description: request.description,
+  //                       validTill: request.validTill,
+  //                       validFrom: request.validFrom,
+  //                       userName: request.user.firstName != null
+  //                           ? "${request.user.firstName} ${request.user.lastName ?? ''}".trim()
+  //                           : '-',
+  //                       showEditDeleteButtons: false,
+  //                     ),
+  //                   ));
+  //             },
+  //           ),
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 
   Widget _buildUnifiedContent(AssetsController controller) {
     if (controller.isLoading) {
@@ -807,21 +823,33 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       ),
     );
   }
+  String _formatStatusForDisplay(String status) {
+  if (status.isEmpty) return '';
+  
+  String formatted = status.replaceAll('_', ' ');
+  
+  return formatted.split(' ').map((word) {
+    if (word.isEmpty) return word;
+    return word[0].toUpperCase() + word.substring(1).toLowerCase();
+  }).join(' ');
+}
 
   String _getStatusAsString(dynamic status) {
-    if (status == null) return '';
-    if (status is String) {
-      if (status.contains('.')) {
-        return status.split('.').last;
-      }
-      return status;
-    }
-    String statusStr = status.toString();
-    if (statusStr.contains('.')) {
-      return statusStr.split('.').last;
-    }
-    return statusStr;
+  if (status == null) return '';
+  
+  String statusStr;
+  if (status is String) {
+    statusStr = status;
+  } else {
+    statusStr = status.toString();
   }
+  
+  if (statusStr.contains('.')) {
+    statusStr = statusStr.split('.').last;
+  }
+  
+  return _formatStatusForDisplay(statusStr);
+}
 
   String _getPriorityAsString(dynamic priority) {
     if (priority == null) return '';

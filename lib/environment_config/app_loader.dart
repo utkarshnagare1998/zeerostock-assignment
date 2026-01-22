@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_background_service/flutter_background_service.dart';
@@ -128,42 +129,47 @@ class AppLoader {
     await dotEnv.load(fileName: path);
     WidgetsFlutterBinding.ensureInitialized();
     await _preInit();
+    GetStorage().write('api_base_url', EnvironmentConfiguration.baseUrlApi);
     runApp(const MyApp());
   }
 }
 
 // Pre-initialization setup
 Future<void> _preInit() async {
-  try {
-    await GetStorage.init();
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        systemNavigationBarColor: AppColors.backgroundColor,
-        systemNavigationBarDividerColor: AppColors.transparent,
-      ),
-    );
-    await SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
+  await GetStorage.init();
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      systemNavigationBarColor: AppColors.backgroundColor,
+      systemNavigationBarDividerColor: AppColors.transparent,
+    ),
+  );
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
 
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-    FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
-    FlutterError.onError = (errorDetails) {
-      FirebaseCrashlytics.instance.recordFlutterFatalError(errorDetails);
-    };
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+
+  FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
+
+  await FirebaseCrashlytics.instance
+      .setCrashlyticsCollectionEnabled(kReleaseMode);
+
+  if (kReleaseMode) {
+    FlutterError.onError = FirebaseCrashlytics.instance
+        .recordFlutterFatalError;
+
     PlatformDispatcher.instance.onError = (error, stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      FirebaseCrashlytics.instance
+          .recordError(error, stack, fatal: true);
       return true;
     };
-    initDependencyLocator();
-    await DeepLinkHandler().init();
-    await getIt.allReady();
-  } catch (e) {
-    LoggerService.log("Error in pre-initialization: $e");
   }
+  initDependencyLocator();
+  await DeepLinkHandler().init();
+  await getIt.allReady();
 }
 
 // Custom scroll behavior

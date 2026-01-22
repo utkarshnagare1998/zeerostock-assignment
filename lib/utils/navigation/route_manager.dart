@@ -30,6 +30,8 @@ import 'package:office_book_app/features/login/view/forgot_password_screen.dart'
 import 'package:office_book_app/features/notice_board/view/notice_screen.dart';
 import 'package:office_book_app/features/payroll/controller/payroll_controller.dart';
 import 'package:office_book_app/features/payroll/view/payroll_screen.dart';
+import 'package:office_book_app/features/profile/controller/resignation_controller.dart';
+import 'package:office_book_app/features/profile/widgets/resignation_request_screen.dart';
 import 'package:office_book_app/features/syllabus/view/syllabus_screen.dart';
 import 'package:office_book_app/features/timetable/controller/time_table_calendar_controller.dart';
 import 'package:office_book_app/features/timetable/view/time_table_screen.dart';
@@ -38,6 +40,7 @@ import 'package:office_book_app/features/trip_details/view/trip_details_screen.d
 
 import '../../features/asset_managment/controller/asset_draaggable_fab_controller.dart';
 import '../../features/asset_managment/controller/asset_filter_controller.dart';
+import '../../features/asset_managment/controller/my_assets_controller.dart';
 import '../../features/asset_managment/controller/new_assets_controller.dart';
 import '../../features/asset_managment/model/get_all_checkout_requests.dart';
 import '../../features/asset_managment/view/asset_request_details_screen.dart';
@@ -92,6 +95,7 @@ import '../../features/profile/view/delete_account_screen.dart';
 import '../../features/profile/view/edit_profile_screen.dart';
 import '../../features/profile/view/profile_screen.dart';
 import '../../features/regulation_request/controller/regulation_controller.dart';
+import '../../features/regulation_request/view/leave_workflow_screen.dart';
 import '../../features/regulation_request/view/regulation_request_screen.dart';
 import '../../features/scanner/controller/scanner_controller.dart';
 import '../../features/scanner/view/scanner_data_show_screen.dart';
@@ -305,7 +309,11 @@ class AppRouter {
           Get.lazyPut<ImageUploadController>(
             () => ImageUploadController(),
           );
+           Get.lazyPut<ResignationController>(
+            () => ResignationController(),
+          );
           Get.lazyPut<DashboardController>(() => DashboardController());
+            Get.lazyPut<MyAssetsController>(() => MyAssetsController());
           return hcCustomTransitionPage(const ProfileScreen());
         },
       ),
@@ -322,6 +330,16 @@ class AppRouter {
             () => HolidayController(),
           );
           return hcCustomTransitionPage(const ApplyLeaveWidget());
+        },
+      ),
+       GoRoute(
+        path: AppRoutes.resignationSheet,
+        pageBuilder: (context, state) {
+          Get.lazyPut<ResignationController>(
+            () => ResignationController(),
+          );
+          
+          return hcCustomTransitionPage(const ResignationRequestScreen());
         },
       ),
       GoRoute(
@@ -699,6 +717,16 @@ GoRoute(
         pageBuilder: (context, state) {
           Get.lazyPut<HolidayController>(() => HolidayController());
           return hcCustomTransitionPage(const HolidayScreen());
+        },
+      ),
+      GoRoute(
+        path: '/leave-workflow',
+        builder: (context, state) {
+          final triggerId = state.extra as String;
+          return LeaveWorkflowScreen(
+            triggerId: triggerId,
+            title: 'Leave Approval Workflow',
+          );
         },
       ),
     ],
