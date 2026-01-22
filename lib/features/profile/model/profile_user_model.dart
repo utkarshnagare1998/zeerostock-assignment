@@ -150,6 +150,7 @@ class UserMapping {
   Shift? shift;
     bool isRemote;
      int userAvailability;
+     bool isRemoteTracker;
 
   UserMapping({
     this.id,
@@ -166,6 +167,7 @@ class UserMapping {
     this.shift,
         required this.isRemote,
          required this.userAvailability,
+          required this.isRemoteTracker,
   });
 
   factory UserMapping.fromJson(Map<String, dynamic> json) => UserMapping(
@@ -185,6 +187,7 @@ class UserMapping {
         shift: json["shift"] == null ? null : Shift.fromJson(json["shift"]),
            isRemote: json["is_remote"],
              userAvailability: json["user_availability"],
+             isRemoteTracker: json["is_remote_tracker"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -202,6 +205,7 @@ class UserMapping {
         "is_ip_address_based": isIpAddressBased,
              "is_remote": isRemote,
                "user_availability": userAvailability,
+               "is_remote_tracker": isRemoteTracker,
       };
 }
 

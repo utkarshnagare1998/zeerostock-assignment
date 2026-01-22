@@ -40,6 +40,7 @@ import 'package:office_book_app/features/trip_details/view/trip_details_screen.d
 
 import '../../features/asset_managment/controller/asset_draaggable_fab_controller.dart';
 import '../../features/asset_managment/controller/asset_filter_controller.dart';
+import '../../features/asset_managment/controller/my_assets_controller.dart';
 import '../../features/asset_managment/controller/new_assets_controller.dart';
 import '../../features/asset_managment/model/get_all_checkout_requests.dart';
 import '../../features/asset_managment/view/asset_request_details_screen.dart';
@@ -312,6 +313,7 @@ class AppRouter {
             () => ResignationController(),
           );
           Get.lazyPut<DashboardController>(() => DashboardController());
+            Get.lazyPut<MyAssetsController>(() => MyAssetsController());
           return hcCustomTransitionPage(const ProfileScreen());
         },
       ),

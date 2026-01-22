@@ -124,7 +124,7 @@ class ResignationController extends GetxController {
       final result = await ProfileRepo().submitResignationRequest(payload);
 
       if (result['success'] == true) {
-        LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+       Get.back();
         ToastServices.success("Success", result['message']);
         getResignationRequests();
       } else {

@@ -68,9 +68,9 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
         }
       }
       _previousTabIndex = _tabController.index;
-      
+
       setState(() {});
-      
+
       if (_tabController.index == 1) {
         final AssetCheckoutController checkoutController =
             Get.find<AssetCheckoutController>();
@@ -254,7 +254,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
             buttonColor: AppColors.parentBgColor,
             fontSize: 14,
             borderRadius: 12,
-           iconPath: AppImages.coreArrowRight,
+            iconPath: AppImages.coreArrowRight,
             showIcon: true,
           ),
           10.height,
@@ -295,41 +295,41 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                         ),
                       ),
                     ),
-                 itemBuilder: (context, index) {
-  final assetRequest = controller.assetRequestList[index];
-  
-  return Container(
+                    itemBuilder: (context, index) {
+                      final assetRequest = controller.assetRequestList[index];
+
+                      return Container(
     key: ValueKey('asset_${assetRequest.assetRequestId}_$index'),
-    margin: const EdgeInsets.only(bottom: 10),
-    child: InkWell(
-      onTap: () async {
+                        margin: const EdgeInsets.only(bottom: 10),
+                        child: InkWell(
+                          onTap: () async {
         final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-        context.push(
-          AppRoutes.assetRequestDetailWithTabsScreen,
-          extra: {
-            'requestId': assetRequest.assetRequestId ?? '',
-            'request': clientId,
-          },
-        );
-      },
-      child: AddNewAssetCard(
-        assetName: assetRequest.items.isNotEmpty
+                            context.push(
+                              AppRoutes.assetRequestDetailWithTabsScreen,
+                              extra: {
+                                'requestId': assetRequest.assetRequestId ?? '',
+                                'request': clientId,
+                              },
+                            );
+                          },
+                          child: AddNewAssetCard(
+                            assetName: assetRequest.items.isNotEmpty
             ? assetRequest.items.first.assetCategory.subType != null &&
                     assetRequest.items.first.assetCategory.subType!.isNotEmpty
-                ? "${assetRequest.items.first.assetCategory.name} - "
-                  "${assetRequest.items.first.assetCategory.subType}"
+                                    ? "${assetRequest.items.first.assetCategory.name} - "
+                                        "${assetRequest.items.first.assetCategory.subType}"
                 : assetRequest.items.first.assetCategory.name ?? 'Unknown'
-            : 'Unknown',
-        status: assetRequest.status ?? 'Unknown',
-        description: assetRequest.description ?? '--',
-        priority: assetRequest.priority ?? 'Low',
-        requestType: assetRequest.requestType.name ?? 'new',
-        assetRequest: assetRequest, 
-        showEditDeleteButtons: true, 
-      ),
-    ),
-  );
-},
+                                : 'Unknown',
+                            status: assetRequest.status ?? 'Unknown',
+                            description: assetRequest.description ?? '--',
+                            priority: assetRequest.priority ?? 'Low',
+                            requestType: assetRequest.requestType.name ?? 'new',
+                            assetRequest: assetRequest,
+                            showEditDeleteButtons: true,
+                          ),
+                        ),
+                      );
+                    },
                   );
                 },
               ),
@@ -350,6 +350,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
           PrimaryElevatedButton(
             label: "Add Checkout",
             onPressed: () async {
+              checkoutController.clearData();
               await LocalStorageKeyStrings.appNavKey.currentContext
                   ?.push(AppRoutes.addCheckoutScreen);
               checkoutController.getAllAssetCheckoutRequest();
@@ -357,8 +358,8 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
             buttonColor: AppColors.parentBgColor,
             fontSize: 14,
             borderRadius: 12,
-           iconPath: AppImages.coreArrowRight,
-           showIcon: true,
+            iconPath: AppImages.coreArrowRight,
+            showIcon: true,
           ),
           10.height,
           Expanded(
@@ -405,14 +406,14 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                         child: InkWell(
                           onTap: () {
                             final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-                             context.push(
-                                AppRoutes.assetRequestDetailWithTabsScreen,
-                                extra: {
-                                  'requestId': checkout.id,
-                                  'request': clientId,
-                                  'isCheckout': true,
-                                },
-                              );
+                            context.push(
+                              AppRoutes.assetRequestDetailWithTabsScreen,
+                              extra: {
+                                'requestId': checkout.id,
+                                'request': clientId,
+                                'isCheckout': true,
+                              },
+                            );
                           },
                           child: AddAssetCheckoutCard(
                             assetName: checkout.asset.assetCategory.subType !=
@@ -427,9 +428,9 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                             validTill: checkout.validTill,
                             userName: checkout.user.firstName != null
                           ? "${checkout.user.firstName} ${checkout.user.lastName ?? ''}".trim()
-                          : '-',
-                            checkoutRequest: checkout, 
-                            showEditDeleteButtons: true, 
+                                : '-',
+                            checkoutRequest: checkout,
+                            showEditDeleteButtons: true,
                           ),
                         ),
                       );
@@ -438,7 +439,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                 },
               ),
             ),
-          ), 
+          ),
         ],
       ),
     );

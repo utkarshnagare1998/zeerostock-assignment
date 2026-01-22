@@ -27,16 +27,19 @@ import '../model/get_all_checkout_requests.dart' as checkout_model;
 class AddCheckoutScreen extends StatefulWidget with BackNavigationHandler {
   final String? checkoutId;
   final bool isEditing;
-  final checkout_model.Datum? checkoutData; 
+  final checkout_model.Datum? checkoutData;
 
-  const AddCheckoutScreen({super.key, this.checkoutId, this.isEditing = false, this.checkoutData});
+  const AddCheckoutScreen(
+      {super.key, this.checkoutId, this.isEditing = false, this.checkoutData});
 
   @override
   State<AddCheckoutScreen> createState() => _AddCheckoutScreenState();
 }
 
-class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProviderStateMixin {
-  final AssetCheckoutController checkoutController = Get.find<AssetCheckoutController>();
+class _AddCheckoutScreenState extends State<AddCheckoutScreen>
+    with TickerProviderStateMixin {
+  final AssetCheckoutController checkoutController =
+      Get.find<AssetCheckoutController>();
   late TabController _tabController;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
@@ -58,13 +61,15 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
 
   _populateFormData() async {
     if (widget.checkoutData != null) {
-      await checkoutController.getCheckoutNames(1, 100,
-          isRefresh:
-              true); 
+      await checkoutController.getCheckoutNames(1, 100, isRefresh: true);
 
       checkoutController.selectAssetCheckout(widget.checkoutData!.assetId);
-      checkoutController.reasonController.text = widget.checkoutData!.description ?? '';
-      checkoutController.uniqueIdentifierController.text = widget.checkoutData!.asset.uniqueIdentifier ?? '';
+      checkoutController.selectUniqueIdentifier(
+        widget.checkoutData!.asset.uniqueIdentifier,
+        widget.checkoutData!.assetId,
+      );
+      checkoutController.reasonController.text =
+          widget.checkoutData!.description ?? '';
 
       if (widget.checkoutData!.validFrom != null) {
         checkoutController.setStartDate(widget.checkoutData!.validFrom!);
@@ -143,8 +148,8 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                                           "name":
       widget.checkoutData!.asset.assetCategory.subType != null &&
               widget.checkoutData!.asset.assetCategory.subType!.isNotEmpty
-          ? '${widget.checkoutData!.asset.assetCategory.name} - '
-              '${widget.checkoutData!.asset.assetCategory.subType}'
+                                            ? '${widget.checkoutData!.asset.assetCategory.name} - '
+                                                '${widget.checkoutData!.asset.assetCategory.subType}'
           : widget.checkoutData!.asset.assetCategory.name,
                                       };
                                       finalDropdownItems.insert(0,
@@ -186,25 +191,85 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen> with TickerProvid
                                 },
                               ),
                               20.height,
-
-                              Text(
-                                'Unique Identifier',
-                                style: AppTextStyle.mediumNormalText.copyWith(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.white,
-                                ),
-                              ),
-                              8.height,
-                              CustomTextField(
-                                 controller: checkoutController.uniqueIdentifierController,
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return 'Please enter a unique identifier';
+                              GetBuilder<AssetCheckoutController>(
+                                id: checkoutController.uniqueIdentifierKey,
+                                builder: (controller) {
+                                  final identifierItems = controller
+                                      .getUniqueIdentifiersForSelectedAsset;
+                                  var finalIdentifierItems = [
+                                    ...identifierItems
+                                  ];
+                                  if (widget.isEditing &&
+                                      widget.checkoutData != null &&
+                                      controller.selectedUniqueIdentifier !=
+                                          null) {
+                                    bool identifierExists = identifierItems.any(
+                                        (e) =>
+                                            e["id"] ==
+                                            controller
+                                                .selectedUniqueIdentifier);
+                                    if (!identifierExists) {
+                                      final currentIdentifierItem = {
+                                        "id": widget.checkoutData!.asset
+                                            .uniqueIdentifier,
+                                        "name": widget.checkoutData!.asset
+                                            .uniqueIdentifier,
+                                        "assetId": widget.checkoutData!.assetId,
+                                      };
+                                      finalIdentifierItems.insert(
+                                          0, currentIdentifierItem);
+                                    }
                                   }
-                                  return null;
+
+                                  final selectedValue =
+                                      finalIdentifierItems.any((e) =>
+                                              e["id"] ==
+                                              controller
+                                                  .selectedUniqueIdentifier)
+                                          ? controller.selectedUniqueIdentifier
+                                          : null;
+
+                                  return TitleDropdown(
+                                    isDence: true,
+                                    title: "Unique Identifier",
+                                    textStyle: AppTextStyle.largeNormalText
+                                        .copyWith(color: AppColors.white),
+                                    items: finalIdentifierItems,
+                                    selectedValue: selectedValue,
+                                    onChanged: (value) {
+                                      if (value == "NA") return;
+                                      final selectedItem =
+                                          finalIdentifierItems.firstWhere(
+                                        (item) => item["id"] == value,
+                                        orElse: () => {
+                                          "id": null,
+                                          "name": null,
+                                          "assetId": null
+                                        },
+                                      );
+
+                                      controller.selectUniqueIdentifier(
+                                        value.toString(),
+                                        selectedItem["assetId"]?.toString(),
+                                      );
+                                    },
+                                    isTitleRequired: true,
+                                    hintTextColor: AppColors.white,
+                                    isSearchable: true,
+                                    hintText:
+                                        controller.selectedCheckoutName == null
+                                            ? "Select asset type first"
+                                            : "Select unique identifier",
+                                    validator: (value) {
+                                      if (value == null || value == "NA") {
+                                        return "Unique Identifier is required";
+                                      }
+                                      return null;
+                                    },
+                                    autovalidateMode:
+                                        AutovalidateMode.onUserInteraction,
+                                  );
                                 },
-                                hintText: 'Enter unique identifier',
                               ),
                               20.height,
                               
