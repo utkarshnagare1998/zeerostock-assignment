@@ -230,12 +230,19 @@ final priorityValues = EnumValues({
 enum RequestType {
     NEW,
     RETIRED,
-    REPAIR
+    REPAIR,
+    RETURN,
+    REPLACEMENT,
+    REPLACE
 }
 
 final requestTypeValues = EnumValues({
     "new": RequestType.NEW,
-    "retired": RequestType.RETIRED
+    "retired": RequestType.RETIRED,
+    "repair": RequestType.REPAIR,
+    "return": RequestType.RETURN,
+    "replacement": RequestType.REPLACEMENT,
+    "replace": RequestType.REPLACE,
 });
 
 enum Status {
