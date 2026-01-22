@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/asset_managment/widget/my_asset_request_list.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -144,47 +145,51 @@ class InformationContainerWidget extends StatelessWidget {
   }
 
   Widget _buildResignButton(BuildContext context) {
-    return ElevatedButton(
-      onPressed: () {
-        final controller = Get.find<ResignationController>();
-        controller.getResignationConfiguration();
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => const Scaffold(
-              backgroundColor: AppColors.backgroundColor,
-              body: SafeArea(
-                child: ResignationRequestScreen(),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        ElevatedButton(
+          onPressed: () {
+            final controller = Get.find<ResignationController>();
+            controller.getResignationConfiguration();
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const Scaffold(
+                  backgroundColor: AppColors.backgroundColor,
+                  body: SafeArea(
+                    child: ResignationRequestScreen(),
+                  ),
+                ),
               ),
+            );
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.redColorDark,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+              side: BorderSide(color: Colors.white.withOpacity(0.2)),
             ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            minimumSize: Size.zero, 
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-        );
-      },
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.redColorDark,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: Colors.white.withOpacity(0.2)),
+          child: Row(
+            children: [
+              const Icon(Icons.exit_to_app, color: Colors.white, size: 16),
+              8.width,
+              Text(
+                "Resign",
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        minimumSize: Size.zero, 
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.exit_to_app, color: Colors.white, size: 16),
-          8.width,
-          Text(
-            "Resign",
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
+      ],
     );
   }
 
@@ -371,12 +376,20 @@ class InformationContainerWidget extends StatelessWidget {
 
                 // Emergency Contact
                 _buildEmergencyContactSection(),
-                10.height,
+                5.height,
 
                 // Resign from job
                 _buildMenuItem("Resignation Requests", () {
                   CommonBottomSheet.show(
                     body: const ResignationRequestsList(),
+                  );
+                }),
+                 5.height,
+
+                // My Asset Requests
+                _buildMenuItem("My Asset", () {
+                  CommonBottomSheet.show(
+                    body:const MyAssetRequestList(),
                   );
                 }),
 

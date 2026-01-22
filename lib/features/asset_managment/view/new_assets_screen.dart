@@ -69,7 +69,9 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
       }
       _previousTabIndex = _tabController.index;
 
+
       setState(() {});
+
 
       if (_tabController.index == 1) {
         final AssetCheckoutController checkoutController =
@@ -349,6 +351,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
           PrimaryElevatedButton(
             label: "Add Checkout",
             onPressed: () async {
+              checkoutController.clearData();
               await LocalStorageKeyStrings.appNavKey.currentContext
                   ?.push(AppRoutes.addCheckoutScreen);
               checkoutController.getAllAssetCheckoutRequest();
@@ -428,6 +431,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                           ? "${checkout.user.firstName} ${checkout.user.lastName ?? ''}".trim()
                                 : '-',
                             checkoutRequest: checkout,
+                          
                             showEditDeleteButtons: true,
                           ),
                         ),
