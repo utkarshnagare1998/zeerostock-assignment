@@ -145,47 +145,51 @@ class InformationContainerWidget extends StatelessWidget {
   }
 
   Widget _buildResignButton(BuildContext context) {
-    return ElevatedButton(
-      onPressed: () {
-        final controller = Get.find<ResignationController>();
-        controller.getResignationConfiguration();
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => const Scaffold(
-              backgroundColor: AppColors.backgroundColor,
-              body: SafeArea(
-                child: ResignationRequestScreen(),
-              ),
-            ),
-          ),
-        );
-      },
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.redColorDark,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-          side: BorderSide(color: Colors.white.withOpacity(0.2)),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        minimumSize: Size.zero, 
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-      child: Row(
+    return Row(
       mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          const Icon(Icons.exit_to_app, color: Colors.white, size: 16),
-          8.width,
-          Text(
-            "Resign",
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+      children: [
+        ElevatedButton(
+          onPressed: () {
+            final controller = Get.find<ResignationController>();
+            controller.getResignationConfiguration();
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const Scaffold(
+                  backgroundColor: AppColors.backgroundColor,
+                  body: SafeArea(
+                    child: ResignationRequestScreen(),
+                  ),
+                ),
+              ),
+            );
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.redColorDark,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+              side: BorderSide(color: Colors.white.withOpacity(0.2)),
             ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            minimumSize: Size.zero, 
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-        ],
-      ),
+          child: Row(
+            children: [
+              const Icon(Icons.exit_to_app, color: Colors.white, size: 16),
+              8.width,
+              Text(
+                "Resign",
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: Colors.white,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
