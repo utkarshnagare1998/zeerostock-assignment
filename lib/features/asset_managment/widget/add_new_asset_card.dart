@@ -21,10 +21,10 @@ class AddNewAssetCard extends StatelessWidget {
     required this.assetName,
     required this.status,
     this.description,
-    required this.priority, 
+    required this.priority,
     this.requestType,
     this.assetRequest,
-    this.showEditDeleteButtons = true, 
+    this.showEditDeleteButtons = true,
   });
 
   @override
@@ -50,126 +50,135 @@ class AddNewAssetCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    assetName,
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 19,
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.white,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  assetName,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.white,
+                  ),
+                  softWrap: true,
+                  maxLines: 3,
+                  overflow: TextOverflow.visible,
+                ),
+              ),
+              8.width,
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: controller
+                      .getCheckoutStatusColor(status)
+                      .withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: controller.getCheckoutStatusColor(status),
+                    width: 1,
+                  ),
+                ),
+                child: Text(
+                  controller.getFormattedAssetStatus(status),
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: controller.getCheckoutStatusColor(status),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+                if (showEditDeleteButtons && status.toLowerCase().contains('pending') && 
+                    (status.toLowerCase().contains('approval') || status.toLowerCase() == 'pending')) ...[
+                8.width,
+                InkWell(
+                  onTap: () => _handleEdit(context, controller, assetRequest),
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: AppColors.parentBgColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    softWrap: true,
-                    maxLines: 3, 
-                    overflow: TextOverflow.visible,
+                    child: const Icon(
+                      Icons.edit_outlined,
+                      size: 20,
+                      color: AppColors.parentBgColor,
+                    ),
                   ),
                 ),
                 8.width,
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: controller
-                        .getCheckoutStatusColor(status)
-                        .withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: controller.getCheckoutStatusColor(status),
-                      width: 1,
-                    ),
-                  ),
-                  child: Text(
-                    controller.getFormattedAssetStatus(status),
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: controller.getCheckoutStatusColor(status),
-                      fontWeight: FontWeight.w600,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-                if (showEditDeleteButtons && status.toLowerCase().contains('pending') && 
-                    (status.toLowerCase().contains('approval') || status.toLowerCase() == 'pending')) ...[
-                  8.width,
-                  InkWell(
-                    onTap: () => _handleEdit(context, controller, assetRequest),
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: AppColors.parentBgColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.edit_outlined,
-                        size: 20,
-                        color: AppColors.parentBgColor,
-                      ),
-                    ),
-                  ),
-                  8.width,
-                  InkWell(
+                InkWell(
                     onTap: () => _showDeleteConfirmationDialog(
                       context, 
                       controller, 
                       assetName, 
                       assetRequest?.assetRequestId
                     ),
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: AppColors.redColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: const Icon(
-                        Icons.delete_outline,
-                        size: 20,
-                        color: AppColors.redColor,
-                      ),
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: AppColors.redColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: const Icon(
+                      Icons.delete_outline,
+                      size: 20,
+                      color: AppColors.redColor,
                     ),
                   ),
-                ],
+                ),
               ],
-            ),
-            10.height,
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                RichText(
-                  text: TextSpan(
+            ],
+          ),
+          10.height,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      TextSpan(
-                        text: 'Priority : ',
+                      Text(
+                        'Priority :',
                         style: AppTextStyle.mediumNormalText.copyWith(
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
                           color: AppColors.white,
                         ),
                       ),
-                      TextSpan(
-                        text: controller.getPriorityText(priority),
+                      4.height,
+                      Text(
+                        controller.getPriorityText(priority), // LOW
                         style: AppTextStyle.mediumNormalText.copyWith(
                           fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          color: controller.getCheckPriority(priority), 
+                          fontWeight: FontWeight.w600,
+                          color: controller.getCheckPriority(priority),
                         ),
                       ),
                     ],
                   ),
                 ),
-                RichText(
-                  text: TextSpan(
+              ),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topRight,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      TextSpan(
-                        text: 'Request Type : ',
+                      Text(
+                        'Request Type :',
                         style: AppTextStyle.mediumNormalText.copyWith(
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
                           color: AppColors.white,
                         ),
                       ),
-                      TextSpan(
-                        text: requestType ?? 'New',
+                      4.height,
+                      Text(
+                        requestType ?? 'RETIRED',
                         style: AppTextStyle.mediumNormalText.copyWith(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
@@ -179,71 +188,71 @@ class AddNewAssetCard extends StatelessWidget {
                     ],
                   ),
                 ),
-              ],
+              ),
+            ],
+          ),
+          5.height,
+          if (description != null &&
+              description!.trim().isNotEmpty &&
+              description!.toLowerCase() != 'null' &&
+              description != '--') ...[
+            const Divider(color: AppColors.textGreyColor),
+          Text(
+            'Description :',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 15,
+              color: AppColors.white,
             ),
-            5.height,
-            if (description != null &&
-                description!.trim().isNotEmpty &&
-                description!.toLowerCase() != 'null' && description != '--') ...[
-              const Divider(color: AppColors.textGreyColor),
-              Text(
-                'Description :',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 15,
-                  color: AppColors.white,
-                ),
-              ),
-              Text(
-                description!,
-                maxLines: 4,
-                style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 13,
-                    color: AppColors.textGreyColor,
-                    overflow: TextOverflow.ellipsis,
-                    ),
-              ),
-            ]
-          ],
-        ),
+          ),
+          Text(
+            description!,
+            maxLines: 4,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 13,
+              color: AppColors.textGreyColor,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ]]),
       ),
     );
   }
-  
+
   void _handleEdit(BuildContext context, NewAssetsController controller, asset_request.Request? assetRequest) async {
     if (assetRequest != null) {
       await controller.getAssetsNames(1, controller.pageAssetSize, isRefresh: true);
-      
-      controller.selectedAssetId = assetRequest.items.isNotEmpty 
-          ? assetRequest.items.first.assetCategory.assetCategoryId 
+
+      controller.selectedAssetId = assetRequest.items.isNotEmpty
+          ? assetRequest.items.first.assetCategory.assetCategoryId
           : null;
-      controller.selectedAssetName = assetRequest.items.isNotEmpty 
-          ? assetRequest.items.first.assetCategory.name 
+      controller.selectedAssetName = assetRequest.items.isNotEmpty
+          ? assetRequest.items.first.assetCategory.name
           : null;
-      
+
       String priority = assetRequest.priority?.toLowerCase() ?? 'low';
       if (controller.priorityList.contains(priority)) {
         controller.selectedPriority = priority;
       } else {
-        controller.selectedPriority = 'low'; 
+        controller.selectedPriority = 'low';
       }
-      
+
       String requestType = assetRequest.requestType.name?.toLowerCase() ?? 'new';
       if (controller.requestTypeList.contains(requestType)) {
         controller.selectedRequestType = requestType;
       } else {
-        controller.selectedRequestType = 'new'; 
+        controller.selectedRequestType = 'new';
       }
-      
+
       controller.descriptionController.text = assetRequest.description ?? '';
-      controller.selectedQuantity = assetRequest.items.isNotEmpty 
-          ? assetRequest.items.first.quantity 
-          : 1;
-      controller.quantityController.text = (assetRequest.items.isNotEmpty 
-          ? assetRequest.items.first.quantity 
-          : 1).toString();
-      
+      controller.selectedQuantity =
+          assetRequest.items.isNotEmpty ? assetRequest.items.first.quantity : 1;
+      controller.quantityController.text = (assetRequest.items.isNotEmpty
+              ? assetRequest.items.first.quantity
+              : 1)
+          .toString();
+
       controller.update([controller.listKey]);
-      
+
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) => AddNewAssetWidget(
@@ -254,7 +263,7 @@ class AddNewAssetCard extends StatelessWidget {
       );
     }
   }
-  
+
   void _showDeleteConfirmationDialog(BuildContext context, NewAssetsController controller, String assetName, String? requestId) {
     showDialog(
       context: context,

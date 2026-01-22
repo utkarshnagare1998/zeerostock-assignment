@@ -69,7 +69,9 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
       }
       _previousTabIndex = _tabController.index;
 
+
       setState(() {});
+
 
       if (_tabController.index == 1) {
         final AssetCheckoutController checkoutController =
@@ -321,7 +323,6 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                 : assetRequest.items.first.assetCategory.name ?? 'Unknown'
                                 : 'Unknown',
                             status: assetRequest.status ?? 'Unknown',
-                            description: assetRequest.description ?? '--',
                             priority: assetRequest.priority ?? 'Low',
                             requestType: assetRequest.requestType.name ?? 'new',
                             assetRequest: assetRequest,
@@ -430,6 +431,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                           ? "${checkout.user.firstName} ${checkout.user.lastName ?? ''}".trim()
                                 : '-',
                             checkoutRequest: checkout,
+                          
                             showEditDeleteButtons: true,
                           ),
                         ),
