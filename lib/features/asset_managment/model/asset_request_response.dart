@@ -155,7 +155,7 @@ class Request {
       };
 }
 
-enum RequestType { NEW, REPAIR, RETIRED, RETURN, REPLACEMENT }
+enum RequestType { NEW, REPAIR, RETIRED, RETURN, REPLACEMENT, REPLACE }
 
 final requestTypeValues = EnumValues({
   "new": RequestType.NEW,
@@ -163,6 +163,7 @@ final requestTypeValues = EnumValues({
   "retired": RequestType.RETIRED,
   "return": RequestType.RETURN,
   "replacement": RequestType.REPLACEMENT,
+  "replace": RequestType.REPLACE,
 });
 
 class Asset {

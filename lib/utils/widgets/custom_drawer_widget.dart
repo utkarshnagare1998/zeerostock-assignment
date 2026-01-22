@@ -617,16 +617,16 @@ class CustomDrawer extends StatelessWidget {
                                   context, AppRoutes.gatepassRequestScreen);
                             },
                           ),
-                            EnhancedDrawerItem(
-                            permissionCode: 'ASRT',
-                            requiredActions: const ['read'],
-                            title: "Assets Request",
-                            icon: Icons.laptop_mac_outlined,
-                            onTap: () {
-                              _navigateAndPop(
-                                  context, AppRoutes.addAssetRequiestScreen);
-                            },
-                          ),
+                          //   EnhancedDrawerItem(
+                          //   permissionCode: 'ASRT',
+                          //   requiredActions: const ['read'],
+                          //   title: "Assets Request",
+                          //   icon: Icons.laptop_mac_outlined,
+                          //   onTap: () {
+                          //     _navigateAndPop(
+                          //         context, AppRoutes.addAssetRequiestScreen);
+                          //   },
+                          // ),
                         // _buildDrawerItem(
                         //   title: "Holiday Calendar",
                         //   icon: Icons.calendar_month,

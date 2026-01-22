@@ -23,6 +23,7 @@ import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/get_asset_user_response.dart';
 import '../model/workflow_trigger_response_model.dart';
+import 'asset_filter_controller.dart';
 
 class AssetsController extends GetxController {
   /// Observables
@@ -46,6 +47,7 @@ class AssetsController extends GetxController {
 
   String selectedStatus = 'all';
   String? selectedUser;
+  String? selectedUserName;
   String? selectedPriority;
   String? selectedRequestType;
   int? totalAllRecords;
@@ -166,9 +168,9 @@ class AssetsController extends GetxController {
         List<dynamic> usersData = [];
 
         if (response is GetAssetUserResponse) {
-             for (var datum in response.data) {
+             for (var datum in response.data!) {
                 fetchedUsers.add({
-                  'id': datum.id,
+                  'id': datum.id.toString(),
                   'name': "${datum.firstName} ${datum.lastName}".trim(),
                 });
              }
@@ -232,9 +234,9 @@ class AssetsController extends GetxController {
   }
   @override
   void onInit() {
-  searchController.clear();
-  searchQuery = '';
-  
+    searchController.clear();
+    searchQuery = '';
+    clearAllFilters(); // Ensure all filters are cleared on first entry
     super.onInit();
   }
   void getSelectedStatus() {
@@ -252,85 +254,32 @@ class AssetsController extends GetxController {
         await getPendingAssets(selectedStatus);
         allAssetRequests.clear();
         for (var req in pendingRequests) {
-          bool matchesFilters = true;
-
-          if (selectedUser != null && selectedUser!.isNotEmpty) {
-            if (!_matchesUser(req.memberName, selectedUser!)) {
-              matchesFilters = false;
-            }
-          }
-
-          if (matchesFilters &&
-              selectedPriority != null &&
-              selectedPriority!.isNotEmpty) {
-            if (req.priority.toLowerCase() != selectedPriority!.toLowerCase()) {
-              matchesFilters = false;
-            }
-          }
-
-          if (matchesFilters && searchQuery.isNotEmpty) {
-            if (!_matchesSearch(req.memberName, req.assetType)) {
-              matchesFilters = false;
-            }
-          }
-
-          if (matchesFilters) {
-            allAssetRequests.add(GetAllocatedAsset(
-              id: req.id,
-              memberName: req.memberName,
-              assetType: req.assetType,
-              status: req.status,
-              priority: req.priority,
-            ));
-          }
+          allAssetRequests.add(GetAllocatedAsset(
+            id: req.id,
+            memberName: req.memberName,
+            assetType: req.assetType,
+            status: req.status,
+            priority: req.priority,
+            quantity: req.quantity,
+            requestType: req.requestType,
+          ));
         }
         break;
       case 'approved':
         await getApprovedRequiest(selectedStatus);
         allAssetRequests.clear();
         for (var req in allocatedAssets) {
-          bool matchesFilters = true;
-
-          if (selectedUser != null && selectedUser!.isNotEmpty) {
-            if (!_matchesUser(req.memberName, selectedUser!)) {
-              matchesFilters = false;
-            }
-          }
-
-          if (matchesFilters &&
-              selectedPriority != null &&
-              selectedPriority!.isNotEmpty) {
-            if (req.priority.toLowerCase() != selectedPriority!.toLowerCase()) {
-              matchesFilters = false;
-            }
-          }
-
-          if (matchesFilters && searchQuery.isNotEmpty) {
-            if (!_matchesSearch(req.memberName, req.assetType)) {
-              matchesFilters = false;
-            }
-          }
-
-          if (matchesFilters) {
-            allAssetRequests.add(GetAllocatedAsset(
-              id: req.id,
-              memberName: req.memberName,
-              assetType: req.assetType,
-              status: req.status,
-              priority: req.priority,
-            ));
-          }
+          allAssetRequests.add(GetAllocatedAsset(
+            id: req.id,
+            memberName: req.memberName,
+            assetType: req.assetType,
+            status: req.status,
+            priority: req.priority,
+            quantity: req.quantity,
+            requestType: req.requestType,
+          ));
         }
         break;
-      case 'returned':
-      case 'disallocated':
-      case 'allocated':
-      case 'repaired':
-      case 'resolved':
-      case 'in progress':
-      case 'in_progress':
-      case 'rejected':
-      case 'replaced':
       case 'all':
       default:
         await getAllRequiest(selectedStatus);
@@ -400,29 +349,30 @@ class AssetsController extends GetxController {
 
   void setAdvancedFilters({
     String? user,
+    String? userName,
     String? priority,
     String? requestType,
     String? status,
   }) {
-    if (user != null) {
-      selectedUser = user;
-    }
-    if (priority != null) {
-      selectedPriority = priority;
-    }
-    if (requestType != null) {
-      selectedRequestType = requestType;
-    }
-    if (status != null && status.isNotEmpty) {
+    selectedUser = user;
+    selectedUserName = userName;
+    selectedPriority = priority;
+    selectedRequestType = requestType;
+    if (status != null) {
       selectedStatus = status;
+    } else {
+      selectedStatus = 'all';
     }
+    update([assetsKey]);
   }
 
   void clearAllFilters() {
     selectedStatus = 'all';
     selectedUser = null;
+    selectedUserName = null;
     selectedPriority = null;
     selectedRequestType = null;
+    update([assetsKey]);
   }
 
   Future<void> getWorkflowTriggerData({
@@ -496,6 +446,16 @@ class AssetsController extends GetxController {
         data["status"] = "pending_approval";
       }
 
+      if (selectedUser != null && selectedUser!.isNotEmpty) {
+        data["requester_id"] = selectedUser;
+      }
+      if (selectedPriority != null && selectedPriority!.isNotEmpty) {
+        data["priority"] = selectedPriority;
+      }
+      if (selectedRequestType != null && selectedRequestType!.isNotEmpty) {
+        data["request_type"] = selectedRequestType;
+      }
+
       _assetsPendingRequiersResponseModel =
           await _assetsRepo.assetsRequiestPending(
         data: data,
@@ -517,9 +477,11 @@ class AssetsController extends GetxController {
                           ? (req.approvers!.first.id ?? '')
                           : '',
                   memberName: "$firstNameStr $lastNameStr".trim(),
-                  assetType: req.assetCategory?.name ?? '',
+                  assetType: _extractEnumValue(req.assetCategory?.name),
                   status: statusStr,
                   priority: priorityStr,
+                  quantity: req.asset != null ? (req.asset is Map ? req.asset['quantity'] : null) : null,
+                  requestType: _extractEnumValue(req.requestType),
                 );
               }).toList() ??
               [];
@@ -577,9 +539,11 @@ class AssetsController extends GetxController {
                 ? (req.approvers!.first.id ?? '')
                 : '',
             memberName: "$firstNameStr $lastNameStr".trim(),
-            assetType: req.assetCategory?.name ?? '',
+            assetType: _extractEnumValue(req.assetCategory?.name),
             status: statusStr,
             priority: priorityStr,
+            quantity: req.asset != null ? (req.asset is Map ? req.asset['quantity'] : null) : null,
+            requestType: _extractEnumValue(req.requestType),
           );
             })
             .toList();
@@ -619,6 +583,16 @@ class AssetsController extends GetxController {
         "type": "approver",
         "status": status ?? "approved"
       };
+
+      if (selectedUser != null && selectedUser!.isNotEmpty) {
+        data["requester_id"] = selectedUser;
+      }
+      if (selectedPriority != null && selectedPriority!.isNotEmpty) {
+        data["priority"] = selectedPriority;
+      }
+      if (selectedRequestType != null && selectedRequestType!.isNotEmpty) {
+        data["request_type"] = selectedRequestType;
+      }
       
       if (searchQuery.isNotEmpty) {
         data['k'] = searchQuery;
@@ -643,20 +617,18 @@ class AssetsController extends GetxController {
           String lastNameStr = _extractEnumValue(req.user?.lastName);
 
           String assetTypeName = '';
-          if (req.assetCategory != null  && req.assetCategory != null) {
-            final category = req.assetCategory;
-            assetTypeName = category!.name ?? '';
-            
+          if (req.assetCategory != null) {
+            assetTypeName = _extractEnumValue(req.assetCategory?.name);
           }
-        
 
           return AllocatedAsset(
-            assetType: assetTypeName.isNotEmpty ? assetTypeName : (req.assetCategory?.name ?? ''),
+            assetType: assetTypeName.isNotEmpty ? assetTypeName : 'Unknown',
             memberName: "$firstNameStr $lastNameStr".trim(),
             status: statusStr,
             priority: priorityStr,
             id: req.assetCategoryId ?? "",
             assetRequestId: req.assetRequestId ?? '',
+            requestType: _extractEnumValue(req.requestType),
           );
         }).toList();
         totalApprovedRecords =
@@ -673,6 +645,8 @@ class AssetsController extends GetxController {
             assetType: req.assetType,
             status: req.status,
             priority: req.priority,
+            quantity: req.quantity,
+            requestType: req.requestType,
           ));
         }
       }
@@ -717,20 +691,18 @@ class AssetsController extends GetxController {
           String lastNameStr = _extractEnumValue(req.user?.lastName);
 
           String assetTypeName = '';
-          if (req.assetCategory != null  && req.assetCategory != null) {
-            final category = req.assetCategory;
-            assetTypeName = category!.name ?? '';
-            
+          if (req.assetCategory != null) {
+            assetTypeName = _extractEnumValue(req.assetCategory?.name);
           }
-        
 
           return AllocatedAsset(
-                assetType: assetTypeName.isNotEmpty ? assetTypeName : (req.assetCategory?.name ?? ''),
+            assetType: assetTypeName.isNotEmpty ? assetTypeName : 'Unknown',
             memberName: "$firstNameStr $lastNameStr".trim(),
             status: statusStr,
             priority: priorityStr,
             id: req.assetCategoryId ?? "",
             assetRequestId: req.assetRequestId ?? '',
+            requestType: _extractEnumValue(req.requestType),
           );
             })
             .toList();
@@ -816,30 +788,28 @@ class AssetsController extends GetxController {
       allRequests.clear();
     } else {
       allRequests.value = rawRequests.map((req) {
-        String statusStr = req.status?.toString() ?? 'unknown';
-        String priorityStr = req.priority?.toString() ?? 'low';
+        String statusStr = _extractEnumValue(req.status);
+        String priorityStr = _extractEnumValue(req.priority);
 
         String assetTypeName = '';
         try {
           if (req.items != null && req.items.isNotEmpty && req.items.first.assetCategory != null) {
             final category = req.items.first.assetCategory;
-            assetTypeName = category.name ?? '';
+            assetTypeName = _extractEnumValue(category.name);
             if (category.subType != null && category.subType!.isNotEmpty) {
               assetTypeName = '$assetTypeName - ${category.subType!.toUpperCase()}';
             }
           }
-        } catch (e) {
-        }
+        } catch (e) {}
 
         String memberName = '';
         try {
           if (req.user != null) {
-            String firstName = req.user.firstName?.toString() ?? '';
-            String lastName = req.user.lastName?.toString() ?? '';
+            String firstName = _extractEnumValue(req.user.firstName);
+            String lastName = _extractEnumValue(req.user.lastName);
             memberName = "$firstName $lastName".trim();
           }
-        } catch (e) {
-        }
+        } catch (e) {}
 
         return GetAllocatedAsset(
           memberName: memberName.isEmpty ? 'Unknown' : memberName,
@@ -858,11 +828,29 @@ class AssetsController extends GetxController {
 
     isLoading = false;
     update([assetsKey]);
+    
+    // Clear filter UI state after successful API call
+    try {
+      if (Get.isRegistered<AssetFilterController>()) {
+        Get.find<AssetFilterController>().onClearAll();
+      }
+    } catch (e) {
+      LoggerService.log('Error clearing filters: $e');
+    }
   } catch (e) {
     isLoading = false;
     allRequests.clear();
     update([assetsKey]);
     ToastServices.error("Error", "Failed to load requests!");
+    
+    // Clear filter UI state even on failure
+    try {
+      if (Get.isRegistered<AssetFilterController>()) {
+        Get.find<AssetFilterController>().onClearAll();
+      }
+    } catch (e) {
+      LoggerService.log('Error clearing filters: $e');
+    }
   }
 }
 
@@ -929,33 +917,25 @@ class AssetsController extends GetxController {
         allRequests.clear();
       } else {
         allRequests.value = rawRequests.map((req) {
-          String statusStr = '';
-          if (req.status != null) {
-            statusStr = req.status.toString();
-          }
-
-          String priorityStr = '';
-          if (req.priority != null) {
-            priorityStr = req.priority.toString();
-          }
+          String statusStr = _extractEnumValue(req.status);
+          String priorityStr = _extractEnumValue(req.priority);
 
           String assetTypeName = '';
           try {
-    if (req.items != null && req.items.isNotEmpty && req.items.first.assetCategory != null) {
+            if (req.items != null && req.items.isNotEmpty && req.items.first.assetCategory != null) {
               final category = req.items.first.assetCategory;
-              assetTypeName = category.name ?? '';
+              assetTypeName = _extractEnumValue(category.name);
               if (category.subType != null && category.subType!.isNotEmpty) {
-        assetTypeName = '$assetTypeName - ${category.subType!.toUpperCase()}';
+                assetTypeName = '$assetTypeName - ${category.subType!.toUpperCase()}';
               }
             }
-  } catch (e) {
-  }
+          } catch (e) {}
 
           String memberName = '';
           try {
             if (req.user != null) {
-              String firstName = req.user.firstName?.toString() ?? '';
-              String lastName = req.user.lastName?.toString() ?? '';
+              String firstName = _extractEnumValue(req.user.firstName);
+              String lastName = _extractEnumValue(req.user.lastName);
               memberName = "$firstName $lastName".trim();
             }
           } catch (e) {
@@ -965,8 +945,8 @@ class AssetsController extends GetxController {
           return GetAllocatedAsset(
             memberName: memberName.isEmpty ? 'Unknown' : memberName,
             assetType: assetTypeName.isEmpty ? 'Unknown' : assetTypeName,
-            status: statusStr.isEmpty ? 'unknown' : statusStr,
-            priority: priorityStr.isEmpty ? 'low' : priorityStr,
+            status: statusStr,
+            priority: priorityStr,
           );
         }).toList();
       }
@@ -1052,38 +1032,14 @@ class AssetsController extends GetxController {
           // Append new items to existing list instead of replacing
           final newItems = response.requests!
               .map((req) {
-            String statusStr = '';
-            if (req.status != null) {
-              if (req.status is String) {
-                statusStr = req.status;
-                  } else {
-                  }
-            }
-
-            String priorityStr = '';
-            if (req.priority != null) {
-              if (req.priority is String) {
-                priorityStr = req.priority;
-                  } else {
-                  }
-            }
+            String statusStr = _extractEnumValue(req.status);
+            String priorityStr = _extractEnumValue(req.priority);
 
             String memberName = '';
             try {
               if (req.user != null) {
-                String firstName = '';
-                String lastName = '';
-
-                if (req.user.firstName is String) {
-                  firstName = req.user.firstName;
-                    } else if (req.user.firstName != null) {
-                    }
-
-                if (req.user.lastName is String) {
-                  lastName = req.user.lastName;
-                    } else if (req.user.lastName != null) {
-                    }
-
+                String firstName = _extractEnumValue(req.user.firstName);
+                String lastName = _extractEnumValue(req.user.lastName);
                 memberName = "$firstName $lastName".trim();
               }
             } catch (e) {
@@ -1092,14 +1048,11 @@ class AssetsController extends GetxController {
 
             String assetTypeName = '';
             try {
-                  if (req.items.isNotEmpty && req.items.first.assetCategory != null) {
+              if (req.items != null && req.items.isNotEmpty && req.items.first.assetCategory != null) {
                 final category = req.items.first.assetCategory;
-                if (category.name is String) {
-                  assetTypeName = category.name as String;
-                    } else {
-                    }
+                assetTypeName = _extractEnumValue(category.name);
                 if (category.subType != null && category.subType!.isNotEmpty) {
-                      assetTypeName = '$assetTypeName - ${category.subType!.toUpperCase()}';
+                  assetTypeName = '$assetTypeName - ${category.subType!.toUpperCase()}';
                 }
               }
             } catch (e) {
@@ -1107,8 +1060,8 @@ class AssetsController extends GetxController {
             }
 
             return GetAllocatedAsset(
-              memberName: memberName,
-              assetType: assetTypeName,
+              memberName: memberName.isEmpty ? 'Unknown' : memberName,
+              assetType: assetTypeName.isEmpty ? 'Unknown' : assetTypeName,
               status: statusStr,
               priority: priorityStr,
             );
@@ -1213,6 +1166,16 @@ void clearAllFiltersFromWidget() {
       isLoaddingCount = false;
       update([assetsKey]);
       hideLoadingDialog();
+      // Clear all filters from this controller
+      clearAllFilters();
+      // Clear filters from filter controller after API completion
+      try {
+        if (Get.isRegistered<AssetFilterController>()) {
+          Get.find<AssetFilterController>().onClearAll();
+        }
+      } catch (e) {
+        LoggerService.log('Error clearing filters: $e');
+      }
     }
   }
 

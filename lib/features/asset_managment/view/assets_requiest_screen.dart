@@ -46,11 +46,12 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
   late TabController _tabController;
   int? _previousTabIndex;
   final AssetFilterController filterController =
-      Get.find<AssetFilterController>();
+      Get.put(AssetFilterController());
 
   @override
   void initState() {
     super.initState();
+        controller.searchController.clear();
     _tabController = TabController(length: 2, vsync: this);
     _tabController.addListener(() {
       if (_previousTabIndex != _tabController.index) {
@@ -66,6 +67,8 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     });
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.clearAllFilters(); // Clear advanced filters on entry
+      checkoutController.resetAllFilters(); // Fully reset checkout filters on entry
       controller.getSelectedStatus();
       checkoutController.getAllAssetCheckoutRequest();
       filterController.loadUsers();
@@ -308,60 +311,68 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
             right: 20,
             bottom: bottomPadding > 0 ? bottomPadding : 16,
           ),
-          child: PaginationWidget(
-            totalRecords: controller.totalRecords,
-            itemCount: controller.checkoutList.length,
-            pageSize: controller.pageSize,
-            fetchData: (page, pageSize) => controller.fetchCheckoutRequests(page, pageSize),
-            shimmer: const Center(
-              child: CircularProgressIndicator(
-                color: AppColors.parentBgColor,
-              ),
-            ),
-            noResultFound: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: const DataNotFoundButtonWidget(
-                title: "No Checkout Requests Found",
-                buttonActive: false,
-              ),
-            ),
-            itemBuilder: (context, index) {
-              final request = controller.checkoutList[index];
-              final categoryName = request.asset.assetCategory.name;
-              final subType = request.asset.assetCategory.subType;
-              final assetName = (subType != null && subType.isNotEmpty)
-                  ? '$categoryName - $subType'
-                  : categoryName;
-
-              return Container(
-                  margin: const EdgeInsets.only(bottom: 10),
-                  child: InkWell(
-                    onTap: () {
-                      final clientId =
-                          GetStorage().read(LocalStorageKeyStrings.clientId);
-                      context.push(
-                        AppRoutes.assetRequestDetailWithTabsScreen,
-                        extra: {
-                          'requestId': request.id,
-                          'request': clientId,
-                          'isCheckout': true,
-                        },
-                      );
-                    },
-                    child: AddAssetCheckoutCard(
-                      assetName: assetName,
-                      uniqueIdentifier: request.asset.uniqueIdentifier,
-                      status: request.status,
-                      description: request.description,
-                      validTill: request.validTill,
-                      validFrom: request.validFrom,
-                      userName: request.user.firstName != null
-                          ? "${request.user.firstName} ${request.user.lastName ?? ''}".trim()
-                          : '-',
-                      showEditDeleteButtons: false,
-                    ),
-                  ));
+          child: RefreshIndicator.adaptive(
+            backgroundColor: AppColors.cardBackgroundColor,
+            color: AppColors.parentBgColor,
+            onRefresh: () async {
+              await controller.getAllAssetCheckoutRequest();
             },
+            child: PaginationWidget(
+              totalRecords: controller.totalRecords,
+              itemCount: controller.checkoutList.length,
+              pageSize: controller.pageSize,
+              fetchData: (page, pageSize) => controller.fetchCheckoutRequests(page, pageSize),
+              shimmer: const Center(
+                child: CircularProgressIndicator(
+                  color: AppColors.parentBgColor,
+                ),
+              ),
+              noResultFound: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: const DataNotFoundButtonWidget(
+                  title: "No Checkout Requests Found",
+                  buttonActive: false,
+                ),
+              ),
+              itemBuilder: (context, index) {
+                final request = controller.checkoutList[index];
+                final categoryName = request.asset.assetCategory.name;
+                final subType = request.asset.assetCategory.subType;
+                final assetName = (subType != null && subType.isNotEmpty)
+                    ? '$categoryName - $subType'
+                    : categoryName;
+  
+                return Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    child: InkWell(
+                      onTap: () async {
+                        final clientId =
+                            GetStorage().read(LocalStorageKeyStrings.clientId);
+                        await context.push(
+                          AppRoutes.assetRequestDetailWithTabsScreen,
+                          extra: {
+                            'requestId': request.id,
+                            'request': clientId,
+                            'isCheckout': true,
+                          },
+                        );
+                        controller.clearSearch();
+                      },
+                      child: AddAssetCheckoutCard(
+                        assetName: assetName,
+                        uniqueIdentifier: request.asset.uniqueIdentifier,
+                        status: request.status,
+                        description: request.description,
+                        validTill: request.validTill,
+                        validFrom: request.validFrom,
+                        userName: request.user.firstName != null
+                            ? "${request.user.firstName} ${request.user.lastName ?? ''}".trim()
+                            : '-',
+                        showEditDeleteButtons: false,
+                      ),
+                    ));
+              },
+            ),
           ),
         );
       },
@@ -442,10 +453,15 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
           final allocatedAsset = controller.allocatedAssets[index];
           try {
             request = controller.assetsApprovedRequiersResponseModel?.requests?.firstWhere(
-              (r) => r.assetRequestId == allocatedAsset.assetRequestId,
+              (r) => r.assetRequestId == (allocatedAsset.assetRequestId ?? ''),
+              orElse: () => null as dynamic,
             );
           } catch (e) {
             request = null;
+          }
+          if (request == null) {
+              // Fallback if not found in models
+              request = allocatedAsset;
           }
           status = allocatedAsset.status.toLowerCase();
         } else {
@@ -503,44 +519,24 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
 
     String assetType = '';
     try {
-      if (request.items != null && request.items.isNotEmpty && request.items.first.assetCategory != null) {
-        final category = request.items.first.assetCategory;
-        final nameObj = category.name;
-        if (nameObj != null) {
-          assetType = (nameObj is String) ? nameObj : nameObj.toString();
-          if (assetType.contains('.')) {
-            assetType = assetType.split('.').last;
-          }
-          if (category.subType != null && category.subType.toString().isNotEmpty) {
-            assetType = '$assetType - ${category.subType.toString().toUpperCase()}';
+      if (request.items != null && (request.items as List).isNotEmpty) {
+        final item = (request.items as List).first;
+        if (item.assetCategory != null) {
+          assetType = _getStatusAsString(item.assetCategory.name);
+          if (item.assetCategory.subType != null && item.assetCategory.subType.toString().isNotEmpty) {
+            assetType = '$assetType - ${item.assetCategory.subType.toString().toUpperCase()}';
           }
         }
       }
-    } catch (e) {
-    }
+    } catch (e) {}
 
     if (assetType.isEmpty) {
+      assetType = _getStatusAsString(request.assetCategory?.name) ?? '';
       try {
-        if (request.assetCategory?.name != null) {
-          String name = request.assetCategory!.name.toString();
-          if (name.contains('.')) {
-            name = name.split('.').last;
-          }
-          if (name == name.toUpperCase() && name.length > 1) {
-            name = name[0] + name.substring(1).toLowerCase();
-          }
-          assetType = name;
-
-          try {
-            if (request.assetCategory?.subType != null && request.assetCategory!.subType.toString().isNotEmpty) {
-              assetType = '$assetType - ${request.assetCategory!.subType.toString().toUpperCase()}';
-            }
-          } catch (e) {
-          }
+        if (request.assetCategory?.subType != null && request.assetCategory!.subType.toString().isNotEmpty) {
+          assetType = '$assetType - ${request.assetCategory!.subType.toString().toUpperCase()}';
         }
-      } catch (e2) {
-        assetType = '';
-      }
+      } catch (e) {}
     }
 
     String? approverId;
@@ -565,14 +561,15 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () {
-        context.push(
+      onTap: () async {
+        await context.push(
           AppRoutes.assetRequestDetailWithTabsScreen,
           extra: {
             'requestId': request.assetRequestId ?? '',
             'request': request.clientId ?? '',
           },
         );
+        controller.clearSearch();
       },
       child: AssetRequestCard(
         onApprove: () async {
@@ -634,52 +631,60 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
 
     String getAssetTypeName() {
       try {
-        if (request.items != null && request.items.isNotEmpty) {
-          final category = request.items.first.assetCategory;
-          if (category != null) {
-            final nameObj = category.name;
-            if (nameObj != null) {
-              String assetName = (nameObj is String) ? nameObj : nameObj.toString();
-              if (assetName.contains('.')) {
-                assetName = assetName.split('.').last;
-              }
-              if (category.subType != null && category.subType.toString().isNotEmpty) {
-                assetName = '$assetName - ${category.subType.toString().toUpperCase()}';
-              }
-              return assetName;
+        // Try items first (for GetAllRequiersResponseModel)
+        if (request.items != null && (request.items as List).isNotEmpty) {
+          final item = (request.items as List).first;
+          if (item.assetCategory != null) {
+            String assetName = _getStatusAsString(item.assetCategory.name);
+            if (item.assetCategory.subType != null && item.assetCategory.subType.toString().isNotEmpty) {
+              assetName = '$assetName - ${item.assetCategory.subType.toString().toUpperCase()}';
             }
+            return assetName;
           }
         }
       } catch (e) {}
-      if (request.assetCategory?.name != null) {
-        String name = request.assetCategory!.name.toString();
-        if (name.contains('.')) {
-          name = name.split('.').last;
+      
+      try {
+        // Try direct assetCategory (for AssetsApprovedRequiersResponseModel)
+        if (request.assetCategory?.name != null) {
+          String name = _getStatusAsString(request.assetCategory.name);
+          return name;
         }
-        return name;
-      }
+      } catch (e) {}
+
+      try {
+        // Try direct assetType (for AllocatedAsset or GetAllocatedAsset)
+        if (request.assetType != null) {
+          return _getStatusAsString(request.assetType);
+        }
+      } catch (e) {}
+
       return '-';
     }
 
-    AllocatedAsset? allocatedAsset;
+    AllocatedAsset allocatedAsset;
 
-    try {
-      allocatedAsset = controller.allocatedAssets.firstWhere(
-        (asset) => asset.assetRequestId == (request.assetRequestId ?? ''),
-      );
-      if (allocatedAsset.quantity == null || allocatedAsset.requestType == null) {
-        allocatedAsset = AllocatedAsset(
-          memberName: allocatedAsset.memberName,
-          assetType: allocatedAsset.assetType,
-          status: allocatedAsset.status,
-          priority: allocatedAsset.priority,
-          assetRequestId: allocatedAsset.assetRequestId,
-          id: allocatedAsset.id,
-          quantity: allocatedAsset.quantity ?? quantity,
-          requestType: allocatedAsset.requestType ?? _getRequestTypeAsString(request.requestType),
-        );
+    if (request is AllocatedAsset) {
+      allocatedAsset = request;
+    } else {
+      int? quantityVal;
+      try {
+        if (request.asset != null && request.asset is Map) {
+          quantityVal = request.asset['quantity'];
+        }
+      } catch (e) {}
+
+      String assetId = '';
+      try {
+        assetId = request.assetCategoryId ?? (request.assetCategory?.assetCategoryId ?? '');
+      } catch (e) {
+        try {
+          if (request.items != null && (request.items as List).isNotEmpty) {
+             assetId = (request.items as List).first.assetCategory?.assetCategoryId ?? '';
+          }
+        } catch (e2) {}
       }
-    } catch (e) {
+
       allocatedAsset = AllocatedAsset(
         memberName: [
           _getFirstNameAsString(request.user?.firstName),
@@ -689,37 +694,35 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
         status: _getStatusAsString(request.status),
         priority: _getPriorityAsString(request.priority),
         assetRequestId: request.assetRequestId ?? '',
-        id: (request.items != null &&
-                request.items.isNotEmpty &&
-                request.items.first.assetCategory != null)
-            ? (request.items.first.assetCategory.assetCategoryId ?? '')
-            : '',
-        quantity: quantity,
+        id: assetId,
+        quantity: quantityVal,
         requestType: _getRequestTypeAsString(request.requestType),
       );
     }
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () {
-        context.push(
+      onTap: () async {
+        await context.push(
           AppRoutes.assetRequestDetailWithTabsScreen,
           extra: {
             'requestId': request.assetRequestId ?? '',
             'request': request.clientId ?? '',
           },
         );
+        controller.clearSearch();
       },
       child: AllocatedAssetCard(
         asset: allocatedAsset,
         onTap: null,
         onAllocate: () async {
-          LocalStorageKeyStrings.appNavKey.currentContext!
+          await LocalStorageKeyStrings.appNavKey.currentContext!
               .push(AppRoutes.addAllocationScreen, extra: {
             'memberName': allocatedAsset?.memberName ?? '',
             'assetType': allocatedAsset?.assetType ?? '',
             'assetRequestId': allocatedAsset?.assetRequestId ?? '',
           });
+          controller.clearSearch();
         },
       ),
     );
@@ -788,14 +791,15 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () {
-        context.push(
+      onTap: () async {
+        await context.push(
           AppRoutes.assetRequestDetailWithTabsScreen,
           extra: {
             'requestId': request.assetRequestId ?? '',
             'request': request.clientId ?? '',
           },
         );
+        controller.clearSearch();
       },
       child: GetAllAssetCard(
         asset: asset,
@@ -842,11 +846,13 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       }
       return requestType;
     }
-    String requestTypeStr = requestType.toString();
-    if (requestTypeStr.contains('.')) {
-      return requestTypeStr.split('.').last;
+    
+    // For enums or other objects, convert and cleanup
+    String typeStr = requestType.toString();
+    if (typeStr.contains('.')) {
+       return typeStr.split('.').last;
     }
-    return requestTypeStr;
+    return typeStr;
   }
 
   String _getFirstNameAsString(dynamic firstName) {
@@ -1238,6 +1244,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
   }
 
   void _openAdvancedFilterBottomSheet(BuildContext context) {
+    filterController.loadUsers(); // Call user API on filter icon click
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -1245,19 +1252,29 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       builder: (_) {
         // Show different filter widget based on the current tab
         if (_tabController.index == 0) { // Asset Requests tab
+          filterController.syncFiltersFromAssetsController(controller);
           return AssetFilterWidget(
             onApplyFilters: (filters) async {
               controller.setAdvancedFilters(
                 user: filters['user'],
+                userName: filters['userName'],
                 priority: filters['priority'],
                 requestType: filters['requestType'],
                 status: filters['status'],
               );
               await controller.getAssetFilteredRequests();
-            }, onClose: () {  }, onClearAll: () {  },
-           
+            }, onClose: () {
+              filterController.userSearchController.clear();
+              filterController.isUserListVisible = false;
+              filterController.update(['user_dropdown_update']);
+             }, onClearAll: () {
+               // Logic handled by Apply Filters
+             },
+
           );
         } else { // Checkout Requests tab
+          checkoutController.initTempFilters(); // Initialize staging variables
+          checkoutController.fetchFilterDropdownData(); // Fetch categories and statuses on open
           return GetBuilder<AssetFilterController>(
             builder: (filterCtrl) {
               // Ensure users are loaded when checkout filter is opened
@@ -1265,11 +1282,10 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                 filterCtrl.loadUsers();
               }
               return GetBuilder<AssetCheckoutController>(
+                id: 'checkout_filter_update',
                 builder: (checkoutCtrl) {
                   return CheckoutFilterWidget(
                     onApplyFilters: (filters) async {
-                      Navigator.of(context).pop();
-                      // Apply filters to checkout controller
                       await checkoutCtrl.applyCheckoutFilters(filters: filters);
                     },
                   );
@@ -1279,7 +1295,12 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
           );
         }
       },
-    );
+    ).then((_) {
+      // Clear user search when bottom sheet is dismissed (clicks outside, etc.)
+      filterController.userSearchController.clear();
+      filterController.isUserListVisible = false;
+      filterController.update(['user_dropdown_update']);
+    });
   }
 
   String _getStatusLabel(String status) {

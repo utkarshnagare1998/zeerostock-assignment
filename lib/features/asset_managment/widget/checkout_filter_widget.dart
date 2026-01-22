@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/features/asset_managment/widget/user_filter_dropdwoun_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/extension/sized_box_extension.dart';
@@ -137,85 +138,102 @@ class CheckoutFilterWidget extends StatelessWidget {
     return GetBuilder<AssetFilterController>(
       id: 'filter_key',
       builder: (filterCtrl) {
-        if (filterCtrl.users.isEmpty && !filterCtrl.isLoadingUsers) {
+        if (!filterCtrl.hasAttemptedLoading && !filterCtrl.isLoadingUsers) {
           filterCtrl.loadUsers();
         }
-        return _buildFilterSection(
+        return UserFilterDropdownWidget(
+          controller: filterCtrl,
           title: 'Select User',
-          child: filterCtrl.isLoadingUsers
-              ? Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.backgroundColor,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.textGreyColor.withOpacity(0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: _buildLoadingState(),
-                )
-              : filterCtrl.users.isEmpty
-                  ? Container(
-                      decoration: BoxDecoration(
-                        color: AppColors.backgroundColor,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: AppColors.textGreyColor.withOpacity(0.3),
-                          width: 1,
-                        ),
-                      ),
-                      child: Column(
-                        children: [
-                          _buildEmptyState(),
-                          10.height,
-                          OutlinedButton(
-                            onPressed: () {
-                              filterCtrl.loadUsers();
-                            },
-                            style: OutlinedButton.styleFrom(
-                              side: BorderSide(color: AppColors.parentBgColor),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                            child: Text(
-                              'Refresh Users',
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                color: AppColors.parentBgColor,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  : TitleDropdown(
-                      title: "Select User",
-                      isDence: true,
-                      textStyle: AppTextStyle.largeNormalText
-                          .copyWith(color: AppColors.white),
-                      items: filterCtrl.users,
-                      selectedValue: controller.selectedUserId,
-                      onChanged: (value) {
-                        controller.setUserId(value);
-                      },
-                      isTitleRequired: true,
-                      hintTextColor: AppColors.white,
-                      isSearchable: true,
-                      hintText: "Search and select user",
-                    ),
-        );
+          onChanged: (value) {
+            // value is the user ID on selection, or empty string on clear
+            controller.setUserId(value.isEmpty ? null : value);
+          },
+        ); 
+        // return _buildFilterSection(
+        //   title: 'Select User',
+        //   child: filterCtrl.isLoadingUsers
+        //       ? Container(
+        //           decoration: BoxDecoration(
+        //             color: AppColors.backgroundColor,
+        //             borderRadius: BorderRadius.circular(12),
+        //             border: Border.all(
+        //               color: AppColors.textGreyColor.withOpacity(0.3),
+        //               width: 1,
+        //             ),
+        //           ),
+        //           child: _buildLoadingState(),
+        //         )
+        //       : filterCtrl.users.isEmpty
+        //           ? Container(
+        //               decoration: BoxDecoration(
+        //                 color: AppColors.backgroundColor,
+        //                 borderRadius: BorderRadius.circular(12),
+        //                 border: Border.all(
+        //                   color: AppColors.textGreyColor.withOpacity(0.3),
+        //                   width: 1,
+        //                 ),
+        //               ),
+        //               child: Column(
+        //                 children: [
+        //                   _buildEmptyState(),
+        //                   10.height,
+        //                   OutlinedButton(
+        //                     onPressed: () {
+        //                       filterCtrl.loadUsers();
+        //                     },
+        //                     style: OutlinedButton.styleFrom(
+        //                       side: BorderSide(color: AppColors.parentBgColor),
+        //                       shape: RoundedRectangleBorder(
+        //                         borderRadius: BorderRadius.circular(8),
+        //                       ),
+        //                     ),
+        //                     child: Text(
+        //                       'Refresh Users',
+        //                       style: AppTextStyle.mediumNormalText.copyWith(
+        //                         color: AppColors.parentBgColor,
+        //                       ),
+        //                     ),
+        //                   ),
+        //                 ],
+        //               ),
+        //             )
+        //           : TitleDropdown(
+        //               title: "Select User",
+        //               isDence: true,
+        //               textStyle: AppTextStyle.largeNormalText
+        //                   .copyWith(color: AppColors.white),
+        //               items: filterCtrl.users,
+        //               selectedValue: controller.selectedUserId,
+        //               onChanged: (value) {
+        //                 controller.setUserId(value);
+        //               },
+        //               isTitleRequired: true,
+        //               hintTextColor: AppColors.white,
+        //               isSearchable: true,
+        //               hintText: "Search and select user",
+        //             ),
+        // );
       },
     );
   }
 
   Widget _buildAssetTypeFilter(AssetCheckoutController controller) {
     return GetBuilder<AssetCheckoutController>(
+      id: 'checkout_filter_update',
       builder: (ctrl) {
-        final assetTypes = ctrl.getAssetTypes;
+        if (ctrl.isLoadingFilters && ctrl.filterAssetTypes.isEmpty) {
+          return _buildFilterSection(
+            title: 'Asset Types',
+            child: _buildLoadingState('Loading types...'),
+          );
+        }
+
+        final assetTypes = ctrl.filterAssetTypes;
+        String? validSelectedValue = controller.tempSelectAssetCategoryId;
         
         return _buildFilterSection(
           title: 'Asset Types',
-          child: assetTypes.isEmpty
+          child: assetTypes.isEmpty && !ctrl.isLoadingFilters
               ? Container(
                   decoration: BoxDecoration(
                     color: AppColors.backgroundColor,
@@ -233,7 +251,7 @@ class CheckoutFilterWidget extends StatelessWidget {
                   textStyle: AppTextStyle.largeNormalText
                       .copyWith(color: AppColors.white),
                   items: assetTypes,
-                  selectedValue: controller.selectedAssetType,
+                  selectedValue: validSelectedValue,
                   onChanged: (value) {
                     controller.setAssetType(value);
                   },
@@ -247,14 +265,25 @@ class CheckoutFilterWidget extends StatelessWidget {
     );
   }
 
+
+
   Widget _buildStatusFilter(AssetCheckoutController controller) {
     return GetBuilder<AssetCheckoutController>(
+      id: 'checkout_filter_update',
       builder: (ctrl) {
-        final statuses = ctrl.getStatuses;
+        if (ctrl.isLoadingFilters && ctrl.filterStatuses.isEmpty) {
+          return _buildFilterSection(
+            title: 'Status',
+            child: _buildLoadingState('Loading statuses...'),
+          );
+        }
+
+        final statuses = ctrl.filterStatuses;
+        String? validSelectedValue = controller.tempSelectedStatus;
         
         return _buildFilterSection(
           title: 'Status',
-          child: statuses.isEmpty
+          child: statuses.isEmpty && !ctrl.isLoadingFilters
               ? Container(
                   decoration: BoxDecoration(
                     color: AppColors.backgroundColor,
@@ -272,7 +301,7 @@ class CheckoutFilterWidget extends StatelessWidget {
                   textStyle: AppTextStyle.largeNormalText
                       .copyWith(color: AppColors.white),
                   items: statuses,
-                  selectedValue: controller.selectedStatus,
+                  selectedValue: validSelectedValue,
                   onChanged: (value) {
                     controller.setStatus(value);
                   },
@@ -288,6 +317,7 @@ class CheckoutFilterWidget extends StatelessWidget {
 
   Widget _buildValidFromFilter(AssetCheckoutController controller, BuildContext context) {
     return GetBuilder<AssetCheckoutController>(
+      id: 'date_filter_update',
       builder: (ctrl) {
         return _buildFilterSection(
           title: 'Valid From',
@@ -303,11 +333,11 @@ class CheckoutFilterWidget extends StatelessWidget {
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               title: Text(
-                controller.selectedValidFrom != null
-                    ? DateFormat('MMM dd, yyyy').format(controller.selectedValidFrom!)
+                ctrl.tempSelectedValidFrom != null
+                    ? DateFormat('MMM dd, yyyy').format(ctrl.tempSelectedValidFrom!)
                     : 'Select Date',
                 style: AppTextStyle.largeNormalText.copyWith(
-                  color: controller.selectedValidFrom != null
+                  color: ctrl.tempSelectedValidFrom != null
                       ? AppColors.white
                       : AppColors.textGreyColor,
                 ),
@@ -320,7 +350,7 @@ class CheckoutFilterWidget extends StatelessWidget {
               onTap: () async {
                 final DateTime? picked = await showDatePicker(
                   context: context,
-                  initialDate: controller.selectedValidFrom ?? DateTime.now(),
+                  initialDate: ctrl.tempSelectedValidFrom ?? DateTime.now(),
                   firstDate: DateTime(2000),
                   lastDate: DateTime(2101),
                   builder: (BuildContext datePickerContext, Widget? child) {
@@ -338,7 +368,7 @@ class CheckoutFilterWidget extends StatelessWidget {
                   },
                 );
                 if (picked != null) {
-                  controller.setValidFrom(picked);
+                  ctrl.setValidFrom(picked);
                 }
               },
             ),
@@ -350,6 +380,7 @@ class CheckoutFilterWidget extends StatelessWidget {
 
   Widget _buildValidTillFilter(AssetCheckoutController controller, BuildContext context) {
     return GetBuilder<AssetCheckoutController>(
+      id: 'date_filter_update',
       builder: (ctrl) {
         return _buildFilterSection(
           title: 'Valid Till',
@@ -365,11 +396,11 @@ class CheckoutFilterWidget extends StatelessWidget {
             child: ListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               title: Text(
-                controller.selectedValidTill != null
-                    ? DateFormat('MMM dd, yyyy').format(controller.selectedValidTill!)
+                ctrl.tempSelectedValidTill != null
+                    ? DateFormat('MMM dd, yyyy').format(ctrl.tempSelectedValidTill!)
                     : 'Select Date',
                 style: AppTextStyle.largeNormalText.copyWith(
-                  color: controller.selectedValidTill != null
+                  color: ctrl.tempSelectedValidTill != null
                       ? AppColors.white
                       : AppColors.textGreyColor,
                 ),
@@ -382,7 +413,7 @@ class CheckoutFilterWidget extends StatelessWidget {
               onTap: () async {
                 final DateTime? picked = await showDatePicker(
                   context: context,
-                  initialDate: controller.selectedValidTill ?? DateTime.now(),
+                  initialDate: ctrl.tempSelectedValidTill ?? DateTime.now(),
                   firstDate: DateTime(2000),
                   lastDate: DateTime(2101),
                   builder: (BuildContext datePickerContext, Widget? child) {
@@ -400,7 +431,7 @@ class CheckoutFilterWidget extends StatelessWidget {
                   },
                 );
                 if (picked != null) {
-                  controller.setValidTill(picked);
+                  ctrl.setValidTill(picked);
                 }
               },
             ),
@@ -410,7 +441,7 @@ class CheckoutFilterWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildLoadingState() {
+  Widget _buildLoadingState(String message) {
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Row(
@@ -427,7 +458,7 @@ class CheckoutFilterWidget extends StatelessWidget {
           ),
           16.width,
           Text(
-            'Loading users...',
+            message,
             style: AppTextStyle.mediumNormalText.copyWith(
               color: AppColors.textGreyColor,
             ),

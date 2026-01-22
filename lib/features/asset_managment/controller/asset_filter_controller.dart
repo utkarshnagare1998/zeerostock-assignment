@@ -1,20 +1,26 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/asset_managment/controller/assets_requiest_controller.dart';
 import 'package:office_book_app/features/asset_managment/repo/asset_managment_repo.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-
 import '../../../utils/logger_service.dart';
 import '../model/get_asset_user_response.dart';
 
 class AssetFilterController extends GetxController {
-  final TextEditingController searchController = TextEditingController();
+  final Map<String, dynamic>? initialFilters;
+ 
+  AssetFilterController({this.initialFilters});
+
+  // Text controllers
+  final TextEditingController userSearchController = TextEditingController();
   Timer? _debounceTimer;
-    Timer? debounce;
 
+  // Get AssetsController instance
+  late final AssetsController assetsController;
 
+  // Filter options
   final List<String> priorities = [
     'all priority',
     'low',
@@ -26,7 +32,7 @@ class AssetFilterController extends GetxController {
   final List<String> requestTypes = [
     'all request type',
     'new',
-    'replace',
+    'replacement',
     'repair',
     'return',
     'checkout',
@@ -46,155 +52,314 @@ class AssetFilterController extends GetxController {
     'replaced',
   ];
 
+  // Selected values
   String selectedPriority = 'all priority';
   String selectedRequestType = 'all request type';
   String selectedStatus = 'all status';
   String? selectedUserId;
-  String? selectedUser;
+  String? selectedUserName;
+  bool _isInternalUpdate = false;
 
+  // User list state
+  bool isUserListVisible = false;
   List<Map<String, String>> users = [];
   List<Map<String, String>> filteredUsers = [];
   bool isLoadingUsers = false;
+  bool hasAttemptedLoading = false;
 
   final IAssetRepo _assetRepo = AssetRepo();
-
-  
 
   @override
   void onInit() {
     super.onInit();
+   
+    // Get AssetsController instance
+    assetsController = Get.find<AssetsController>();
+   
+    // Apply initial filters if provided
+    if (initialFilters != null) {
+      _applyInitialFilters();
+    }
+   
+    // Load users
     loadUsers();
+  }
+
+  void _applyInitialFilters() {
+    if (initialFilters == null) return;
+   
+    if (initialFilters!['priority'] != null) {
+      selectedPriority = initialFilters!['priority'];
+    }
+   
+    if (initialFilters!['requestType'] != null) {
+      selectedRequestType = initialFilters!['requestType'];
+    }
+   
+    if (initialFilters!['status'] != null) {
+      selectedStatus = initialFilters!['status'];
+    }
+   
+    if (initialFilters!['user'] != null) {
+      selectedUserId = initialFilters!['user'];
+      // Find user name from the list
+      final user = users.firstWhereOrNull(
+        (u) => u['id'] == selectedUserId
+      );
+      if (user != null) {
+        selectedUserName = user['name'];
+        userSearchController.text = user['name']!;
+      }
+    }
+  }
+
+  void syncFiltersFromAssetsController(AssetsController assetsCtrl) {
+    selectedStatus = assetsCtrl.selectedStatus;
+    // Map AssetsController 'all' to AssetFilterController 'all status'
+    if (selectedStatus == 'all') {
+      selectedStatus = 'all status';
+    } else if (selectedStatus == 'pending') {
+      selectedStatus = 'pending_approval';
+    }
+    // For other statuses like 'approved', 'rejected', 'in_progress', they already match the keys in statuses list
+    
+    selectedPriority = assetsCtrl.selectedPriority ?? 'all priority';
+    selectedRequestType = assetsCtrl.selectedRequestType ?? 'all request type';
+    selectedUserId = assetsCtrl.selectedUser;
+    
+    // Sync user name and search field - use name from AssetsController if available
+    if (selectedUserId != null) {
+       selectedUserName = assetsCtrl.selectedUserName;
+       // If name not in AssetsController, try to find it in local users list
+       if (selectedUserName == null) {
+         final user = users.firstWhereOrNull((u) => u['id'] == selectedUserId);
+         selectedUserName = user?['name'];
+       }
+       userSearchController.text = selectedUserName ?? '';
+    } else {
+       selectedUserName = null;
+       userSearchController.clear();
+    }
+    update();
+    update(['user_dropdown_update']);
   }
 
   @override
   void onClose() {
-    searchController.dispose();
+    userSearchController.dispose();
     _debounceTimer?.cancel();
     super.onClose();
   }
 
-Future<void> loadUsers({String? searchQuery}) async {
-  if (isLoadingUsers) return;
-  
-  isLoadingUsers = true;
-  update(['filter_update']);
+  Future<void> loadUsers({String? searchQuery}) async {
+    isLoadingUsers = true;
+    hasAttemptedLoading = true;
+    if (searchQuery != null && searchQuery.isNotEmpty) {
+      filteredUsers = []; // Clear current results to show loading state
+    }
+    update(['user_dropdown_update']);
 
-  try {
-    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-    
-    if (clientId == null) {
+    try {
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+     
+      if (clientId == null) {
+        users = [];
+        filteredUsers = [];
+        isLoadingUsers = false;
+        update();
+        return;
+      }
+
+      Map<String, dynamic> data = {
+        'status': 'active',
+      };
+     
+      if (searchQuery != null && searchQuery.isNotEmpty) {
+        data['k'] = searchQuery;
+      }
+
+      final dynamic response = await _assetRepo.getAssetUsers(
+        clientId: clientId.toString(),
+        data: data,
+      );
+
+      List<Map<String, String>> fetchedUsers = [];
+
+      if (response != null) {
+        LoggerService.log("=== User Search Response Debug ===");
+        LoggerService.log("Response type: ${response.runtimeType}");
+        
+        if (response is GetAssetUserResponse) {
+          LoggerService.log("Response is GetAssetUserResponse");
+          LoggerService.log("Response.data is null: ${response.data == null}");
+          if (response.data != null) {
+            LoggerService.log("Response.data length: ${response.data!.length}");
+            for (var datum in response.data!) {
+              final userId = datum.id.toString();
+              final userName = "${datum.firstName} ${datum.lastName}".trim();
+              LoggerService.log("Adding user: $userId - $userName");
+              fetchedUsers.add({
+                'id': userId,
+                'name': userName,
+              });
+            }
+          }
+        } else if (response is Map<String, dynamic>) {
+          LoggerService.log("Response is Map<String, dynamic>");
+          try {
+            final userResponse = GetAssetUserResponse.fromJson(response);
+            LoggerService.log("Parsed response, data length: ${userResponse.data?.length ?? 0}");
+            if (userResponse.data != null) {
+              for (var datum in userResponse.data!) {
+                final userId = datum.id.toString();
+                final userName = "${datum.firstName} ${datum.lastName}".trim();
+                LoggerService.log("Adding user: $userId - $userName");
+                fetchedUsers.add({
+                  'id': userId,
+                  'name': userName,
+                });
+              }
+            }
+          } catch (e) {
+            LoggerService.log("Error parsing response: $e");
+          }
+        }
+        LoggerService.log("Total fetched users: ${fetchedUsers.length}");
+      }
+     
+      if (searchQuery == null || searchQuery.isEmpty) {
+        users = fetchedUsers;
+      }
+      filteredUsers = fetchedUsers;
+      
+      LoggerService.log("=== After Assignment ===");
+      LoggerService.log("users.length: ${users.length}");
+      LoggerService.log("filteredUsers.length: ${filteredUsers.length}");
+      
+      // Update AssetsController users list only on full load
+      if (searchQuery == null || searchQuery.isEmpty) {
+        assetsController.users = fetchedUsers;
+        assetsController.update([assetsController.assetsKey]);
+      }
+     
+    } catch (e, stackTrace) {
+      LoggerService.log("Error loading users: $e \nStack: $stackTrace");
       users = [];
       filteredUsers = [];
-      update(['filter_update']);
+    } finally {
+      isLoadingUsers = false;
+      
+      // If we have a selectedUserId but no name, try to find it now that list is loaded
+      if (selectedUserId != null && selectedUserName == null) {
+        final user = users.firstWhereOrNull((u) => u['id'] == selectedUserId);
+        if (user != null) {
+          selectedUserName = user['name'];
+          _isInternalUpdate = true;
+          userSearchController.text = selectedUserName ?? '';
+          _isInternalUpdate = false;
+        }
+      }
+      
+      update(['user_dropdown_update']);
+      update();
+    }
+  }
+
+  void onUserSearchChanged(String query) {
+    if (_isInternalUpdate) return;
+
+    // If the query is actually the selected user name, don't trigger a new search
+    if (selectedUserName != null && query == selectedUserName) {
       return;
     }
 
-    Map<String, dynamic> data = {
-      'status': 'active',
-    };
-    
-    if (searchQuery != null && searchQuery.isNotEmpty) {
-      data['k'] = searchQuery;
-    }
-
-    final dynamic response = await _assetRepo.getAssetUsers(
-      clientId: clientId.toString(),
-      data: data,
-    );
-
-    List<Map<String, String>> fetchedUsers = [];
-
-    if (response != null) {
-      if (response is GetAssetUserResponse) {
-        for (var datum in response.data) {
-          fetchedUsers.add({
-            'id': datum.id,
-            'name': "${datum.firstName} ${datum.lastName}".trim(),
-          });
-        }
-      } else if (response is Map<String, dynamic>) {
-        try {
-          final userResponse = GetAssetUserResponse.fromJson(response);
-          for (var datum in userResponse.data) {
-            fetchedUsers.add({
-              'id': datum.id,
-              'name': "${datum.firstName} ${datum.lastName}".trim(),
-            });
-          }
-        } catch (e) {
-          LoggerService.log("Error parsing response: $e");
-        }
-      }
-    }
-    
-    users = fetchedUsers;
-    filteredUsers = fetchedUsers;
-    
-  } catch (e, stackTrace) {
-    LoggerService.log("Error loading users: $e \nStack: $stackTrace");
-  } finally {
-    isLoadingUsers = false;
-    update(['filter_update']);
-  }
-}
-
-  void searchUser(String query) {
     _debounceTimer?.cancel();
+    
+    // Clear filtered users immediately to show empty/loading state in UI
+    filteredUsers = [];
+    isUserListVisible = true;
+    update(['user_dropdown_update']);
+
+    if (query.isEmpty) {
+      selectedUserId = null;
+      selectedUserName = null;
+      loadUsers(); // Load all users when query is cleared
+      return;
+    }
+   
     _debounceTimer = Timer(const Duration(milliseconds: 500), () {
       loadUsers(searchQuery: query);
     });
   }
 
-  void selectUser(String userId) {
+  void toggleUserList() {
+    isUserListVisible = !isUserListVisible;
+    update(['user_dropdown_update']);
+  }
+
+  void updateSelectedUser(String? userId, String? userName) {
     selectedUserId = userId;
-    searchController.clear();
-    filteredUsers = users;
-    update();
+    selectedUserName = userName;
+   
+    _isInternalUpdate = true;
+    if (userName != null && userName.isNotEmpty) {
+      userSearchController.text = userName;
+    } else {
+      userSearchController.clear();
+    }
+    _isInternalUpdate = false;
+   
+    isUserListVisible = false;
+    update(['user_dropdown_update']);
   }
 
   void clearUser() {
     selectedUserId = null;
-    searchController.clear();
-    filteredUsers = users;
-    update();
+    selectedUserName = null;
+    userSearchController.clear();
+    loadUsers(); // Refresh the list of all users
+    update(['user_dropdown_update']);
   }
 
-  void setPriority(String? value) {
+  void updateSelectedPriority(String? value) {
     if (value != null) {
       selectedPriority = value;
       update();
     }
   }
 
-  void setRequestType(String? value) {
+  void updateSelectedRequestType(String? value) {
     if (value != null) {
       selectedRequestType = value;
       update();
     }
   }
 
-  void setStatus(String? value) {
+  void updateSelectedStatus(String? value) {
     if (value != null) {
       selectedStatus = value;
       update();
     }
   }
 
-  void clearAllFilters() {
+  void onClearAll() {
     selectedPriority = 'all priority';
     selectedRequestType = 'all request type';
     selectedStatus = 'all status';
     selectedUserId = null;
-    searchController.clear();
-    filteredUsers = users;
+    selectedUserName = null;
+    userSearchController.clear();
+    loadUsers(); // Refresh the list of all users from API
     update();
+    update(['user_dropdown_update']);
   }
 
-  Map<String, dynamic> getFilters() {
+  Map<String, dynamic> getAppliedFilters() {
     final filters = <String, dynamic>{};
 
-    if (selectedUserId != null) {
+    if (selectedUserId != null && selectedUserId!.isNotEmpty) {
       filters['user'] = selectedUserId;
+      filters['userName'] = selectedUserName; // Include name for persistence
     }
 
     if (selectedPriority != 'all priority') {
@@ -206,13 +371,7 @@ Future<void> loadUsers({String? searchQuery}) async {
     }
 
     if (selectedStatus != 'all status') {
-      String statusValue = selectedStatus;
-      if (selectedStatus == 'in progress') {
-        statusValue = 'in_progress';
-      } else if (selectedStatus == 'pending approval') {
-        statusValue = 'pending_approval';
-      }
-      filters['status'] = statusValue;
+      filters['status'] = selectedStatus;
     }
 
     return filters;

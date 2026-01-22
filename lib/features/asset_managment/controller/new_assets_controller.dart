@@ -19,6 +19,7 @@ import '../model/asset_request_response.dart';
 import '../model/get_asset_allocation_response_model.dart' as asset_data;
 import '../repo/new_asset_management_repo.dart';
 import '../model/asset_request_details_model.dart' as asset_details;
+import 'asset_filter_controller.dart';
 import 'assets_requiest_controller.dart';
 import '../model/get_asset_category_model.dart' as asset_category_model;
 
@@ -366,7 +367,6 @@ void onInit() {
 
     if (response["success"] == true) {
       ToastServices.success("Success", response["message"]);
-      clearData();
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
     } else {
       ToastServices.error("Error", response["message"]);
@@ -379,6 +379,22 @@ void onInit() {
     hideLoadingDialog();
     isCreating = false;
     update([applyButtonKey]);
+    clearData();
+    // Clear filters of AssetsController if it exists
+    try {
+      if (Get.isRegistered<AssetsController>()) {
+        Get.find<AssetsController>().clearAllFilters();
+      }
+    } catch (e) {}
+
+    // Clear filters after API completion
+    try {
+      if (Get.isRegistered<AssetFilterController>()) {
+        Get.find<AssetFilterController>().onClearAll();
+      }
+    } catch (e) {
+      LoggerService.log('Error clearing filters: $e');
+    }
   }
 }
 
