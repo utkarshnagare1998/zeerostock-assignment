@@ -115,7 +115,7 @@ class User {
     String id;
     String title;
     String firstName;
-    String middleName;
+    dynamic middleName;
     String lastName;
     String email;
     String phone;

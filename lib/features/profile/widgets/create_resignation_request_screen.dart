@@ -33,232 +33,225 @@ class CreateResignationRequestScreen extends StatelessWidget {
     });
 
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       backgroundColor: AppColors.backgroundColor,
       body: Stack(
         children: [
-          Column(
-            children: [
-              const BackgroundImageWidget(
-                mobileHeightFactor: 0.25,
-                webHeight: 0.2,
-                imagePath: AppImages.dashboardScreenBgImage,
-              ),
-              Expanded(
-                child: GetBuilder<ResignationController>(
-                  id: 'resignation_form',
-                  builder: (_) {
-                    return Padding(
-                      padding: const EdgeInsets.all(15),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          15.height,
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Padding(
+            padding:  EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom,top: MediaQuery.of(context).padding.top,),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const BackgroundImageWidget(
+                  mobileHeightFactor: 0.25,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 20.0),
+                  child: Text(
+                    "RESIGN FROM JOB",
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: GetBuilder<ResignationController>(
+                    id: 'resignation_form',
+                    builder: (_) {
+                      return Padding(
+                        padding: const EdgeInsets.all(20.0),
+                        child: SingleChildScrollView(
+                          physics: const BouncingScrollPhysics(),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Resign from job',
-                                style: AppTextStyle.largeHeader.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 18,
-                                ),
-                              ),
-                              InkWell(
-                                onTap: () => LocalStorageKeyStrings.appNavKey.currentContext!.pop(),
-                                child: Container(
-                                  decoration: const BoxDecoration(
-                                    color: Colors.white,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(Icons.close, size: 20, color: Colors.black),
-                                ),
-                              ),
-                            ],
-                          ),
-                          10.height,
-                          const Divider(color: Colors.grey),
-                          10.height,
-
-                          Expanded(
-                            child: SingleChildScrollView(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              20.height,
+            
+                              _buildLabel('Did you have discussion with manager on your decision to exit?', isMandatory: true),
+                              10.height,
+                              Row(
                                 children: [
-                                  _buildLabel('Did you have discussion with manager on your decision to exit?', isMandatory: true),
-                                  10.height,
-                                  Row(
-                                    children: [
-                                      _buildRadioButton(controller, 'Yes', 'yes'),
-                                      20.width,
-                                      _buildRadioButton(controller, 'No', 'no'),
-                                    ],
-                                  ),
-
-                                  20.height,
-
-                                  TitleDropdownWidget(
-                                    title:
-                                        'Please select a reason for your resignation',
-                                    textStyle:
-                                        const TextStyle(color: AppColors.white),
-                                    isTitleRequired: true,
-                                    items: controller.reasons,
-                                    selectedValue: controller.selectedReason,
-                                    onChanged: (String? newValue) {
-                                      if (newValue != null) controller.setReason(newValue);
-                                    },
-                                    hintText: 'Select reason',
-                                    hintTextColor: Colors.grey,
-                                    isDropdownOnly: true,
-                                  ),
-
-                                  20.height,
-
-                                  _buildLabel('Additional comment (Optional)'),
-                                  10.height,
-                                  CustomTextField(
-                                    hintText: 'Type here',
-                                    controller: controller.commentController,
-                                    maxLines: 4,
-                                    border: true,
-                                  ),
-
-                                  20.height,
-                                  GestureDetector(
-                                    onTap: () async {
-                                      final DateTime today = DateTime.now();
-
-                                      final DateTime? pickedDate =
-                                          await CalendarHelper
-                                              .showCustomCalendar(
-                                        context: context,
-                                        initialDate: controller.resignationDate,
-                                        firstDate: today,
-                                        lastDate: today
-                                            .add(const Duration(days: 365)),
-                                        title: 'Select Resignation Date',
-                                      );
-
-                                      if (pickedDate != null) {
-                                        controller
-                                            .setResignationDate(pickedDate);
-                                      }
-                                    },
-                                    child: AbsorbPointer(
-                                      child: CustomTextField(
-                                        border: true,
-                                        controller: TextEditingController(
-                                          text: controller.formatDate(
-                                              controller.resignationDate),
-                                        ),
-                                        hintText: 'Select resignation date',
-                                        readOnly: true,
-                                        suffixIcon: const Icon(
-                                          Icons.calendar_today,
-                                          color: AppColors.greyTextColor,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-
-                                  20.height,
-                                  
-                                  GestureDetector(
-                                    onTap: () async {
-                                      final DateTime today = DateTime.now();
-
-                                      final DateTime? pickedDate =
-                                          await CalendarHelper
-                                              .showCustomCalendar(
-                                        context: context,
-                                        initialDate: controller.resignationDate,
-                                        firstDate: today,
-                                        lastDate: today
-                                            .add(const Duration(days: 365)),
-                                        title: 'Select Resignation Date',
-                                      );
-
-                                      if (pickedDate != null) {
-                                        controller
-                                            .setResignationDate(pickedDate);
-                                      }
-                                    },
-                                    child: AbsorbPointer(
-                                      child: CustomTextField(
-                                        border: true,
-                                        controller: TextEditingController(
-                                          text: controller.formatDate(
-                                              controller.lastWorkingDate),
-                                        ),
-                                        hintText: 'Select last working date',
-                                        readOnly: true,
-                                        suffixIcon: const Icon(
-                                          Icons.calendar_today,
-                                          color: AppColors.greyTextColor,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-
-                                  20.height,
-
-                                  _buildLabel('Notice period (days)'),
-                                  6.height,
-                                  Text(
-                                    controller.noticePeriodDays > 0
-                                        ? "${controller.noticePeriodDays.toString()} days"
-                                        : '0 days',
-                                    style:
-                                        AppTextStyle.mediumNormalText.copyWith(
-                                      color: Colors.grey,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-
-                                  30.height,
-
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: PrimaryElevatedButton(
-                                          label: 'Submit',
-                                          onPressed:
-                                              controller.submitResignation,
-                                          buttonColor: Colors.green,
-                                        ),
-                                      ),
-                                      12.width,
-                                      Expanded(
-                                        child: PrimaryOutlinedButton(
-                                          label: 'Cancel',
-                                          onPressed: () => Get.back(),
-                                          borderColor: Colors.grey,
-                                          textColor: Colors.white,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  20.height,
+                                  _buildRadioButton(controller, 'Yes', 'yes'),
+                                  20.width,
+                                  _buildRadioButton(controller, 'No', 'no'),
                                 ],
                               ),
-                            ),
+            
+                              20.height,
+            
+                              _buildLabel('Please select a reason for your resignation', isMandatory: true),
+                              TitleDropdownWidget(
+                                title: '',
+                                textStyle: const TextStyle(color: AppColors.white),
+                                isTitleRequired: false,
+                                items: controller.reasons,
+                                selectedValue: controller.selectedReason,
+                                onChanged: (String? newValue) {
+                                  if (newValue != null) controller.setReason(newValue);
+                                },
+                                hintText: 'Select reason',
+                                hintTextColor: Colors.grey,
+                                isDropdownOnly: true,
+                              ),
+            
+                              20.height,
+            
+                              _buildLabel('Additional comment (Optional)'),
+                              10.height,
+                              CustomTextField(
+                                hintText: 'Type here',
+                                controller: controller.commentController,
+                                maxLines: 4,
+                                border: true,
+                              ),
+            
+                              20.height,
+            
+                              _buildLabel('Resignation Date'),
+                              10.height,
+                              GestureDetector(
+                                onTap: () async {
+                                  final DateTime today = DateTime.now();
+            
+                                  final DateTime? pickedDate = await CalendarHelper.showCustomCalendar(
+                                    context: context,
+                                    initialDate: controller.resignationDate,
+                                    firstDate: today,
+                                    lastDate: today.add(const Duration(days: 365)),
+                                    title: 'Select Resignation Date',
+                                  );
+            
+                                  if (pickedDate != null) {
+                                    controller.setResignationDate(pickedDate);
+                                  }
+                                },
+                                child: AbsorbPointer(
+                                  child: CustomTextField(
+                                    border: true,
+                                    controller: TextEditingController(
+                                      text: controller.formatDate(controller.resignationDate),
+                                    ),
+                                    hintText: 'Select resignation date',
+                                    readOnly: true,
+                                    suffixIcon: const Icon(
+                                      Icons.calendar_today,
+                                      color: AppColors.greyTextColor,
+                                    ),
+                                  ),
+                                ),
+                              ),
+            
+                              20.height,
+            
+                              _buildLabel('Last Working Date'),
+                              10.height,
+                              GestureDetector(
+                                onTap: () async {
+                                  final DateTime today = DateTime.now();
+            
+                                  final DateTime? pickedDate = await CalendarHelper.showCustomCalendar(
+                                    context: context,
+                                    initialDate: controller.resignationDate,
+                                    firstDate: today,
+                                    lastDate: today.add(const Duration(days: 365)),
+                                    title: 'Select Last Working Date',
+                                  );
+            
+                                  if (pickedDate != null) {
+                                    controller.setResignationDate(pickedDate);
+                                  }
+                                },
+                                child: AbsorbPointer(
+                                  child: CustomTextField(
+                                    border: true,
+                                    controller: TextEditingController(
+                                      text: controller.formatDate(controller.lastWorkingDate),
+                                    ),
+                                    hintText: 'Select last working date',
+                                    readOnly: true,
+                                    suffixIcon: const Icon(
+                                      Icons.calendar_today,
+                                      color: AppColors.greyTextColor,
+                                    ),
+                                  ),
+                                ),
+                              ),
+            
+                              20.height,
+            
+                              _buildLabel('Notice period (days)'),
+                              6.height,
+                              Text(
+                                controller.noticePeriodDays > 0
+                                    ? "${controller.noticePeriodDays.toString()} days"
+                                    : '0 days',
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: Colors.grey,
+                                  fontSize: 14,
+                                ),
+                              ),
+            
+                              30.height,
+            
+                              SafeArea(
+                                bottom: true,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    PrimaryElevatedButton(
+                                      borderColor: AppColors.parentBgColor,
+                                      label: "Submit",
+                                      onPressed: controller.submitResignation,
+                                      buttonColor: AppColors.parentBgColor,
+                                      showIcon: true,
+                                      iconPath: AppImages.coreArrowRight,
+                                    ),
+    
+                                  ],
+                                ),
+                              ),
+                              20.height,
+                            ],
                           ),
-                        ],
-                      ),
-                    );
-                  },
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-              const Padding(
-                padding: EdgeInsets.only(left: 20.0, bottom: 20),
-                child: FooterWidget(
-                  getStart: false,
-                  isLast: true,
+              ],
+            ),
+          ),
+          Positioned(
+            top: 30,
+            left: 20,
+            right: 20,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                InkWell(
+                  onTap: () => LocalStorageKeyStrings.appNavKey.currentContext?.pop(),
+                  child: Icon(
+                    Icons.arrow_back_ios,
+                    color: AppColors.black,
+                  ),
                 ),
-              ),
-            ],
+                20.width,
+                Text(
+                  'Resign from Job',
+                  style: AppTextStyle.largeHeader.copyWith(
+                    color: AppColors.black,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const Spacer(),
+                50.width,
+              ],
+            ),
           ),
         ],
       ),
@@ -270,15 +263,18 @@ class CreateResignationRequestScreen extends StatelessWidget {
       text: TextSpan(
         text: text,
         style: AppTextStyle.mediumNormalText.copyWith(
-          color: Colors.white,
-          fontSize: 15,
+          color: AppColors.textGreyColor,
+          fontSize: 16,
           fontWeight: FontWeight.w600,
         ),
         children: isMandatory
             ? [
-                const TextSpan(
+                TextSpan(
                   text: ' *',
-                  style: TextStyle(color: Colors.red),
+                  style: AppTextStyle.hintStyle.copyWith(
+                    color: AppColors.redColorDark,
+                    fontSize: 19,
+                  ),
                 ),
               ]
             : [],

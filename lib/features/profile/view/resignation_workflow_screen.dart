@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/profile/controller/resignation_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
+import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/workflow/workflow_custom_widget.dart';
 import '../model/get_my_own_approval_resignation_request_model.dart' as model;
 
@@ -39,9 +42,11 @@ class _ResignationWorkflowScreenState extends State<ResignationWorkflowScreen> {
         backgroundColor: AppColors.cardBackgroundColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
+            icon: const Icon(Icons.arrow_back, color: Colors.white),
+            onPressed: () {
+              LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+              controller.getMyApprovalResignationRequests();
+            }),
         title: Text(
           'Workflow Details',
           style: AppTextStyle.largeHeader.copyWith(
@@ -121,24 +126,25 @@ class _ResignationWorkflowScreenState extends State<ResignationWorkflowScreen> {
                   ],
                 ),
               ),
-              
               Expanded(
                 child: ctrl.workflowLevels.isEmpty
                     ? Center(
-                        child: Text(
-                          "No workflow data available",
-                          style: AppTextStyle.mediumNormalText
-                              .copyWith(color: Colors.grey),
-                        ),
-                      )
+                        child: DataNotFoundButtonWidget(
+                        title: "No workflow data available",
+                        des: '',
+                      ))
                     : WorkflowCustomWidget(
                         title: 'Approval Workflow',
                         levels: ctrl.workflowLevels,
                         onApprove: (approverId) async {
                           await ctrl.approveWorkflow(approverId);
+                          await ctrl
+                              .getWorkflowData(widget.resignationRequestId);
                         },
                         onReject: (approverId, reason) async {
                           await ctrl.rejectWorkflow(approverId, reason);
+                          await ctrl
+                              .getWorkflowData(widget.resignationRequestId);
                         },
                         isLoading: ctrl.isLoadingWorkflow,
                         errorMessage: ctrl.workflowErrorMessage,

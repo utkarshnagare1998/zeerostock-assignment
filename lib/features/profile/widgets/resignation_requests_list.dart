@@ -5,6 +5,7 @@ import 'package:office_book_app/features/profile/controller/resignation_controll
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
+import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 
 class ResignationRequestsList extends StatelessWidget {
   const ResignationRequestsList({super.key});
@@ -22,40 +23,36 @@ class ResignationRequestsList extends StatelessWidget {
           borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(15),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Resignation Requests",
-                    style: AppTextStyle.largeHeader.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 20,
-                    ),
-                  ),
-                  4.height,
-                  GetBuilder<ResignationController>(
-                    id: 'resignation_list',
-                    builder: (ctrl) => Text(
-                      "${ctrl.resignationRequests.length} Total Requests",
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        color: Colors.grey,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                ],
+              Text(
+                "Resignation Requests",
+                style: AppTextStyle.largeHeader.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 20,
+                ),
               ),
+              4.height,
+              GetBuilder<ResignationController>(
+                id: 'resignation_list',
+                builder: (ctrl) => Text(
+                  "${ctrl.resignationRequests.length} Total Requests",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: Colors.grey,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+              20.height,
                         Expanded(
                 child: GetBuilder<ResignationController>(
                   id: 'resignation_list',
                   builder: (ctrl) {
                     if (ctrl.isLoadingRequests) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,));
                     }
                     if (ctrl.resignationRequests.isEmpty) {
                       return Center(
@@ -65,17 +62,12 @@ class ResignationRequestsList extends StatelessWidget {
                             Icon(Icons.inbox_outlined,
                                 size: 64, color: Colors.grey.shade700),
                             16.height,
-                            Text(
-                              "No resignation requests found",
-                              style: AppTextStyle.mediumNormalText
-                                  .copyWith(color: Colors.grey),
-                            ),
+                            DataNotFoundButtonWidget(title:  "No resignation requests found",des: '',buttonActive: false,),
                           ],
                         ),
                       );
                     }
                     return ListView.builder(
-                      padding: const EdgeInsets.all(16),
                       itemCount: ctrl.resignationRequests.length,
                       itemBuilder: (context, index) {
                         final item = ctrl.resignationRequests[index];
@@ -127,19 +119,27 @@ class ResignationRequestsList extends StatelessWidget {
                                   mainAxisAlignment:
                                       MainAxisAlignment.end,
                                   children: [
-                                   
-                                    Container(
-                                       padding: const EdgeInsets.all(6),
-                                       decoration: BoxDecoration(
-                                  color: statusColor.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(12)
-                                ),
+                                    
+                                Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color:statusColor.withOpacity(0.1),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color:statusColor,
+                                          width: 1,
+                                        ),
+                                      ),
                                       child: Text(
                                         item.status.toUpperCase(),
                                         style: AppTextStyle.mediumNormalText
                                             .copyWith(
                                           color: statusColor,
-                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ),
@@ -154,9 +154,9 @@ class ResignationRequestsList extends StatelessWidget {
                                       children: [
                                         Expanded(
                                           child: _buildInfoRow(
-                                            Icons.event_note,
+                                             Icons.calendar_today_outlined,
                                             "Resignation Date",
-                                            DateFormat('yyyy/MM/dd')
+                                            DateFormat('dd/MM/yyyy')
                                                 .format(item.resignationDate),
                                           ),
                                         ),
@@ -165,7 +165,7 @@ class ResignationRequestsList extends StatelessWidget {
                                           child: _buildInfoRow(
                                             Icons.calendar_today_outlined,
                                             "Last Working Date",
-                                            DateFormat('yyyy/MM/dd')
+                                            DateFormat('dd/MM/yyyy')
                                                 .format(item.lastWorkingDate),
                                           ),
                                         ),
@@ -183,13 +183,15 @@ class ResignationRequestsList extends StatelessWidget {
                                           ),
                                         ),
                                         12.width,
-                                        Expanded(
-                                          child: _buildInfoRow(
-                                            Icons.timer_outlined,
-                                            "Notice Period",
-                                            "${item.noticePeriodDays} Days",
-                                          ),
-                                        ),
+                                       Expanded(
+                                       child: _buildInfoRow(
+                                         Icons.timer_outlined,
+                                         "Notice Period",
+                                         (item.noticePeriodDays == null || item.noticePeriodDays == 0)
+                                             ? "-"
+                                             : "${item.noticePeriodDays} Days",
+                                       ),
+                                     ),
                                       ],
                                     ),
                                   ],
@@ -256,44 +258,49 @@ class ResignationRequestsList extends StatelessWidget {
 }
 
 
-  Widget _buildInfoRow(
-    IconData icon,
-    String label,
-    String value, {
-    int maxLines = 1,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, color: AppColors.redColorDark, size: 18),
-        8.width,
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: Colors.grey,
-                  fontSize: 11,
-                ),
+Widget _buildInfoRow(
+  IconData icon,
+  String label,
+  String value, {
+  int maxLines = 1,
+}) {
+  return Row(
+    crossAxisAlignment: CrossAxisAlignment.center, 
+    children: [
+      Icon(
+        icon,
+        color: AppColors.textGreyColor,
+        size: 18,
+      ),
+      8.width,
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min, 
+          children: [
+            Text(
+              label,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: Colors.grey,
+                fontSize: 11,
               ),
-              2.height,
-              Text(
-                value,
-                maxLines: maxLines,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: Colors.white,
-                  fontSize: 13,
-                ),
+            ),
+            2.height,
+            Text(
+              value,
+              maxLines: maxLines,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: Colors.white,
+                fontSize: 13,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
+}
   Widget _buildActionSection(
     BuildContext context,
     ResignationController controller,

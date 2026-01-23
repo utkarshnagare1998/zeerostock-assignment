@@ -4,6 +4,7 @@ import 'package:office_book_app/features/profile/controller/resignation_controll
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
+import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/workflow/workflow_custom_widget.dart';
 import '../model/get_my_own_approval_resignation_request_model.dart' as model;
 
@@ -125,11 +126,7 @@ class _ResignationWorkflowScreenState extends State<ResignationWorkflowScreen> {
               Expanded(
                 child: ctrl.workflowLevels.isEmpty
                     ? Center(
-                        child: Text(
-                          "No workflow data available",
-                          style: AppTextStyle.mediumNormalText
-                              .copyWith(color: Colors.grey),
-                        ),
+                        child:DataNotFoundButtonWidget(title: "No workflow data available",des: '',)
                       )
                     : WorkflowCustomWidget(
                         title: 'Approval Workflow',
