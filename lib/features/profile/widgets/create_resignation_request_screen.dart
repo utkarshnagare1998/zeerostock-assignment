@@ -7,10 +7,13 @@ import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
 import 'package:office_book_app/utils/widgets/buttons/primary_outlined_button.dart';
+import 'package:office_book_app/utils/widgets/custom_calendar_widget.dart';
 import 'package:office_book_app/utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import 'package:office_book_app/utils/widgets/title_dropdown_widget/title_dropdown_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
+import '../../../utils/date_conversion.dart';
+import '../../../utils/mic/calenadar_helper.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
@@ -24,8 +27,9 @@ class CreateResignationRequestScreen extends StatelessWidget {
     final ResignationController controller = Get.put(ResignationController());
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      controller.resetForm();
       await controller.getResignationConfiguration();
-      controller.update(['resignation_form']); // Trigger rebuild after data is loaded
+      controller.update(['resignation_form']);
     });
 
     return Scaffold(
@@ -40,18 +44,16 @@ class CreateResignationRequestScreen extends StatelessWidget {
                 imagePath: AppImages.dashboardScreenBgImage,
               ),
               Expanded(
-                child: Container(
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF2C3140),
-                  ),
-                  padding: const EdgeInsets.only(top: 20, left: 20, right: 20, bottom: 20),
-                  child: GetBuilder<ResignationController>(
-                    id: 'resignation_form',
-                    builder: (_) {
-                      return Column(
+                child: GetBuilder<ResignationController>(
+                  id: 'resignation_form',
+                  builder: (_) {
+                    return Padding(
+                      padding: const EdgeInsets.all(15),
+                      child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          15.height,
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -93,11 +95,14 @@ class CreateResignationRequestScreen extends StatelessWidget {
                                       _buildRadioButton(controller, 'No', 'no'),
                                     ],
                                   ),
-                                  
+
                                   20.height,
-                                  
+
                                   TitleDropdownWidget(
-                                    title: 'Please select a reason for your resignation',
+                                    title:
+                                        'Please select a reason for your resignation',
+                                    textStyle:
+                                        const TextStyle(color: AppColors.white),
                                     isTitleRequired: true,
                                     items: controller.reasons,
                                     selectedValue: controller.selectedReason,
@@ -111,112 +116,116 @@ class CreateResignationRequestScreen extends StatelessWidget {
 
                                   20.height,
 
-                                  _buildLabel('Additional comment (Optional)'), 
+                                  _buildLabel('Additional comment (Optional)'),
                                   10.height,
                                   CustomTextField(
                                     hintText: 'Type here',
                                     controller: controller.commentController,
                                     maxLines: 4,
-                                    border: true, 
+                                    border: true,
                                   ),
 
                                   20.height,
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      color: AppColors.backgroundColor,
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: AppColors.textGreyColor.withOpacity(0.3),
-                                        width: 1,
-                                      ),
-                                    ),
-                                    child: ListTile(
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                      title: Text(
-                                        controller.formatDate(controller.resignationDate),
-                                        style: AppTextStyle.largeNormalText.copyWith(
-                                          color: AppColors.white,
+                                  GestureDetector(
+                                    onTap: () async {
+                                      final DateTime today = DateTime.now();
+
+                                      final DateTime? pickedDate =
+                                          await CalendarHelper
+                                              .showCustomCalendar(
+                                        context: context,
+                                        initialDate: controller.resignationDate,
+                                        firstDate: today,
+                                        lastDate: today
+                                            .add(const Duration(days: 365)),
+                                        title: 'Select Resignation Date',
+                                      );
+
+                                      if (pickedDate != null) {
+                                        controller
+                                            .setResignationDate(pickedDate);
+                                      }
+                                    },
+                                    child: AbsorbPointer(
+                                      child: CustomTextField(
+                                        border: true,
+                                        controller: TextEditingController(
+                                          text: controller.formatDate(
+                                              controller.resignationDate),
+                                        ),
+                                        hintText: 'Select resignation date',
+                                        readOnly: true,
+                                        suffixIcon: const Icon(
+                                          Icons.calendar_today,
+                                          color: AppColors.greyTextColor,
                                         ),
                                       ),
-                                      trailing: const Icon(
-                                        Icons.calendar_today,
-                                        color: AppColors.textGreyColor,
-                                        size: 20,
-                                      ),
-                                      onTap: () => controller.selectDate(context, controller, true),
-                                    ),
-                                  ),
-                                  
-                                  20.height,
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      color: AppColors.backgroundColor,
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: AppColors.textGreyColor.withOpacity(0.3),
-                                        width: 1,
-                                      ),
-                                    ),
-                                    child: ListTile(
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                      title: Text(
-                                        controller.formatDate(controller.lastWorkingDate),
-                                        style: AppTextStyle.largeNormalText.copyWith(
-                                          color: AppColors.white,
-                                        ),
-                                      ),
-                                      trailing: const Icon(
-                                        Icons.calendar_today,
-                                        color: AppColors.textGreyColor,
-                                        size: 20,
-                                      ),
-                                      onTap: () => controller.selectDate(context, controller, false),
                                     ),
                                   ),
 
                                   20.height,
                                   
+                                  GestureDetector(
+                                    onTap: () async {
+                                      final DateTime today = DateTime.now();
+
+                                      final DateTime? pickedDate =
+                                          await CalendarHelper
+                                              .showCustomCalendar(
+                                        context: context,
+                                        initialDate: controller.resignationDate,
+                                        firstDate: today,
+                                        lastDate: today
+                                            .add(const Duration(days: 365)),
+                                        title: 'Select Resignation Date',
+                                      );
+
+                                      if (pickedDate != null) {
+                                        controller
+                                            .setResignationDate(pickedDate);
+                                      }
+                                    },
+                                    child: AbsorbPointer(
+                                      child: CustomTextField(
+                                        border: true,
+                                        controller: TextEditingController(
+                                          text: controller.formatDate(
+                                              controller.lastWorkingDate),
+                                        ),
+                                        hintText: 'Select last working date',
+                                        readOnly: true,
+                                        suffixIcon: const Icon(
+                                          Icons.calendar_today,
+                                          color: AppColors.greyTextColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+
+                                  20.height,
+
                                   _buildLabel('Notice period (days)'),
                                   6.height,
                                   Text(
-                                    controller.resignationConfigurationModel != null && 
-                                    controller.resignationConfigurationModel!.data.isNotEmpty
-                                        ? (controller.resignationConfigurationModel!.data
-                                            .firstWhere(
-                                              (item) => item.subType == 'notice_period_day',
-                                              orElse: () => Datum(
-                                                id: '',
-                                                type: '',
-                                                subType: '',
-                                                value: 'N/A',
-                                                locationId: null,
-                                                departmentId: null,
-                                                clientId: '',
-                                                createdBy: '',
-                                                updatedBy: '',
-                                                createdAt: DateTime.now(),
-                                                updatedAt: DateTime.now(),
-                                                locations: null,
-                                                departments: null,
-                                                data: [],
-                                              ),
-                                            )
-                                            .value)
-                                        : 'N/A',
-                                    style: AppTextStyle.mediumNormalText.copyWith(
+                                    controller.noticePeriodDays > 0
+                                        ? "${controller.noticePeriodDays.toString()} days"
+                                        : '0 days',
+                                    style:
+                                        AppTextStyle.mediumNormalText.copyWith(
                                       color: Colors.grey,
                                       fontSize: 14,
                                     ),
                                   ),
-                                  
+
                                   30.height,
-                                  
+
                                   Row(
                                     children: [
                                       Expanded(
                                         child: PrimaryElevatedButton(
-                                          label: 'Submit Resignation',
-                                          onPressed: controller.submitResignation,
+                                          label: 'Submit',
+                                          onPressed:
+                                              controller.submitResignation,
                                           buttonColor: Colors.green,
                                         ),
                                       ),
@@ -237,9 +246,9 @@ class CreateResignationRequestScreen extends StatelessWidget {
                             ),
                           ),
                         ],
-                      );
-                    },
-                  ),
+                      ),
+                    );
+                  },
                 ),
               ),
               const Padding(
@@ -255,14 +264,14 @@ class CreateResignationRequestScreen extends StatelessWidget {
       ),
     );
   }
-  
+
   Widget _buildLabel(String text, {bool isMandatory = false}) {
     return RichText(
       text: TextSpan(
         text: text,
         style: AppTextStyle.mediumNormalText.copyWith(
           color: Colors.white,
-          fontSize: 14,
+          fontSize: 15,
           fontWeight: FontWeight.w600,
         ),
         children: isMandatory
