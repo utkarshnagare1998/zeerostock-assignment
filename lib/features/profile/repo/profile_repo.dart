@@ -20,6 +20,7 @@ import '../model/get_resignation_request_model.dart';
 import '../model/profile_user_model.dart';
 import '../model/resignation_configuration_model.dart';
 import '../model/resignation_request_detail_model.dart';
+import '../model/workflow_trigger_model.dart';
 
 abstract class IProfileRepo {
   Future<ProfileUserModel?> getProfileUserData({String? clientId});
@@ -49,6 +50,12 @@ abstract class IProfileRepo {
       getMyOwnApprovalResignationRequests({int page = 1, int limit = 10});
   Future<ResignationRequestDetailsModel?> getResignationRequestDetails(
       String clientId, String resignationRequestId);
+  Future<WorkflowTriggerModel?> getResignationWorkflowTriggerData(
+      {required String clientId, required String triggerId});
+  Future<dynamic> approveResignationWorkflowTriggerRequest(
+      {required String clientId,
+      required String approverId,
+      Map<String, dynamic>? data});
 }
 
 class ProfileRepo implements IProfileRepo {
@@ -402,5 +409,33 @@ class ProfileRepo implements IProfileRepo {
     }
   }
 
-  
+  @override
+  Future<WorkflowTriggerModel?> getResignationWorkflowTriggerData(
+      {required String clientId, required String triggerId}) async {
+    try {
+      final response = await _service.getRequest(
+        "/auth/api/workflow-trigger/client/$clientId/trigger/$triggerId",
+      );
+      return WorkflowTriggerModel.fromJson(response);
+    } catch (e) {
+      LoggerService.log("Error getResignationWorkflowTriggerData: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<dynamic> approveResignationWorkflowTriggerRequest(
+      {required String clientId,
+      required String approverId,
+      Map<String, dynamic>? data}) async {
+    try {
+      final response = await _service.putRequest(
+          "/auth/api/workflow-trigger/client/$clientId/approver/$approverId",
+          body: data);
+      return response;
+    } catch (e) {
+      LoggerService.log("Error approveResignationWorkflowTriggerRequest: $e");
+      return null;
+    }
+  }
 }
