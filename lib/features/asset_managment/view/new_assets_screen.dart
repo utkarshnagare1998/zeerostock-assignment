@@ -51,6 +51,12 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final NewAssetsController controller = Get.find<NewAssetsController>();
+      final AssetCheckoutController checkoutController = Get.find<AssetCheckoutController>();
+      
+      // Clear controllers on first entry
+      controller.searchController.clear();
+      checkoutController.searchController.clear();
+
       if (!controller.initialLoaded) {
         controller.getAllAssetCategories();
       }
@@ -58,28 +64,21 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
 
     _tabController.addListener(() {
       if (_previousTabIndex != _tabController.index) {
+        // Clear both tab controllers' search queries when switching
+        final NewAssetsController controller = Get.find<NewAssetsController>();
+        final AssetCheckoutController checkoutController = Get.find<AssetCheckoutController>();
+        
+        controller.searchController.clear();
+        checkoutController.searchController.clear();
+        
         if (_tabController.index == 0) {
-          final NewAssetsController controller = Get.find<NewAssetsController>();
-          controller.searchController.clear();
+          controller.getAllAssetCategories();
         } else {
-          final AssetCheckoutController checkoutController =
-              Get.find<AssetCheckoutController>();
-          checkoutController.searchController.clear();
+          checkoutController.refreshData();
         }
       }
       _previousTabIndex = _tabController.index;
-
-
       setState(() {});
-
-
-      if (_tabController.index == 1) {
-        final AssetCheckoutController checkoutController =
-            Get.find<AssetCheckoutController>();
-        if (!checkoutController.initialLoaded) {
-          checkoutController.getAllAssetCheckoutRequest();
-        }
-      }
     });
   }
 
@@ -270,7 +269,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
               child: GetBuilder<NewAssetsController>(
                 id: controller.assetRequestKey,
                 builder: (_) {
-                  if (controller.isLoading && !controller.initialLoaded) {
+                  if (controller.isLoading && (controller.assetRequestList.isEmpty || !controller.initialLoaded)) {
                     return const Center(
                       child: CircularProgressIndicator(
                         color: AppColors.parentBgColor,
@@ -283,10 +282,16 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                     itemCount: controller.assetRequestList.length,
                     pageSize: controller.pageSize,
                     fetchData: controller.fetchAssetRequests,
-                    noResultFound: const SingleChildScrollView(
-                      child: DataNotFoundButtonWidget(
-                        title: "No asset requests found",
-                        buttonActive: false,
+                    noResultFound: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: Container(
+                        height: MediaQuery.of(context).size.height * 0.6,
+                        alignment: Alignment.topCenter,
+                        padding: EdgeInsets.zero,
+                        child: const DataNotFoundButtonWidget(
+                          title: "No asset requests found",
+                          buttonActive: false,
+                        ),
                       ),
                     ),
                     shimmer: Center(
@@ -368,12 +373,12 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
               color: AppColors.parentBgColor,
               backgroundColor: AppColors.cardBackgroundColor,
               onRefresh: () async {
-                await checkoutController.getAllAssetCheckoutRequest();
+                await checkoutController.refreshData();
               },
               child: GetBuilder<AssetCheckoutController>(
                 id: checkoutController.assetCheckoutKey,
                 builder: (_) {
-                  if (checkoutController.isLoading && !checkoutController.initialLoaded) {
+                  if (checkoutController.isLoading && (checkoutController.checkoutList.isEmpty || !checkoutController.initialLoaded)) {
                     return const Center(
                       child: CircularProgressIndicator(
                         color: AppColors.parentBgColor,
@@ -386,10 +391,16 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                     itemCount: checkoutController.checkoutList.length,
                     pageSize: checkoutController.pageSize,
                     fetchData: checkoutController.fetchCheckoutRequests,
-                    noResultFound: const SingleChildScrollView(
-                      child: DataNotFoundButtonWidget(
-                        title: "No checkout requests found",
-                        buttonActive: false,
+                    noResultFound: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      child: Container(
+                        height: MediaQuery.of(context).size.height * 0.6,
+                        alignment: Alignment.topCenter,
+                        padding: EdgeInsets.zero,
+                        child: const DataNotFoundButtonWidget(
+                          title: "No checkout requests found",
+                          buttonActive: false,
+                        ),
                       ),
                     ),
                     shimmer: Center(

@@ -283,24 +283,24 @@ class NewAssetManagerActionController extends GetxController {
 
   bool areAllLevelsCompleted() {
     final workflowData = assetsController.workflowTriggerResponseModel;
-    if (workflowData == null || workflowData.data.isEmpty) {
+    if (workflowData == null || workflowData.data!.isEmpty) {
       return false;
     }
 
-    final levels = workflowData.data.first.levels;
-    for (var level in levels) {
-      final status = level.status.toLowerCase();
+    final levels = workflowData.data!.first.levels;
+    for (var level in levels!) {
+      final status = level.status?.toLowerCase();
 
-      final hasRejectedApprover = level.approvers
-          .any((approver) => approver.status.toLowerCase() == 'rejected');
+      final hasRejectedApprover = level.approvers!
+          .any((approver) => approver.status?.toLowerCase() == 'rejected');
 
       if (hasRejectedApprover) {
         return false;
       }
 
-      final allApproversCompleted = level.approvers.every((approver) =>
-          approver.status.toLowerCase() == 'approved' ||
-          approver.status.toLowerCase() == 'completed');
+      final allApproversCompleted = level.approvers!.every((approver) =>
+          approver.status!.toLowerCase() == 'approved' ||
+          approver.status!.toLowerCase() == 'completed');
 
       if (status != 'completed' && !allApproversCompleted) {
         return false;

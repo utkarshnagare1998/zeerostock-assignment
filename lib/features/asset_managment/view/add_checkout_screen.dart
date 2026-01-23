@@ -77,6 +77,14 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
       if (widget.checkoutData!.validTill != null) {
         checkoutController.setReturnDate(widget.checkoutData!.validTill!);
       }
+      
+      // Initialize search controllers for editing
+      if (checkoutController.selectedCheckoutName != null) {
+        checkoutController.assetTypeSearchController.text = checkoutController.selectedCheckoutName!;
+      }
+      if (checkoutController.selectedUniqueIdentifier != null) {
+        checkoutController.uniqueIdentifierSearchController.text = checkoutController.selectedUniqueIdentifier!;
+      }
     }
   }
 
@@ -133,141 +141,215 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
                               GetBuilder<AssetCheckoutController>(
                                 id: checkoutController.assetCheckoutKey,
                                 builder: (controller) {
-                            final dropdownItems = controller.getAssetCheckoutList;
+                                  final dropdownItems = controller.getAssetCheckoutList;
+                                  final query = controller.assetTypeSearchController.text.toLowerCase();
+                                  final isFullMatch = controller.selectedCheckoutName?.toLowerCase() == query;
 
-                                  var finalDropdownItems = [...dropdownItems];
-                                  if (widget.isEditing &&
-                                      widget.checkoutData != null &&
-                                      controller.selectedCheckoutId != null) {
-                                    bool assetExists = dropdownItems.any((e) =>
-                                        e["id"] ==
-                                        controller.selectedCheckoutId);
-                                    if (!assetExists) {
-                                      final newAssetItem = {
-                                        "id": widget.checkoutData!.assetId,
-                                          "name":
-      widget.checkoutData!.asset.assetCategory.subType != null &&
-              widget.checkoutData!.asset.assetCategory.subType!.isNotEmpty
-                                            ? '${widget.checkoutData!.asset.assetCategory.name} - '
-                                                '${widget.checkoutData!.asset.assetCategory.subType}'
-          : widget.checkoutData!.asset.assetCategory.name,
-                                      };
-                                      finalDropdownItems.insert(0,
-                                          newAssetItem); 
-                                    }
-                                  }
+                                  final filteredItems = dropdownItems.where((item) {
+                                    if (query.isEmpty || isFullMatch) return true;
+                                    final name = item['name']?.toString().toLowerCase() ?? '';
+                                    return name.contains(query);
+                                  }).toList();
 
-                                  final selectedValue = finalDropdownItems.any(
-                                          (e) =>
-                                              e["id"] ==
-                                              controller.selectedCheckoutId)
-                                      ? controller.selectedCheckoutId
-                                      : null;
-
-                                  return TitleDropdown(
-                                    isDence: true,
-                                    title: "Asset Type",
-                                    textStyle: AppTextStyle.largeNormalText
-                                        .copyWith(color: AppColors.white),
-                                    items: finalDropdownItems,
-                                    selectedValue: selectedValue,
-                                    onChanged: (value) {
-                                      if (value == "NA") return;
-                                controller.selectAssetCheckout(value.toString());
-                                    },
-                                    isTitleRequired: true,
-                                    hintTextColor: AppColors.white,
-                                    isSearchable: true,
-                                    hintText: "Select asset",
-                                    validator: (value) {
-                                      if (value == null) {
-                                        return "Asset Selection is required";
-                                      }
-                                      return null;
-                                    },
-                                    autovalidateMode:
-                                        AutovalidateMode.onUserInteraction,
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Text(
+                                            'Asset Type ',
+                                            style: AppTextStyle.smallNormalText.copyWith(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w500,
+                                              color: AppColors.white,
+                                            ),
+                                          ),
+                                          Text(
+                                            '*',
+                                            style: AppTextStyle.smallNormalText.copyWith(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w500,
+                                              color: AppColors.redColorDark,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      8.height,
+                                      CustomTextField(
+                                        border: true,
+                                        focusNode: controller.assetTypeFocusNode,
+                                        controller: controller.assetTypeSearchController,
+                                        hintText: 'Search asset type',
+                                        onChanged: controller.onAssetTypeSearchChanged,
+                                        suffixIcon: GestureDetector(
+                                          onTap: controller.toggleAssetTypeList,
+                                          child: Icon(
+                                            controller.isAssetTypeListVisible
+                                                ? Icons.keyboard_arrow_up
+                                                : Icons.keyboard_arrow_down,
+                                            color: AppColors.white,
+                                          ),
+                                        ),
+                                        validator: (value) {
+                                          if (controller.selectedCheckoutId == null) {
+                                            return 'Please select an asset type';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                      if (controller.isAssetTypeListVisible)
+                                        Container(
+                                          constraints: const BoxConstraints(maxHeight: 200),
+                                          margin: const EdgeInsets.only(top: 4),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.cardBackgroundColor,
+                                            borderRadius: BorderRadius.circular(8),
+                                            border: Border.all(color: AppColors.parentBgColor.withOpacity(0.3)),
+                                          ),
+                                          child: ListView.builder(
+                                            shrinkWrap: true,
+                                            padding: EdgeInsets.zero,
+                                            itemCount: filteredItems.length,
+                                            itemBuilder: (context, index) {
+                                              final item = filteredItems[index];
+                                              bool isSelected = item['id']?.toString() == controller.selectedCheckoutId;
+                                              return Container(
+                                                decoration: BoxDecoration(
+                                                  border: isSelected
+                                                      ? Border.all(color: AppColors.parentBgColor, width: 2)
+                                                      : null,
+                                                  borderRadius: BorderRadius.circular(4),
+                                                ),
+                                                child: ListTile(
+                                                  title: Text(
+                                                    item['name'] ?? '',
+                                                    style: const TextStyle(color: Colors.white),
+                                                  ),
+                                                  onTap: () {
+                                                    controller.selectAssetCheckout(item['id']?.toString());
+                                                    controller.assetTypeFocusNode.unfocus();
+                                                  },
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                    ],
                                   );
                                 },
                               ),
                               20.height,
                               GetBuilder<AssetCheckoutController>(
-                                id: checkoutController.uniqueIdentifierKey,
+                                id: checkoutController.assetCheckoutKey,
                                 builder: (controller) {
-                                  final identifierItems = controller
-                                      .getUniqueIdentifiersForSelectedAsset;
-                                  var finalIdentifierItems = [
-                                    ...identifierItems
-                                  ];
-                                  if (widget.isEditing &&
-                                      widget.checkoutData != null &&
-                                      controller.selectedUniqueIdentifier !=
-                                          null) {
-                                    bool identifierExists = identifierItems.any(
-                                        (e) =>
-                                            e["id"] ==
-                                            controller
-                                                .selectedUniqueIdentifier);
-                                    if (!identifierExists) {
-                                      final currentIdentifierItem = {
-                                        "id": widget.checkoutData!.asset
-                                            .uniqueIdentifier,
-                                        "name": widget.checkoutData!.asset
-                                            .uniqueIdentifier,
-                                        "assetId": widget.checkoutData!.assetId,
-                                      };
-                                      finalIdentifierItems.insert(
-                                          0, currentIdentifierItem);
-                                    }
-                                  }
+                                  final identifierItems = controller.getUniqueIdentifiersForSelectedAsset;
+                                  final query = controller.uniqueIdentifierSearchController.text.toLowerCase();
+                                  final isFullMatch = controller.selectedUniqueIdentifier?.toLowerCase() == query;
 
-                                  final selectedValue =
-                                      finalIdentifierItems.any((e) =>
-                                              e["id"] ==
-                                              controller
-                                                  .selectedUniqueIdentifier)
-                                          ? controller.selectedUniqueIdentifier
-                                          : null;
+                                  final filteredItems = identifierItems.where((item) {
+                                    if (query.isEmpty || isFullMatch) return true;
+                                    final name = item['name']?.toString().toLowerCase() ?? '';
+                                    return name.contains(query);
+                                  }).toList();
 
-                                  return TitleDropdown(
-                                    isDence: true,
-                                    title: "Unique Identifier",
-                                    textStyle: AppTextStyle.largeNormalText
-                                        .copyWith(color: AppColors.white),
-                                    items: finalIdentifierItems,
-                                    selectedValue: selectedValue,
-                                    onChanged: (value) {
-                                      if (value == "NA") return;
-                                      final selectedItem =
-                                          finalIdentifierItems.firstWhere(
-                                        (item) => item["id"] == value,
-                                        orElse: () => {
-                                          "id": null,
-                                          "name": null,
-                                          "assetId": null
+                                  return Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Text(
+                                            'Unique Identifier ',
+                                            style: AppTextStyle.smallNormalText.copyWith(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w500,
+                                              color: AppColors.white,
+                                            ),
+                                          ),
+                                          Text(
+                                            '*',
+                                            style: AppTextStyle.smallNormalText.copyWith(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w500,
+                                              color: AppColors.redColorDark,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      8.height,
+                                      CustomTextField(
+                                        border: true,
+                                        focusNode: controller.uniqueIdentifierFocusNode,
+                                        controller: controller.uniqueIdentifierSearchController,
+                                        hintText: controller.selectedCheckoutName == null
+                                            ? 'Select asset type first'
+                                            : 'Search unique identifier',
+                                        onChanged: controller.onUniqueIdentifierSearchChanged,
+                                        enabled: controller.selectedCheckoutName != null,
+                                        suffixIcon: GestureDetector(
+                                          onTap: controller.selectedCheckoutName != null ? controller.toggleUniqueIdentifierList : null,
+                                          child: Icon(
+                                            controller.isUniqueIdentifierListVisible
+                                                ? Icons.keyboard_arrow_up
+                                                : Icons.keyboard_arrow_down,
+                                            color: controller.selectedCheckoutName == null
+                                                ? AppColors.textGreyColor
+                                                : AppColors.white,
+                                          ),
+                                        ),
+                                        validator: (value) {
+                                          if (controller.selectedUniqueIdentifier == null) {
+                                            return 'Please select a unique identifier';
+                                          }
+                                          return null;
                                         },
-                                      );
-
-                                      controller.selectUniqueIdentifier(
-                                        value.toString(),
-                                        selectedItem["assetId"]?.toString(),
-                                      );
-                                    },
-                                    isTitleRequired: true,
-                                    hintTextColor: AppColors.white,
-                                    isSearchable: true,
-                                    hintText:
-                                        controller.selectedCheckoutName == null
-                                            ? "Select asset type first"
-                                            : "Select unique identifier",
-                                    validator: (value) {
-                                      if (value == null || value == "NA") {
-                                        return "Unique Identifier is required";
-                                      }
-                                      return null;
-                                    },
-                                    autovalidateMode:
-                                        AutovalidateMode.onUserInteraction,
+                                      ),
+                                      if (controller.isUniqueIdentifierListVisible)
+                                        Container(
+                                          constraints: const BoxConstraints(maxHeight: 200),
+                                          margin: const EdgeInsets.only(top: 4),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.cardBackgroundColor,
+                                            borderRadius: BorderRadius.circular(8),
+                                            border: Border.all(color: AppColors.parentBgColor.withOpacity(0.3)),
+                                          ),
+                                          child: ListView.builder(
+                                            shrinkWrap: true,
+                                            padding: EdgeInsets.zero,
+                                            itemCount: filteredItems.length,
+                                            itemBuilder: (context, index) {
+                                              final item = filteredItems[index];
+                                              final isEnabled = item['enable'] ?? true;
+                                              bool isSelected = item['id']?.toString() == controller.selectedUniqueIdentifier;
+                                              return Container(
+                                                decoration: BoxDecoration(
+                                                  border: isSelected
+                                                      ? Border.all(color: AppColors.parentBgColor, width: 2)
+                                                      : null,
+                                                  borderRadius: BorderRadius.circular(4),
+                                                ),
+                                                child: ListTile(
+                                                  enabled: isEnabled,
+                                                  title: Text(
+                                                    item['name'] ?? '',
+                                                    style: TextStyle(
+                                                      color: isEnabled ? Colors.white : AppColors.textGreyColor,
+                                                    ),
+                                                  ),
+                                                  onTap: isEnabled
+                                                      ? () {
+                                                          controller.selectUniqueIdentifier(
+                                                            item['id']?.toString(),
+                                                            item['assetId']?.toString(),
+                                                          );
+                                                          controller.uniqueIdentifierFocusNode.unfocus();
+                                                        }
+                                                      : null,
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                    ],
                                   );
                                 },
                               ),

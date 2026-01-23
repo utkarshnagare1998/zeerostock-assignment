@@ -29,6 +29,11 @@ class AssetCheckoutController extends GetxController {
   final TextEditingController returnDateController = TextEditingController();
   final TextEditingController uniqueIdentifierController = TextEditingController();
   final TextEditingController searchController = TextEditingController();
+  final TextEditingController assetTypeSearchController = TextEditingController();
+  final TextEditingController uniqueIdentifierSearchController = TextEditingController();
+
+  final FocusNode assetTypeFocusNode = FocusNode();
+  final FocusNode uniqueIdentifierFocusNode = FocusNode();
   String? selectedUserId;
   String? selectAssetCategoryId;
   String? selectedStatus;
@@ -47,12 +52,31 @@ class AssetCheckoutController extends GetxController {
   String? selectedUniqueIdentifier;
   String? selectedAssetIdForIdentifier;
   
+  bool isAssetTypeListVisible = false;
+  bool isUniqueIdentifierListVisible = false;
+  
   Timer? _debounce;
 
   @override
   void onInit() {
     super.onInit();
     resetAllFilters();
+
+    assetTypeFocusNode.addListener(() {
+      if (assetTypeFocusNode.hasFocus) {
+        isAssetTypeListVisible = true;
+        update([assetCheckoutKey]);
+      }
+    });
+
+    uniqueIdentifierFocusNode.addListener(() {
+      if (uniqueIdentifierFocusNode.hasFocus) {
+        if (selectedCheckoutName != null) {
+          isUniqueIdentifierListVisible = true;
+          update([assetCheckoutKey]);
+        }
+      }
+    });
   }
 
   void onSearchChanged(String query) {
@@ -165,8 +189,24 @@ class AssetCheckoutController extends GetxController {
     selectedUniqueIdentifier = null;
     selectedAssetIdForIdentifier = null;
     uniqueIdentifierController.clear();
+    uniqueIdentifierSearchController.clear();
+
+    if (selectedCheckoutName != null) {
+      assetTypeSearchController.text = selectedCheckoutName!;
+    }
     
+    isAssetTypeListVisible = false;
     update([assetCheckoutKey, listKey, uniqueIdentifierKey]);
+  }
+
+  void onAssetTypeSearchChanged(String query) {
+    isAssetTypeListVisible = true;
+    update([assetCheckoutKey]);
+  }
+
+  void toggleAssetTypeList() {
+    isAssetTypeListVisible = !isAssetTypeListVisible;
+    update([assetCheckoutKey]);
   }
 
   void selectUniqueIdentifier(String? uniqueId, String? assetId) {
@@ -175,11 +215,24 @@ class AssetCheckoutController extends GetxController {
     
     if (uniqueId != null) {
       uniqueIdentifierController.text = uniqueId;
+      uniqueIdentifierSearchController.text = uniqueId;
     } else {
       uniqueIdentifierController.clear();
+      uniqueIdentifierSearchController.clear();
     }
     
-    update([uniqueIdentifierKey, createFormKey]);
+    isUniqueIdentifierListVisible = false;
+    update([uniqueIdentifierKey, createFormKey, assetCheckoutKey]);
+  }
+
+  void onUniqueIdentifierSearchChanged(String query) {
+    isUniqueIdentifierListVisible = true;
+    update([assetCheckoutKey]);
+  }
+
+  void toggleUniqueIdentifierList() {
+    isUniqueIdentifierListVisible = !isUniqueIdentifierListVisible;
+    update([assetCheckoutKey]);
   }
 
   String formatDate(DateTime date) {
@@ -248,6 +301,13 @@ class AssetCheckoutController extends GetxController {
       LoggerService.log("Error fetching checkout requests: $e");
       ToastServices.error("Error", "Failed to load checkout requests");
     }
+  }
+
+  Future<void> refreshData() async {
+    final String currentSearch = searchController.text;
+    resetAllFilters();
+    searchController.text = currentSearch;
+    await getAllAssetCheckoutRequest(search: currentSearch);
   }
 
   Future<void> fetchCheckoutRequests(int page, int pageSize) async {
@@ -459,6 +519,8 @@ class AssetCheckoutController extends GetxController {
     selectedCheckoutName = null;
     reasonController.clear();
     uniqueIdentifierController.clear();
+    assetTypeSearchController.clear();
+    uniqueIdentifierSearchController.clear();
     startDateController.clear();
     returnDateController.clear();
     selectedStartDate = null;
