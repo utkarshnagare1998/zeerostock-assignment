@@ -31,10 +31,10 @@ class Datum {
     DateTime resignationDate;
     DateTime lastWorkingDate;
     int noticePeriodDays;
-    String additionalComments;
+    String? additionalComments;
     String resignationReason;
     String status;
-    dynamic rejectedReason;
+    String? rejectedReason;
     dynamic revokedReason;
     bool isDeleted;
     String createdBy;
@@ -115,7 +115,7 @@ class User {
     String id;
     String title;
     String firstName;
-    dynamic middleName;
+    String middleName;
     String lastName;
     String email;
     String phone;

@@ -58,14 +58,26 @@ class MyApprovalResignationRequestScreen extends StatelessWidget {
                 );
               }
               if (ctrl.approvalRequests.isEmpty) {
-                return Center(
-                  child: Text(
-                    "No approval requests found",
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: Colors.grey,
-                    ),
-                  ),
-                );
+                  return LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        child: Container(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight,
+                          ),
+                          child: Center(
+                            child: Text(
+                              "No approval requests found",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: Colors.grey,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
               }
               return ListView.builder(
                 itemCount: ctrl.approvalRequests.length,
@@ -368,11 +380,13 @@ class MyApprovalResignationRequestScreen extends StatelessWidget {
   Color _getStatusColor(String status) {
     switch (status.trim().toLowerCase()) {
       case 'pending':
-        return AppColors.yellowColor;
+        return Color(0xfffacc15);
       case 'approved':
         return Colors.green;
       case 'rejected':
         return Colors.red;
+        case 'revoked':
+        return Color(0xfff1c40f);
       default:
         return Colors.white;
     }

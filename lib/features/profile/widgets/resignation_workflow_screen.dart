@@ -136,9 +136,11 @@ class _ResignationWorkflowScreenState extends State<ResignationWorkflowScreen> {
                         levels: ctrl.workflowLevels,
                         onApprove: (approverId) async {
                           await ctrl.approveWorkflow(approverId);
+                          await ctrl.getWorkflowData(widget.resignationRequestId);
                         },
                         onReject: (approverId, reason) async {
                           await ctrl.rejectWorkflow(approverId, reason);
+                          await ctrl.getWorkflowData(widget.resignationRequestId);
                         },
                         isLoading: ctrl.isLoadingWorkflow,
                         errorMessage: ctrl.workflowErrorMessage,
