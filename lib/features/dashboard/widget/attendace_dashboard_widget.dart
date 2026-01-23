@@ -431,6 +431,12 @@ class AttendaceDashboardWidget extends StatelessWidget {
         userMappings.first.isRemoteTracker == "true" ||
         userMappings.first.isRemoteTracker == 1));
 
+         final bool isIpAddressBased = (userMappings != null &&
+    userMappings.isNotEmpty &&
+    (userMappings.first.isIpAddressBased == true ||
+        userMappings.first.isIpAddressBased == "true" ||
+        userMappings.first.isIpAddressBased == 1));
+
             Attendance? _getAttendanceForDate(DateTime date) {
   String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
               String formattedDate = DateFormat('yyyy-MM-dd').format(date);
@@ -591,7 +597,10 @@ class AttendaceDashboardWidget extends StatelessWidget {
                         ),
                       );
                     }),
-                  if (!isRemoteTracker && (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing)))) ...[
+                 // if (!isRemoteTracker && (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing)))) ...[
+                 if (!isRemoteTracker &&
+                        !isIpAddressBased &&
+                        (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing)))) ...[
                       if (!controller.isPunchIn &&
                       bottomNavController.hasPermissionAction('AT', 'Clock In'))
                         PrimaryElevatedButton(

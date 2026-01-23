@@ -15,9 +15,11 @@ import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../../../utils/profile_data_saver_helper.dart';
 import '../model/admission_details_response_model.dart';
+import '../model/get_my_own_approval_resignation_request_model.dart';
 import '../model/get_resignation_request_model.dart';
 import '../model/profile_user_model.dart';
 import '../model/resignation_configuration_model.dart';
+import '../model/resignation_request_detail_model.dart';
 
 abstract class IProfileRepo {
   Future<ProfileUserModel?> getProfileUserData({String? clientId});
@@ -43,6 +45,10 @@ abstract class IProfileRepo {
     required String clientId,
     required String resignationId,
   });
+  Future<GetMyOwnApprovalResignationRequestModel?>
+      getMyOwnApprovalResignationRequests({int page = 1, int limit = 10});
+  Future<ResignationRequestDetailsModel?> getResignationRequestDetails(
+      String clientId, String resignationRequestId);
 }
 
 class ProfileRepo implements IProfileRepo {
@@ -287,7 +293,7 @@ class ProfileRepo implements IProfileRepo {
     }
   }
 
-@override
+  @override
   Future<List<int>?> getResignationLetterPdfUrl({
     required String clientId,
     required String resignationId,
@@ -349,4 +355,52 @@ class ProfileRepo implements IProfileRepo {
       return false;
     }
   }
+
+  @override
+  Future<GetMyOwnApprovalResignationRequestModel?>
+      getMyOwnApprovalResignationRequests(
+          {int page = 1, int limit = 10}) async {
+    try {
+      String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+
+      final Map<String, dynamic> queryParams = {
+        "page": page.toString(),
+        "limit": limit.toString(),
+      };
+
+      final response = await _service.getRequest(
+        "/auth/api/users/client/$clientId/myown-approval",
+        queryParameters: queryParams,
+      );
+
+      if (response != null) {
+        return GetMyOwnApprovalResignationRequestModel.fromJson(response);
+      }
+      return null;
+    } catch (e) {
+      LoggerService.log("Error getResignationRequests: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<ResignationRequestDetailsModel?> getResignationRequestDetails(
+      String clientId, String resignationRequestId) async {
+    try {
+      final response = await _service.getRequest(
+        "/auth/api/users/client/$clientId/resignation-request/$resignationRequestId",
+      );
+
+      if (response != null) {
+        return ResignationRequestDetailsModel.fromJson(response);
+      }
+      return null;
+    } catch (e) {
+      LoggerService.log("Error getResignationRequests: $e");
+      return null;
+    }
+  }
+
+  
 }

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/profile/controller/resignation_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
+
+import '../view/resignation_request_details_screen.dart';
 
 class ResignationRequestsList extends StatelessWidget {
   const ResignationRequestsList({super.key});
@@ -59,7 +63,6 @@ class ResignationRequestsList extends StatelessWidget {
                 ],
               ),
             ),
-
             Expanded(
               child: GetBuilder<ResignationController>(
                 id: 'resignation_list',
@@ -94,211 +97,222 @@ class ResignationRequestsList extends StatelessWidget {
                       final showActions =
                           status == 'approved' || status == 'rejected';
 
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 16),
-                        decoration: BoxDecoration(
-                          color: AppColors.cardBackgroundColor,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: isPending
-                                ? AppColors.yellowColor.withOpacity(0.3)
-                                : AppColors.divideColor,
-                            width: 1,
+                      return InkWell(
+                        onTap: () {
+                          if (item.id != null) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    ResignationRequestDetailsScreen(
+                                  resignationRequestId: item.id!,
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 16),
+                          decoration: BoxDecoration(
+                            color: AppColors.cardBackgroundColor,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isPending
+                                  ? AppColors.yellowColor.withOpacity(0.3)
+                                  : AppColors.divideColor,
+                              width: 1,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.1),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color:
-                                    AppColors.backgroundColor.withOpacity(0.5),
-                                borderRadius: const BorderRadius.vertical(
-                                    top: Radius.circular(12)),
-                              ),
-                              child: Row(
-                                children: [
-                                  CircleAvatar(
-                                    radius: 24,
-                                    backgroundColor:
-                                        AppColors.redColorDark.withOpacity(0.2),
-                                    child: Text(
-                                      "${item.user.firstName?[0] ?? ''}${item.user.lastName?[0] ?? ''}",
-                                      style: AppTextStyle.mediumNormalText
-                                          .copyWith(
-                                        color: AppColors.redColorDark,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
-                                      ),
-                                    ),
-                                  ),
-                                  12.width,
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          "${item.user.firstName ?? ''} ${item.user.lastName ?? ''}",
-                                          style: AppTextStyle.mediumNormalText
-                                              .copyWith(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 16,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 12, vertical: 6),
-                                    decoration: BoxDecoration(
-                                      color: isPending
-                                          ? AppColors.yellowColor
-                                              .withOpacity(0.2)
-                                          : Colors.green.withOpacity(0.2),
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(
-                                        color: isPending
-                                            ? AppColors.yellowColor
-                                            : Colors.green,
-                                        width: 1,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      item.status ?? 'Pending',
-                                      style: AppTextStyle.mediumNormalText
-                                          .copyWith(
-                                        color: isPending
-                                            ? AppColors.yellowColor
-                                            : Colors.green,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Column(
-                                children: [
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: _buildInfoRow(
-                                          Icons.calendar_today_outlined,
-                                          "Resignation Date",
-                                          controller
-                                              .formatDate(item.resignationDate),
-                                        ),
-                                      ),
-                                      12.width,
-                                      Expanded(
-                                        child: _buildInfoRow(
-                                          Icons.event_outlined,
-                                          "Last Working Date",
-                                          controller
-                                              .formatDate(item.lastWorkingDate),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-
-                                  12.height,
-
-                                  _buildInfoRow(
-                                    Icons.description_outlined,
-                                    "Reason",
-                                    item.resignationReason ?? 'Not specified',
-                                    maxLines: 2,
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            if (showActions) ...[
+                          child: Column(
+                            children: [
                               Container(
-                                padding: const EdgeInsets.all(16),
+                                padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
                                   color: AppColors.backgroundColor
-                                      .withOpacity(0.3),
+                                      .withOpacity(0.5),
                                   borderRadius: const BorderRadius.vertical(
-                                    bottom: Radius.circular(12),
-                                  ),
+                                      top: Radius.circular(12)),
                                 ),
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
-                                    _buildActionButton(
-                                      Icons.remove_red_eye_outlined,
-                                      "View",
-                                      () async {
-                                        if (item.id != null) {
-                                          await controller
-                                              .viewResignationLetter(
-                                                  context, item.id!);
-                                        }
-                                      },
-                                      isEnabled: true,
-                                    ),
-                                    12.width,
-
-                                    _buildActionButton(
-                                      Icons.download_rounded,
-                                      "Download",
-                                      () async {
-                                        if (item.id != null) {
-                                          await controller
-                                              .downloadResignationLetter(
-                                                  item.id!);
-                                        }
-                                      },
-                                      isEnabled: true,
-                                    ),
-
-                                    12.width,
-                                    ElevatedButton(
-                                      onPressed: () {
-                                        controller.showRevokeConfirmationDialog(
-                                            context, item);
-                                      },
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: AppColors.redColorDark
-                                            .withOpacity(0.1),
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 12, vertical: 8),
-                                        side: BorderSide(
-                                            color: AppColors.redColorDark),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(6),
-                                        ),
-                                      ),
+                                    CircleAvatar(
+                                      radius: 24,
+                                      backgroundColor: AppColors.redColorDark
+                                          .withOpacity(0.2),
                                       child: Text(
-                                        'Revoke',
-                                        style: AppTextStyle.smallNormalText
+                                        "${item.user.firstName?[0] ?? ''}${item.user.lastName?[0] ?? ''}",
+                                        style: AppTextStyle.mediumNormalText
                                             .copyWith(
                                           color: AppColors.redColorDark,
                                           fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                    ),
+                                    12.width,
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            "${item.user.firstName ?? ''} ${item.user.lastName ?? ''}",
+                                            style: AppTextStyle.mediumNormalText
+                                                .copyWith(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12, vertical: 6),
+                                      decoration: BoxDecoration(
+                                        color: isPending
+                                            ? AppColors.yellowColor
+                                                .withOpacity(0.2)
+                                            : Colors.green.withOpacity(0.2),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color: isPending
+                                              ? AppColors.yellowColor
+                                              : Colors.green,
+                                          width: 1,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        item.status ?? 'Pending',
+                                        style: AppTextStyle.mediumNormalText
+                                            .copyWith(
+                                          color: isPending
+                                              ? AppColors.yellowColor
+                                              : Colors.green,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600,
                                         ),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
+                              Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: _buildInfoRow(
+                                            Icons.calendar_today_outlined,
+                                            "Resignation Date",
+                                            controller.formatDate(
+                                                item.resignationDate),
+                                          ),
+                                        ),
+                                        12.width,
+                                        Expanded(
+                                          child: _buildInfoRow(
+                                            Icons.event_outlined,
+                                            "Last Working Date",
+                                            controller.formatDate(
+                                                item.lastWorkingDate),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    12.height,
+                                    _buildInfoRow(
+                                      Icons.description_outlined,
+                                      "Reason",
+                                      item.resignationReason ?? 'Not specified',
+                                      maxLines: 2,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (showActions) ...[
+                                Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.backgroundColor
+                                        .withOpacity(0.3),
+                                    borderRadius: const BorderRadius.vertical(
+                                      bottom: Radius.circular(12),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      _buildActionButton(
+                                        Icons.remove_red_eye_outlined,
+                                        "View",
+                                        () async {
+                                          if (item.id != null) {
+                                            await controller
+                                                .viewResignationLetter(
+                                                    context, item.id!);
+                                          }
+                                        },
+                                        isEnabled: true,
+                                      ),
+                                      12.width,
+                                      _buildActionButton(
+                                        Icons.download_rounded,
+                                        "Download",
+                                        () async {
+                                          if (item.id != null) {
+                                            await controller
+                                                .downloadResignationLetter(
+                                                    item.id!);
+                                          }
+                                        },
+                                        isEnabled: true,
+                                      ),
+                                      12.width,
+                                      ElevatedButton(
+                                        onPressed: () {
+                                          controller
+                                              .showRevokeConfirmationDialog(
+                                                  context, item);
+                                        },
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor: AppColors
+                                              .redColorDark
+                                              .withOpacity(0.1),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 8),
+                                          side: BorderSide(
+                                              color: AppColors.redColorDark),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(6),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'Revoke',
+                                          style: AppTextStyle.smallNormalText
+                                              .copyWith(
+                                            color: AppColors.redColorDark,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
                       );
                     },
@@ -311,7 +325,6 @@ class ResignationRequestsList extends StatelessWidget {
       ),
     );
   }
-
 
   Widget _buildInfoRow(IconData icon, String label, String value,
       {int maxLines = 1}) {

@@ -627,6 +627,16 @@ class CustomDrawer extends StatelessWidget {
                                   context, AppRoutes.addAssetRequiestScreen);
                             },
                           ),
+                           EnhancedDrawerItem(
+                            permissionCode: 'HGA',
+                            requiredActions: const ['read'],
+                            title: "Resign Request",
+                            icon: Icons.laptop_mac_outlined,
+                            onTap: () {
+                              _navigateAndPop(
+                                  context, AppRoutes.myApprovalResignationRequestScreen);
+                            },
+                          ),
                         // _buildDrawerItem(
                         //   title: "Holiday Calendar",
                         //   icon: Icons.calendar_month,

@@ -13,7 +13,7 @@ import 'package:go_router/go_router.dart';
 import '../../group/controller/group_controller.dart';
 import '../controller/profile_controller.dart';
 import '../controller/resignation_controller.dart';
-import 'resignation_request_screen.dart';
+import 'create_resignation_request_screen.dart';
 import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
 import 'resignation_requests_list.dart';
 
@@ -158,7 +158,7 @@ class InformationContainerWidget extends StatelessWidget {
                 builder: (context) => const Scaffold(
                   backgroundColor: AppColors.backgroundColor,
                   body: SafeArea(
-                    child: ResignationRequestScreen(),
+                    child: CreateResignationRequestScreen(),
                   ),
                 ),
               ),
@@ -406,8 +406,6 @@ class InformationContainerWidget extends StatelessWidget {
                 // Log Out
                 _buildMenuItem("Log Out", () async {
                   if (GetStorage().read(LocalStorageKeyStrings.tripsId) == null) {
-    final groupController = Get.find<GroupController>();
-    await groupController.handleLogout();
                     _exitAppDialog(context);
                   } else {
                     _showTripDialog(context);
