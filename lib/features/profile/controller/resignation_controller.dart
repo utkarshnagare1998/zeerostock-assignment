@@ -20,11 +20,9 @@ import '../../../utils/networks/end_point.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../../utils/widgets/workflow/workflow_custom_widget.dart';
-import '../../asset_managment/model/workflow_trigger_response_model.dart'
-    hide Datum;
-import '../../asset_managment/repo/assets_requiest_repo.dart';
 import '../model/get_resignation_request_model.dart';
 import '../model/resignation_request_detail_model.dart';
+import '../model/workflow_trigger_model.dart' hide Datum;
 import '../repo/profile_repo.dart';
 import '../model/get_my_own_approval_resignation_request_model.dart'
     as myOwnApproval;
@@ -41,12 +39,8 @@ class ResignationController extends GetxController {
 
   final IProfileRepo _profileRepo = ProfileRepo();
 
- 
-
-  final IAssetRequestRepo _assetsRepo = AssetRequestRepo();
-
   bool isLoading = false;
-  WorkflowTriggerResponseModel? workflowData;
+  WorkflowTriggerModel? workflowData;
   List<Level> levels = [];
   String? errorMessage;
 
@@ -760,7 +754,7 @@ class ResignationController extends GetxController {
         return;
       }
 
-      final response = await _assetsRepo.getWorkflowTriggerData(
+      final response = await _profileRepo.getResignationWorkflowTriggerData(
         clientId: clientId,
         triggerId: triggerId,
       );
@@ -852,7 +846,7 @@ class ResignationController extends GetxController {
       data['reason'] = reason;
       data['rejection_reason'] = reason; // sending both just in case
     }
-    final success = await _assetsRepo.approveWorkflowTriggerRequest(
+    final success = await _profileRepo.approveResignationWorkflowTriggerRequest(
       clientId: clientId,
       approverId: finalApproverId,
       data: data,
@@ -921,7 +915,7 @@ class ResignationController extends GetxController {
       final userId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
 
-      final result = await _assetsRepo.getWorkflowTriggerData(
+      final result = await _profileRepo.getResignationWorkflowTriggerData(
         clientId: clientId,
         triggerId: resignationRequestId,
       );
@@ -999,8 +993,7 @@ class ResignationController extends GetxController {
         "status": "approved",
       };
 
-
-      final result = await _assetsRepo.approveWorkflowTriggerRequest(
+      final result = await _profileRepo.approveResignationWorkflowTriggerRequest(
         clientId: clientId,
         approverId: approverId,
         data: data,
@@ -1035,7 +1028,7 @@ class ResignationController extends GetxController {
       final clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();
 
-      final result = await _assetsRepo.approveWorkflowTriggerRequest(
+      final result = await _profileRepo.approveResignationWorkflowTriggerRequest(
         clientId: clientId,
         approverId: approverId,
         data: data,
