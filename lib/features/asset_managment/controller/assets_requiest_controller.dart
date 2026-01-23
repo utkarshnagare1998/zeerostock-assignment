@@ -126,7 +126,7 @@ class AssetsController extends GetxController {
 
   List<approved.Request> approvedRequests = [];
   List<pending.Request> allPendingRequests = [];
-  //List<all.Request> allAllocatedRequests = [];
+  //List<Request> fullAllRequestsList = [];
 
   List<GetAllocatedAsset> allAssetRequests = <GetAllocatedAsset>[].obs;
   bool isLoading = true;
@@ -393,7 +393,7 @@ class AssetsController extends GetxController {
         workflowError = "Failed to load workflow data";
       } else {
         LoggerService.log(
-            "Workflow data loaded successfully - ${_workflowTriggerResponseModel!.data.length} workflows found");
+            "Workflow data loaded successfully - ${_workflowTriggerResponseModel!.data!.length.toString()} workflows found");
       }
 
       isLoadingWorkflow = false;
@@ -463,6 +463,12 @@ class AssetsController extends GetxController {
         limit: pageSize,
       );
 
+      // Populate full list
+      allPendingRequests.clear();
+      if (_assetsPendingRequiersResponseModel?.requests != null) {
+        allPendingRequests.addAll(_assetsPendingRequiersResponseModel!.requests!);
+      }
+
       pendingRequests.value =
           _assetsPendingRequiersResponseModel?.requests?.map((req) {
                 String statusStr = _extractEnumValue(req.status);
@@ -525,6 +531,10 @@ class AssetsController extends GetxController {
       if (_assetsPendingRequiersResponseModel != null &&
           _assetsPendingRequiersResponseModel!.requests != null &&
           _assetsPendingRequiersResponseModel!.requests!.isNotEmpty) {
+        
+        // Append to full list
+        allPendingRequests.addAll(_assetsPendingRequiersResponseModel!.requests!);
+
         final newItems = _assetsPendingRequiersResponseModel!.requests!
             .map((req) {
           String statusStr = _extractEnumValue(req.status);
@@ -605,6 +615,12 @@ class AssetsController extends GetxController {
         limit: pageSize,
       );
 
+      // Populate full list
+      approvedRequests.clear();
+      if (_assetsApprovedRequiersResponseModel?.requests != null) {
+        approvedRequests.addAll(_assetsApprovedRequiersResponseModel!.requests!);
+      }
+
       if (_assetsApprovedRequiersResponseModel?.requests == null ||
           _assetsApprovedRequiersResponseModel!.requests!.isEmpty) {
         allocatedAssets.clear();
@@ -683,6 +699,10 @@ class AssetsController extends GetxController {
       if (_assetsApprovedRequiersResponseModel != null &&
           _assetsApprovedRequiersResponseModel!.requests != null &&
           _assetsApprovedRequiersResponseModel!.requests!.isNotEmpty) {
+            
+        // Append to full list
+        approvedRequests.addAll(_assetsApprovedRequiersResponseModel!.requests!);
+
         final newItems = _assetsApprovedRequiersResponseModel!.requests!
             .map((req) {
           String statusStr = _extractEnumValue(req.status);

@@ -294,7 +294,7 @@ void onInit() {
   }
 
   Future<void> refreshData() async {
-    await getAllAssetCategories();
+    await getAllAssetCategories(search: searchController.text);
   }
 
   Future<void> getAssetsNames(int page, int pageSize,

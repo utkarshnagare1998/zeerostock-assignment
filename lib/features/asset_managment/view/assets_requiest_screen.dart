@@ -43,8 +43,8 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       Get.find<AddAllocationController>();
   final AssetCheckoutController checkoutController =
       Get.put(AssetCheckoutController());
-  late TabController _tabController;
-  int? _previousTabIndex;
+  // late TabController _tabController;
+  // int? _previousTabIndex;
   final AssetFilterController filterController =
       Get.put(AssetFilterController());
 
@@ -52,21 +52,23 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
   void initState() {
     super.initState();
         controller.searchController.clear();
-    _tabController = TabController(length: 2, vsync: this);
-    _tabController.addListener(() {
-      if (_previousTabIndex != _tabController.index) {
-        if (_tabController.index == 0) {
-          controller.searchController.clear();
-          controller.searchQuery = '';
-        } else {
-          checkoutController.searchController.clear();
-        }
-      }
-      _previousTabIndex = _tabController.index;
-      setState(() {});
-    });
+    // _tabController = TabController(length: 2, vsync: this);
+    // _tabController.addListener(() {
+    //   if (_previousTabIndex != _tabController.index) {
+    //     if (_tabController.index == 0) {
+    //       controller.searchController.clear();
+    //       controller.searchQuery = '';
+    //     } else {
+    //       checkoutController.searchController.clear();
+    //     }
+    //   }
+    //   _previousTabIndex = _tabController.index;
+    //   setState(() {});
+    // });
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.searchController.clear(); // Clear UI
+      controller.searchQuery = ''; // Clear state
       controller.clearAllFilters(); // Clear advanced filters on entry
       checkoutController.resetAllFilters(); // Fully reset checkout filters on entry
       controller.getSelectedStatus();
@@ -77,7 +79,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
 
   @override
   void dispose() {
-    _tabController.dispose();
+    // _tabController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -128,15 +130,19 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: SearchTextField(
-                          controller: _tabController.index == 0
-                              ? assetsController.searchController
-                              : checkoutController.searchController,
-                          hintText: _tabController.index == 0
-                              ? 'Search Asset Requests...'
-                              : 'Search Checkout Requests...',
-                          onChanged: _tabController.index == 0
-                              ? assetsController.onSearchChanged
-                              : checkoutController.onSearchChanged,
+                          controller: assetsController.searchController,
+                         hintText: 'Search Asset Requests...',
+                          onChanged: assetsController.onSearchChanged,
+
+                          // controller: _tabController.index == 0
+                          //     ? assetsController.searchController
+                          //     : checkoutController.searchController,
+                          // hintText: _tabController.index == 0
+                          //     ? 'Search Asset Requests...'
+                          //     : 'Search Checkout Requests...',
+                          // onChanged: _tabController.index == 0
+                          //     ? assetsController.onSearchChanged
+                          //     : checkoutController.onSearchChanged,
                         ),
                       ),
                       10.height,
@@ -145,79 +151,84 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            TabBar(
-                              controller: _tabController,
-                              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                              labelPadding: const EdgeInsets.symmetric(horizontal: 1),
-                              isScrollable: false,
-                              indicatorSize: TabBarIndicatorSize.tab,
-                              indicator: BoxDecoration(
-                                color: AppColors.parentBgColor,
-                                borderRadius: BorderRadius.circular(22),
-                              ),
-                              indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
-                              labelColor: AppColors.white,
-                              unselectedLabelColor: AppColors.white.withOpacity(0.75),
-                              labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                              unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                              dividerColor: Colors.transparent,
-                              overlayColor: const MaterialStatePropertyAll(Colors.transparent),
-                              tabs: [
-                                Tab(
-                                  child: AnimatedBuilder(
-                                    animation: _tabController.animation!,
-                                    builder: (context, child) {
-                                      final isSelected = _tabController.index == 0;
-                                      return Container(
-                                        padding: const EdgeInsets.symmetric(vertical: 2),
-                                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(22),
-                                          border: Border.all(
-                                            width: 1.5,
-                                            color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-                                          ),
-                                        ),
-                                        child: const Center(child: Text('Asset Requests')),
-                                      );
-                                    },
-                                  ),
-                                ),
-                                Tab(
-                                  child: AnimatedBuilder(
-                                    animation: _tabController.animation!,
-                                    builder: (context, child) {
-                                      final isSelected = _tabController.index == 1;
-                                      return Container(
-                                        padding: const EdgeInsets.symmetric(vertical: 2),
-                                        margin: const EdgeInsets.symmetric(horizontal: 3),
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(22),
-                                          border: Border.all(
-                                            width: 1.5,
-                                            color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-                                          ),
-                                        ),
-                                        child: const Center(child: Text('Checkout Requests')),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ),
+                            
+                            // TabBar(
+                            //   controller: _tabController,
+                            //   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                            //   labelPadding: const EdgeInsets.symmetric(horizontal: 1),
+                            //   isScrollable: false,
+                            //   indicatorSize: TabBarIndicatorSize.tab,
+                            //   indicator: BoxDecoration(
+                            //     color: AppColors.parentBgColor,
+                            //     borderRadius: BorderRadius.circular(22),
+                            //   ),
+                            //   indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
+                            //   labelColor: AppColors.white,
+                            //   unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                            //   labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                            //   unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                            //   dividerColor: Colors.transparent,
+                            //   overlayColor: const MaterialStatePropertyAll(Colors.transparent),
+                            //   tabs: [
+                            //     Tab(
+                            //       child: AnimatedBuilder(
+                            //         animation: _tabController.animation!,
+                            //         builder: (context, child) {
+                            //           final isSelected = _tabController.index == 0;
+                            //           return Container(
+                            //             padding: const EdgeInsets.symmetric(vertical: 2),
+                            //             margin: const EdgeInsets.symmetric(horizontal: 3),
+                            //             decoration: BoxDecoration(
+                            //               borderRadius: BorderRadius.circular(22),
+                            //               border: Border.all(
+                            //                 width: 1.5,
+                            //                 color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                            //               ),
+                            //             ),
+                            //             child: const Center(child: Text('Asset Requests')),
+                            //           );
+                            //         },
+                            //       ),
+                            //     ),
+                            //     // Tab(
+                            //     //   child: AnimatedBuilder(
+                            //     //     animation: _tabController.animation!,
+                            //     //     builder: (context, child) {
+                            //     //       final isSelected = _tabController.index == 1;
+                            //     //       return Container(
+                            //     //         padding: const EdgeInsets.symmetric(vertical: 2),
+                            //     //         margin: const EdgeInsets.symmetric(horizontal: 3),
+                            //     //         decoration: BoxDecoration(
+                            //     //           borderRadius: BorderRadius.circular(22),
+                            //     //           border: Border.all(
+                            //     //             width: 1.5,
+                            //     //             color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                            //     //           ),
+                            //     //         ),
+                            //     //         child: const Center(child: Text('Checkout Requests')),
+                            //     //       );
+                            //     //     },
+                            //     //   ),
+                            //     // ),
+                            //   ],
+                            // ),
                           ],
                         ),
                       ),
+                      // Expanded(
+                      //   child: TabBarView(
+                      //     controller: _tabController,
+                      //     children: [
+                      //       _buildAssetRequestsTab(controller, bottomPadding),
+                      //       // _buildCheckoutRequestsTab(checkoutController, bottomPadding),
+                      //       // _buildCheckoutRequestsTab(checkoutController, bottomPadding),
+                      //     ],
+                      //   ),
+                      // ),
                       Expanded(
-                        child: TabBarView(
-                          controller: _tabController,
-                          children: [
-                            _buildAssetRequestsTab(controller, bottomPadding),
-                            _buildCheckoutRequestsTab(checkoutController, bottomPadding),
-                            // _buildCheckoutRequestsTab(checkoutController, bottomPadding),
-                          ],
-                        ),
+                        child: _buildAssetRequestsTab(controller, bottomPadding),
                       ),
+
                     ],
                   ),
                 ),
@@ -1279,49 +1290,79 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       isScrollControlled: true,
       builder: (_) {
         // Show different filter widget based on the current tab
-        if (_tabController.index == 0) { // Asset Requests tab
-          filterController.syncFiltersFromAssetsController(controller);
-          return AssetFilterWidget(
-            onApplyFilters: (filters) async {
-              controller.setAdvancedFilters(
-                user: filters['user'],
-                userName: filters['userName'],
-                priority: filters['priority'],
-                requestType: filters['requestType'],
-                status: filters['status'],
-              );
-              await controller.getAssetFilteredRequests();
-            }, onClose: () {
-              filterController.userSearchController.clear();
-              filterController.isUserListVisible = false;
-              filterController.update(['user_dropdown_update']);
-             }, onClearAll: () {
-               // Logic handled by Apply Filters
-             },
+  //       if (_tabController.index == 0) { // Asset Requests tab
+  //         filterController.syncFiltersFromAssetsController(controller);
+  //         return AssetFilterWidget(
+  //           onApplyFilters: (filters) async {
+  //             controller.setAdvancedFilters(
+  //               user: filters['user'],
+  //               userName: filters['userName'],
+  //               priority: filters['priority'],
+  //               requestType: filters['requestType'],
+  //               status: filters['status'],
+  //             );
+  //             await controller.getAssetFilteredRequests();
+  //           }, onClose: () {
+  //             filterController.userSearchController.clear();
+  //             filterController.isUserListVisible = false;
+  //             filterController.update(['user_dropdown_update']);
+  //            }, onClearAll: () {
+  //              // Logic handled by Apply Filters
+  //            },
 
-          );
-        } else { // Checkout Requests tab
-          checkoutController.initTempFilters(); // Initialize staging variables
-          checkoutController.fetchFilterDropdownData(); // Fetch categories and statuses on open
-          return GetBuilder<AssetFilterController>(
-            builder: (filterCtrl) {
-              // Ensure users are loaded when checkout filter is opened
-              if (filterCtrl.users.isEmpty && !filterCtrl.isLoadingUsers) {
-                filterCtrl.loadUsers();
-              }
-              return GetBuilder<AssetCheckoutController>(
-                id: 'checkout_filter_update',
-                builder: (checkoutCtrl) {
-                  return CheckoutFilterWidget(
-                    onApplyFilters: (filters) async {
-                      await checkoutCtrl.applyCheckoutFilters(filters: filters);
-                    },
-                  );
-                },
-              );
-            },
-          );
-        }
+  //         );
+  //       } else { // Checkout Requests tab
+  //         checkoutController.initTempFilters(); // Initialize staging variables
+  //         checkoutController.fetchFilterDropdownData(); // Fetch categories and statuses on open
+  //         return GetBuilder<AssetFilterController>(
+  //           builder: (filterCtrl) {
+  //             // Ensure users are loaded when checkout filter is opened
+  //             if (filterCtrl.users.isEmpty && !filterCtrl.isLoadingUsers) {
+  //               filterCtrl.loadUsers();
+  //             }
+  //             return GetBuilder<AssetCheckoutController>(
+  //               id: 'checkout_filter_update',
+  //               builder: (checkoutCtrl) {
+  //                 return CheckoutFilterWidget(
+  //                   onApplyFilters: (filters) async {
+  //                     await checkoutCtrl.applyCheckoutFilters(filters: filters);
+  //                   },
+  //                 );
+  //               },
+  //             );
+  //           },
+  //         );
+  //       }
+  //     },
+  //   ).then((_) {
+  //     // Clear user search when bottom sheet is dismissed (clicks outside, etc.)
+  //     filterController.userSearchController.clear();
+  //     filterController.isUserListVisible = false;
+  //     filterController.update(['user_dropdown_update']);
+  //   });
+  // }
+
+
+  // Always Asset Requests filter
+filterController.syncFiltersFromAssetsController(controller);
+return AssetFilterWidget(
+  onApplyFilters: (filters) async {
+    controller.setAdvancedFilters(
+      user: filters['user'],
+      userName: filters['userName'],
+      priority: filters['priority'],
+      requestType: filters['requestType'],
+      status: filters['status'],
+    );
+    await controller.getAssetFilteredRequests();
+  },
+  onClose: () {
+    filterController.userSearchController.clear();
+    filterController.isUserListVisible = false;
+    filterController.update(['user_dropdown_update']);
+  },
+  onClearAll: () {},
+);
       },
     ).then((_) {
       // Clear user search when bottom sheet is dismissed (clicks outside, etc.)

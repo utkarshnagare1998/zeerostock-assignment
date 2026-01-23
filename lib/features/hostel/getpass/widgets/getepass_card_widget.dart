@@ -280,53 +280,110 @@ class GatepassCardWidget extends StatelessWidget {
                               if (statusText == 'PENDING' ||
                                   statusText == 'Pending') ...[
                                 _buildApproversButton(context, controller),
-                              ] else if (firstName != null ||
-                                  lastName != null) ...[
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.white.withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      CircleAvatar(
-                                        radius: 12,
-                                        backgroundColor:
-                                            AppColors.parentBgColor,
-                                        child: Text(
-                                          (firstName?.isNotEmpty == true
-                                                  ? firstName![0]
-                                                  : 'U')
-                                              .toUpperCase(),
-                                          style: const TextStyle(
-                                            color: AppColors.white,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                      8.width,
-                                      Flexible(
-                                        child: Text(
-                                          '${firstName ?? ''} ${lastName ?? ''}'
-                                              .trim(),
-                                          style: AppTextStyle.smallNormalText
-                                              .copyWith(
-                                            color: AppColors.white,
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                          overflow: TextOverflow.ellipsis,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                               
-                              ],
+                              ] else if (firstName != null || lastName != null) ...[
+  Container(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    decoration: BoxDecoration(
+      color: AppColors.white.withOpacity(0.1),
+      borderRadius: BorderRadius.circular(20),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CircleAvatar(
+          radius: 12,
+          backgroundColor: AppColors.parentBgColor,
+          child: Text(
+            (firstName?.isNotEmpty == true ? firstName![0] : 'U')
+                .toUpperCase(),
+            style: const TextStyle(
+              color: AppColors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+        8.width,
+
+        Flexible(
+          child: Text(
+            '${firstName ?? ''} ${lastName ?? ''}'.trim(),
+            style: AppTextStyle.smallNormalText.copyWith(
+              color: AppColors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+            ),
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+
+        8.width,
+        GestureDetector(
+          onTap: () async {
+            final gatepassId = _getGatepassId();
+            final GatepassController controller =
+                Get.find<GatepassController>();
+
+            if (gatepassId != null && gatepassId.isNotEmpty) {
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (_) => const Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.parentBgColor,
+                  ),
+                ),
+              );
+
+              try {
+                final approvalsList = await controller
+                    .getGatepassApprovals(gatepassId, forceRefresh: true);
+
+                if (context.mounted) Navigator.of(context).pop();
+
+                if (context.mounted) {
+                  if (approvalsList != null && approvalsList.isNotEmpty) {
+                    _showApproversBottomSheet(context, approvalsList);
+                  } else {
+                    ToastServices.error(
+                      'Error',
+                      'No approvers found for this gatepass.',
+                    );
+                  }
+                }
+              } catch (e) {
+                if (context.mounted) Navigator.of(context).pop();
+
+                if (context.mounted) {
+                  ToastServices.error(
+                    'Error',
+                    'Failed to load approvers.',
+                  );
+                }
+              }
+            }
+          },
+          child: Container(
+            padding: const EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: AppColors.parentBgColor,
+                width: 1,
+              ),
+            ),
+            child: const Icon(
+              Icons.groups_2_rounded,
+              color: AppColors.parentBgColor,
+              size: 16,
+            ),
+          ),
+        ),
+      ],
+    ),
+  ),
+],
+
                               
                              
                             ],
@@ -1154,14 +1211,24 @@ String getStatusText() {
   //   return "Returned";
   // }
 
-  if (expectedReturn != null) {
-    final expected = toDateOnly(expectedReturn);
-    final today = toDateOnly(DateTime.now());
+  // if (expectedReturn != null) {
+  //   final expected = toDateOnly(expectedReturn);
+  //   final today = toDateOnly(DateTime.now());
 
-    if (actualReturn == null && today.isAfter(expected)) {
-      return "Late";
-    }
+  //   if (actualReturn == null && today.isAfter(expected)) {
+  //     return "Late";
+  //   }
+  // }
+
+
+if (actualReturn != null && expectedReturn != null) {
+  final actual = toDateOnly(actualReturn);
+  final expected = toDateOnly(expectedReturn);
+
+  if (actual.isAfter(expected)) {
+    return "Late"; 
   }
+}
 
   return status ?? "Approved";
 }

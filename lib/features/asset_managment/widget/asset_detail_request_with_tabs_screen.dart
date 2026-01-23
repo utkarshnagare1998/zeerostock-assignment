@@ -663,7 +663,7 @@ class _AssetRequestDetailWithTabsScreenState
         }
 
         if (controller.workflowTriggerResponseModel == null ||
-            controller.workflowTriggerResponseModel!.data.isEmpty) {
+            controller.workflowTriggerResponseModel!.data!.isEmpty) {
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(20.0),
@@ -690,7 +690,7 @@ class _AssetRequestDetailWithTabsScreenState
           );
         }
 
-        final workflowData = controller.workflowTriggerResponseModel!.data.first;
+        final workflowData = controller.workflowTriggerResponseModel!.data!.first;
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(20.0),
@@ -698,7 +698,7 @@ class _AssetRequestDetailWithTabsScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                workflowData.workflow.workflowTitle,
+                workflowData.workflow!.workflowTitle!,
                 style: AppTextStyle.mediumHeader.copyWith(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -707,11 +707,11 @@ class _AssetRequestDetailWithTabsScreenState
               ),
               16.height,
 
-              ...workflowData.levels.asMap().entries.map((entry) {
+              ...workflowData.levels!.asMap().entries.map((entry) {
                 final index = entry.key;
                 final level = entry.value;
-                final isLast = index == workflowData.levels.length - 1;
-                return _buildWorkflowLevelCard(level, isLast, index, workflowData.levels);
+                final isLast = index == workflowData.levels!.length - 1;
+                return _buildWorkflowLevelCard(level, isLast, index, workflowData.levels!);
               }).toList(),
             ],
           ),
@@ -835,17 +835,17 @@ class _AssetRequestDetailWithTabsScreenState
                 ],
               ),
 
-              if (isExpanded && level.approvers.isNotEmpty) ...[
+              if (isExpanded && level.approvers!.isNotEmpty) ...[
                 const Divider(color: AppColors.textGreyColor, height: 24),
-                ...level.approvers.map((approver) {
+                ...level.approvers!.map((approver) {
                   final currentUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-                  bool isCurrentUserApprover = approver.approvedBy.id == currentUserId;
+                  bool isCurrentUserApprover = approver.approvedBy!.id == currentUserId;
                   
-                  final levelStatusPending = level.status.toLowerCase() == 'pending';
-                  final approverStatusPending = approver.status.toLowerCase() == 'pending';
+                  final levelStatusPending = level.status!.toLowerCase() == 'pending';
+                  final approverStatusPending = approver.status!.toLowerCase() == 'pending';
                   
-                  final hasRejectedApprovers = level.approvers.any(
-                    (a) => a.status.toLowerCase() == 'rejected'
+                  final hasRejectedApprovers = level.approvers!.any(
+                    (a) => a.status!.toLowerCase() == 'rejected'
                   );
    
                   bool canShowButtons = (isPending || levelStatusPending) && 
@@ -875,27 +875,27 @@ class _AssetRequestDetailWithTabsScreenState
 
 String _getActualLevelStatus(
     Level currentLevel, int currentIndex, List<Level> allLevels) {
-  bool anyRejected = currentLevel.approvers
-      .any((approver) => approver.status.toLowerCase() == 'rejected');
+  bool anyRejected = currentLevel.approvers!
+      .any((approver) => approver.status!.toLowerCase() == 'rejected');
 
   if (anyRejected) {
     return 'rejected';
   }
 
-  if (currentLevel.status.toLowerCase() == 'completed') {
+  if (currentLevel.status!.toLowerCase() == 'completed') {
     return 'completed';
   }
 
-  bool allApproversCompleted = currentLevel.approvers.every((approver) =>
-      approver.status.toLowerCase() == 'approved' ||
-      approver.status.toLowerCase() == 'completed');
+  bool allApproversCompleted = currentLevel.approvers!.every((approver) =>
+      approver.status!.toLowerCase() == 'approved' ||
+      approver.status!.toLowerCase() == 'completed');
 
-  if (allApproversCompleted && currentLevel.approvers.isNotEmpty) {
+  if (allApproversCompleted && currentLevel.approvers!.isNotEmpty) {
     return 'completed';
   }
 
-  bool hasPendingApprovers = currentLevel.approvers
-      .any((approver) => approver.status.toLowerCase() == 'pending');
+  bool hasPendingApprovers = currentLevel.approvers!
+      .any((approver) => approver.status!.toLowerCase() == 'pending');
 
   if (hasPendingApprovers) {
     if (currentIndex == 0) {
@@ -905,41 +905,41 @@ String _getActualLevelStatus(
     if (currentIndex > 0) {
       Level previousLevel = allLevels[currentIndex - 1];
       
-      bool previousRejected = previousLevel.approvers
-          .any((approver) => approver.status.toLowerCase() == 'rejected');
+      bool previousRejected = previousLevel.approvers!
+          .any((approver) => approver.status!.toLowerCase() == 'rejected');
       
       if (previousRejected) {
         return 'not started';
       }
       
       bool previousCompleted =
-          previousLevel.status.toLowerCase() == 'completed' ||
-              previousLevel.approvers.every((approver) =>
-                  approver.status.toLowerCase() == 'approved' ||
-                  approver.status.toLowerCase() == 'completed');
-      
+          previousLevel.status!.toLowerCase() == 'completed' ||
+              previousLevel.approvers!.every((approver) =>
+                  approver.status!.toLowerCase() == 'approved' ||
+                  approver.status!.toLowerCase() == 'completed');
+
       if (previousCompleted) {
         return 'pending';
       }
     }
   }
 
-  if (currentLevel.status.toLowerCase() == 'pending') {
+  if (currentLevel.status!.toLowerCase() == 'pending') {
     if (currentIndex == 0) {
       return 'pending';
     }
     
     if (currentIndex > 0) {
       Level previousLevel = allLevels[currentIndex - 1];
-      bool previousRejected = previousLevel.approvers
-          .any((approver) => approver.status.toLowerCase() == 'rejected');
+      bool previousRejected = previousLevel.approvers!
+          .any((approver) => approver.status!.toLowerCase() == 'rejected');
       
       if (!previousRejected) {
         bool previousCompleted =
-            previousLevel.status.toLowerCase() == 'completed' ||
-                previousLevel.approvers.every((approver) =>
-                    approver.status.toLowerCase() == 'approved' ||
-                    approver.status.toLowerCase() == 'completed');
+            previousLevel.status!.toLowerCase() == 'completed' ||
+                previousLevel.approvers!.every((approver) =>
+                    approver.status!.toLowerCase() == 'approved' ||
+                    approver.status!.toLowerCase() == 'completed');
         
         if (previousCompleted) {
           return 'pending';
@@ -951,18 +951,18 @@ String _getActualLevelStatus(
   if (currentIndex > 0) {
     Level previousLevel = allLevels[currentIndex - 1];
 
-    bool previousRejected = previousLevel.approvers
-        .any((approver) => approver.status.toLowerCase() == 'rejected');
+    bool previousRejected = previousLevel.approvers!
+        .any((approver) => approver.status!.toLowerCase() == 'rejected');
 
     if (previousRejected) {
       return 'not started';
     }
 
     bool previousCompleted =
-        previousLevel.status.toLowerCase() == 'completed' ||
-            previousLevel.approvers.every((approver) =>
-                approver.status.toLowerCase() == 'approved' ||
-                approver.status.toLowerCase() == 'completed');
+        previousLevel.status!.toLowerCase() == 'completed' ||
+            previousLevel.approvers!.every((approver) =>
+                approver.status!.toLowerCase() == 'approved' ||
+                approver.status!.toLowerCase() == 'completed');
 
     if (!previousCompleted) {
       return 'not started';
@@ -1024,19 +1024,18 @@ String _getActualLevelStatus(
     );
   }
 Widget _buildApproverRow(Approver approver, bool showActionButtons, Level level) {
-final firstName = approver.levelApprover.approverUser?.firstName?.trim();
-final lastName  = approver.levelApprover.approverUser?.lastName?.trim();
+final firstName = approver.levelApprover!.approverUser?.firstName?.trim();
+final lastName  = approver.levelApprover!.approverUser?.lastName?.trim();
 
 final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? false))
     ? '${firstName ?? ''} ${lastName ?? ''}'.trim()
     : '-';
 
-  final approverName = '${approver.approvedBy.firstName} ${approver.approvedBy.lastName}';
-  final leavelApprover = level.recipientType.name;
-  final isApproved = approver.status.toLowerCase() == 'approved';
-  final isRejected = approver.status.toLowerCase() == 'rejected';
-  final isPending = approver.status.toLowerCase() == 'pending';
-
+  final approverName = '${approver.approvedBy!.firstName} ${approver.approvedBy!.lastName}';
+  final leavelApprover = level.recipientType!.name;
+  final isApproved = approver.status!.toLowerCase() == 'approved';
+  final isRejected = approver.status!.toLowerCase() == 'rejected';
+  final isPending = approver.status!.toLowerCase() == 'pending';  
   String? rejectionReason;
   if (approver.reason != null && approver.reason.toString().trim().isNotEmpty) {
     rejectionReason = approver.reason.toString();
@@ -1044,7 +1043,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
   
   bool canShowButtons = isPending && 
                        approver.canApprove == true &&
-                       !level.approvers.any((a) => a.status.toLowerCase() == 'rejected');
+                       !level.approvers!.any((a) => a.status!.toLowerCase() == 'rejected');
 
   return Container(
     margin: const EdgeInsets.only(bottom: 12),
@@ -1091,7 +1090,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
                   ),
                   4.height,
                   Text(
-                    leavelApprover,
+                    leavelApprover!,
                     style: AppTextStyle.mediumNormalText.copyWith(
                       fontSize: 13,
                       color: AppColors.textGreyColor,
@@ -1132,7 +1131,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
                           );
                           await assetcontroller.approveWorkflowRequest(
                             clientId: widget.request ?? '',
-                            approverId: approver.id,
+                            approverId: approver.id!,
                             requestId: widget.requestId,
                           );
                           if (context.mounted) Navigator.of(context).pop();
@@ -1164,7 +1163,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
                           assetcontroller.showRejectDialog(
                             context: context,
                             clientId: widget.request ?? '',
-                            approverId: approver.id,
+                            approverId: approver.id!,
                             requestId: widget.requestId,
                           );
                         },
