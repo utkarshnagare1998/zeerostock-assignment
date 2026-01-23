@@ -11,6 +11,7 @@ import 'package:office_book_app/utils/widgets/custom_text_fieldform_widget/custo
 import 'package:office_book_app/utils/widgets/title_dropdown_widget/title_dropdown_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../model/resignation_configuration_model.dart';
 
 class ResignationRequestScreen extends StatelessWidget {
   const ResignationRequestScreen({super.key});
@@ -157,13 +158,36 @@ class ResignationRequestScreen extends StatelessWidget {
                       
                       _buildLabel('Notice period (days)'),
                       6.height,
-                      Text(
-                        controller.noticePeriod,
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: Colors.grey,
-                          fontSize: 14,
-                        ),
-                      ),
+                       Text(
+                                    controller.resignationConfigurationModel != null && 
+                                    controller.resignationConfigurationModel!.data.isNotEmpty
+                                        ? (controller.resignationConfigurationModel!.data
+                                            .firstWhere(
+                                              (item) => item.subType == 'notice_period_day',
+                                              orElse: () => Datum(
+                                                id: '',
+                                                type: '',
+                                                subType: '',
+                                                value: 'N/A',
+                                                locationId: null,
+                                                departmentId: null,
+                                                clientId: '',
+                                                createdBy: '',
+                                                updatedBy: '',
+                                                createdAt: DateTime.now(),
+                                                updatedAt: DateTime.now(),
+                                                locations: null,
+                                                departments: null,
+                                                data: [],
+                                              ),
+                                            )
+                                            .value)
+                                        : 'N/A',
+                                    style: AppTextStyle.mediumNormalText.copyWith(
+                                      color: Colors.grey,
+                                      fontSize: 14,
+                                    ),
+                                  ),
                       
                       30.height,
                       

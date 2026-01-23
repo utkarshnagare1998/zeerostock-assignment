@@ -54,5 +54,6 @@ class AppRoutes {
   static const String hostelAttendanceScreen = '/hostel-attendance-screen';
   static const String hostelAttendanceDetailScreen =
       '/hostel-attendance-detail-screen';
-  static const String resignationSheet = 'resignation-sheet';
+  static const String resignationSheet = '/resignation-sheet';
+  static const String myApprovalResignationRequestScreen = '/my-approval-resignation-request-screen';
 }
