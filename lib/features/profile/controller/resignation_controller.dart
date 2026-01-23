@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/features/profile/model/resignation_configuration_model.dart' hide Datum;
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
@@ -32,15 +33,14 @@ class ResignationController extends GetxController {
   String? selectedReason;
   TextEditingController commentController = TextEditingController();
 
+  ResignationConfigurationModel? resignationConfigurationModel;
+
   DateTime resignationDate = DateTime.now();
   DateTime lastWorkingDate = DateTime.now();
 
   final IProfileRepo _profileRepo = ProfileRepo();
 
-  String get noticePeriod {
-    final days = lastWorkingDate.difference(resignationDate).inDays;
-    return '${days < 0 ? 0 : days} days';
-  }
+ 
 
   final IAssetRequestRepo _assetsRepo = AssetRequestRepo();
 
@@ -151,14 +151,14 @@ class ResignationController extends GetxController {
       final result = await ProfileRepo().submitResignationRequest(payload);
 
       if (result['success'] == true) {
-        Get.back();
+       
         ToastServices.success("Success", result['message']);
+         Get.back();
         getResignationRequests();
       } else {
         ToastServices.error("Error", result['message']);
       }
     } catch (e) {
-      ToastServices.error("Error", "Unexpected error occurred");
       LoggerService.log("Error in submitResignation: $e");
     }
   }
@@ -220,7 +220,7 @@ class ResignationController extends GetxController {
 
     final payload = {
       'revoke_reason': reason,
-      'status': 'pending',
+      'status': 'revoked',
     };
 
     try {
@@ -909,146 +909,162 @@ Future<void> getResignationRequestDetails(String resignationRequestId) async {
 }
 
   Future<void> getWorkflowData(String resignationRequestId) async {
-  try {
-    isLoadingWorkflow = true;
-    workflowErrorMessage = null;
-    workflowLevels.clear();
-    update(['resignation_workflow']);
+    try {
+      isLoadingWorkflow = true;
+      workflowErrorMessage = null;
+      workflowLevels.clear();
+      update(['resignation_workflow']);
 
-    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-    final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+      final clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+      final userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
 
-    
-    final result = await _assetsRepo.getWorkflowTriggerData(
-      clientId: clientId,
-      triggerId: resignationRequestId,
-    );
+      final result = await _assetsRepo.getWorkflowTriggerData(
+        clientId: clientId,
+        triggerId: resignationRequestId,
+      );
 
-    if (result != null && result.success && result.data.isNotEmpty) {
-      workflowLevels = result.data.first.levels.map((level) {
-        return WorkflowLevel(
-          id: level.id,
-          placementOrder: level.placementOrder,
-          roleName: level.recipientType.name,
-          status: level.status,
-          approvers: level.approvers.map((approver) {
-            String? approverUserId = _getApproverUserId(approver);
-            return WorkflowApprover(
-              id: approver.id,
-              firstName: approver.levelApprover.approverUser?.firstName ?? '',
-              lastName: approver.levelApprover.approverUser?.lastName ?? '',
-              recipientType: level.recipientType.name,
-              status: approver.status,
-              canApprove: approver.canApprove,
-              reason: approver.reason?.toString(),
-              updatedAt: approver.updatedAt,
-              approvedByFirstName: approver.approvedBy.firstName,
-              approvedByLastName: approver.approvedBy.lastName,
-              currentUserId: userId,
-              //userId: approver.userId ?? approver.levelApprover.approverUser?.id, // ← ADD FALLBACK
-              userId: approverUserId
-            );
-          }).toList(),
-        );
-      }).toList();
-      
-    } else {
-      workflowErrorMessage = 'No workflow data available';
+      if (result != null && result.success && result.data.isNotEmpty) {
+        workflowLevels = result.data.first.levels.map((level) {
+          return WorkflowLevel(
+            id: level.id,
+            placementOrder: level.placementOrder,
+            roleName: level.recipientType.name,
+            status: level.status,
+            approvers: level.approvers.map((approver) {
+              String? approverUserId = _getApproverUserId(approver);
+              return WorkflowApprover(
+                  // Ensure we pass the Approver ID from the model, not the User ID
+                  id: approver.id,
+                  firstName:
+                      approver.levelApprover.approverUser?.firstName ?? '',
+                  lastName: approver.levelApprover.approverUser?.lastName ?? '',
+                  recipientType: level.recipientType.name,
+                  status: approver.status,
+                  canApprove: approver.canApprove,
+                  reason: approver.reason?.toString(),
+                  updatedAt: approver.updatedAt,
+                  approvedByFirstName: approver.approvedBy.firstName,
+                  approvedByLastName: approver.approvedBy.lastName,
+                  currentUserId: userId,
+                  //userId: approver.userId ?? approver.levelApprover.approverUser?.id, // ← ADD FALLBACK
+                  userId: approverUserId);
+            }).toList(),
+          );
+        }).toList();
+      } else {
+        workflowErrorMessage = 'No workflow data available';
+      }
+    } catch (e) {
+      workflowErrorMessage = 'Failed to load workflow data';
+      workflowLevels.clear();
+    } finally {
+      isLoadingWorkflow = false;
+      update(['resignation_workflow']);
     }
-  } catch (e) {
-    workflowErrorMessage = 'Failed to load workflow data';
-    workflowLevels.clear();
-  } finally {
-    isLoadingWorkflow = false;
-    update(['resignation_workflow']);
   }
-}
 
 
 String? _getApproverUserId(Approver approver) {
-  if (approver.userId != null && approver.userId!.isNotEmpty) {
-    return approver.userId;
+    if (approver.approvedBy.id.isNotEmpty) {
+      return approver.approvedBy.id;
+    }
+    if (approver.userId != null && approver.userId!.isNotEmpty) {
+      LoggerService.log('Using approver.userId: ${approver.userId}');
+      return approver.userId;
+    }
+
+    if (approver.levelApprover.approverUser?.id != null &&
+        approver.levelApprover.approverUser!.id.isNotEmpty) {
+      return approver.levelApprover.approverUser!.id;
+    }
+
+    if (approver.levelApprover.value != null &&
+        approver.levelApprover.value!.isNotEmpty) {
+      return approver.levelApprover.value;
+    }
+    return null;
   }
-  if (approver.levelApprover.approverUser?.id != null) {
-    return approver.levelApprover.approverUser!.id;
+
+  Future<void> approveWorkflow(String approverId, {String? requestId}) async {
+    try {
+      showLoadingDialog();
+
+      final clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+
+      Map<String, dynamic> data = {
+        "status": "approved",
+      };
+
+
+      final result = await _assetsRepo.approveWorkflowTriggerRequest(
+        clientId: clientId,
+        approverId: approverId,
+        data: data,
+      );
+      hideLoadingDialog(); 
+
+if (result != null) {
+  ToastServices.success("Success", "Request approved successfully");
+
+  final id = requestId ?? resignationRequestDetails?.data.id;
+  if (id != null) {
+    await getWorkflowData(id);
   }
-  if (approver.levelApprover.value != null) {
-    return approver.levelApprover.value;
-  }
-  return null;
+} else {
+  ToastServices.error("Error", "Failed to approve request");
 }
 
- Future<void> approveWorkflow(String approverId) async {
-  try {
-    showLoadingDialog();
-
-    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-    
-    Map<String, dynamic> data = {
-      "status": "approved",
-    };
-    
-    final result = await _assetsRepo.approveWorkflowTriggerRequest(
-      clientId: clientId,
-      approverId: approverId,
-      data: data,
-    );
-
-    hideLoadingDialog();
-
-    if (result != null && (result['success'] == true || result['status'] == true)) {
-      ToastServices.success("success", 'Request approved successfully');
-      if (resignationRequestDetails?.data.id != null) {
-        await getWorkflowData(resignationRequestDetails!.data.id);
-      }
-    } else {
-      ToastServices.error("error", 'Failed to approve request');
+    } catch (e) {
+      hideLoadingDialog();
+      LoggerService.log('Error in approveWorkflow: $e');
+      ToastServices.error("error", 'An error occurred while approving');
     }
-  } catch (e) {
-    LoggerService.log('Error in approveWorkflow: $e');
-    ToastServices.error("error", 'An error occurred while approving');
   }
+
+  Future<void> rejectWorkflow(String approverId, String reason,
+      {String? requestId}) async {
+    try {
+      showLoadingDialog();
+
+      Map<String, dynamic> data = {"reason": reason, "status": "rejected"};
+
+      final clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+
+      final result = await _assetsRepo.approveWorkflowTriggerRequest(
+        clientId: clientId,
+        approverId: approverId,
+        data: data,
+      );
+
+   
+      hideLoadingDialog(); 
+
+if (result != null) {
+  ToastServices.success("Success", "Request rejected successfully");
+
+  final id = requestId ?? resignationRequestDetails?.data.id;
+  if (id != null) {
+    await getWorkflowData(id);
+  }
+} else {
+  ToastServices.error("Error", "Failed to reject request");
 }
-
- Future<void> rejectWorkflow(String approverId, String reason) async {
-  try {
-    showLoadingDialog();
-    
-    Map<String, dynamic> data = {
-      "reason": reason,
-      "status": "rejected"
-    };
-    
-    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-    
-    final result = await _assetsRepo.approveWorkflowTriggerRequest(
-      clientId: clientId,
-      approverId: approverId,
-      data: data,
-    );
-
-    hideLoadingDialog();
-
-    if (result != null && (result['success'] == true || result['status'] == true)) {
-      ToastServices.success("success", 'Request rejected successfully');
-      if (resignationRequestDetails?.data.id != null) {
-        await getWorkflowData(resignationRequestDetails!.data.id);
-      }
-    } else {
-      ToastServices.error("error", 'Failed to reject request');
-    }
-  } catch (e) {
-    hideLoadingDialog();
-    LoggerService.log('Error in rejectWorkflow: $e');
+    } catch (e) {
+      hideLoadingDialog();
+      LoggerService.log('Error in rejectWorkflow: $e');
     ToastServices.error("error", 'An error occurred while rejecting');
+    }
   }
-}
 
   String formatDateTime(DateTime date) {
     try {
       return DateFormat('dd MMM yyyy, hh:mm a').format(date);
     } catch (e) {
-      return 'Invalid Date';
+      return 'Invalid Date';  
     }
   }
 }
