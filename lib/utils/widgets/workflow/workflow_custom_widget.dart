@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
 class WorkflowLevel {
   final String id;
@@ -336,6 +339,9 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
   }
 
   String _calculateLevelStatus(WorkflowLevel currentLevel, int currentIndex) {
+    if (currentLevel.status.isNotEmpty) {
+      return currentLevel.status;
+    }
     final hasRejected = currentLevel.approvers.any(
       (approver) => approver.status.toLowerCase() == 'rejected',
     );
@@ -365,7 +371,7 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
     for (int i = 0; i < currentIndex; i++) {
       final previousLevel = widget.levels[i];
       final previousStatus = _calculateLevelStatus(previousLevel, i);
-      
+
       if (previousStatus != 'completed') {
         return 'not started';
       }
@@ -547,10 +553,10 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
                     style: AppTextStyle.mediumNormalText.copyWith(
                       fontSize: 12,
                       color: AppColors.white,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
               ],
             ),
             if (approver.updatedAt != null) ...[
@@ -696,12 +702,7 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
             onPressed: () async {
               final reason = reasonController.text.trim();
               if (reason.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Please enter a reason'),
-                    backgroundColor: Colors.red,
-                  ),
-                );
+                ToastServices.error("Error", "Please enter a reason");
                 return;
               }
               Navigator.pop(context);

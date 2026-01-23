@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/features/profile/model/resignation_configuration_model.dart' hide Datum;
+import 'package:office_book_app/features/profile/model/resignation_configuration_model.dart'
+    hide Datum;
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
@@ -151,9 +152,9 @@ class ResignationController extends GetxController {
       final result = await ProfileRepo().submitResignationRequest(payload);
 
       if (result['success'] == true) {
-       
         ToastServices.success("Success", result['message']);
-         Get.back();
+        LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+        _profileRepo.getProfileUserData();
         getResignationRequests();
       } else {
         ToastServices.error("Error", result['message']);
@@ -881,32 +882,32 @@ class ResignationController extends GetxController {
   bool isLoadingWorkflow = false;
   String? workflowErrorMessage;
 
-Future<void> getResignationRequestDetails(String resignationRequestId) async {
-  try {
-    isLoadingDetails = true;
-    update(['resignation_details']);
+  Future<void> getResignationRequestDetails(String resignationRequestId) async {
+    try {
+      isLoadingDetails = true;
+      update(['resignation_details']);
 
     final clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-    final result = await _profileRepo.getResignationRequestDetails(
-      clientId,
-      resignationRequestId,
-    );
+      final result = await _profileRepo.getResignationRequestDetails(
+        clientId,
+        resignationRequestId,
+      );
 
-    if (result != null) {
-      resignationRequestDetails = result;
-    } else {
+      if (result != null) {
+        resignationRequestDetails = result;
+      } else {
+        resignationRequestDetails = null;
+        ToastServices.error("error", 'Failed to load resignation details');
+      }
+    } catch (e) {
+      LoggerService.log('Error in getResignationRequestDetails: $e');
       resignationRequestDetails = null;
-      ToastServices.error("error", 'Failed to load resignation details');
+      ToastServices.error("error", 'An error occurred while loading details');
+    } finally {
+      isLoadingDetails = false;
+      update(['resignation_details']);
     }
-  } catch (e) {
-    LoggerService.log('Error in getResignationRequestDetails: $e');
-    resignationRequestDetails = null;
-    ToastServices.error("error", 'An error occurred while loading details');
-  } finally {
-    isLoadingDetails = false;
-    update(['resignation_details']);
   }
-}
 
   Future<void> getWorkflowData(String resignationRequestId) async {
     try {
@@ -966,7 +967,7 @@ Future<void> getResignationRequestDetails(String resignationRequestId) async {
   }
 
 
-String? _getApproverUserId(Approver approver) {
+  String? _getApproverUserId(Approver approver) {
     if (approver.approvedBy.id.isNotEmpty) {
       return approver.approvedBy.id;
     }
@@ -1004,18 +1005,18 @@ String? _getApproverUserId(Approver approver) {
         approverId: approverId,
         data: data,
       );
-      hideLoadingDialog(); 
+      hideLoadingDialog();
 
-if (result != null) {
-  ToastServices.success("Success", "Request approved successfully");
+      if (result != null) {
+        ToastServices.success("Success", "Request approved successfully");
 
-  final id = requestId ?? resignationRequestDetails?.data.id;
-  if (id != null) {
-    await getWorkflowData(id);
-  }
-} else {
-  ToastServices.error("Error", "Failed to approve request");
-}
+        final id = requestId ?? resignationRequestDetails?.data.id;
+        if (id != null) {
+          await getWorkflowData(id);
+        }
+      } else {
+        ToastServices.error("Error", "Failed to approve request");
+      }
 
     } catch (e) {
       hideLoadingDialog();
@@ -1040,23 +1041,23 @@ if (result != null) {
         data: data,
       );
 
-   
-      hideLoadingDialog(); 
 
-if (result != null) {
-  ToastServices.success("Success", "Request rejected successfully");
+      hideLoadingDialog();
 
-  final id = requestId ?? resignationRequestDetails?.data.id;
-  if (id != null) {
-    await getWorkflowData(id);
-  }
-} else {
-  ToastServices.error("Error", "Failed to reject request");
-}
+      if (result != null) {
+        ToastServices.success("Success", "Request rejected successfully");
+
+        final id = requestId ?? resignationRequestDetails?.data.id;
+        if (id != null) {
+          await getWorkflowData(id);
+        }
+      } else {
+        ToastServices.error("Error", "Failed to reject request");
+      }
     } catch (e) {
       hideLoadingDialog();
       LoggerService.log('Error in rejectWorkflow: $e');
-    ToastServices.error("error", 'An error occurred while rejecting');
+      ToastServices.error("error", 'An error occurred while rejecting');
     }
   }
 
@@ -1064,7 +1065,16 @@ if (result != null) {
     try {
       return DateFormat('dd MMM yyyy, hh:mm a').format(date);
     } catch (e) {
-      return 'Invalid Date';  
+      return 'Invalid Date';
     }
+  }
+
+  void resetForm() {
+    discussionStatus = '';
+    selectedReason = null;
+    commentController.clear();
+    resignationDate = DateTime.now();
+    lastWorkingDate = DateTime.now();
+    update(['resignation_form']);
   }
 }

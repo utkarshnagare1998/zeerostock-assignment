@@ -523,13 +523,13 @@ class _ResignationRequestDetailsScreenState
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'pending':
-        return AppColors.yellowColor;
+        return Color(0xfffacc15);
       case 'approved':
         return Colors.green;
       case 'rejected':
         return Colors.red;
       case 'revoked':
-        return Colors.orange;
+        return Color(0xfff1c40f);
       default:
         return Colors.grey;
     }
