@@ -224,7 +224,7 @@ class TripLiveTrackingMapController extends GetxController {
       }
 
       final response = await _networkService.getRequest(
-        '${EndPoint.getNextStopUrl}$clientId/route/$routeId',
+        '${EndPoint.getNextStopUrl}/$clientId/route/$routeId',
       );
 
       if (response == null || response is! Map<String, dynamic>) {
