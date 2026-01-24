@@ -628,7 +628,7 @@ class CustomDrawer extends StatelessWidget {
                             },
                           ),
                            EnhancedDrawerItem(
-                            permissionCode: 'HGA',
+                            permissionCode: 'MA',
                             requiredActions: const ['read'],
                             title: "Resign Request",
                             icon: Icons.laptop_mac_outlined,

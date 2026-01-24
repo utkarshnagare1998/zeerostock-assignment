@@ -56,6 +56,10 @@ abstract class IProfileRepo {
       {required String clientId,
       required String approverId,
       Map<String, dynamic>? data});
+  Future<ResignationConfigurationModel?> getConfiguration(
+      {int page = 1, int limit = 10});
+  
+  Future<bool> getConfigurationValue(String subType);
 }
 
 class ProfileRepo implements IProfileRepo {
@@ -222,6 +226,39 @@ class ProfileRepo implements IProfileRepo {
       return null;
     }
   }
+
+ @override
+Future<ResignationConfigurationModel?> getConfiguration(
+    {int page = 1, int limit = 10}) async {
+  try {
+    final clientIdValue = GetStorage().read(LocalStorageKeyStrings.clientId);
+    
+    if (clientIdValue == null) {
+      LoggerService.log(" Client ID is null - cannot fetch configuration");
+      return null;
+    }
+    
+    final String clientId = clientIdValue.toString();
+        
+    final Map<String, dynamic> queryParams = {
+      "page": page.toString(),
+      "limit": limit.toString(),
+    };
+    
+    final response = await _service.getRequest(
+      "${EndPoint.getConfigurationUrl}$clientId",
+      queryParameters: queryParams,
+    );
+        
+    if (response != null) {
+      return ResignationConfigurationModel.fromJson(response);
+    }
+    return null;
+  } catch (e, stackTrace) {
+    return null;
+  }
+}
+
 
   @override
   Future<Map<String, dynamic>> submitResignationRequest(
@@ -436,6 +473,52 @@ class ProfileRepo implements IProfileRepo {
     } catch (e) {
       LoggerService.log("Error approveResignationWorkflowTriggerRequest: $e");
       return null;
+    }
+  }
+
+  @override
+  Future<bool> getConfigurationValue(String subType) async {
+    try {
+      final clientIdValue = GetStorage().read(LocalStorageKeyStrings.clientId);
+      
+      if (clientIdValue == null) {
+        LoggerService.log(" Client ID is null - cannot fetch configuration for $subType");
+        return false;
+      }
+      
+      final String clientId = clientIdValue.toString();
+            
+      final Map<String, dynamic> queryParams = {
+        "page": "1",
+        "limit": "100",
+      };
+      
+      final response = await _service.getRequest(
+        "${EndPoint.getConfigurationUrl}$clientId",
+        queryParameters: queryParams,
+      );
+      
+      if (response != null && response['data'] != null) {
+        final List<dynamic> configData = response['data'];
+        
+                try {
+          final config = configData.firstWhere(
+            (element) => element['sub_type'] == subType,
+          );
+          
+          final String value = config['value']?.toString().toLowerCase().trim() ?? 'false';
+          final bool result = value == 'true' || value == '1';
+                    return result;
+          
+        } catch (e) {
+          return false;
+        }
+      } else {
+        return false;
+      }
+    } catch (e, stackTrace) {
+      LoggerService.log("Stack trace: $stackTrace");
+      return false;
     }
   }
 }

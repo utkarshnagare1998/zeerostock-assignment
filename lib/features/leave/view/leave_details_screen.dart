@@ -6,6 +6,9 @@ import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/workflow/workflow_custom_widget.dart';
+import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
+import 'package:office_book_app/utils/constants/app_images.dart';
+import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
 
 class LeaveDetailsScreen extends StatelessWidget {
   final String leaveId;
@@ -19,247 +22,271 @@ class LeaveDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Get.put(LeaveDetailsController(leaveId), tag: leaveId);
 
-    return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
-      appBar: AppBar(
-        backgroundColor: AppColors.cardBackgroundColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Leave Details',
-          style: AppTextStyle.largeHeader.copyWith(
-            color: Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-      body: GetBuilder<LeaveDetailsController>(
-        tag: leaveId,
-        builder: (ctrl) {
-          if (ctrl.isLoading) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.parentBgColor),
-            );
-          }
-
-          if (ctrl.errorMessage != null) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.error_outline,
-                    size: 60,
-                    color: AppColors.textGreyColor,
-                  ),
-                  20.height,
-                  Text(
-                    ctrl.errorMessage!,
-                    textAlign: TextAlign.center,
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.textGreyColor,
-                      fontSize: 14,
-                    ),
-                  ),
-                  20.height,
-                  ElevatedButton.icon(
-                    onPressed: () => ctrl.fetchLeaveDetails(),
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Retry'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.parentBgColor,
-                      foregroundColor: AppColors.white,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          if (ctrl.leaveRequest == null) {
-            return Center(
-              child: Text(
-                "No details available",
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.textGreyColor,
-                ),
-              ),
-            );
-          }
-
-          final request = ctrl.leaveRequest!;
-          final fromDate = request.leaveFrom != null
-              ? DateFormat('dd/MM/yyyy').format(request.leaveFrom!)
-              : '-';
-          final toDate = request.leaveTill != null
-              ? DateFormat('dd/MM/yyyy').format(request.leaveTill!)
-              : '-';
-
-          return SingleChildScrollView(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return SafeArea(
+      bottom: true,
+      top: false,
+      child: Scaffold(
+        backgroundColor: AppColors.backgroundColor,
+        body: Stack(
+          children: [
+            Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBackgroundColor,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 28,
-                        backgroundColor: AppColors.parentBgColor.withOpacity(0.2),
-                        child: Text(
-                          userName.isNotEmpty ? userName[0].toUpperCase() : 'U',
-                          style: AppTextStyle.mediumNormalText.copyWith(
+                const BackgroundImageWidget(
+                  mobileHeightFactor: 0.25,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
+                ),
+                Expanded(
+                  child: GetBuilder<LeaveDetailsController>(
+                    tag: leaveId,
+                    builder: (ctrl) {
+                      if (ctrl.isLoading) {
+                        return const Center(
+                          child: CircularProgressIndicator(
                             color: AppColors.parentBgColor,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 20,
                           ),
-                        ),
-                      ),
-                      16.width,
-                      Expanded(
+                        );
+                      }
+            
+                      if (ctrl.errorMessage != null) {
+                        return Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.error_outline,
+                                  size: 60,
+                                  color: AppColors.textGreyColor,
+                                ),
+                                20.height,
+                                Text(
+                                  ctrl.errorMessage!,
+                                  textAlign: TextAlign.center,
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: AppColors.textGreyColor,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                20.height,
+                                ElevatedButton.icon(
+                                  onPressed: () => ctrl.fetchLeaveDetails(),
+                                  icon: const Icon(Icons.refresh),
+                                  label: const Text('Retry'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.parentBgColor,
+                                    foregroundColor: AppColors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }
+            
+                      if (ctrl.leaveRequest == null) {
+                        return Center(
+                          child: Text(
+                            "No details available",
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              color: AppColors.textGreyColor,
+                            ),
+                          ),
+                        );
+                      }
+            
+                      final request = ctrl.leaveRequest!;
+                      final fromDate = request.leaveFrom != null
+                          ? DateFormat('dd/MM/yyyy').format(request.leaveFrom!)
+                          : '-';
+                      final toDate = request.leaveTill != null
+                          ? DateFormat('dd/MM/yyyy').format(request.leaveTill!)
+                          : '-';
+            
+                      return SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            20.height,
+                            
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColors.cardBackgroundColor,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  CircleAvatar(
+                                    radius: 28,
+                                    backgroundColor: AppColors.parentBgColor.withOpacity(0.2),
+                                    child: Text(
+                          userName.isNotEmpty ? userName[0].toUpperCase() : 'U',
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: AppColors.parentBgColor,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 20,
+                                      ),
+                                    ),
+                                  ),
+                                  16.width,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
                               userName.isNotEmpty ? userName : 'User',
-                              style: AppTextStyle.largeHeader.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
+                                          style: AppTextStyle.largeHeader.copyWith(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 18,
+                                          ),
+                                        ),
+                                        4.height,
+                                        Text(
+                                          'Leave Request Details',
+                                          style: AppTextStyle.mediumNormalText.copyWith(
+                                            color: Colors.grey.shade400,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                            4.height,
-                            Text(
-                              'Leave Request Details',
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                color: Colors.grey.shade400,
-                                fontSize: 14,
+            
+                            20.height,
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColors.cardBackgroundColor,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Leave Information',
+                                    style: AppTextStyle.mediumHeader.copyWith(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.white,
+                                    ),
+                                  ),
+                                  16.height,
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: _buildDetailField(
+                                          label: "Leave Type",
+                                          value: _displayLeaveType(request.leaveType),
+                                        ),
+                                      ),
+                                      16.width,
+                                      Expanded(
+                                        child: _buildDetailField(
+                                          label: "No of Days",
+                                          value: _formatNoOfDays(request.noOfDays),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  16.height,
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: _buildDetailField(
+                                          label: "From Date",
+                                          value: fromDate,
+                                        ),
+                                      ),
+                                      16.width,
+                                      Expanded(
+                                        child: _buildDetailField(
+                                          label: "To Date",
+                                          value: toDate,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  16.height,
+                                  _buildDetailField(
+                                    label: "Reason",
+                                    value: request.leaveReason ?? "-",
+                                    isMultiLine: true,
+                                  ),
+                                ],
                               ),
                             ),
+            
+                            20.height,
+            
+                            if (ctrl.workflowLevels.isNotEmpty)
+                              WorkflowCustomWidget(
+                                title: "Approval Workflow",
+                                levels: ctrl.workflowLevels,
+                                onApprove: null, 
+                                onReject: null, 
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                              )
+                            else
+                              Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(20.0),
+                                  child: Column(
+                                    children: [
+                                      const Icon(
+                                        Icons.work_history_outlined,
+                                        size: 60,
+                                        color: AppColors.textGreyColor,
+                                      ),
+                                      16.height,
+                                      Text(
+                                        "No workflow information available",
+                                        style: AppTextStyle.mediumNormalText.copyWith(
+                                          color: AppColors.textGreyColor,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            
+                            30.height,
                           ],
                         ),
-                      ),
-                    ],
+                      );
+                    },
                   ),
                 ),
-
-                20.height,
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBackgroundColor,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Leave Information',
-                        style: AppTextStyle.mediumHeader.copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.white,
-                        ),
-                      ),
-                      16.height,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildDetailField(
-                              label: "Leave Type",
-                              value: _displayLeaveType(request.leaveType),
-                            ),
-                          ),
-                          16.width,
-                          Expanded(
-                            child: _buildDetailField(
-                              label: "No of Days",
-                              value: request.noOfDays,
-                            ),
-                          ),
-                        ],
-                      ),
-                      16.height,
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _buildDetailField(
-                              label: "From Date",
-                              value: fromDate,
-                            ),
-                          ),
-                          16.width,
-                          Expanded(
-                            child: _buildDetailField(
-                              label: "To Date",
-                              value: toDate,
-                            ),
-                          ),
-                        ],
-                      ),
-                      16.height,
-                      _buildDetailField(
-                        label: "Reason",
-                        value: request.leaveReason ?? "-",
-                        isMultiLine: true,
-                      ),
-                    ],
-                  ),
-                ),
-
-                20.height,
-
-                if (ctrl.workflowLevels.isNotEmpty)
-                  WorkflowCustomWidget(
-                    title: "Approval Workflow",
-                    levels: ctrl.workflowLevels,
-                    onApprove: null, 
-                    onReject: null, 
-                  )
-                else
-                  Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20.0),
-                      child: Column(
-                        children: [
-                          const Icon(
-                            Icons.work_history_outlined,
-                            size: 60,
-                            color: AppColors.textGreyColor,
-                          ),
-                          16.height,
-                          Text(
-                            "No workflow information available",
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                              color: AppColors.textGreyColor,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
               ],
             ),
-          );
-        },
+
+            Positioned(
+              top: 40,
+              left: 20,
+              right: 20,
+              child: HcNormalAppbarWidget(
+                title: 'Leave Details',
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -324,4 +351,13 @@ class LeaveDetailsScreen extends StatelessWidget {
             .join(' ');
     }
   }
+
+ String _formatNoOfDays(dynamic noOfDays) {
+  if (noOfDays == null) return '-';
+  final days = double.tryParse(noOfDays.toString()) ?? 0.0;
+    if (days % 1 == 0) {
+    return days.toInt().toString();
+  }
+  return days.toString();
+}
 }

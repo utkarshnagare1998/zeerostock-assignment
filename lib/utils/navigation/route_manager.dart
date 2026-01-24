@@ -313,6 +313,9 @@ class AppRouter {
            Get.lazyPut<ResignationController>(
             () => ResignationController(),
           );
+            Get.lazyPut<BottomNavBarController>(
+            () => BottomNavBarController(),
+          );
           Get.lazyPut<DashboardController>(() => DashboardController());
             Get.lazyPut<MyAssetsController>(() => MyAssetsController());
           return hcCustomTransitionPage(const ProfileScreen());

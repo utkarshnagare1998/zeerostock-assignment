@@ -7,13 +7,18 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
+
 class ResignationRequestsList extends StatelessWidget {
   const ResignationRequestsList({super.key});
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<ResignationController>();
+    controller.getResignationConfiguration();
     controller.getResignationRequests();
+
+    final bottomNavBarController = Get.find<BottomNavBarController>();
 
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.85,
@@ -47,7 +52,7 @@ class ResignationRequestsList extends StatelessWidget {
                 ),
               ),
               20.height,
-                        Expanded(
+              Expanded(
                 child: GetBuilder<ResignationController>(
                   id: 'resignation_list',
                   builder: (ctrl) {
@@ -72,18 +77,24 @@ class ResignationRequestsList extends StatelessWidget {
                       itemBuilder: (context, index) {
                         final item = ctrl.resignationRequests[index];
                         final status = item.status.trim().toLowerCase();
-          
+
                         final isPending = status == 'pending';
                         final isApproved = status == 'approved';
                         final isRejected = status == 'rejected';
                         final isRevoked = status == 'revoked';
-          
-                        final showRevoke =
-                            (isPending || isApproved) && item.allowedRevoke;
+
+
+                    final bool canRevoke = bottomNavBarController
+                                .hasPermissionAction('RK', 'create');
+                            final bool canDownload = bottomNavBarController
+                                .hasPermissionAction('DL', 'create');
+
+                            final showRevokeButton = (canRevoke || (item.allowedRevoke ?? false)) && 
+                   !isRejected && 
+                   !isRevoked;
                         final showViewDownload = isApproved;
-                        final anyActionVisible =
-                            showViewDownload || showRevoke;
-          
+                            final anyActionVisible = showViewDownload || showRevokeButton;       
+
                         Color statusColor;
                         if (isApproved) {
                           statusColor = Colors.green;
@@ -96,7 +107,7 @@ class ResignationRequestsList extends StatelessWidget {
                         } else {
                           statusColor = Colors.grey;
                         }
-          
+
                         return Container(
                           margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
@@ -120,7 +131,7 @@ class ResignationRequestsList extends StatelessWidget {
                                       MainAxisAlignment.end,
                                   children: [
                                     
-                                Container(
+                                    Container(
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 12,
                                         vertical: 6,
@@ -146,7 +157,7 @@ class ResignationRequestsList extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                                        Padding(
+                              Padding(
                                 padding: const EdgeInsets.all(16),
                                 child: Column(
                                   children: [
@@ -154,7 +165,7 @@ class ResignationRequestsList extends StatelessWidget {
                                       children: [
                                         Expanded(
                                           child: _buildInfoRow(
-                                             Icons.calendar_today_outlined,
+                                            Icons.calendar_today_outlined,
                                             "Resignation Date",
                                             DateFormat('dd/MM/yyyy')
                                                 .format(item.resignationDate),
@@ -172,7 +183,7 @@ class ResignationRequestsList extends StatelessWidget {
                                       ],
                                     ),
                                     16.height,
-                                              Row(
+                                    Row(
                                       children: [
                                         Expanded(
                                           child: _buildInfoRow(
@@ -183,21 +194,21 @@ class ResignationRequestsList extends StatelessWidget {
                                           ),
                                         ),
                                         12.width,
-                                       Expanded(
-                                       child: _buildInfoRow(
-                                         Icons.timer_outlined,
-                                         "Notice Period",
+                                        Expanded(
+                                          child: _buildInfoRow(
+                                            Icons.timer_outlined,
+                                            "Notice Period",
                                          (item.noticePeriodDays == null || item.noticePeriodDays == 0)
-                                             ? "-"
-                                             : "${item.noticePeriodDays} Days",
-                                       ),
-                                     ),
+                                                ? "-"
+                                                : "${item.noticePeriodDays} Days",
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ],
                                 ),
                               ),
-                                                            if (anyActionVisible)
+                              if (anyActionVisible)
                                 Container(
                                   padding: const EdgeInsets.all(12),
                                   decoration: BoxDecoration(
@@ -216,26 +227,28 @@ class ResignationRequestsList extends StatelessWidget {
                                           Icons.remove_red_eye_outlined,
                                           "View",
                                           () => controller.viewResignationLetter(
-                                              context, item.id),
+                                                  context, item.id),
                                         ),
-                                        12.width,
-                                        _buildActionButton(
-                                          Icons.download_rounded,
-                                          "Download",
-                                          () => controller
-                                              .downloadResignationLetter(
-                                                  item.id),
-                                        ),
+                                        8.width,
+                                        if (canDownload) ...[
+                                       _buildActionButton(
+                                         Icons.download_rounded,
+                                         "Download",
+                                         () => controller.downloadResignationLetter(
+                                           item.id,
+                                         ),
+                                       ),
+                                     ],
                                       ],
-                                      if (showRevoke) ...[
+                                      8.width,
+                                      if (showRevokeButton) ...[
                                         if (showViewDownload) 12.width,
-                                        
-                                         _buildActionButton(
+                                        _buildActionButton(
                                           Icons.update,
                                           "Revoke",
                                           () => controller
-                                                .showRevokeConfirmationDialog(
-                                                    context, item),
+                                              .showRevokeConfirmationDialog(
+                                                  context, item),
                                         ),
                                       ],
                                     ],
@@ -265,7 +278,7 @@ Widget _buildInfoRow(
   int maxLines = 1,
 }) {
   return Row(
-    crossAxisAlignment: CrossAxisAlignment.center, 
+    crossAxisAlignment: CrossAxisAlignment.center,
     children: [
       Icon(
         icon,
@@ -276,7 +289,7 @@ Widget _buildInfoRow(
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min, 
+          mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               label,
@@ -301,90 +314,88 @@ Widget _buildInfoRow(
     ],
   );
 }
-  Widget _buildActionSection(
-    BuildContext context,
-    ResignationController controller,
-    item,
-    bool showViewDownload,
-    bool showRevoke,
-  ) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.backgroundColor.withOpacity(0.3),
+Widget _buildActionSection(
+  BuildContext context,
+  ResignationController controller,
+  item,
+  bool showViewDownload,
+  bool showRevoke,
+) {
+  return Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: AppColors.backgroundColor.withOpacity(0.3),
         borderRadius:
             const BorderRadius.vertical(bottom: Radius.circular(12)),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          if (showViewDownload) ...[
-            _buildActionButton(
-              Icons.remove_red_eye_outlined,
-              "View",
-              () => controller.viewResignationLetter(context, item.id),
-            ),
-            12.width,
-            _buildActionButton(
-              Icons.download_rounded,
-              "Download",
-              () => controller.downloadResignationLetter(item.id),
-            ),
-          ],
-          if (showRevoke) ...[
-            12.width,
-            ElevatedButton(
-              onPressed: () => controller
-                  .showRevokeConfirmationDialog(context, item),
-              style: ElevatedButton.styleFrom(
-                backgroundColor:
-                    AppColors.redColorDark.withOpacity(0.1),
-                side: const BorderSide(
-                    color: AppColors.redColorDark),
-                elevation: 0,
-              ),
-              child: Text(
-                'Revoke',
-                style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.redColorDark,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ],
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        if (showViewDownload) ...[
+          _buildActionButton(
+            Icons.remove_red_eye_outlined,
+            "View",
+            () => controller.viewResignationLetter(context, item.id),
+          ),
+          12.width,
+          _buildActionButton(
+            Icons.download_rounded,
+            "Download",
+            () => controller.downloadResignationLetter(item.id),
+          ),
         ],
-      ),
-    );
-  }
+        if (showRevoke) ...[
+          12.width,
+          ElevatedButton(
+            onPressed: () =>
+                controller.showRevokeConfirmationDialog(context, item),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.redColorDark.withOpacity(0.1),
+              side: const BorderSide(color: AppColors.redColorDark),
+              elevation: 0,
+            ),
+            child: Text(
+              'Revoke',
+              style: AppTextStyle.smallNormalText.copyWith(
+                color: AppColors.redColorDark,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
+}
 
-  Widget _buildActionButton(
-    IconData icon,
-    String label,
-    VoidCallback onTap,
-  ) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
+Widget _buildActionButton(
+  IconData icon,
+  String label,
+  VoidCallback onTap,
+) {
+  return InkWell(
+    onTap: onTap,
+    child: Container(
         padding:
             const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: AppColors.divideColor),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, size: 16, color: AppColors.parentBgColor),
-            6.width,
-            Text(
-              label,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.parentBgColor,
-                fontSize: 12,
-              ),
-            ),
-          ],
-        ),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: AppColors.divideColor),
       ),
-    );
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: AppColors.parentBgColor),
+          6.width,
+          Text(
+            label,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.parentBgColor,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
   
 }
