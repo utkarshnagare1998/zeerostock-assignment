@@ -19,7 +19,8 @@ class GatepassRequestController extends GetxController {
   // Pagination properties
   int currentPage = 1;
   int pageSize = 10;
-  int totalRecords = 0;
+  int totalRecords = 0; 
+  int totalPages = 0; 
   bool hasMoreData = true;
 
 
@@ -72,11 +73,13 @@ class GatepassRequestController extends GetxController {
     try {
       isLoading = true;
       currentPage = 1;
+      totalPages = 0;
+      totalRecords = 0;
       allGatepassRequests.clear(); 
       hasMoreData = true;
       update([gatepassRequestWidgetKey]);
 
-      await _fetchGatepassRequests(page: currentPage, pageSize: pageSize);
+      await _fetchGatepassRequests(page: 1, pageSize: pageSize);
 
       isLoading = false;
       update([gatepassRequestWidgetKey]);
@@ -138,13 +141,13 @@ class GatepassRequestController extends GetxController {
   if (response != null) {
     gatepassRequestResponse = response;
 
-      // Update pagination info
     totalRecords = response.totalGatepass ?? 0;
+    totalPages = response.totalPages ?? 0;
     currentPage = response.currentPage ?? page;
 
     List<Gatepass> fetchedItems = response.gatepass ?? [];
 
-    if (_selectedStatus.toLowerCase() == 'in') {
+   if (_selectedStatus.toLowerCase() == 'in') {
       fetchedItems = fetchedItems.where((gatepass) {
         if (gatepass.returnedDate != null && gatepass.startDate != null) {
           final returned = gatepass.returnedDate!.toLocal();
@@ -172,20 +175,22 @@ class GatepassRequestController extends GetxController {
       }).toList();
     }
 
-    totalRecords = fetchedItems.length;
 
     // Add new items to the list
     if (page == 1) {
-        // First page - replace all data
+      // First page - replace all data
       allGatepassRequests = fetchedItems;
     } else {
-        // Subsequent pages - append data
+      // Subsequent pages - append data
       allGatepassRequests.addAll(fetchedItems);
     }
-
-    hasMoreData = (response.gatepass?.isNotEmpty ?? false) && 
-                  (allGatepassRequests.length < totalRecords || 
-                   response.currentPage! < totalRecords);
+    final bool hasMorePagesFromAPI = currentPage < totalPages;
+    final bool lastPageHadItems = fetchedItems.isNotEmpty;
+    if (_selectedStatus.toLowerCase() == 'in' || _selectedStatus.toLowerCase() == 'late') {
+      hasMoreData = hasMorePagesFromAPI;
+    } else {
+      hasMoreData = hasMorePagesFromAPI && lastPageHadItems;
+    }
 
     update([gatepassRequestWidgetKey]);
   }
