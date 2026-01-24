@@ -284,7 +284,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
                                             ? 'Select asset type first'
                                             : 'Search unique identifier',
                                         onChanged: controller.onUniqueIdentifierSearchChanged,
-                                        enabled: controller.selectedCheckoutName != null,
+                                        readOnly: controller.selectedCheckoutName == null,
                                         suffixIcon: GestureDetector(
                                           onTap: controller.selectedCheckoutName != null ? controller.toggleUniqueIdentifierList : null,
                                           child: Icon(

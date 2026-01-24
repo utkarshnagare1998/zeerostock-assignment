@@ -196,6 +196,7 @@ class AssetCheckoutController extends GetxController {
     }
     
     isAssetTypeListVisible = false;
+    isUniqueIdentifierListVisible = false;
     update([assetCheckoutKey, listKey, uniqueIdentifierKey]);
   }
 
@@ -527,6 +528,8 @@ class AssetCheckoutController extends GetxController {
     selectedReturnDate = null;
     formSubmitted = false;
     selectedCheckoutDetails = null;
+    isAssetTypeListVisible = false;
+    isUniqueIdentifierListVisible = false;
   }
 
     Color getStatusColor(String? status) {

@@ -39,7 +39,7 @@ class NewAssetsController extends GetxController {
   // Pagination properties
   int currentPage = 1;
   int pageSize = 10;
-  int pageAssetSize = 50;
+  int pageAssetSize = 1000;
   int totalRecords = 0;
   bool hasMoreData = true;
 
@@ -368,6 +368,7 @@ void onInit() {
     if (response["success"] == true) {
       ToastServices.success("Success", response["message"]);
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      getAllAssetCategories();
     } else {
       ToastServices.error("Error", response["message"]);
     }

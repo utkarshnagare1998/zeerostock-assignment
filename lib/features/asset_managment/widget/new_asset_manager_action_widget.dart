@@ -637,15 +637,19 @@ Widget _buildAssetDropdown(
   int quantity, {
   bool isReadOnly = false,
 }) {
-  final dropdownItems = controller.assetDropdownItems.isNotEmpty
-      ? controller.assetDropdownItems
-      : [
-          {
-            "id": "NA",
-            "name": "No assets available for this asset type",
-            "enable": false
-          }
-        ];
+ final dropdownItems = controller.assetDropdownItems
+    .where((item) {
+      final id = item["id"]?.toString();
+      return !controller.selectedAssets.contains(id) || id == selectedValue;
+    })
+    .toList();
+    if (dropdownItems.isEmpty) {
+    dropdownItems.add({
+    "id": "NA",
+    "name": "No assets available for this asset type",
+    "enable": false,
+   });
+}
 
   return IgnorePointer(
     ignoring: isReadOnly,
