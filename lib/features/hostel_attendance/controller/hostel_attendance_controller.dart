@@ -434,6 +434,7 @@ void toggleFilterExpansion() {
         );
 
         originalAttendanceMap = Map.from(attendanceMap);
+         update(['filter_expansion']);
         Get.back();
       } else {
         ToastServices.error(

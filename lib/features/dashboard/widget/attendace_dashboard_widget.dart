@@ -501,6 +501,25 @@ class AttendaceDashboardWidget extends StatelessWidget {
         userMappings.first.isGeofencing == "true" ||
         userMappings.first.isGeofencing == 1));
 
+        bool shouldShowButtons() {
+  if (isIpAddressBased && !isRemoteTracker && !isMachinePunch && !isRemote && !isGeoFencing) {
+    return false;
+  }
+    if (isRemoteTracker && !isIpAddressBased && !isMachinePunch && !isRemote && !isGeoFencing) {
+    return false;
+  }
+  
+  if (isGeoFencing && isIpAddressBased) return true;
+    if (isGeoFencing && isRemoteTracker) return true;
+    if (isRemote && isIpAddressBased) return true;
+    if (isRemote && isRemoteTracker) return true;
+    if (!isRemoteTracker && !isIpAddressBased && (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing)))) {
+    return true;
+  }
+  
+  return false;
+}
+
             return SingleChildScrollView(
               child:
                   SingleChildScrollView(
@@ -597,10 +616,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                         ),
                       );
                     }),
-                 // if (!isRemoteTracker && (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing)))) ...[
-                 if (!isRemoteTracker &&
-                        !isIpAddressBased &&
-                        (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing)))) ...[
+                if (shouldShowButtons()) ...[
                       if (!controller.isPunchIn &&
                       bottomNavController.hasPermissionAction('AT', 'Clock In'))
                         PrimaryElevatedButton(

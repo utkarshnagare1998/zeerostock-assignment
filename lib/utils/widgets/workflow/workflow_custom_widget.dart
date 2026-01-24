@@ -195,24 +195,33 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
       ),
     );
   }
-
-  Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex) {
+Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex) {
     final actualStatus = _calculateLevelStatus(level, levelIndex);
+        final hasRejectedApprover = level.approvers.any(
+      (approver) => approver.status.toLowerCase() == 'rejected',
+    );
+    
     final isCompleted = actualStatus.toLowerCase() == 'completed';
-    final isRejected = actualStatus.toLowerCase() == 'rejected';
+    final isRejected = actualStatus.toLowerCase() == 'rejected' || hasRejectedApprover;
     final isPending = actualStatus.toLowerCase() == 'pending';
     final isNotStarted = actualStatus.toLowerCase() == 'not started';
     final isExpanded = _expandedLevels.contains(levelIndex);
 
     Color borderColor;
-    if (isCompleted) {
-      borderColor = Colors.green;
-    } else if (isRejected) {
+    if (isRejected) {
       borderColor = Colors.red;
+    } else if (isCompleted) {
+      borderColor = Colors.green;
     } else if (isPending) {
       borderColor = Colors.orange;
     } else {
       borderColor = AppColors.textGreyColor.withOpacity(0.3);
+    }
+        Color statusColor;
+    if (isRejected) {
+      statusColor = const Color(0xffef4444); // Red color for rejected
+    } else {
+      statusColor = _getStatusColor(actualStatus);
     }
 
     return Column(
@@ -245,18 +254,18 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: _getStatusColor(actualStatus).withOpacity(0.2),
+                        color: statusColor.withOpacity(0.2),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        isCompleted
-                            ? Icons.check_circle
-                            : isRejected
-                                ? Icons.cancel
+                        isRejected
+                            ? Icons.cancel
+                            : isCompleted
+                                ? Icons.check_circle
                                 : isPending
                                     ? Icons.schedule
                                     : Icons.lock_outline,
-                        color: _getStatusColor(actualStatus),
+                        color: statusColor,
                         size: 20,
                       ),
                     ),
@@ -287,14 +296,14 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: _getStatusColor(actualStatus).withOpacity(0.2),
+                        color: statusColor.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         actualStatus.toUpperCase(),
                         style: AppTextStyle.mediumNormalText.copyWith(
                           fontSize: 11,
-                          color: _getStatusColor(actualStatus),
+                          color: statusColor,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -339,6 +348,18 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
   }
 
   String _calculateLevelStatus(WorkflowLevel currentLevel, int currentIndex) {
+    if (currentIndex > 0) {
+      for (int i = 0; i < currentIndex; i++) {
+        final previousLevel = widget.levels[i];
+        final previousStatus = _calculateLevelStatus(previousLevel, i);
+        
+        if (previousStatus.toLowerCase() != 'completed' && 
+            previousStatus.toLowerCase() != 'approved') {
+          return 'not started';
+        }
+      }
+    }
+
     if (currentLevel.status.isNotEmpty) {
       return currentLevel.status;
     }
@@ -624,111 +645,17 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
   }
 
   void _showRejectDialog(String approverId) {
-    final reasonController = TextEditingController();
-
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.cardBackgroundColor,
-        title: Text(
-          'Reject Request',
-          style: AppTextStyle.mediumHeader.copyWith(
-            color: AppColors.white,
-            fontSize: 18,
-          ),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Please provide a reason for rejection:',
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor,
-                fontSize: 14,
-              ),
-            ),
-            16.height,
-            TextField(
-              controller: reasonController,
-              maxLines: 3,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-              ),
-              decoration: InputDecoration(
-                hintText: 'Enter rejection reason...',
-                hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.textGreyColor.withOpacity(0.5),
-                ),
-                filled: true,
-                fillColor: AppColors.backgroundColor,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(
-                    color: AppColors.textGreyColor.withOpacity(0.3),
-                  ),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(
-                    color: AppColors.textGreyColor.withOpacity(0.3),
-                  ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(
-                    color: AppColors.parentBgColor,
-                    width: 2,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              reasonController.dispose();
-              Navigator.pop(context);
-            },
-            child: Text(
-              'Cancel',
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor,
-              ),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              final reason = reasonController.text.trim();
-              if (reason.isEmpty) {
-                ToastServices.error("Error", "Please enter a reason");
-                return;
-              }
-              Navigator.pop(context);
-              reasonController.dispose();
-              if (widget.onReject != null) {
-                await widget.onReject!(approverId, reason);
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xffef4444),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            child: Text(
-              'Reject',
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white,
-              ),
-            ),
-          ),
-        ],
+      builder: (context) => _RejectDialogContent(
+        onSubmit: (reason) async {
+          if (widget.onReject != null) {
+            await widget.onReject!(approverId, reason);
+          }
+        },
       ),
     );
   }
-
   Color _getStatusColor(String? status) {
     if (status == null) return Colors.grey;
 
@@ -753,5 +680,162 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
     } catch (e) {
       return 'Invalid Date';
     }
+  }
+}
+
+class _RejectDialogContent extends StatefulWidget {
+  final Function(String reason) onSubmit;
+
+  const _RejectDialogContent({required this.onSubmit});
+
+  @override
+  State<_RejectDialogContent> createState() => _RejectDialogContentState();
+}
+
+class _RejectDialogContentState extends State<_RejectDialogContent> {
+  final TextEditingController _reasonController = TextEditingController();
+  String? _errorMessage;
+
+  @override
+  void dispose() {
+    _reasonController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: AppColors.cardBackgroundColor,
+      title: Text(
+        'Reject Request',
+        style: AppTextStyle.mediumHeader.copyWith(
+          color: AppColors.white,
+          fontSize: 18,
+        ),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Please provide a reason for rejection:',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.textGreyColor,
+              fontSize: 14,
+            ),
+          ),
+          16.height,
+          TextField(
+            controller: _reasonController,
+            maxLines: 3,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.white,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Enter rejection reason...',
+              hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.textGreyColor.withOpacity(0.5),
+              ),
+              filled: true,
+              fillColor: AppColors.backgroundColor,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: _errorMessage != null
+                      ? const Color(0xffef4444)
+                      : AppColors.textGreyColor.withOpacity(0.3),
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: _errorMessage != null
+                      ? const Color(0xffef4444)
+                      : AppColors.textGreyColor.withOpacity(0.3),
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(8),
+                borderSide: BorderSide(
+                  color: _errorMessage != null
+                      ? const Color(0xffef4444)
+                      : AppColors.parentBgColor,
+                  width: 2,
+                ),
+              ),
+            ),
+            onChanged: (value) {
+              if (_errorMessage != null && value.trim().isNotEmpty) {
+                setState(() {
+                  _errorMessage = null;
+                });
+              }
+            },
+          ),
+          if (_errorMessage != null) ...[
+            8.height,
+            Row(
+              children: [
+                const Icon(
+                  Icons.error_outline,
+                  color: Color(0xffef4444),
+                  size: 16,
+                ),
+                8.width,
+                Expanded(
+                  child: Text(
+                    _errorMessage!,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: const Color(0xffef4444),
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          child: Text(
+            'Cancel',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.textGreyColor,
+            ),
+          ),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            final reason = _reasonController.text.trim();
+
+            if (reason.isEmpty) {
+              setState(() {
+                _errorMessage = "Please enter a rejection reason";
+              });
+              return;
+            }
+
+            Navigator.pop(context);
+            widget.onSubmit(reason);
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xffef4444),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          child: Text(
+            'Reject',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.white,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

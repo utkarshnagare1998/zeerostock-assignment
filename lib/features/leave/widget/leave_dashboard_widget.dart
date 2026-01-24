@@ -31,6 +31,7 @@ import '../../dashboard/widget/attendance_regulization_bottomsheet_widget.dart';
 import '../../dashboard/controller/attendance_regularization_controller.dart';
 import '../../dashboard/controller/shift_controller.dart';
 import 'cancel_regularization_bottomsheet.dart';
+import '../view/leave_details_screen.dart';
 
 class LeaveDashboardWidget extends StatelessWidget {
   const LeaveDashboardWidget({super.key});
@@ -259,7 +260,7 @@ class LeaveDashboardWidget extends StatelessWidget {
           child: GetBuilder<LeaveController>(
             id: LeaveController.leaveRequestWidgetKey,
             builder: (controller) {
-              return _buildTabContent(controller);
+              return _buildTabContent(controller,profileController);
             },
           ),
         ),
@@ -295,20 +296,20 @@ class LeaveDashboardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildTabContent(LeaveController controller) {
+  Widget _buildTabContent(LeaveController controller,ProfileController profileController) {
     switch (controller.selectedTabIndex) {
       case 0: // Leave
-        return _buildLeaveContent(controller);
+        return _buildLeaveContent(controller,profileController);
       case 1: // Regularization
         return _buildRegularizationContent(controller);
       case 2: // Compensatory Off
         return _buildCompensatoryOffContent(controller);
       default:
-        return _buildLeaveContent(controller);
+        return _buildLeaveContent(controller,profileController);
     }
   }
 
-Widget _buildLeaveContent(LeaveController controller) {
+Widget _buildLeaveContent(LeaveController controller, ProfileController profileController) {
   if (controller.isoading && controller.paginatedLeaveRequests.isEmpty) {
     return const Center(
       child: CircularProgressIndicator(color: AppColors.parentBgColor),
@@ -361,7 +362,22 @@ Widget _buildLeaveContent(LeaveController controller) {
           isReasonExpanded: isReasonExpanded,
           isCancelExpanded: isCancelExpanded,
           onToggleReason: () => controller.toggleCardSection(index, 'reason'),
-          onToggleCancel: () => controller.toggleCardSection(index, 'cancel'), 
+          onToggleCancel: () => controller.toggleCardSection(index, 'cancel'),
+          onCardTap: () {
+            final user = profileController.profileUserDataResponse?.user;
+            final userName = (user?.firstName != null || user?.lastName != null)
+                ? '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim()
+                : 'My Leave';
+
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => LeaveDetailsScreen(
+                  leaveId: leave.id!,
+                  userName: userName,
+                ),
+              ),
+            );
+          },
         );
       },
       shimmer: const Padding(

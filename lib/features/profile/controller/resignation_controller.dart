@@ -907,7 +907,6 @@ class ResignationController extends GetxController {
     try {
       isLoadingWorkflow = true;
       workflowErrorMessage = null;
-      workflowLevels.clear();
       update(['resignation_workflow']);
 
       final clientId =
@@ -950,6 +949,7 @@ class ResignationController extends GetxController {
         }).toList();
       } else {
         workflowErrorMessage = 'No workflow data available';
+          workflowLevels.clear();
       }
     } catch (e) {
       workflowErrorMessage = 'Failed to load workflow data';
