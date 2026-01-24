@@ -41,6 +41,7 @@ class NewAssetsScreen extends StatefulWidget with BackNavigationHandler {
 
 class _NewAssetsScreenState extends State<NewAssetsScreen>
     with TickerProviderStateMixin, WidgetsBindingObserver {
+  final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
   late TabController _tabController;
   int? _previousTabIndex;
 
@@ -91,7 +92,6 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
 
   @override
   Widget build(BuildContext context) {
-    final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final NewAssetsController controller = Get.find<NewAssetsController>();
     final AssetCheckoutController checkoutController =
         Get.find<AssetCheckoutController>();
@@ -141,6 +141,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
         }
       },
       child: Scaffold(
+        resizeToAvoidBottomInset: false,
         key: scaffoldKey,
         drawer: const CustomDrawer(),
         backgroundColor: AppColors.backgroundColor,
