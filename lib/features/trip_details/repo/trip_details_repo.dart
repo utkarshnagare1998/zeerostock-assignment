@@ -59,7 +59,7 @@ class TripDetailsRepo implements ITripDetailsRepo {
   }) async {
     try {
       final response = await _service.getRequest(
-        '${EndPoint.getAllRecentTripsUrl}$clientId/myown',
+        '${EndPoint.getAllRecentTripsUrl}/$clientId/myown',
         queryParameters: queryParams,
       );
 
