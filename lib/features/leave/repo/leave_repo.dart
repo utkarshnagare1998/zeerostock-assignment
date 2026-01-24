@@ -11,6 +11,7 @@ import '../../../utils/networks/network_service.dart';
 import '../model/get_count_response_model.dart';
 import '../model/get_manager_response_model.dart';
 import '../model/leave_master_model.dart';
+import '../model/get_leave_request_details_model.dart';
 import '../model/leave_request_response_model.dart';
 import '../model/regularization_response_model.dart';
 import '../model/compensatory_off_response_model.dart';
@@ -32,13 +33,17 @@ abstract class ILeaveRepo {
   Future<RegularizationData?> getRegularizationDetails({required String regularizationId});
   Future<bool> updateRegularizationRequest({required Map<String, dynamic> data, required String regularizationId});
   Future<bool> cancelRegularization({required Map<String, dynamic> data});
-  Future<UpdateLeaveRequestModel?> updateLeave({
-    required String leaveId,    required String clientId
-
+  Future<UpdateLeaveRequestModel?> updateLeave(
+      {required String leaveId, required String clientId});
+      
+  Future<GetLeaveRequestDetailsModel?> fetchLeaveDetails(
+      {required String leaveId, required String clientId});
+      
+  Future<UpdateLeaveRequestModel?> submitUpdatedLeave({
+    required String leaveId,
+    required Map<String, dynamic> data,
+    required String clientId,
   });
-  Future<UpdateLeaveRequestModel?> submitUpdatedLeave(
-      {required String leaveId, required Map<String, dynamic> data,    required String clientId,
-});
   Future<bool> deleteLeave(
       {required String leaveId, required Map<String, dynamic> data,required String clientId});
   Future<DocumentUploadData?> documentAttachment({
@@ -50,7 +55,7 @@ abstract class ILeaveRepo {
   Future<String?> getPresignedUrl({
     required String leaveDocumentUrl,
   });
-    Future<double?> calculateLeaveDays({
+  Future<double?> calculateLeaveDays({
     required Map<String, dynamic> data,
     required String clientId,
   });
@@ -244,7 +249,41 @@ class LeaveRepo implements ILeaveRepo {
   }
 
   @override
- Future<UpdateLeaveRequestModel?> submitUpdatedLeave({
+  Future<GetLeaveRequestDetailsModel?> fetchLeaveDetails(
+      {required String leaveId, required String clientId}) async {
+    try {
+      final response = await _service.getRequest(
+        "${EndPoint.updateLeave}client/$clientId/leave/$leaveId",
+      );
+
+      if (response != null && response is Map<String, dynamic>) {
+        if (response['leaveRequest'] == null &&
+            response['leave_request'] != null) {
+          response['leaveRequest'] = response['leave_request'];
+        }
+        if (response['leaveRequest'] == null && response['data'] != null) {
+          if (response['data'] is Map<String, dynamic>) {
+            if (response['data']['id'] != null) {
+              response['leaveRequest'] = response['data'];
+            }
+            else if (response['data']['leave_request'] != null) {
+              response['leaveRequest'] = response['data']['leave_request'];
+            } else if (response['data']['leaveRequest'] != null) {
+              response['leaveRequest'] = response['data']['leaveRequest'];
+            }
+          }
+        }
+      }
+
+      return GetLeaveRequestDetailsModel.fromJson(response);
+    } catch (e) {
+      LoggerService.log("Error in updateLeave (prefill): $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<UpdateLeaveRequestModel?> submitUpdatedLeave({
     required String leaveId,
     required String clientId,
     required Map<String, dynamic> data,
@@ -263,7 +302,7 @@ class LeaveRepo implements ILeaveRepo {
           response['leaveRequest'] = leaveRequest;
         }
       }
-     
+
       try {
         return UpdateLeaveRequestModel.fromJson(response);
       } catch (e) {
@@ -322,37 +361,37 @@ class LeaveRepo implements ILeaveRepo {
   }
 
   @override
-Future<DocumentUploadData?> documentAttachment({
-  required String clientId,
-  required String leaveId,
-  required File file,
-  Function(double progress)? onProgress,
-}) async {
-  try {
-    final response = await _service.postFileRequest(
-      '${EndPoint.leaveApproveRejectRequestsUrl}$clientId/leave/$leaveId/attachments',
-      filePath: file.path,
-      onProgress: onProgress,
-    );
+  Future<DocumentUploadData?> documentAttachment({
+    required String clientId,
+    required String leaveId,
+    required File file,
+    Function(double progress)? onProgress,
+  }) async {
+    try {
+      final response = await _service.postFileRequest(
+        '${EndPoint.leaveApproveRejectRequestsUrl}$clientId/leave/$leaveId/attachments',
+        filePath: file.path,
+        onProgress: onProgress,
+      );
 
-    if (response == null) {
-      throw Exception("No response from server");
-    }
-
-    if (response is Map<String, dynamic>) {
-      if (response['success'] == false) {
-        final message = response['message'] ?? "Upload failed.";
-        throw Exception(message);
+      if (response == null) {
+        throw Exception("No response from server");
       }
-    }
 
-    return DocumentUploadData.fromJson(response);
+      if (response is Map<String, dynamic>) {
+        if (response['success'] == false) {
+          final message = response['message'] ?? "Upload failed.";
+          throw Exception(message);
+        }
+      }
+
+      return DocumentUploadData.fromJson(response);
     
-  } catch (e) {
-    LoggerService.error("Upload failed: $e");
-    rethrow;
+    } catch (e) {
+      LoggerService.error("Upload failed: $e");
+      rethrow;
+    }
   }
-}
 
   Future<String?> getPresignedUrl({
     required String leaveDocumentUrl,
@@ -380,15 +419,15 @@ Future<DocumentUploadData?> documentAttachment({
       return null;
     }
   }
-   @override
+  @override
   Future<double?> calculateLeaveDays({required Map<String, dynamic> data, required String clientId}) async {
     try {
       final response = await _service.postRequest("${EndPoint.leaveApproveRejectRequestsUrl}$clientId/no-of-days", body: data);
-      
+
       if (response != null && response['success'] == true && response['data'] != null) {
-          final val = response['data']['no_of_days'];
-          if (val is num) return val.toDouble();
-          if (val is String) return double.tryParse(val);
+        final val = response['data']['no_of_days'];
+        if (val is num) return val.toDouble();
+        if (val is String) return double.tryParse(val);
       }
       return null;
     } catch (e) {
@@ -417,7 +456,7 @@ class DocumentUploadData {
     dynamic rawData = json['data'] ?? json;
 
     if (rawData is List && rawData.isNotEmpty) {
-      rawData = rawData.first; 
+      rawData = rawData.first;
     }
 
     if (rawData is! Map<String, dynamic>) {

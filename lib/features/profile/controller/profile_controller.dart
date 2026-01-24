@@ -400,6 +400,9 @@ class ProfileController extends GetxController {
     if (userMapping.isIpAddressBased == true) {
       activeTypes.add('IP Based');
     }
+     if (userMapping.isRemoteTracker == true) {
+      activeTypes.add('Remote Tracker');
+    }
 
     return activeTypes.isEmpty ? '-' : activeTypes.join(', ');
   }
