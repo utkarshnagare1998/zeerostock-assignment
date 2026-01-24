@@ -27,7 +27,6 @@ class CreateResignationRequestScreen extends StatelessWidget {
     final ResignationController controller = Get.put(ResignationController());
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      controller.resetForm();
       await controller.getResignationConfiguration();
       controller.update(['resignation_form']);
     });
@@ -155,14 +154,14 @@ class CreateResignationRequestScreen extends StatelessWidget {
             
                                   final DateTime? pickedDate = await CalendarHelper.showCustomCalendar(
                                     context: context,
-                                    initialDate: controller.resignationDate,
+                                    initialDate: controller.lastWorkingDate,
                                     firstDate: today,
                                     lastDate: today.add(const Duration(days: 365)),
                                     title: 'Select Last Working Date',
                                   );
             
                                   if (pickedDate != null) {
-                                    controller.setResignationDate(pickedDate);
+                                    controller.setLastWorkingDate(pickedDate);
                                   }
                                 },
                                 child: AbsorbPointer(

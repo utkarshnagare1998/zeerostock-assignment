@@ -59,6 +59,13 @@ class ResignationController extends GetxController {
     'Other'
   ];
 
+@override
+void onInit() {
+  super.onInit();
+  resetForm();
+  getResignationConfiguration();
+}
+
   @override
   void onClose() {
     commentController.dispose();
@@ -103,6 +110,7 @@ class ResignationController extends GetxController {
   List<Datum> resignationRequests = [];
   bool isLoadingRequests = false;
   int noticePeriodDays = 0;
+  bool isResignationRevokeAllowed = false;
 
   Future<void> fetchProfileUserData() async {
     try {
@@ -195,10 +203,12 @@ class ResignationController extends GetxController {
           final days = int.tryParse(config.value!);
           if (days != null) {
             noticePeriodDays = days;
-            LoggerService.log("Fetched notice period days: $days");
+            LoggerService.log(" Fetched notice period days: $days");
           }
         }
       }
+      isResignationRevokeAllowed = await _profileRepo.getConfigurationValue('allow_resignation_revoke');
+      update(['resignation_list']);
     } catch (e) {
       LoggerService.log("Error in getResignationConfiguration controller: $e");
     }
@@ -235,28 +245,33 @@ class ResignationController extends GetxController {
     }
   }
 
-  void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
-    final reasonController = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-    String? errorMessage;
+void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
+  final reasonController = TextEditingController();
+  final formKey = GlobalKey<FormState>();
+  String? errorMessage;
 
-    showDialog(
-      context: context,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setState) {
+  showDialog(
+    context: context,
+    builder: (context) {
+      return StatefulBuilder(
+        builder: (context, setState) {
             return AlertDialog(
-              backgroundColor: Colors.transparent,
+            backgroundColor: Colors.transparent,
               contentPadding: EdgeInsets.zero,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
               content: Container(
-                width: 500,
-                decoration: BoxDecoration(
-                  color: AppColors.backgroundColor,
-                  borderRadius: BorderRadius.circular(12),
-                ),
+              width: 500,
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.85,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.backgroundColor,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
                 child: Padding(
                   padding: const EdgeInsets.all(24.0),
                   child: Form(
@@ -283,8 +298,7 @@ class ResignationController extends GetxController {
                                   4.height,
                                   Text(
                                     'Request to withdraw your resignation.',
-                                    style:
-                                        AppTextStyle.smallNormalText.copyWith(
+                                    style: AppTextStyle.smallNormalText.copyWith(
                                       fontSize: 12,
                                       color: Colors.grey,
                                     ),
@@ -316,8 +330,7 @@ class ResignationController extends GetxController {
                           decoration: BoxDecoration(
                             color: AppColors.cardBackgroundColor,
                             borderRadius: BorderRadius.circular(8),
-                            border:
-                                Border.all(color: Colors.grey.withOpacity(0.2)),
+                            border: Border.all(color: Colors.grey.withOpacity(0.2)),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -402,11 +415,12 @@ class ResignationController extends GetxController {
                         TextFormField(
                           controller: reasonController,
                           maxLines: 4,
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 13),
+                          minLines: 4,
+                          scrollPhysics: const BouncingScrollPhysics(),
+                          textAlignVertical: TextAlignVertical.top,
+                          style: const TextStyle(color: Colors.white, fontSize: 13),
                           decoration: InputDecoration(
-                            hintText:
-                                "Please provide a detailed reason for revoking your resignation",
+                            hintText: "Please provide a detailed reason for revoking your resignation",
                             hintStyle: TextStyle(
                               color: AppColors.textGreyColor.withOpacity(0.2),
                               fontSize: 12,
@@ -544,12 +558,13 @@ class ResignationController extends GetxController {
                   ),
                 ),
               ),
-            );
-          },
-        );
-      },
-    );
-  }
+            ),
+          );
+        },
+      );
+    },
+  );
+}
 
   Widget _buildDetailColumn(String label, String value,
       {bool isStatus = false, String? statusValue}) {
@@ -593,7 +608,7 @@ class ResignationController extends GetxController {
 
   String _formatDateForDialog(DateTime? date) {
     if (date == null) return '--';
-    return DateFormat('MM/dd/yyyy').format(date);
+    return DateFormat('dd/MM/yyyy').format(date);
   }
 
   Future<void> viewResignationLetter(

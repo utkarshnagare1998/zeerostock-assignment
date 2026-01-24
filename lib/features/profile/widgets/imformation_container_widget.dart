@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -6,10 +5,12 @@ import 'package:office_book_app/features/asset_managment/widget/my_asset_request
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../group/controller/group_controller.dart';
 import '../controller/profile_controller.dart';
 import '../controller/resignation_controller.dart';
@@ -60,7 +61,16 @@ class InformationContainerWidget extends StatelessWidget {
     final controller = Get.find<ProfileController>();
     final key = GlobalKey();
     final LayerLink localLink = LayerLink();
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
 
+           final ResignationController resignationController =
+        Get.find<ResignationController>();
+
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      resignationController.resetForm();
+    });
     return GetBuilder<ProfileController>(
       id: controller.topTooltip,
       builder: (_) {
@@ -145,6 +155,15 @@ class InformationContainerWidget extends StatelessWidget {
   }
 
   Widget _buildResignButton(BuildContext context) {
+    final bottomNavController = Get.find<BottomNavBarController>();
+
+    final bool canResign =
+        bottomNavController.hasPermissionAction('RGR', 'create');
+
+    if (!canResign) {
+      return const SizedBox.shrink();
+    }
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
@@ -171,7 +190,7 @@ class InformationContainerWidget extends StatelessWidget {
               side: BorderSide(color: Colors.white.withOpacity(0.2)),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            minimumSize: Size.zero, 
+            minimumSize: Size.zero,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           child: Row(
@@ -252,11 +271,16 @@ class InformationContainerWidget extends StatelessWidget {
   bool _hasPersonalInfo() {
     return _isValidValue(phonenumbervalue) ||
         _isValidValue(emailvalue) ||
-        _isValidValue(datebirthvalue) || _isValidValue(attendanceType);
+        _isValidValue(datebirthvalue) ||
+        _isValidValue(attendanceType);
   }
 
   @override
   Widget build(BuildContext context) {
+    final bottomNavController = Get.find<BottomNavBarController>();
+
+    final bool canReadResignationRequests =
+        bottomNavController.hasPermissionAction('MA', 'read');
     return SafeArea(
       bottom: true,
       top: false,
@@ -265,11 +289,11 @@ class InformationContainerWidget extends StatelessWidget {
           SingleChildScrollView(
             child: Column(
               children: [
-                   10.height,
-                        _buildResignButton(context),
-                        10.height,
-                        _buildAvailabilityDropdown(),
-                        10.height,
+                10.height,
+                _buildResignButton(context),
+                10.height,
+                _buildAvailabilityDropdown(),
+                10.height,
                 // Personal Details
                 if (_hasPersonalInfo())
                   _buildContainer(
@@ -294,7 +318,7 @@ class InformationContainerWidget extends StatelessWidget {
                           },
                         ),
                         10.height,
-                         LayoutBuilder(
+                        LayoutBuilder(
                           builder: (context, constraints) {
                             double availableWidth = constraints.maxWidth;
                             double itemWidth = (availableWidth - 20) / 2;
@@ -379,12 +403,13 @@ class InformationContainerWidget extends StatelessWidget {
                 5.height,
 
                 // Resign from job
-                _buildMenuItem("Resignation Requests", () {
-                  CommonBottomSheet.show(
-                    body: const ResignationRequestsList(),
-                  );
-                }),
-                 5.height,
+                if (canReadResignationRequests)
+                  _buildMenuItem("Resignation Requests", () {
+                    CommonBottomSheet.show(
+                      body: const ResignationRequestsList(),
+                    );
+                  }),
+                5.height,
 
                 // My Asset Requests
                 _buildMenuItem("My Asset", () {
@@ -418,86 +443,92 @@ class InformationContainerWidget extends StatelessWidget {
       ),
     );
   }
-   Widget _buildAvailabilityDropdown() {
-    final controller = Get.find<ProfileController>();
-    
-    final int currentAvailability = controller.profileUserDataResponse?.user?.userMappings!.first.userAvailability ?? 1;
-    
-    final Map<int, Map<String, dynamic>> availabilityOptions = {
-      1: {'label': 'Available', 'color': Colors.green},
-      3: {'label': 'Busy', 'color': Colors.red},
-      2: {'label': 'Be right back', 'color': Colors.orange},
-      0: {'label': 'Appear offline', 'color': Colors.grey},
-    };
-    return GetBuilder<ProfileController>(
-      id: ProfileController.profileUserDataWidgetKey,
-      builder: (_) {
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Availability',
-              style: AppTextStyle.veryLargeHeader
-                  .copyWith(color: AppColors.textGreyColor, fontSize: 13),
-            ),
-            4.height,
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.backgroundColor.withOpacity(0.5),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: AppColors.textGreyColor.withOpacity(0.3),
-                ),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<int>(
-                  value: currentAvailability,
-                  isExpanded: true,
-                  dropdownColor: AppColors.bottomBarBackColor,
-                  icon: const Icon(Icons.arrow_drop_down, color: AppColors.white),
-                  style: AppTextStyle.veryLargeHeader.copyWith(
-                    color: AppColors.white,
-                    fontSize: 14,
-                  ),
-                  items: availabilityOptions.entries.map((entry) {
-                    return DropdownMenuItem<int>(
-                      value: entry.key,
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              color: entry.value['color'],
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                          8.width,
-                          Text(
-                            entry.value['label'],
-                            style: AppTextStyle.veryLargeHeader.copyWith(
-                              color: AppColors.white,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (int? newValue) {
-                    if (newValue != null && newValue != currentAvailability) {
-                      controller.updateUserAvailability(newValue);
-                    }
-                  },
-                ),
+ Widget _buildAvailabilityDropdown() {
+  final controller = Get.find<ProfileController>();
+  
+  return GetBuilder<ProfileController>(
+    id: ProfileController.profileUserDataWidgetKey,
+    builder: (_) {
+      if (!controller.isUserAvailabilityEnabled) {
+        return const SizedBox.shrink(); 
+      }
+      
+      final int currentAvailability = 
+          controller.profileUserDataResponse?.user?.userMappings!.first.userAvailability ?? 1;
+
+      final Map<int, Map<String, dynamic>> availabilityOptions = {
+        1: {'label': 'Available', 'color': Colors.green},
+        3: {'label': 'Busy', 'color': Colors.red},
+        2: {'label': 'Be right back', 'color': Colors.orange},
+        0: {'label': 'Appear offline', 'color': Colors.grey},
+      };
+      
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Availability',
+            style: AppTextStyle.veryLargeHeader
+                .copyWith(color: AppColors.textGreyColor, fontSize: 13),
+          ),
+          4.height,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: AppColors.backgroundColor.withOpacity(0.5),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: AppColors.textGreyColor.withOpacity(0.3),
               ),
             ),
-          ],
-        );
-      },
-    );
-  }
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<int>(
+                value: currentAvailability,
+                isExpanded: true,
+                dropdownColor: AppColors.bottomBarBackColor,
+                icon: const Icon(Icons.arrow_drop_down, color: AppColors.white),
+                style: AppTextStyle.veryLargeHeader.copyWith(
+                  color: AppColors.white,
+                  fontSize: 14,
+                ),
+                items: availabilityOptions.entries.map((entry) {
+                  return DropdownMenuItem<int>(
+                    value: entry.key,
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: entry.value['color'],
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        8.width,
+                        Text(
+                          entry.value['label'],
+                          style: AppTextStyle.veryLargeHeader.copyWith(
+                            color: AppColors.white,
+                            fontSize: 14,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+                onChanged: (int? newValue) {
+                  if (newValue != null && newValue != currentAvailability) {
+                    controller.updateUserAvailability(newValue);
+                  }
+                },
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
 
   Widget _buildEmergencyContactSection() {
     bool isInvalid(String? s) =>

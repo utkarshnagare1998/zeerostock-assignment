@@ -72,57 +72,66 @@ class LeaveDetailsController extends GetxController {
         triggerId: triggerId,
       );
 
-      if (result != null && result.success == true && result.data != null && result.data!.isNotEmpty) {
-         workflowLevels = result.data!.first.levels!.map((level) {
-          return WorkflowLevel(
-            id: level.id ?? '',
-            placementOrder: level.placementOrder ?? 0,
-            roleName: level.recipientType?.name,
-            status: level.status ?? '',
-            approvers: (level.approvers ?? []).map((approver) {
-              String? approverUserId = _getApproverUserId(approver);
-              return WorkflowApprover(
-                  id: approver.id ?? '',
-                  firstName:
-                      approver.levelApprover?.approverUser?.firstName ?? '',
+      if (result != null &&
+          result.success == true &&
+          result.data != null &&
+          result.data!.isNotEmpty) {
+        
+        final levels = result.data!.first.levels;
+        
+        if (levels != null) {
+          workflowLevels = levels.map((level) {
+            return WorkflowLevel(
+              id: level.id ?? '',
+              placementOrder: level.placementOrder ?? 0,
+              roleName: level.recipientType?.name,
+              status: level.status ?? '',
+              approvers: (level.approvers ?? []).map((approver) {
+                String? approverUserId = _getApproverUserId(approver);
+                return WorkflowApprover(
+                    id: approver.id ?? '',
+                    firstName:
+                        approver.levelApprover?.approverUser?.firstName ?? '',
                   lastName: approver.levelApprover?.approverUser?.lastName ?? '',
-                  recipientType: level.recipientType?.name,
-                  status: approver.status ?? '',
-                  canApprove: approver.canApprove ?? false,
-                  reason: approver.reason?.toString(),
-                  updatedAt: approver.updatedAt,
-                  approvedByFirstName: approver.approvedBy?.firstName,
-                  approvedByLastName: approver.approvedBy?.lastName,
-                  currentUserId: userId, 
-                  userId: approverUserId);
-            }).toList(),
-          );
-        }).toList();
+                    recipientType: level.recipientType?.name,
+                    status: approver.status ?? '',
+                    canApprove: approver.canApprove ?? false,
+                    reason: approver.reason?.toString(),
+                    updatedAt: approver.updatedAt,
+                    approvedByFirstName: approver.approvedBy?.firstName,
+                    approvedByLastName: approver.approvedBy?.lastName,
+                    currentUserId: userId,
+                    userId: approverUserId);
+              }).toList(),
+            );
+          }).toList();
           workflowLevels.sort((a, b) => a.placementOrder.compareTo(b.placementOrder));
+        } else {
+          workflowLevels = [];
+        }
 
       } else {
         workflowLevels = [];
       }
     } catch (e) {
       LoggerService.log("Error fetching workflow data: $e");
+      workflowLevels = [];
     }
   }
 
   String? _getApproverUserId(Approver approver) {
-    if (approver.approvedBy != null && approver.approvedBy!.id != null && approver.approvedBy!.id!.isNotEmpty) {
+    if (approver.approvedBy?.id?.isNotEmpty == true) {
       return approver.approvedBy!.id;
     }
-    if (approver.userId != null && approver.userId!.isNotEmpty) {
+    if (approver.userId?.isNotEmpty == true) {
       return approver.userId;
     }
 
-    if (approver.levelApprover?.approverUser?.id != null &&
-        approver.levelApprover!.approverUser!.id!.isNotEmpty) {
+    if (approver.levelApprover?.approverUser?.id?.isNotEmpty == true) {
       return approver.levelApprover!.approverUser!.id;
     }
 
-    if (approver.levelApprover?.value != null &&
-        approver.levelApprover!.value!.isNotEmpty) {
+    if (approver.levelApprover?.value?.isNotEmpty == true) {
       return approver.levelApprover!.value;
     }
     return null;

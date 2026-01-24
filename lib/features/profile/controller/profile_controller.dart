@@ -1,4 +1,3 @@
-
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -6,7 +5,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
- 
+
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
@@ -20,7 +19,9 @@ import '../../visitor/controller/image_upload_controller.dart';
 import '../model/profile_user_model.dart';
 import '../repo/profile_repo.dart';
 import 'package:go_router/go_router.dart';
- 
+import '../model/resignation_configuration_model.dart';
+import 'resignation_controller.dart';
+
 class ProfileController extends GetxController {
   static const String profileUserDataWidgetKey = 'profileUserDataWidgetKey';
   static const String editProfileWidgetKey = 'editProfileWidgetKey';
@@ -28,18 +29,20 @@ class ProfileController extends GetxController {
   static const String imageUploadWidgetKey = 'profileImage';
   static const String userEmergencyKey = "userEmergencyKey";
   static const String userGroupKey = "userGroupKey";
- 
+
   final IProfileRepo _profileRepo = ProfileRepo();
   ProfileUserModel? _profileUserResponseData;
   bool isLoading = false;
   bool isEditing = false;
-  bool isEmergencyContact = false;  
+  bool isEmergencyContact = false;
   bool isGroupContact = false;
- 
+
+  final resignationController = Get.put(ResignationController);
+
   // Separate loading states for different operations
-  bool isSaveButtonLoading = false;  // Only for Save Changes button
-  bool isImageUploading = false;     // Only for image upload operations
- 
+  bool isSaveButtonLoading = false; // Only for Save Changes button
+  bool isImageUploading = false; // Only for image upload operations
+
   final TextEditingController firstNameController = TextEditingController();
   final TextEditingController lastNameController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
@@ -49,13 +52,16 @@ class ProfileController extends GetxController {
   final TextEditingController roleController = TextEditingController();
   final TextEditingController managerController = TextEditingController();
   final TextEditingController addressController = TextEditingController();
- 
+
   ProfileUserModel? get profileUserDataResponse => _profileUserResponseData;
   final formKey = GlobalKey<FormState>();
   var autoValidateMode = AutovalidateMode.disabled;
- 
+
+  bool isUserAvailabilityEnabled = false;
+  bool isLoadingConfiguration = false;
+
   bool isSaveButtonEnable = false;
- 
+
   @override
   void onInit() {
     super.onInit();
@@ -66,7 +72,7 @@ class ProfileController extends GetxController {
     // addressController.addListener(validProfile);
     validProfile();
   }
- 
+
   @override
   void onClose() {
     firstNameController.dispose();
@@ -80,7 +86,7 @@ class ProfileController extends GetxController {
     addressController.dispose();
     super.onClose();
   }
- 
+
   void emergencyContact() {
     isEmergencyContact = !isEmergencyContact;
     update([userEmergencyKey]);
@@ -90,7 +96,7 @@ class ProfileController extends GetxController {
     isGroupContact = !isGroupContact;
     update([userGroupKey]);
   }
- 
+
   void validProfile() {
     bool isValid = firstNameController.text.trim().isNotEmpty &&
         lastNameController.text.trim().isNotEmpty;
@@ -100,7 +106,7 @@ class ProfileController extends GetxController {
     isSaveButtonEnable = isValid;
     update([editProfileWidgetKey]);
   }
- 
+
   Future<void> getAllProfileUserData() async {
     try {
       isEmergencyContact = false;
@@ -110,12 +116,13 @@ class ProfileController extends GetxController {
       String? userId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
       if (userId != null) {
-        _profileUserResponseData = await _profileRepo.getProfileUserData();
-                if (_profileUserResponseData?.user!.userMappings!.first.userAvailability != null) {
-          GetStorage().write('user_availability', _profileUserResponseData!.user!.userMappings!.first.userAvailability);
-        }
-        
-        Get.find<DashboardController>().update([DashboardController.punchInKey]);
+        await Future.wait([
+          _fetchProfileData(),
+          checkUserAvailabilityConfiguration(),
+        ]);
+
+        Get.find<DashboardController>()
+            .update([DashboardController.punchInKey]);
       }
       isLoading = false;
       update([profileUserDataWidgetKey]);
@@ -126,16 +133,26 @@ class ProfileController extends GetxController {
           "Error", "Something went wrong. Please try again later.");
     }
   }
- 
+
+  Future<void> _fetchProfileData() async {
+    _profileUserResponseData = await _profileRepo.getProfileUserData();
+
+    if (_profileUserResponseData?.user!.userMappings!.first.userAvailability !=
+        null) {
+      GetStorage().write('user_availability',
+          _profileUserResponseData!.user!.userMappings!.first.userAvailability);
+    }
+  }
+
   var profileImage = Rx<File?>(null);
   final ImagePicker _picker = ImagePicker();
- 
+
   void navigateToEditProfile(String uuid) {
     _initializeEditControllers();
     LocalStorageKeyStrings.appNavKey.currentContext
         ?.push("${AppRoutes.editProfileScreen}/$uuid");
   }
- 
+
   void _initializeEditControllers() {
     if (_profileUserResponseData != null) {
       firstNameController.text = _profileUserResponseData?.user!.firstName ?? '';
@@ -157,7 +174,7 @@ class ProfileController extends GetxController {
     }
     update([editProfileWidgetKey]);
   }
- 
+
   Future<void> updateProfileData(
       String uuid, String? profileImage, bool isFromSaveButton) async {
     try {
@@ -170,7 +187,7 @@ class ProfileController extends GetxController {
         isImageUploading = true;
         update([imageUploadWidgetKey]);
       }
- 
+
       if (profileImage != null && !isFromSaveButton) {
         // Image-only update
         String clientId=GetStorage().read(LocalStorageKeyStrings.clientId).toString();
@@ -185,7 +202,7 @@ class ProfileController extends GetxController {
         final ImageUploadController imageUploadController =
             Get.find<ImageUploadController>();
                     String clientId=GetStorage().read(LocalStorageKeyStrings.clientId).toString();
- 
+
         final Map<String, dynamic> updateData = {
           // "profile_image": imageUploadController.uploadedImageUrl,
           "id": uuid,
@@ -199,13 +216,13 @@ class ProfileController extends GetxController {
         await _profileRepo.updateProfileUserData(updateData, uuid,clientId);
         addressController.clear();
       }
- 
+
       await getAllProfileUserData();
-     
+
       if (isFromSaveButton) {
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       }
-     
+
       isEditing = false;
       update([editProfileWidgetKey, profileUserDataWidgetKey]);
       if (isFromSaveButton) {
@@ -228,22 +245,37 @@ class ProfileController extends GetxController {
       }
     }
   }
- 
+
+  Future<void> checkUserAvailabilityConfiguration() async {
+    try {
+      isLoadingConfiguration = true;
+      update([profileUserDataWidgetKey]);
+      isUserAvailabilityEnabled = await _profileRepo.getConfigurationValue('user_availability_enabled');
+            
+    } catch (e, stackTrace) {
+      LoggerService.log("Stack trace: $stackTrace");
+      isUserAvailabilityEnabled = false;
+    } finally {
+      isLoadingConfiguration = false;
+      update([profileUserDataWidgetKey]);
+    }
+  }
+
   void showImagePickerDialog(BuildContext context) {
     final String? uuid = _profileUserResponseData?.user?.id?.toString();
- 
+
     if (uuid == null) {
       ToastServices.error("Error", "User ID not found");
       return;
     }
- 
+
     final ImageUploadController imageUploadController =
         Get.find<ImageUploadController>();
- 
+
     CommonBottomSheet.show(
       body: SafeArea(
         bottom: true,
-      top: false,
+        top: false,
         child: Wrap(
           children: [
             ListTile(
@@ -287,22 +319,22 @@ class ProfileController extends GetxController {
           maxHeight: MediaQuery.of(context).size.height),
     );
   }
- 
+
   Future<void> _pickAndUpdateImage(ImageSource source, String uuid,
       ImageUploadController imageUploadController) async {
     try {
    
       isImageUploading = true;
-      update([imageUploadWidgetKey]); 
- 
+      update([imageUploadWidgetKey]);
+
       final XFile? pickedFile = await imageUploadController.pickImage(source);
- 
+
       if (pickedFile != null) {
         String? uploadedUrl = imageUploadController.uploadedImageUrl;
- 
+
         if (uploadedUrl.isNotEmpty) {
           await updateProfileData(uuid, uploadedUrl, false);
- 
+
           _profileUserResponseData?.user?.profileImage = uploadedUrl;
           update([profileUserDataWidgetKey]);
         } else {
@@ -315,18 +347,18 @@ class ProfileController extends GetxController {
           "Error", "Failed to update profile image. Please try again.");
     } finally {
       isImageUploading = false;
-      update([imageUploadWidgetKey]); 
+      update([imageUploadWidgetKey]);
     }
   }
- 
+
   String? activeTooltipValue;
   String topTooltip = 'topTooltip';
   OverlayEntry? _tooltipOverlay;
- 
+
   void _showOverlayTooltip(BuildContext context, String value, double maxWidth,
       LayerLink layerLink) {
     hidetooltip();
- 
+
     _tooltipOverlay = OverlayEntry(
       builder: (_) => Stack(
         children: [
@@ -363,7 +395,7 @@ class ProfileController extends GetxController {
     );
     Overlay.of(context).insert(_tooltipOverlay!);
   }
- 
+
   void toggleTooltip({
     required BuildContext context,
     required String value,
@@ -377,7 +409,7 @@ class ProfileController extends GetxController {
       _showOverlayTooltip(context, value, maxWidth, layerLink);
     }
   }
- 
+
   void hidetooltip() {
     _tooltipOverlay?.remove();
     _tooltipOverlay = null;
@@ -400,66 +432,74 @@ class ProfileController extends GetxController {
     if (userMapping.isIpAddressBased == true) {
       activeTypes.add('IP Based');
     }
-     if (userMapping.isRemoteTracker == true) {
+    if (userMapping.isRemoteTracker == true) {
       activeTypes.add('Remote Tracker');
     }
 
     return activeTypes.isEmpty ? '-' : activeTypes.join(', ');
   }
 
-Future<void> updateUserAvailability(int availability) async {
-  try {
-    final String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-    final String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
-    
+  Future<void> updateUserAvailability(int availability) async {
+    try {
+      final int previousAvailability = 
+          _profileUserResponseData?.user?.userMappings?.first.userAvailability ?? 1;
+      
+      _profileUserResponseData?.user?.userMappings?.first.userAvailability = availability;
+      update([profileUserDataWidgetKey]);
+      
+      final String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+      final String userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+
     final Map<String, dynamic> payload = await DeviceHelper().generateAvailabilityPayload(
-      userId,
-      availability,
-    );
+        userId,
+        availability,
+      );
     
-    
-    final bool success = await _profileRepo.userAvailability(
-      clientId, 
-      userId, 
-      payload, 
-    );
-    
-    if (success) {
-      _profileUserResponseData?.user!.userMappings!.first.userAvailability = availability;
-      
-      await getAllProfileUserData();
-      
-      GetStorage().write('user_availability', availability);
-      
-      try {
-        final ImageUploadController imageController = Get.find<ImageUploadController>();
-        imageController.update(['profileImage']);
-      } catch (e) {
-      }
-    
+
+      final bool success = await _profileRepo.userAvailability(
+        clientId,
+        userId,
+        payload,
+      );
+
+      if (success) {
+        GetStorage().write('user_availability', availability);
+
+        try {
+          final ImageUploadController imageController =
+              Get.find<ImageUploadController>();
+          imageController.update(['profileImage']);
+        } catch (e) {}
+
         ToastServices.success("Success", "Availability status updated!");
-    } else {
-      ToastServices.error("Error", "Failed to update availability status");
+      } else {
+        _profileUserResponseData?.user?.userMappings?.first.userAvailability = 
+            previousAvailability;
+        update([profileUserDataWidgetKey]);
+        ToastServices.error("Error", "Failed to update availability status");
+      }
+    } catch (e) {
+      ToastServices.error(
+          "Error", "An error occurred while updating availability");
+      update([profileUserDataWidgetKey]);
     }
-  } catch (e) {
-    ToastServices.error("Error", "An error occurred while updating availability");
   }
-}
-Future<void> handleLogoutWithAvailability() async {
-  try {
+  Future<void> handleLogoutWithAvailability() async {
+    try {
     final String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
     final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-    
-    if (clientId != null && clientId.isNotEmpty) {      
+
+      if (clientId != null && clientId.isNotEmpty) {
       final Map<String, dynamic> offlinePayload = await DeviceHelper().generateAvailabilityPayload(
-        userId,
-        4, 
-      );
-      
-      await _profileRepo.userAvailability(clientId, userId, offlinePayload);
-    }
+          userId,
+          4,
+        );
+
+        await _profileRepo.userAvailability(clientId, userId, offlinePayload);
+      }
   } catch (e) {
   }
+  }
 }
-}
- 

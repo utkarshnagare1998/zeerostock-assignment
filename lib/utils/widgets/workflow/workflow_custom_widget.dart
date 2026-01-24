@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
 class WorkflowLevel {
   final String id;
@@ -76,6 +74,8 @@ class WorkflowCustomWidget extends StatefulWidget {
   final bool isLoading;
   final String? errorMessage;
   final VoidCallback? onRefresh;
+  final bool shrinkWrap;
+  final ScrollPhysics? physics;
 
   const WorkflowCustomWidget({
     super.key,
@@ -86,6 +86,8 @@ class WorkflowCustomWidget extends StatefulWidget {
     this.isLoading = false,
     this.errorMessage,
     this.onRefresh,
+    this.shrinkWrap = false,
+    this.physics,
   });
 
   @override
@@ -171,28 +173,27 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
       );
     }
 
-    return SingleChildScrollView(
+    return ListView(
       padding: const EdgeInsets.all(20.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            widget.title,
-            style: AppTextStyle.mediumHeader.copyWith(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.white,
-            ),
+      shrinkWrap: widget.shrinkWrap,
+      physics: widget.physics,
+      children: [
+        Text(
+          widget.title,
+          style: AppTextStyle.mediumHeader.copyWith(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColors.white,
           ),
-          16.height,
-          ...widget.levels.asMap().entries.map((entry) {
-            final index = entry.key;
-            final level = entry.value;
-            final isLast = index == widget.levels.length - 1;
-            return _buildWorkflowLevelCard(level, isLast, index);
-          }).toList(),
-        ],
-      ),
+        ),
+        16.height,
+        ...widget.levels.asMap().entries.map((entry) {
+          final index = entry.key;
+          final level = entry.value;
+          final isLast = index == widget.levels.length - 1;
+          return _buildWorkflowLevelCard(level, isLast, index);
+        }).toList(),
+      ],
     );
   }
 Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex) {
@@ -405,26 +406,29 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
     return hasPending ? 'pending' : 'not started';
   }
 
-  bool _shouldShowActionButtons({
-    required int levelIndex,
-    required WorkflowApprover approver,
-    required String levelStatus,
-  }) {
-    if (levelStatus.toLowerCase() != 'pending') {
-      return false;
-    }
-    if (approver.status.toLowerCase() != 'pending') {
-      return false;
-    }
-    if (!approver.isCurrentUser) {
-      return false;
-    }
-    if (!approver.canApprove) {
-      return false;
-    }
-
-    return true;
+bool _shouldShowActionButtons({
+  required int levelIndex,
+  required WorkflowApprover approver,
+  required String levelStatus,
+}) {
+  // First check if callbacks are provided
+  if (widget.onApprove == null || widget.onReject == null) {
+    return false;
   }
+    if (!approver.canApprove) {
+    return false;
+  }
+  
+  if (approver.status.toLowerCase() != 'pending') {
+    return false;
+  }
+  
+  if (levelStatus.toLowerCase() != 'pending') {
+    return false;
+  }
+
+  return true;
+}
 
   Widget _buildApproverRow(
     WorkflowApprover approver,
