@@ -632,6 +632,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                               //         color: AppColors.parentBgColor, fontSize: 12),
                               //     ),
                               //   ),
+                              
                               15.height,
                               SafeArea(
                                 bottom: true,
