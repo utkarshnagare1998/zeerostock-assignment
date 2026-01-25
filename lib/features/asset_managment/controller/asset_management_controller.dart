@@ -250,7 +250,7 @@ class AssetController extends GetxController {
 
       update([assetListKey]);
     } catch (e) {
-      ToastServices.error("Error", "Failed to load assets: $e");
+      // ToastServices.error("Error", "Failed to load assets: $e");
     } finally {
       isLoading = false;
       update([assetListKey]);
