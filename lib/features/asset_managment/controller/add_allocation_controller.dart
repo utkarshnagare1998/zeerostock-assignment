@@ -148,7 +148,7 @@ class AddAllocationController extends GetxController {
 
       update([assetWidgetKey]);
     } catch (e) {
-      ToastServices.error('Error', 'Failed to load assets');
+      // ToastServices.error('Error', 'Failed to load assets');
     }
   }
 

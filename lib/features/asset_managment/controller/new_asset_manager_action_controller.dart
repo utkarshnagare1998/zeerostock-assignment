@@ -274,7 +274,7 @@ class NewAssetManagerActionController extends GetxController {
 
       assetDropdownItems = uniqueAssets.values.toList();
     } catch (e) {
-      ToastServices.error('Error', 'Failed to load assets');
+      // ToastServices.error('Error', 'Failed to load assets');
     } finally {
       isLoadingAssets = false;
       update([managerActionKey]);
