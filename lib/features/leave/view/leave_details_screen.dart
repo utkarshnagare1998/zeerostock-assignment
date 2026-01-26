@@ -41,6 +41,9 @@ class LeaveDetailsScreen extends StatelessWidget {
                 Expanded(
                   child: GetBuilder<LeaveDetailsController>(
                     tag: leaveId,
+                    dispose: (_) {
+                      Get.delete<LeaveDetailsController>(tag: leaveId);
+                    },
                     builder: (ctrl) {
                       if (ctrl.isLoading) {
                         return const Center(
