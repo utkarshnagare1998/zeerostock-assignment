@@ -314,28 +314,17 @@ class GetAllAssetCard extends StatelessWidget {
   }
 
   String? _getRequestType() {
+    // Prioritize the pre-computed string from GetAllocatedAsset
+    if (asset.requestType != null && asset.requestType!.isNotEmpty) {
+      return asset.requestType;
+    }
+
     if (assetRequestResponse != null) {
-      final requestType = assetRequestResponse!.requestType;
-      if (requestType == assetResp.RequestType.REPAIR) {
-        return 'repair';
-      } else if (requestType == assetResp.RequestType.NEW) {
-        return 'new';
-      }
+      return assetResp.requestTypeValues.reverse[assetRequestResponse!.requestType];
     }
     
     if (fullRequest != null) {
-      final requestType = fullRequest!.requestType;
-      if (requestType == allreq.RequestType) {
-        return 'repair';
-      } else if (requestType == allreq.RequestType.NEW) {
-        return 'new';
-      } else if (requestType == allreq.RequestType.RETIRED) {
-        return 'retired';
-      }
-    }
-    
-    if (asset.requestType != null && asset.requestType!.isNotEmpty) {
-      return asset.requestType;
+      return allreq.requestTypeValues.reverse[fullRequest!.requestType];
     }
     
     return null;

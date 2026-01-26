@@ -14,6 +14,7 @@ import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/get_all_checkout_requests.dart';
 import '../model/get_checkout_requests_names.dart' as CheckoutNames;
 import '../model/get_checkout_by_id_response.dart' as checkout_details;
+import 'asset_filter_controller.dart';
 
 class AssetCheckoutController extends GetxController {
   // Widget Keys
@@ -21,19 +22,62 @@ class AssetCheckoutController extends GetxController {
   final String createFormKey = "createFormKey";
   final String applyButtonKey = 'applyButtonKey';
   final String listKey = 'listKey';
+   final String uniqueIdentifierKey = 'uniqueIdentifierKey';
 
   final TextEditingController reasonController = TextEditingController();
   final TextEditingController startDateController = TextEditingController();
   final TextEditingController returnDateController = TextEditingController();
   final TextEditingController uniqueIdentifierController = TextEditingController();
   final TextEditingController searchController = TextEditingController();
+  final TextEditingController assetTypeSearchController = TextEditingController();
+  final TextEditingController uniqueIdentifierSearchController = TextEditingController();
+
+  final FocusNode assetTypeFocusNode = FocusNode();
+  final FocusNode uniqueIdentifierFocusNode = FocusNode();
   String? selectedUserId;
-  String? selectedAssetType;
+  String? selectAssetCategoryId;
   String? selectedStatus;
   DateTime? selectedValidFrom;
   DateTime? selectedValidTill;
+
+  String? tempSelectedUserId;
+  String? tempSelectAssetCategoryId;
+  String? tempSelectedStatus;
+  DateTime? tempSelectedValidFrom;
+  DateTime? tempSelectedValidTill;
+
+  List<Map<String, String>> filterAssetTypes = [];
+  List<Map<String, String>> filterStatuses = [];
+  bool isLoadingFilters = false;
+  String? selectedUniqueIdentifier;
+  String? selectedAssetIdForIdentifier;
+  
+  bool isAssetTypeListVisible = false;
+  bool isUniqueIdentifierListVisible = false;
   
   Timer? _debounce;
+
+  @override
+  void onInit() {
+    super.onInit();
+    resetAllFilters();
+
+    assetTypeFocusNode.addListener(() {
+      if (assetTypeFocusNode.hasFocus) {
+        isAssetTypeListVisible = true;
+        update([assetCheckoutKey]);
+      }
+    });
+
+    uniqueIdentifierFocusNode.addListener(() {
+      if (uniqueIdentifierFocusNode.hasFocus) {
+        if (selectedCheckoutName != null) {
+          isUniqueIdentifierListVisible = true;
+          update([assetCheckoutKey]);
+        }
+      }
+    });
+  }
 
   void onSearchChanged(String query) {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
@@ -79,34 +123,121 @@ class AssetCheckoutController extends GetxController {
   checkout_details.Data? selectedCheckoutDetails;
   bool isLoadingDetails = false;
 
-
-  List<Map<String, dynamic>> get getAssetCheckoutList {
-    if (checkoutIdByName.isEmpty) {
+  List<Map<String, dynamic>> get getUniqueIdentifiersForSelectedAsset {
+    if (selectedCheckoutName == null) {
       return [
-        {"id": "NA", "name": "No assets available", "enable": false}
+        {"id": "NA", "name": "Select asset type first", "assetId": null, "enable": false}
       ];
     }
-    return checkoutIdByName.entries
-        .map((e) => {'id': e.key, 'name': e.value})
-        .toList();
+
+    List<Map<String, dynamic>> identifiers = [];
+    
+    checkoutNamesDataById.forEach((assetId, assetData) {
+      String assetName = assetData.asset.assetCategory.name;
+      
+      if (assetData.asset.assetCategory.subType != null && 
+          assetData.asset.assetCategory.subType!.isNotEmpty) {
+        assetName += ' - ${assetData.asset.assetCategory.subType}';
+      }
+      
+      if (assetName == selectedCheckoutName) {
+        String uniqueId = assetData.asset.uniqueIdentifier ?? "N/A";
+        if (uniqueId.isNotEmpty && uniqueId != "N/A") {
+          identifiers.add({
+            "id": uniqueId,
+            "name": uniqueId,
+            "assetId": assetId, 
+          });
+        }
+      }
+    });
+
+    if (identifiers.isEmpty) {
+      return [
+        {"id": "NA", "name": "No unique identifiers available", "assetId": null, "enable": false}
+      ];
+    }
+
+    return identifiers;
   }
+
+
+  List<Map<String, dynamic>> get getAssetCheckoutList {
+  if (checkoutIdByName.isEmpty) {
+    return [
+      {"id": "NA", "name": "No assets available", "enable": false}
+    ];
+  }
+  
+  Map<String, String> uniqueAssets = {};
+  
+  checkoutIdByName.forEach((id, name) {
+    if (!uniqueAssets.containsValue(name)) {
+      uniqueAssets[id] = name;
+    }
+  });
+  
+  return uniqueAssets.entries
+      .map((e) => {'id': e.key, 'name': e.value})
+      .toList();
+}
 
   void selectAssetCheckout(String? assetId) {
     selectedCheckoutId = assetId;
     selectedCheckoutName = assetId != null ? checkoutIdByName[assetId] : null;
     
-    if (assetId != null && checkoutNamesDataById.containsKey(assetId)) {
-      final selectedAsset = checkoutNamesDataById[assetId];
-      uniqueIdentifierController.text = selectedAsset?.asset.uniqueIdentifier ?? '';
-    } else {
-      uniqueIdentifierController.clear();
+    selectedUniqueIdentifier = null;
+    selectedAssetIdForIdentifier = null;
+    uniqueIdentifierController.clear();
+    uniqueIdentifierSearchController.clear();
+
+    if (selectedCheckoutName != null) {
+      assetTypeSearchController.text = selectedCheckoutName!;
     }
     
-    update([assetCheckoutKey, listKey]);
+    isAssetTypeListVisible = false;
+    isUniqueIdentifierListVisible = false;
+    update([assetCheckoutKey, listKey, uniqueIdentifierKey]);
+  }
+
+  void onAssetTypeSearchChanged(String query) {
+    isAssetTypeListVisible = true;
+    update([assetCheckoutKey]);
+  }
+
+  void toggleAssetTypeList() {
+    isAssetTypeListVisible = !isAssetTypeListVisible;
+    update([assetCheckoutKey]);
+  }
+
+  void selectUniqueIdentifier(String? uniqueId, String? assetId) {
+    selectedUniqueIdentifier = uniqueId;
+    selectedAssetIdForIdentifier = assetId;
+    
+    if (uniqueId != null) {
+      uniqueIdentifierController.text = uniqueId;
+      uniqueIdentifierSearchController.text = uniqueId;
+    } else {
+      uniqueIdentifierController.clear();
+      uniqueIdentifierSearchController.clear();
+    }
+    
+    isUniqueIdentifierListVisible = false;
+    update([uniqueIdentifierKey, createFormKey, assetCheckoutKey]);
+  }
+
+  void onUniqueIdentifierSearchChanged(String query) {
+    isUniqueIdentifierListVisible = true;
+    update([assetCheckoutKey]);
+  }
+
+  void toggleUniqueIdentifierList() {
+    isUniqueIdentifierListVisible = !isUniqueIdentifierListVisible;
+    update([assetCheckoutKey]);
   }
 
   String formatDate(DateTime date) {
-    return DateFormat('MM-dd-yyyy').format(date);
+    return DateFormat('yyyy-MM-dd').format(date);
   }
 
   // Set start date
@@ -173,6 +304,13 @@ class AssetCheckoutController extends GetxController {
     }
   }
 
+  Future<void> refreshData() async {
+    final String currentSearch = searchController.text;
+    resetAllFilters();
+    searchController.text = currentSearch;
+    await getAllAssetCheckoutRequest(search: currentSearch);
+  }
+
   Future<void> fetchCheckoutRequests(int page, int pageSize) async {
    if (isPaginating || !hasMoreData) return;
     try {
@@ -183,15 +321,34 @@ class AssetCheckoutController extends GetxController {
       final nextPage = currentPage + 1;
 
 
-      final Map<String, dynamic>? data = (searchController.text.isNotEmpty)
-          ? {'k': searchController.text}
-          : null;
+      final Map<String, dynamic> activeFilters = getCheckoutFilters();
+      final Map<String, dynamic> requestData = {};
+      
+      if (searchController.text.isNotEmpty) {
+        requestData['k'] = searchController.text;
+      }
+      
+      if (activeFilters['user_id_filter'] != null) {
+        requestData['user_id_filter'] = activeFilters['user_id_filter'];
+      }
+      if (activeFilters['asset_category_id'] != null) {
+        requestData['asset_category_id'] = activeFilters['asset_category_id'];
+      }
+      if (activeFilters['status'] != null) {
+        requestData['status'] = activeFilters['status'];
+      }
+      if (activeFilters['validFrom'] != null) {
+        requestData['valid_from'] = activeFilters['validFrom'];
+      }
+      if (activeFilters['validTill'] != null) {
+        requestData['valid_till'] = activeFilters['validTill'];
+      }
 
       final response = await checkoutRepo.getAllCheckoutRequest(
         clientId: clientId,
         page: nextPage,
         limit: pageSize,
-        data: data,
+        data: requestData.isEmpty ? null : requestData,
       );
 
       if (response != null && response.data != null) {
@@ -236,17 +393,16 @@ class AssetCheckoutController extends GetxController {
   Future<void> createCheckoutRequest() async {
     try {
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      if (selectedCheckoutId == null) {
-        ToastServices.error('Error', 'Please Select a asset name');
+     if (selectedAssetIdForIdentifier == null) {
+        ToastServices.error('Error', 'Please select a unique identifier');
         return;
       }
-
       showLoadingDialog();
       isCreating = true;
       update([applyButtonKey]);
 
       final Map<String, dynamic> assetRequest = {
-        'asset_id': selectedCheckoutId,
+        'asset_id': selectedAssetIdForIdentifier,
         'client_id': clientId,
         'description': reasonController.text.trim(),
         'valid_from': selectedStartDate != null
@@ -364,12 +520,16 @@ class AssetCheckoutController extends GetxController {
     selectedCheckoutName = null;
     reasonController.clear();
     uniqueIdentifierController.clear();
+    assetTypeSearchController.clear();
+    uniqueIdentifierSearchController.clear();
     startDateController.clear();
     returnDateController.clear();
     selectedStartDate = null;
     selectedReturnDate = null;
     formSubmitted = false;
     selectedCheckoutDetails = null;
+    isAssetTypeListVisible = false;
+    isUniqueIdentifierListVisible = false;
   }
 
     Color getStatusColor(String? status) {
@@ -493,90 +653,141 @@ class AssetCheckoutController extends GetxController {
     }
   }
 
+  void initTempFilters() {
+    tempSelectedUserId = selectedUserId;
+    tempSelectAssetCategoryId = selectAssetCategoryId;
+    tempSelectedStatus = selectedStatus;
+    tempSelectedValidFrom = selectedValidFrom;
+    tempSelectedValidTill = selectedValidTill;
+    
+    // Sync shared AssetFilterController for the user dropdown UI
+    try {
+      if (Get.isRegistered<AssetFilterController>()) {
+        final filterCtrl = Get.find<AssetFilterController>();
+        if (tempSelectedUserId != null) {
+          final user = filterCtrl.users.firstWhereOrNull((u) => u['id'] == tempSelectedUserId);
+          filterCtrl.updateSelectedUser(tempSelectedUserId, user?['name']);
+        } else {
+          filterCtrl.clearUser();
+        }
+      }
+    } catch (e) {}
+    
+    update(['checkout_filter_update', 'date_filter_update', 'filter_key']);
+  }
+
   void setUserId(String? userId) {
-    selectedUserId = userId;
-    update([assetCheckoutKey]);
+    tempSelectedUserId = userId;
+    update(['checkout_filter_update', 'filter_key']);
   }
   
   void setAssetType(String? assetType) {
-    selectedAssetType = assetType;
-    update([assetCheckoutKey]);
+    tempSelectAssetCategoryId = assetType;
+    update(['checkout_filter_update']);
   }
   
   void setStatus(String? status) {
-    selectedStatus = status;
-    update([assetCheckoutKey]);
+    tempSelectedStatus = status;
+    update(['checkout_filter_update']);
   }
   
   void setValidFrom(DateTime? date) {
-    selectedValidFrom = date;
-    update([assetCheckoutKey]);
+    tempSelectedValidFrom = date;
+    update(['date_filter_update']);
   }
   
   void setValidTill(DateTime? date) {
-    selectedValidTill = date;
-    update([assetCheckoutKey]);
+    tempSelectedValidTill = date;
+    update(['date_filter_update']);
   }
   
-  void clearAllCheckoutFilters() {
+  void resetAllFilters() {
     selectedUserId = null;
-    selectedAssetType = null;
+    selectAssetCategoryId = null;
     selectedStatus = null;
     selectedValidFrom = null;
     selectedValidTill = null;
-    update([assetCheckoutKey]);
+
+    tempSelectedUserId = null;
+    tempSelectAssetCategoryId = null;
+    tempSelectedStatus = null;
+    tempSelectedValidFrom = null;
+    tempSelectedValidTill = null;
+
+    searchController.clear();
+
+    try {
+      if (Get.isRegistered<AssetFilterController>()) {
+        Get.find<AssetFilterController>().clearUser();
+      }
+    } catch (e) {}
+
+    update([assetCheckoutKey, 'date_filter_update', 'checkout_filter_update', 'filter_key']);
+  }
+
+  void clearAllCheckoutFilters() {
+    tempSelectedUserId = null;
+    tempSelectAssetCategoryId = null;
+    tempSelectedStatus = null;
+    tempSelectedValidFrom = null;
+    tempSelectedValidTill = null;
+
+    // Do NOT clear searchController here if search is independent of the advanced filter
+    // or clear it if it's meant to be part of the staging.
+    // Let's keep search clearable too as it's part of "Clear All"
+    searchController.clear();
+
+    // Sync AssetFilterController UI (shared)
+    try {
+      if (Get.isRegistered<AssetFilterController>()) {
+        Get.find<AssetFilterController>().clearUser();
+      }
+    } catch (e) {}
+    update(['date_filter_update', 'checkout_filter_update', 'filter_key']);
   }
   
   Map<String, dynamic> getCheckoutFilters() {
     Map<String, dynamic> filters = {};
     
-    if (selectedUserId != null && selectedUserId!.isNotEmpty) {
-      filters['userId'] = selectedUserId;
+    // Use staging variables for the filter sheet
+    final userId = tempSelectedUserId;
+    final categoryId = tempSelectAssetCategoryId;
+    final status = tempSelectedStatus;
+    final validFrom = tempSelectedValidFrom;
+    final validTill = tempSelectedValidTill;
+
+    if (userId != null && userId.isNotEmpty) {
+      filters['user_id_filter'] = userId;
     }
-    if (selectedAssetType != null && selectedAssetType!.isNotEmpty) {
-      filters['assetType'] = selectedAssetType;
+    if (categoryId != null && categoryId.isNotEmpty) {
+      filters['asset_category_id'] = categoryId;
     }
-    if (selectedStatus != null && selectedStatus!.isNotEmpty) {
-      filters['status'] = selectedStatus;
+    if (status != null && status.isNotEmpty) {
+      filters['status'] = status;
     }
-    if (selectedValidFrom != null) {
-      filters['validFrom'] = DateFormat('yyyy-MM-dd').format(selectedValidFrom!);
+    if (validFrom != null) {
+      filters['validFrom'] = DateFormat('yyyy-MM-dd').format(validFrom);
     }
-    if (selectedValidTill != null) {
-      filters['validTill'] = DateFormat('yyyy-MM-dd').format(selectedValidTill!);
+    if (validTill != null) {
+      filters['validTill'] = DateFormat('yyyy-MM-dd').format(validTill);
     }
     
     return filters;
   }
   
-  List<Map<String, String>> get getAssetTypes {
-    Set<String> uniqueTypes = <String>{};
-    
-    for (var checkout in checkoutList) {
-      String assetTypeName = checkout.asset.assetCategory.name;
-      if (checkout.asset.assetCategory.subType != null && 
-          checkout.asset.assetCategory.subType!.isNotEmpty) {
-        assetTypeName += ' - ${checkout.asset.assetCategory.subType}';
-      }
-      uniqueTypes.add(assetTypeName);
-    }
-    
-    return uniqueTypes.map((type) => {'id': type, 'name': type}).toList();
-  }
-  
-  List<Map<String, String>> get getStatuses {
-    Set<String> uniqueStatuses = <String>{};
-    
-    for (var checkout in checkoutList) {
-      uniqueStatuses.add(checkout.status);
-    }
-    
-    return uniqueStatuses.map((status) => {'id': status, 'name': status}).toList();
-  }
+
   
   Future<void> applyCheckoutFilters({Map<String, dynamic>? filters}) async {
     try {
       isLoading = true;
+      
+      // Finalize filters from staging
+      selectedUserId = tempSelectedUserId;
+      selectAssetCategoryId = tempSelectAssetCategoryId;
+      selectedStatus = tempSelectedStatus;
+      selectedValidFrom = tempSelectedValidFrom;
+      selectedValidTill = tempSelectedValidTill;
+
       update([assetCheckoutKey]);
       
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
@@ -588,16 +799,11 @@ class AssetCheckoutController extends GetxController {
         requestData['k'] = searchController.text;
       }
       
-      if (activeFilters['userId'] != null) {
-        requestData['user_id'] = activeFilters['userId'];
+      if (activeFilters['user_id_filter'] != null) {
+        requestData['user_id_filter'] = activeFilters['user_id_filter'];
       }
-      if (activeFilters['assetType'] != null) {
-        String assetType = activeFilters['assetType'].toString();
-        if (assetType.contains(' - ')) {
-          requestData['asset_category'] = assetType.split(' - ')[0];
-        } else {
-          requestData['asset_category'] = assetType;
-        }
+      if (activeFilters['asset_category_id'] != null) {
+        requestData['asset_category_id'] = activeFilters['asset_category_id'];
       }
       if (activeFilters['status'] != null) {
         requestData['status'] = activeFilters['status'];
@@ -611,7 +817,7 @@ class AssetCheckoutController extends GetxController {
       
       final response = await checkoutRepo.getAllCheckoutRequest(
         clientId: clientId,
-        page: currentPage,
+        page: 1, // Reset to page 1 when applying filters
         limit: pageSize,
         data: requestData.isEmpty ? null : requestData,
       );
@@ -620,9 +826,8 @@ class AssetCheckoutController extends GetxController {
         assetCheckoutResponse = response;
         checkoutList = response.data ?? [];
         totalRecords = response.totalRecord ?? 0;
+        currentPage = 1;
         hasMoreData = checkoutList.length < totalRecords;
-        LoggerService.log(
-            "Successfully loaded ${checkoutList.length} checkout requests with filters");
       } else {
         checkoutList = [];
         totalRecords = 0;
@@ -636,6 +841,74 @@ class AssetCheckoutController extends GetxController {
       update([assetCheckoutKey]);
       LoggerService.log("Error applying checkout filters: $e");
       ToastServices.error("Error", "Failed to apply checkout filters");
+    }
+  }
+
+  Future<void> fetchFilterDropdownData() async {
+    if (isLoadingFilters) return;
+    
+    try {
+      // Only show loading if we don't have data yet to avoid UI flicker
+      bool showLoading = filterAssetTypes.isEmpty || filterStatuses.isEmpty;
+      if (showLoading) {
+        isLoadingFilters = true;
+        update(['checkout_filter_update']);
+      }
+      
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      if (clientId.isEmpty) return;
+
+      // Fetch unfiltered data to populate dropdowns
+      final response = await checkoutRepo.getAllCheckoutRequest(
+        clientId: clientId,
+        page: 1,
+        limit: 300, // Increased limit for safer extraction
+        data: null,
+      );
+
+      if (response != null && response.data != null) {
+        Map<String, String> typesMap = {};
+        Set<String> statusSet = {};
+        
+        for (var item in response.data!) {
+          // Robust null checks for nested objects
+          if (item.asset != null && item.asset.assetCategory != null) {
+            String categoryId = item.asset.assetCategory.assetCategoryId?.toString() ?? '';
+            String categoryName = item.asset.assetCategory.name ?? '';
+            
+            if (categoryId.isNotEmpty && categoryName.isNotEmpty) {
+               if (item.asset.assetCategory.subType != null && item.asset.assetCategory.subType!.isNotEmpty) {
+                categoryName += ' - ${item.asset.assetCategory.subType}';
+              }
+              typesMap[categoryId] = categoryName;
+            }
+          }
+          
+          if (item.status != null && item.status.isNotEmpty) {
+            statusSet.add(item.status);
+          }
+        }
+        
+        // Only update if we actually got data
+        if (typesMap.isNotEmpty || statusSet.isNotEmpty) {
+          filterAssetTypes = typesMap.entries
+              .map((e) => {'id': e.key, 'name': e.value})
+              .toList();
+              
+          filterStatuses = statusSet
+              .map((status) => {'id': status, 'name': status})
+              .toList();
+          
+          LoggerService.log("Extracted ${filterAssetTypes.length} asset types and ${filterStatuses.length} statuses");
+        }
+      }
+      
+      isLoadingFilters = false;
+      update(['checkout_filter_update']);
+    } catch (e) {
+      isLoadingFilters = false;
+      update(['checkout_filter_update']);
+      LoggerService.log("Error in fetchFilterDropdownData: $e");
     }
   }
 

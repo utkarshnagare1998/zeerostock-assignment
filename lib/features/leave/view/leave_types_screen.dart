@@ -56,12 +56,11 @@ class LeaveTypesScreen extends StatelessWidget {
               return false;
             }
             
-            if (group.leaveType?.toLowerCase() == 'unpaid_leave') {
-              return true;
-            }
+
             
+            final totalValue = (group.total ?? 0).toDouble();
             final takenValue = (group.taken ?? 0).toDouble();
-            return takenValue > 0;
+            return totalValue > 0 || takenValue > 0;
           }).toList();
 
           return SingleChildScrollView(

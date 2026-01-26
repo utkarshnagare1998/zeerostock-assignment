@@ -31,6 +31,7 @@ import '../../dashboard/widget/attendance_regulization_bottomsheet_widget.dart';
 import '../../dashboard/controller/attendance_regularization_controller.dart';
 import '../../dashboard/controller/shift_controller.dart';
 import 'cancel_regularization_bottomsheet.dart';
+import '../view/leave_details_screen.dart';
 
 class LeaveDashboardWidget extends StatelessWidget {
   const LeaveDashboardWidget({super.key});
@@ -88,13 +89,20 @@ class LeaveDashboardWidget extends StatelessWidget {
         GetBuilder<LeaveController>(
           id: LeaveController.leaveCountWidgetKey,
           builder: (controller) {
-            final leaveStatistics =
-                controller.leaveDataResponseCount?.leaveStatistics;
+             final leaveStatistics = controller.leaveDataResponseCount?.leaveStatistics;
+            final filteredList = leaveStatistics?.where((group) {
+              if (group.leaveType == null || group.remaining == null) {
+                return false;
+              }
+              final total = _toDouble(group.total);
+              final taken = _toDouble(group.taken);
+              return total > 0 || taken > 0;
+            }).toList() ?? [];
 
             return Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                if (leaveStatistics != null && leaveStatistics.length > 2)
+                if (filteredList.length > 2)
                   GestureDetector(
                      onTap: () {
                         if (controller.isLeaveTypesExpanded) {
@@ -134,7 +142,7 @@ class LeaveDashboardWidget extends StatelessWidget {
           builder: (controller) {
             final leaveStatistics =
                 controller.leaveDataResponseCount?.leaveStatistics;
-            if (leaveStatistics == null || leaveStatistics.isEmpty) {
+             if (leaveStatistics == null || leaveStatistics.isEmpty) {
               return Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -149,53 +157,40 @@ class LeaveDashboardWidget extends StatelessWidget {
                 ],
               );
             }
+            final filteredLeaveStatistics = leaveStatistics?.where((group) {
+              if (group.leaveType == null || group.remaining == null) {
+                return false;
+              }
+
+              final totalValue = _toDouble(group.total);
+              final takenValue = _toDouble(group.taken);
+              return totalValue > 0 || takenValue > 0;
+            }).toList() ?? [];
+
+            if (filteredLeaveStatistics.isEmpty) {
+              return const SizedBox.shrink();
+            }
 
             if (controller.isLeaveTypesExpanded) {
-              final filteredLeaveStatistics = leaveStatistics.where((group) {
-                if (group.leaveType == null || group.remaining == null) {
-                  return false;
-                }
-                
-                if (group.leaveType?.toLowerCase() == 'unpaid_leave') {
-                  return true;
-                }
-                
-                final takenValue = _toDouble(group.taken);
-                return takenValue > 0;
-              }).toList();
-
               return Flexible(
                 child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: [
-                    ...filteredLeaveStatistics.map((group) {
-                      return CustomLeaveBalanceCardWidget(
-                        title: _displayLeaveType(group.leaveType),
-                        used: _toDouble(group.taken),
-                        total: _toDouble(group.total),
-                      );
-                    }).toList(),
-                  ],
+                  physics: const BouncingScrollPhysics(),
+                  child: Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      ...filteredLeaveStatistics.map((group) {
+                        return CustomLeaveBalanceCardWidget(
+                          title: _displayLeaveType(group.leaveType),
+                          used: _toDouble(group.taken),
+                          total: _toDouble(group.total),
+                        );
+                      }).toList(),
+                    ],
                   ),
                 ),
               );
             } else {
-              final filteredLeaveStatistics = leaveStatistics.where((group) {
-                if (group.leaveType == null || group.remaining == null) {
-                  return false;
-                }
-                
-                if (group.leaveType?.toLowerCase() == 'unpaid_leave') {
-                  return true;
-                }
-                
-                final takenValue = _toDouble(group.taken);
-                return takenValue > 0;
-              }).toList();
-
               return SizedBox(
                 height: 85,
                 child: ListView.builder(
@@ -265,7 +260,7 @@ class LeaveDashboardWidget extends StatelessWidget {
           child: GetBuilder<LeaveController>(
             id: LeaveController.leaveRequestWidgetKey,
             builder: (controller) {
-              return _buildTabContent(controller);
+              return _buildTabContent(controller,profileController);
             },
           ),
         ),
@@ -301,20 +296,20 @@ class LeaveDashboardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildTabContent(LeaveController controller) {
+  Widget _buildTabContent(LeaveController controller,ProfileController profileController) {
     switch (controller.selectedTabIndex) {
       case 0: // Leave
-        return _buildLeaveContent(controller);
+        return _buildLeaveContent(controller,profileController);
       case 1: // Regularization
         return _buildRegularizationContent(controller);
       case 2: // Compensatory Off
         return _buildCompensatoryOffContent(controller);
       default:
-        return _buildLeaveContent(controller);
+        return _buildLeaveContent(controller,profileController);
     }
   }
 
-Widget _buildLeaveContent(LeaveController controller) {
+Widget _buildLeaveContent(LeaveController controller, ProfileController profileController) {
   if (controller.isoading && controller.paginatedLeaveRequests.isEmpty) {
     return const Center(
       child: CircularProgressIndicator(color: AppColors.parentBgColor),
@@ -367,7 +362,22 @@ Widget _buildLeaveContent(LeaveController controller) {
           isReasonExpanded: isReasonExpanded,
           isCancelExpanded: isCancelExpanded,
           onToggleReason: () => controller.toggleCardSection(index, 'reason'),
-          onToggleCancel: () => controller.toggleCardSection(index, 'cancel'), 
+          onToggleCancel: () => controller.toggleCardSection(index, 'cancel'),
+          onCardTap: () {
+            final user = profileController.profileUserDataResponse?.user;
+            final userName = (user?.firstName != null || user?.lastName != null)
+                ? '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim()
+                : 'My Leave';
+
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => LeaveDetailsScreen(
+                  leaveId: leave.id!,
+                  userName: userName,
+                ),
+              ),
+            );
+          },
         );
       },
       shimmer: const Padding(

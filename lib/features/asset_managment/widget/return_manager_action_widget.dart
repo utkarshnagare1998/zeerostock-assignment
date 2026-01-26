@@ -213,13 +213,14 @@ Widget _buildUniqueIdentifierDropdown(
   }).toList();
 
   return IgnorePointer(
+     ignoring: isReadOnly,
     child: TitleDropdown(
       title: null,
       isDence: true,
       textStyle: AppTextStyle.largeNormalText.copyWith(
-        color: isReadOnly ? AppColors.textGreyColor : AppColors.white, // Optional: gray out text
-        fontSize: 14,
-      ),
+  color: isReadOnly ? AppColors.textGreyColor : AppColors.white,
+  fontSize: 14,
+),
       items: availableItems.isEmpty 
           ? controller.uniqueIdentifierDropdownItems 
           : availableItems,
@@ -420,10 +421,11 @@ Widget _buildAssetsField(ReturnManagerActionController controller, int quantity,
             controller: controller.reasonController,
             maxLines: null,
             readOnly: isReadOnly,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
-              fontSize: 14,
-            ),
+          style: AppTextStyle.mediumNormalText.copyWith(
+  color: isReadOnly ? AppColors.textGreyColor : AppColors.white,
+  fontSize: 14,
+),
+
             decoration: InputDecoration(
               hintText: 'Reason',
               hintStyle: AppTextStyle.mediumNormalText.copyWith(
@@ -478,9 +480,10 @@ Widget _buildAssetsField(ReturnManagerActionController controller, int quantity,
             maxLines: null,
             readOnly: isReadOnly,
             style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
-              fontSize: 14,
-            ),
+  color: isReadOnly ? AppColors.textGreyColor : AppColors.white,
+  fontSize: 14,
+),
+
             decoration: InputDecoration(
               hintText: 'Asset Condition',
               hintStyle: AppTextStyle.mediumNormalText.copyWith(

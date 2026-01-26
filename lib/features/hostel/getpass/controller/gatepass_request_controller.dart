@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'dart:async';
 import 'package:get_storage/get_storage.dart';
 
 import '../../../../utils/constants/local_storage_key_strings.dart';
@@ -18,7 +19,8 @@ class GatepassRequestController extends GetxController {
   // Pagination properties
   int currentPage = 1;
   int pageSize = 10;
-  int totalRecords = 0;
+  int totalRecords = 0; 
+  int totalPages = 0; 
   bool hasMoreData = true;
 
 
@@ -71,11 +73,13 @@ class GatepassRequestController extends GetxController {
     try {
       isLoading = true;
       currentPage = 1;
-      allGatepassRequests.clear();
+      totalPages = 0;
+      totalRecords = 0;
+      allGatepassRequests.clear(); 
       hasMoreData = true;
       update([gatepassRequestWidgetKey]);
 
-      await _fetchGatepassRequests(page: currentPage, pageSize: pageSize);
+      await _fetchGatepassRequests(page: 1, pageSize: pageSize);
 
       isLoading = false;
       update([gatepassRequestWidgetKey]);
@@ -109,52 +113,88 @@ class GatepassRequestController extends GetxController {
   }
 
   /// Private method to fetch gatepass requests from API
-  Future<void> _fetchGatepassRequests({required int page, required int pageSize}) async {
-    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+ Future<void> _fetchGatepassRequests({required int page, required int pageSize}) async {
+  String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
 
-    Map<String, dynamic> queryParams = {
-      "page": page.toString(),
-      "limit": pageSize.toString(),
-    };
-
-    if (_selectedStatus.toLowerCase() != 'all') {
-      queryParams["status"] = _selectedStatus;
-    }
-
-    final response = await _gatepassRepo.getAllGatepassesReqeust(
-      clientId: clientId, 
-      data: queryParams
-    );
-
-    if (response != null) {
-      gatepassRequestResponse = response;
-
-      // Update pagination info
-      totalRecords = response.totalGatepass ?? 0;
-      currentPage = response.currentPage ?? page;
-
-      // Add new items to the list
-      if (response.gatepass != null) {
-        if (page == 1) {
-          // First page - replace all data
-          allGatepassRequests = List<Gatepass>.from(response.gatepass!);
-        } else {
-          // Subsequent pages - append data
-          allGatepassRequests.addAll(response.gatepass!);
-        }
-      }
-
-      // Check if there's more data
-      hasMoreData = allGatepassRequests.length < totalRecords;
-
-      // Update the response object with all accumulated data
-      // gatepassRequestResponse = gatepassRequestResponse!.copyWith(
-      //   gatepass: allGatepassRequests,
-      // );
-
-      update([gatepassRequestWidgetKey]);
-    }
+  String apiStatus = _selectedStatus;
+  if (_selectedStatus.toLowerCase() == 'late') {
+    apiStatus = 'in'; 
+  } else if (_selectedStatus.toLowerCase() == 'approved') {
+    apiStatus = 'approved'; 
+  } else if (_selectedStatus.toLowerCase() == 'in') {
+    apiStatus = 'in'; 
   }
+
+  Map<String, dynamic> queryParams = {
+    "page": page.toString(),
+    "limit": pageSize.toString(),
+  };
+
+  if (apiStatus.toLowerCase() != 'all') {
+    queryParams["status"] = apiStatus;
+  }
+  final response = await _gatepassRepo.getAllGatepassesReqeust(
+    clientId: clientId, 
+    data: queryParams
+  ); 
+
+  if (response != null) {
+    gatepassRequestResponse = response;
+
+    totalRecords = response.totalGatepass ?? 0;
+    totalPages = response.totalPages ?? 0;
+    currentPage = response.currentPage ?? page;
+
+    List<Gatepass> fetchedItems = response.gatepass ?? [];
+
+   if (_selectedStatus.toLowerCase() == 'in') {
+      fetchedItems = fetchedItems.where((gatepass) {
+        if (gatepass.returnedDate != null && gatepass.startDate != null) {
+          final returned = gatepass.returnedDate!.toLocal();
+          final start = gatepass.startDate!.toLocal();
+          
+          final returnedDay = DateTime(returned.year, returned.month, returned.day);
+          final startDay = DateTime(start.year, start.month, start.day);
+
+          return !returnedDay.isAfter(startDay);
+        }
+        return true; 
+      }).toList();
+    } else if (_selectedStatus.toLowerCase() == 'late') {
+      fetchedItems = fetchedItems.where((gatepass) {
+        if (gatepass.returnedDate != null && gatepass.startDate != null) {
+          final returned = gatepass.returnedDate!.toLocal();
+          final start = gatepass.startDate!.toLocal();
+          
+          final returnedDay = DateTime(returned.year, returned.month, returned.day);
+          final startDay = DateTime(start.year, start.month, start.day);
+
+          return returnedDay.isAfter(startDay); 
+        }
+        return false; 
+      }).toList();
+    }
+
+
+    // Add new items to the list
+    if (page == 1) {
+      // First page - replace all data
+      allGatepassRequests = fetchedItems;
+    } else {
+      // Subsequent pages - append data
+      allGatepassRequests.addAll(fetchedItems);
+    }
+    final bool hasMorePagesFromAPI = currentPage < totalPages;
+    final bool lastPageHadItems = fetchedItems.isNotEmpty;
+    if (_selectedStatus.toLowerCase() == 'in' || _selectedStatus.toLowerCase() == 'late') {
+      hasMoreData = hasMorePagesFromAPI;
+    } else {
+      hasMoreData = hasMorePagesFromAPI && lastPageHadItems;
+    }
+
+    update([gatepassRequestWidgetKey]);
+  }
+}
 
   /// Approve or reject gatepass request
   Future<void> approveGatepass(String? gatepassId, String action,

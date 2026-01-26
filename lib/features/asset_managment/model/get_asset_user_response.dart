@@ -1,22 +1,22 @@
 
 class GetAssetUserResponse {
-    String message;
-    List<Datum> data;
-    int totalCount;
-    int totalPages;
-    int currentPage;
+    String? message;
+    List<Datum>? data;
+    int? totalCount;
+    int? totalPages;
+    int? currentPage;
 
     GetAssetUserResponse({
-        required this.message,
-        required this.data,
-        required this.totalCount,
-        required this.totalPages,
-        required this.currentPage,
+        this.message,
+        this.data,
+        this.totalCount,
+        this.totalPages,
+        this.currentPage,
     });
 
     factory GetAssetUserResponse.fromJson(Map<String, dynamic> json) => GetAssetUserResponse(
         message: json["message"],
-        data: List<Datum>.from(json["data"].map((x) => Datum.fromJson(x))),
+        data: json["data"] == null ? [] : List<Datum>.from(json["data"]!.map((x) => Datum.fromJson(x))),
         totalCount: json["total_count"],
         totalPages: json["total_pages"],
         currentPage: json["current_page"],
@@ -24,7 +24,7 @@ class GetAssetUserResponse {
 
     Map<String, dynamic> toJson() => {
         "message": message,
-        "data": List<dynamic>.from(data.map((x) => x.toJson())),
+        "data": data == null ? [] : List<dynamic>.from(data!.map((x) => x.toJson())),
         "total_count": totalCount,
         "total_pages": totalPages,
         "current_page": currentPage,
@@ -32,142 +32,148 @@ class GetAssetUserResponse {
 }
 
 class Datum {
-    String id;
-    Title title;
-    String firstName;
-    String? middleName;
-    String lastName;
-    String email;
-    String phone;
-    Status status;
-    Gender gender;
+    String? id;
+    Title? title;
+    String? firstName;
+    dynamic middleName;
+    String? lastName;
+    String? email;
+    String? phone;
+    Status? status;
+    Gender? gender;
     DateTime? dateOfBirth;
-    int loginAttempts;
+    int? loginAttempts;
     dynamic lockedUntil;
-    dynamic lastLoginAt;
-    String? profileImage;
+    DateTime? lastLoginAt;
+    dynamic profileImage;
     dynamic personalDetails;
     dynamic familyInformation;
     dynamic emergencyContact;
     bool? securitySettings;
-    List<DatumCustomField> customFields;
+    List<DatumCustomField>? customFields;
     List<dynamic>? notificationSettings;
-    bool isDeleted;
+    bool? isDeleted;
     dynamic deviceId;
-    String countryCode;
-    String createdBy;
+    String? countryCode;
+    String? createdBy;
     String? updatedBy;
-    DateTime datumCreatedAt;
-    DateTime datumUpdatedAt;
-    DateTime createdAt;
-    DateTime updatedAt;
-    List<UserLocationDepartment> userLocationDepartment;
-    List<UserMapping> userMappings;
+    DateTime? datumCreatedAt;
+    DateTime? datumUpdatedAt;
+    DateTime? createdAt;
+    DateTime? updatedAt;
+    List<UserLocationDepartment>? userLocationDepartment;
+    List<UserMapping>? userMappings;
 
     Datum({
-        required this.id,
-        required this.title,
-        required this.firstName,
-        required this.middleName,
-        required this.lastName,
-        required this.email,
-        required this.phone,
-        required this.status,
-        required this.gender,
-        required this.dateOfBirth,
-        required this.loginAttempts,
-        required this.lockedUntil,
-        required this.lastLoginAt,
-        required this.profileImage,
-        required this.personalDetails,
-        required this.familyInformation,
-        required this.emergencyContact,
-        required this.securitySettings,
-        required this.customFields,
-        required this.notificationSettings,
-        required this.isDeleted,
-        required this.deviceId,
-        required this.countryCode,
-        required this.createdBy,
-        required this.updatedBy,
-        required this.datumCreatedAt,
-        required this.datumUpdatedAt,
-        required this.createdAt,
-        required this.updatedAt,
-        required this.userLocationDepartment,
-        required this.userMappings,
+        this.id,
+        this.title,
+        this.firstName,
+        this.middleName,
+        this.lastName,
+        this.email,
+        this.phone,
+        this.status,
+        this.gender,
+        this.dateOfBirth,
+        this.loginAttempts,
+        this.lockedUntil,
+        this.lastLoginAt,
+        this.profileImage,
+        this.personalDetails,
+        this.familyInformation,
+        this.emergencyContact,
+        this.securitySettings,
+        this.customFields,
+        this.notificationSettings,
+        this.isDeleted,
+        this.deviceId,
+        this.countryCode,
+        this.createdBy,
+        this.updatedBy,
+        this.datumCreatedAt,
+        this.datumUpdatedAt,
+        this.createdAt,
+        this.updatedAt,
+        this.userLocationDepartment,
+        this.userMappings,
     });
 
     factory Datum.fromJson(Map<String, dynamic> json) => Datum(
         id: json["id"],
-        title: titleValues.map[json["title"]]!,
+        title: json["title"] == null ? null : titleValues.map[json["title"]],
         firstName: json["first_name"],
         middleName: json["middle_name"],
         lastName: json["last_name"],
         email: json["email"],
         phone: json["phone"],
-        status: statusValues.map[json["status"]]!,
-        gender: genderValues.map[json["gender"]]!,
+        status: json["status"] == null ? null : statusValues.map[json["status"]],
+        gender: json["gender"] == null ? null : genderValues.map[json["gender"]],
         dateOfBirth: json["date_of_birth"] == null ? null : DateTime.parse(json["date_of_birth"]),
         loginAttempts: json["login_attempts"],
         lockedUntil: json["locked_until"],
-        lastLoginAt: json["last_login_at"],
+        lastLoginAt: json["last_login_at"] == null ? null : DateTime.parse(json["last_login_at"]),
         profileImage: json["profile_image"],
         personalDetails: json["personal_details"],
         familyInformation: json["family_information"],
         emergencyContact: json["emergency_contact"],
         securitySettings: json["security_settings"],
-        customFields: List<DatumCustomField>.from(json["custom_fields"].map((x) => DatumCustomField.fromJson(x))),
+        customFields: json["custom_fields"] == null ? [] : List<DatumCustomField>.from(json["custom_fields"]!.map((x) => DatumCustomField.fromJson(x))),
         notificationSettings: json["notification_settings"] == null ? [] : List<dynamic>.from(json["notification_settings"]!.map((x) => x)),
         isDeleted: json["is_deleted"],
         deviceId: json["device_id"],
         countryCode: json["country_code"],
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
-        datumCreatedAt: DateTime.parse(json["created_at"]),
-        datumUpdatedAt: DateTime.parse(json["updated_at"]),
-        createdAt: DateTime.parse(json["createdAt"]),
-        updatedAt: DateTime.parse(json["updatedAt"]),
-        userLocationDepartment: List<UserLocationDepartment>.from(json["user_location_department"].map((x) => UserLocationDepartment.fromJson(x))),
-        userMappings: List<UserMapping>.from(json["user_mappings"].map((x) => UserMapping.fromJson(x))),
+        datumCreatedAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+        datumUpdatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
+        createdAt: json["createdAt"] == null ? null : DateTime.parse(json["createdAt"]),
+        updatedAt: json["updatedAt"] == null ? null : DateTime.parse(json["updatedAt"]),
+        userLocationDepartment: json["user_location_department"] == null ? [] : List<UserLocationDepartment>.from(json["user_location_department"]!.map((x) => UserLocationDepartment.fromJson(x))),
+        userMappings: json["user_mappings"] == null ? [] : List<UserMapping>.from(json["user_mappings"]!.map((x) => UserMapping.fromJson(x))),
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "title": titleValues.reverse[title],
+        "title": title == null ? null : titleValues.reverse[title],
         "first_name": firstName,
         "middle_name": middleName,
         "last_name": lastName,
         "email": email,
         "phone": phone,
-        "status": statusValues.reverse[status],
-        "gender": genderValues.reverse[gender],
-        "date_of_birth": "${dateOfBirth!.year.toString().padLeft(4, '0')}-${dateOfBirth!.month.toString().padLeft(2, '0')}-${dateOfBirth!.day.toString().padLeft(2, '0')}",
+        "status": status == null ? null : statusValues.reverse[status],
+        "gender": gender == null ? null : genderValues.reverse[gender],
+        "date_of_birth": dateOfBirth == null ? null : "${dateOfBirth!.year.toString().padLeft(4, '0')}-${dateOfBirth!.month.toString().padLeft(2, '0')}-${dateOfBirth!.day.toString().padLeft(2, '0')}",
         "login_attempts": loginAttempts,
         "locked_until": lockedUntil,
-        "last_login_at": lastLoginAt,
+        "last_login_at": lastLoginAt?.toIso8601String(),
         "profile_image": profileImage,
         "personal_details": personalDetails,
         "family_information": familyInformation,
         "emergency_contact": emergencyContact,
         "security_settings": securitySettings,
-        "custom_fields": List<dynamic>.from(customFields.map((x) => x.toJson())),
+        "custom_fields": customFields == null ? [] : List<dynamic>.from(customFields!.map((x) => x.toJson())),
         "notification_settings": notificationSettings == null ? [] : List<dynamic>.from(notificationSettings!.map((x) => x)),
         "is_deleted": isDeleted,
         "device_id": deviceId,
         "country_code": countryCode,
         "created_by": createdBy,
         "updated_by": updatedBy,
-        "created_at": datumCreatedAt.toIso8601String(),
-        "updated_at": datumUpdatedAt.toIso8601String(),
-        "createdAt": createdAt.toIso8601String(),
-        "updatedAt": updatedAt.toIso8601String(),
-        "user_location_department": List<dynamic>.from(userLocationDepartment.map((x) => x.toJson())),
-        "user_mappings": List<dynamic>.from(userMappings.map((x) => x.toJson())),
+        "created_at": datumCreatedAt?.toIso8601String(),
+        "updated_at": datumUpdatedAt?.toIso8601String(),
+        "createdAt": createdAt?.toIso8601String(),
+        "updatedAt": updatedAt?.toIso8601String(),
+        "user_location_department": userLocationDepartment == null ? [] : List<dynamic>.from(userLocationDepartment!.map((x) => x.toJson())),
+        "user_mappings": userMappings == null ? [] : List<dynamic>.from(userMappings!.map((x) => x.toJson())),
     };
 }
 
 class DatumCustomField {
+    String? the1234567890Ooo;
+    String? djshfjh;
+    String? sd;
+    String? sa;
+    String? bv;
+    String? ew;
     String? bb;
     String? the89;
     String? er;
@@ -180,6 +186,12 @@ class DatumCustomField {
     String? demo1;
 
     DatumCustomField({
+        this.the1234567890Ooo,
+        this.djshfjh,
+        this.sd,
+        this.sa,
+        this.bv,
+        this.ew,
         this.bb,
         this.the89,
         this.er,
@@ -193,6 +205,12 @@ class DatumCustomField {
     });
 
     factory DatumCustomField.fromJson(Map<String, dynamic> json) => DatumCustomField(
+        the1234567890Ooo: json["1234567890ooo"],
+        djshfjh: json["djshfjh"],
+        sd: json["sd"],
+        sa: json["SA"],
+        bv: json["bv"],
+        ew: json["ew"],
         bb: json["bb"],
         the89: json["89"],
         er: json["er"],
@@ -206,6 +224,12 @@ class DatumCustomField {
     );
 
     Map<String, dynamic> toJson() => {
+        "1234567890ooo": the1234567890Ooo,
+        "djshfjh": djshfjh,
+        "sd": sd,
+        "SA": sa,
+        "bv": bv,
+        "ew": ew,
         "bb": bb,
         "89": the89,
         "er": er,
@@ -248,25 +272,25 @@ final titleValues = EnumValues({
 });
 
 class UserLocationDepartment {
-    String id;
-    String locationId;
+    String? id;
+    String? locationId;
     dynamic departmentId;
-    UserLocationDepartmentLocation location;
+    UserLocationDepartmentLocation? location;
     dynamic department;
 
     UserLocationDepartment({
-        required this.id,
-        required this.locationId,
-        required this.departmentId,
-        required this.location,
-        required this.department,
+        this.id,
+        this.locationId,
+        this.departmentId,
+        this.location,
+        this.department,
     });
 
     factory UserLocationDepartment.fromJson(Map<String, dynamic> json) => UserLocationDepartment(
         id: json["id"],
         locationId: json["location_id"],
         departmentId: json["department_id"],
-        location: UserLocationDepartmentLocation.fromJson(json["location"]),
+        location: json["location"] == null ? null : UserLocationDepartmentLocation.fromJson(json["location"]),
         department: json["department"],
     );
 
@@ -274,24 +298,24 @@ class UserLocationDepartment {
         "id": id,
         "location_id": locationId,
         "department_id": departmentId,
-        "location": location.toJson(),
+        "location": location?.toJson(),
         "department": department,
     };
 }
 
 class UserLocationDepartmentLocation {
-    String id;
-    String name;
+    String? id;
+    String? name;
     dynamic address;
-    double latitude;
-    double longitude;
+    double? latitude;
+    double? longitude;
 
     UserLocationDepartmentLocation({
-        required this.id,
-        required this.name,
-        required this.address,
-        required this.latitude,
-        required this.longitude,
+        this.id,
+        this.name,
+        this.address,
+        this.latitude,
+        this.longitude,
     });
 
     factory UserLocationDepartmentLocation.fromJson(Map<String, dynamic> json) => UserLocationDepartmentLocation(
@@ -312,74 +336,76 @@ class UserLocationDepartmentLocation {
 }
 
 class UserMapping {
-    String id;
-    String userId;
-    String clientId;
-    String roleId;
-    Status status;
-    WorkType workType;
-    String? profileImage;
-    String employeeId;
+    String? id;
+    String? userId;
+    String? clientId;
+    String? roleId;
+    Status? status;
+    WorkType? workType;
+    dynamic profileImage;
+    String? employeeId;
     String? position;
-    DateTime joiningDate;
-    dynamic lastActiveAt;
-    dynamic officialEmail;
+    DateTime? joiningDate;
+    DateTime? lastActiveAt;
+    String? officialEmail;
     String? manager;
-    bool isGeofencing;
-    bool isRemote;
-    bool isMachinePunch;
-    bool isIpAddressBased;
+    bool? isGeofencing;
+    bool? isRemote;
+    bool? isMachinePunch;
+    bool? isIpAddressBased;
     String? designation;
     dynamic deviceId;
     dynamic attendanceId;
     dynamic bufferWorkingHours;
-    EmployeeType employeeType;
+    EmployeeType? employeeType;
     dynamic contractualType;
     dynamic relievingDate;
-    String createdBy;
-    String updatedBy;
-    DateTime createdAt;
-    DateTime updatedAt;
-    bool isDeleted;
-    Client client;
-    Role role;
+    String? createdBy;
+    String? updatedBy;
+    DateTime? createdAt;
+    DateTime? updatedAt;
+    bool? isDeleted;
+    int? userAvailability;
+    Client? client;
+    Role? role;
     Managers? managers;
-    List<UserShift> userShift;
+    List<UserShift>? userShift;
 
     UserMapping({
-        required this.id,
-        required this.userId,
-        required this.clientId,
-        required this.roleId,
-        required this.status,
-        required this.workType,
-        required this.profileImage,
-        required this.employeeId,
-        required this.position,
-        required this.joiningDate,
-        required this.lastActiveAt,
-        required this.officialEmail,
-        required this.manager,
-        required this.isGeofencing,
-        required this.isRemote,
-        required this.isMachinePunch,
-        required this.isIpAddressBased,
-        required this.designation,
-        required this.deviceId,
-        required this.attendanceId,
-        required this.bufferWorkingHours,
-        required this.employeeType,
-        required this.contractualType,
-        required this.relievingDate,
-        required this.createdBy,
-        required this.updatedBy,
-        required this.createdAt,
-        required this.updatedAt,
-        required this.isDeleted,
-        required this.client,
-        required this.role,
-        required this.managers,
-        required this.userShift,
+        this.id,
+        this.userId,
+        this.clientId,
+        this.roleId,
+        this.status,
+        this.workType,
+        this.profileImage,
+        this.employeeId,
+        this.position,
+        this.joiningDate,
+        this.lastActiveAt,
+        this.officialEmail,
+        this.manager,
+        this.isGeofencing,
+        this.isRemote,
+        this.isMachinePunch,
+        this.isIpAddressBased,
+        this.designation,
+        this.deviceId,
+        this.attendanceId,
+        this.bufferWorkingHours,
+        this.employeeType,
+        this.contractualType,
+        this.relievingDate,
+        this.createdBy,
+        this.updatedBy,
+        this.createdAt,
+        this.updatedAt,
+        this.isDeleted,
+        this.userAvailability,
+        this.client,
+        this.role,
+        this.managers,
+        this.userShift,
     });
 
     factory UserMapping.fromJson(Map<String, dynamic> json) => UserMapping(
@@ -387,13 +413,13 @@ class UserMapping {
         userId: json["user_id"],
         clientId: json["client_id"],
         roleId: json["role_id"],
-        status: statusValues.map[json["status"]]!,
-        workType: workTypeValues.map[json["work_type"]]!,
+        status: json["status"] == null ? null : statusValues.map[json["status"]],
+        workType: json["work_type"] == null ? null : workTypeValues.map[json["work_type"]],
         profileImage: json["profile_image"],
         employeeId: json["employee_id"],
         position: json["position"],
-        joiningDate: DateTime.parse(json["joining_date"]),
-        lastActiveAt: json["last_active_at"],
+        joiningDate: json["joining_date"] == null ? null : DateTime.parse(json["joining_date"]),
+        lastActiveAt: json["last_active_at"] == null ? null : DateTime.parse(json["last_active_at"]),
         officialEmail: json["official_email"],
         manager: json["manager"],
         isGeofencing: json["is_geofencing"],
@@ -404,18 +430,19 @@ class UserMapping {
         deviceId: json["device_id"],
         attendanceId: json["attendance_id"],
         bufferWorkingHours: json["buffer_working_hours"],
-        employeeType: employeeTypeValues.map[json["employee_type"]]!,
+        employeeType: json["employee_type"] == null ? null : employeeTypeValues.map[json["employee_type"]],
         contractualType: json["contractual_type"],
         relievingDate: json["relieving_date"],
         createdBy: json["created_by"],
         updatedBy: json["updated_by"],
-        createdAt: DateTime.parse(json["created_at"]),
-        updatedAt: DateTime.parse(json["updated_at"]),
+        createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+        updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         isDeleted: json["is_deleted"],
-        client: Client.fromJson(json["client"]),
-        role: Role.fromJson(json["role"]),
+        userAvailability: json["user_availability"],
+        client: json["client"] == null ? null : Client.fromJson(json["client"]),
+        role: json["role"] == null ? null : Role.fromJson(json["role"]),
         managers: json["managers"] == null ? null : Managers.fromJson(json["managers"]),
-        userShift: List<UserShift>.from(json["user_shift"].map((x) => UserShift.fromJson(x))),
+        userShift: json["user_shift"] == null ? [] : List<UserShift>.from(json["user_shift"]!.map((x) => UserShift.fromJson(x))),
     );
 
     Map<String, dynamic> toJson() => {
@@ -423,13 +450,13 @@ class UserMapping {
         "user_id": userId,
         "client_id": clientId,
         "role_id": roleId,
-        "status": statusValues.reverse[status],
-        "work_type": workTypeValues.reverse[workType],
+        "status": status == null ? null : statusValues.reverse[status],
+        "work_type": workType == null ? null : workTypeValues.reverse[workType],
         "profile_image": profileImage,
         "employee_id": employeeId,
         "position": position,
-        "joining_date": "${joiningDate.year.toString().padLeft(4, '0')}-${joiningDate.month.toString().padLeft(2, '0')}-${joiningDate.day.toString().padLeft(2, '0')}",
-        "last_active_at": lastActiveAt,
+        "joining_date": joiningDate == null ? null : "${joiningDate!.year.toString().padLeft(4, '0')}-${joiningDate!.month.toString().padLeft(2, '0')}-${joiningDate!.day.toString().padLeft(2, '0')}",
+        "last_active_at": lastActiveAt?.toIso8601String(),
         "official_email": officialEmail,
         "manager": manager,
         "is_geofencing": isGeofencing,
@@ -440,77 +467,78 @@ class UserMapping {
         "device_id": deviceId,
         "attendance_id": attendanceId,
         "buffer_working_hours": bufferWorkingHours,
-        "employee_type": employeeTypeValues.reverse[employeeType],
+        "employee_type": employeeType == null ? null : employeeTypeValues.reverse[employeeType],
         "contractual_type": contractualType,
         "relieving_date": relievingDate,
         "created_by": createdBy,
         "updated_by": updatedBy,
-        "created_at": createdAt.toIso8601String(),
-        "updated_at": updatedAt.toIso8601String(),
+        "created_at": createdAt?.toIso8601String(),
+        "updated_at": updatedAt?.toIso8601String(),
         "is_deleted": isDeleted,
-        "client": client.toJson(),
-        "role": role.toJson(),
+        "user_availability": userAvailability,
+        "client": client?.toJson(),
+        "role": role?.toJson(),
         "managers": managers?.toJson(),
-        "user_shift": List<dynamic>.from(userShift.map((x) => x.toJson())),
+        "user_shift": userShift == null ? [] : List<dynamic>.from(userShift!.map((x) => x.toJson())),
     };
 }
 
 class Client {
-    String id;
-    List<OrgnDetail> orgnDetails;
-    List<PrimaryInfo> primaryInfo;
-    List<PrimaryContact> primaryContact;
-    List<LegalInfo> legalInfo;
-    List<ClientCustomField> customFields;
-    Status status;
+    String? id;
+    List<OrgnDetail>? orgnDetails;
+    List<PrimaryInfo>? primaryInfo;
+    List<PrimaryContact>? primaryContact;
+    List<LegalInfo>? legalInfo;
+    List<ClientCustomField>? customFields;
+    Status? status;
 
     Client({
-        required this.id,
-        required this.orgnDetails,
-        required this.primaryInfo,
-        required this.primaryContact,
-        required this.legalInfo,
-        required this.customFields,
-        required this.status,
+        this.id,
+        this.orgnDetails,
+        this.primaryInfo,
+        this.primaryContact,
+        this.legalInfo,
+        this.customFields,
+        this.status,
     });
 
     factory Client.fromJson(Map<String, dynamic> json) => Client(
         id: json["id"],
-        orgnDetails: List<OrgnDetail>.from(json["orgn_details"].map((x) => OrgnDetail.fromJson(x))),
-        primaryInfo: List<PrimaryInfo>.from(json["primary_info"].map((x) => PrimaryInfo.fromJson(x))),
-        primaryContact: List<PrimaryContact>.from(json["primary_contact"].map((x) => PrimaryContact.fromJson(x))),
-        legalInfo: List<LegalInfo>.from(json["legal_info"].map((x) => LegalInfo.fromJson(x))),
-        customFields: List<ClientCustomField>.from(json["custom_fields"].map((x) => ClientCustomField.fromJson(x))),
-        status: statusValues.map[json["status"]]!,
+        orgnDetails: json["orgn_details"] == null ? [] : List<OrgnDetail>.from(json["orgn_details"]!.map((x) => OrgnDetail.fromJson(x))),
+        primaryInfo: json["primary_info"] == null ? [] : List<PrimaryInfo>.from(json["primary_info"]!.map((x) => PrimaryInfo.fromJson(x))),
+        primaryContact: json["primary_contact"] == null ? [] : List<PrimaryContact>.from(json["primary_contact"]!.map((x) => PrimaryContact.fromJson(x))),
+        legalInfo: json["legal_info"] == null ? [] : List<LegalInfo>.from(json["legal_info"]!.map((x) => LegalInfo.fromJson(x))),
+        customFields: json["custom_fields"] == null ? [] : List<ClientCustomField>.from(json["custom_fields"]!.map((x) => ClientCustomField.fromJson(x))),
+        status: json["status"] == null ? null : statusValues.map[json["status"]],
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "orgn_details": List<dynamic>.from(orgnDetails.map((x) => x.toJson())),
-        "primary_info": List<dynamic>.from(primaryInfo.map((x) => x.toJson())),
-        "primary_contact": List<dynamic>.from(primaryContact.map((x) => x.toJson())),
-        "legal_info": List<dynamic>.from(legalInfo.map((x) => x.toJson())),
-        "custom_fields": List<dynamic>.from(customFields.map((x) => x.toJson())),
-        "status": statusValues.reverse[status],
+        "orgn_details": orgnDetails == null ? [] : List<dynamic>.from(orgnDetails!.map((x) => x.toJson())),
+        "primary_info": primaryInfo == null ? [] : List<dynamic>.from(primaryInfo!.map((x) => x.toJson())),
+        "primary_contact": primaryContact == null ? [] : List<dynamic>.from(primaryContact!.map((x) => x.toJson())),
+        "legal_info": legalInfo == null ? [] : List<dynamic>.from(legalInfo!.map((x) => x.toJson())),
+        "custom_fields": customFields == null ? [] : List<dynamic>.from(customFields!.map((x) => x.toJson())),
+        "status": status == null ? null : statusValues.reverse[status],
     };
 }
 
 class ClientCustomField {
-    BusinessSector businessSector;
-    int employeeCount;
+    BusinessSector? businessSector;
+    int? employeeCount;
 
     ClientCustomField({
-        required this.businessSector,
-        required this.employeeCount,
+        this.businessSector,
+        this.employeeCount,
     });
 
     factory ClientCustomField.fromJson(Map<String, dynamic> json) => ClientCustomField(
-        businessSector: businessSectorValues.map[json["business_sector"]]!,
+        businessSector: json["business_sector"] == null ? null : businessSectorValues.map[json["business_sector"]],
         employeeCount: json["employee_count"],
     );
 
     Map<String, dynamic> toJson() => {
-        "business_sector": businessSectorValues.reverse[businessSector],
+        "business_sector": businessSector == null ? null : businessSectorValues.reverse[businessSector],
         "employee_count": employeeCount,
     };
 }
@@ -524,18 +552,18 @@ final businessSectorValues = EnumValues({
 });
 
 class LegalInfo {
-    LegalOrgnName legalOrgnName;
+    LegalOrgnName? legalOrgnName;
 
     LegalInfo({
-        required this.legalOrgnName,
+        this.legalOrgnName,
     });
 
     factory LegalInfo.fromJson(Map<String, dynamic> json) => LegalInfo(
-        legalOrgnName: legalOrgnNameValues.map[json["legal_orgn_name"]]!,
+        legalOrgnName: json["legal_orgn_name"] == null ? null : legalOrgnNameValues.map[json["legal_orgn_name"]],
     );
 
     Map<String, dynamic> toJson() => {
-        "legal_orgn_name": legalOrgnNameValues.reverse[legalOrgnName],
+        "legal_orgn_name": legalOrgnName == null ? null : legalOrgnNameValues.reverse[legalOrgnName],
     };
 }
 
@@ -548,30 +576,30 @@ final legalOrgnNameValues = EnumValues({
 });
 
 class OrgnDetail {
-    OrgnName orgnName;
-    OrgnType orgnType;
-    String logo;
-    Address address;
+    OrgnName? orgnName;
+    OrgnType? orgnType;
+    String? logo;
+    Address? address;
 
     OrgnDetail({
-        required this.orgnName,
-        required this.orgnType,
-        required this.logo,
-        required this.address,
+        this.orgnName,
+        this.orgnType,
+        this.logo,
+        this.address,
     });
 
     factory OrgnDetail.fromJson(Map<String, dynamic> json) => OrgnDetail(
-        orgnName: orgnNameValues.map[json["orgn_name"]]!,
-        orgnType: orgnTypeValues.map[json["orgn_type"]]!,
+        orgnName: json["orgn_name"] == null ? null : orgnNameValues.map[json["orgn_name"]],
+        orgnType: json["orgn_type"] == null ? null : orgnTypeValues.map[json["orgn_type"]],
         logo: json["logo"],
-        address: addressValues.map[json["address"]]!,
+        address: json["address"] == null ? null : addressValues.map[json["address"]],
     );
 
     Map<String, dynamic> toJson() => {
-        "orgn_name": orgnNameValues.reverse[orgnName],
-        "orgn_type": orgnTypeValues.reverse[orgnType],
+        "orgn_name": orgnName == null ? null : orgnNameValues.reverse[orgnName],
+        "orgn_type": orgnType == null ? null : orgnTypeValues.reverse[orgnType],
         "logo": logo,
-        "address": addressValues.reverse[address],
+        "address": address == null ? null : addressValues.reverse[address],
     };
 }
 
@@ -600,26 +628,26 @@ final orgnTypeValues = EnumValues({
 });
 
 class PrimaryContact {
-    PrimaryContactName name;
-    String phoneNumber;
-    Email email;
+    PrimaryContactName? name;
+    String? phoneNumber;
+    Email? email;
 
     PrimaryContact({
-        required this.name,
-        required this.phoneNumber,
-        required this.email,
+        this.name,
+        this.phoneNumber,
+        this.email,
     });
 
     factory PrimaryContact.fromJson(Map<String, dynamic> json) => PrimaryContact(
-        name: primaryContactNameValues.map[json["name"]]!,
+        name: json["name"] == null ? null : primaryContactNameValues.map[json["name"]],
         phoneNumber: json["phone_number"],
-        email: emailValues.map[json["email"]]!,
+        email: json["email"] == null ? null : emailValues.map[json["email"]],
     );
 
     Map<String, dynamic> toJson() => {
-        "name": primaryContactNameValues.reverse[name],
+        "name": name == null ? null : primaryContactNameValues.reverse[name],
         "phone_number": phoneNumber,
-        "email": emailValues.reverse[email],
+        "email": email == null ? null : emailValues.reverse[email],
     };
 }
 
@@ -640,44 +668,44 @@ final primaryContactNameValues = EnumValues({
 });
 
 class PrimaryInfo {
-    OrgnEmail orgnEmail;
-    String orgnPhone;
-    ShortName shortName;
-    String parentOrgn;
-    List<LocationElement> locations;
+    OrgnEmail? orgnEmail;
+    String? orgnPhone;
+    ShortName? shortName;
+    String? parentOrgn;
+    List<LocationElement>? locations;
 
     PrimaryInfo({
-        required this.orgnEmail,
-        required this.orgnPhone,
-        required this.shortName,
-        required this.parentOrgn,
-        required this.locations,
+        this.orgnEmail,
+        this.orgnPhone,
+        this.shortName,
+        this.parentOrgn,
+        this.locations,
     });
 
     factory PrimaryInfo.fromJson(Map<String, dynamic> json) => PrimaryInfo(
-        orgnEmail: orgnEmailValues.map[json["orgn_email"]]!,
+        orgnEmail: json["orgn_email"] == null ? null : orgnEmailValues.map[json["orgn_email"]],
         orgnPhone: json["orgn_phone"],
-        shortName: shortNameValues.map[json["short_name"]]!,
+        shortName: json["short_name"] == null ? null : shortNameValues.map[json["short_name"]],
         parentOrgn: json["parent_orgn"],
-        locations: List<LocationElement>.from(json["locations"].map((x) => LocationElement.fromJson(x))),
+        locations: json["locations"] == null ? [] : List<LocationElement>.from(json["locations"]!.map((x) => LocationElement.fromJson(x))),
     );
 
     Map<String, dynamic> toJson() => {
-        "orgn_email": orgnEmailValues.reverse[orgnEmail],
+        "orgn_email": orgnEmail == null ? null : orgnEmailValues.reverse[orgnEmail],
         "orgn_phone": orgnPhone,
-        "short_name": shortNameValues.reverse[shortName],
+        "short_name": shortName == null ? null : shortNameValues.reverse[shortName],
         "parent_orgn": parentOrgn,
-        "locations": List<dynamic>.from(locations.map((x) => x.toJson())),
+        "locations": locations == null ? [] : List<dynamic>.from(locations!.map((x) => x.toJson())),
     };
 }
 
 class LocationElement {
-    double latitude;
-    double longitude;
+    double? latitude;
+    double? longitude;
 
     LocationElement({
-        required this.latitude,
-        required this.longitude,
+        this.latitude,
+        this.longitude,
     });
 
     factory LocationElement.fromJson(Map<String, dynamic> json) => LocationElement(
@@ -716,14 +744,14 @@ final employeeTypeValues = EnumValues({
 });
 
 class Managers {
-    String id;
-    String firstName;
-    String lastName;
+    String? id;
+    String? firstName;
+    String? lastName;
 
     Managers({
-        required this.id,
-        required this.firstName,
-        required this.lastName,
+        this.id,
+        this.firstName,
+        this.lastName,
     });
 
     factory Managers.fromJson(Map<String, dynamic> json) => Managers(
@@ -740,32 +768,32 @@ class Managers {
 }
 
 class Role {
-    String id;
-    RoleName name;
-    ShortCode shortCode;
-    String description;
-    bool isSystem;
+    String? id;
+    RoleName? name;
+    ShortCode? shortCode;
+    String? description;
+    bool? isSystem;
 
     Role({
-        required this.id,
-        required this.name,
-        required this.shortCode,
-        required this.description,
-        required this.isSystem,
+        this.id,
+        this.name,
+        this.shortCode,
+        this.description,
+        this.isSystem,
     });
 
     factory Role.fromJson(Map<String, dynamic> json) => Role(
         id: json["id"],
-        name: roleNameValues.map[json["name"]]!,
-        shortCode: shortCodeValues.map[json["short_code"]]!,
+        name: json["name"] == null ? null : roleNameValues.map[json["name"]],
+        shortCode: json["short_code"] == null ? null : shortCodeValues.map[json["short_code"]],
         description: json["description"],
         isSystem: json["is_system"],
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "name": roleNameValues.reverse[name],
-        "short_code": shortCodeValues.reverse[shortCode],
+        "name": name == null ? null : roleNameValues.reverse[name],
+        "short_code": shortCode == null ? null : shortCodeValues.reverse[shortCode],
         "description": description,
         "is_system": isSystem,
     };
@@ -792,42 +820,42 @@ final shortCodeValues = EnumValues({
 });
 
 class UserShift {
-    String shiftId;
-    Shift shift;
+    String? shiftId;
+    Shift? shift;
 
     UserShift({
-        required this.shiftId,
-        required this.shift,
+        this.shiftId,
+        this.shift,
     });
 
     factory UserShift.fromJson(Map<String, dynamic> json) => UserShift(
         shiftId: json["shift_id"],
-        shift: Shift.fromJson(json["shift"]),
+        shift: json["shift"] == null ? null : Shift.fromJson(json["shift"]),
     );
 
     Map<String, dynamic> toJson() => {
         "shift_id": shiftId,
-        "shift": shift.toJson(),
+        "shift": shift?.toJson(),
     };
 }
 
 class Shift {
-    String id;
-    ShiftType shiftType;
+    String? id;
+    ShiftType? shiftType;
 
     Shift({
-        required this.id,
-        required this.shiftType,
+        this.id,
+        this.shiftType,
     });
 
     factory Shift.fromJson(Map<String, dynamic> json) => Shift(
         id: json["id"],
-        shiftType: shiftTypeValues.map[json["shift_type"]]!,
+        shiftType: json["shift_type"] == null ? null : shiftTypeValues.map[json["shift_type"]],
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "shift_type": shiftTypeValues.reverse[shiftType],
+        "shift_type": shiftType == null ? null : shiftTypeValues.reverse[shiftType],
     };
 }
 

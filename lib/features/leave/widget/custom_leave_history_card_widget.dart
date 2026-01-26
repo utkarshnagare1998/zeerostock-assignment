@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_connect/http/src/utils/utils.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
@@ -9,18 +8,18 @@ import '../../../utils/themes/app_text_style.dart';
 import '../controller/leave_controller.dart';
 import '../model/leave_request_response_model.dart';
 import 'enhanced_cancel_reason_sheet.dart';
-// import removed: reason_popup_dialog.dart (popup behavior replaced with inline expand)
 
 class CustomLeaveHistoryCardWidget extends StatelessWidget {
   final String title, days, dateRange, status;
   final String reason;
-  final int index; // Add index to identify which card this is
+  final int index;
   final LeaveRequest? leaveRequest;
   final bool isReasonExpanded;
   final bool isCancelExpanded;
+  final bool isExpanded;
   final VoidCallback onToggleReason;
   final VoidCallback onToggleCancel;
-  final bool isExpanded;
+  final VoidCallback? onCardTap;
 
   const CustomLeaveHistoryCardWidget({
     super.key,
@@ -33,16 +32,14 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
     this.leaveRequest,
     required this.isReasonExpanded,
     required this.isCancelExpanded,
+    required this.isExpanded,
     required this.onToggleReason,
     required this.onToggleCancel,
-    required this.isExpanded,
+    this.onCardTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    // Get reference to the controller
-    Get.find<LeaveController>();
-
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: GetBuilder<LeaveController>(
@@ -53,7 +50,7 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                   : reason;
 
           return GestureDetector(
-            onTap: onToggleReason,
+            onTap: onCardTap ?? onToggleReason,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 300),
               padding: const EdgeInsets.all(12),
@@ -61,7 +58,8 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                 color: AppColors.bottomBarBackColor,
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: controller.getStatusColor(status, cancelReason: leaveRequest?.cancelReason),
+                  color: controller.getStatusColor(status,
+                      cancelReason: leaveRequest?.cancelReason),
                   width: 1,
                 ),
               ),
@@ -83,7 +81,8 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                       ),
                       if (status.toLowerCase() == 'pending' &&
                           leaveRequest != null &&
-                           (leaveRequest!.cancelReason == null || leaveRequest!.cancelReason!.isEmpty))
+                          (leaveRequest!.cancelReason == null ||
+                              leaveRequest!.cancelReason!.isEmpty))
                         Row(
                           children: [
                             GestureDetector(
@@ -130,17 +129,18 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                                 ),
                               ),
                             ),
+                            8.width,
                           ],
                         ),
-                          if (leaveRequest != null &&
+                      if (leaveRequest != null &&
                           leaveRequest!.cancelReason != null &&
                           leaveRequest!.cancelReason!.isNotEmpty &&
-                          (
-                              leaveRequest!.status?.toLowerCase() ==
+                          (leaveRequest!.status?.toLowerCase() ==
                                   'pending_for_cancel' ||
-                              leaveRequest!.status?.toLowerCase() ==
-                                  'pending' ))
-                                  GestureDetector(
+                              leaveRequest!.status?.toLowerCase() == 'pending'))
+                        Row(
+                          children: [
+                            GestureDetector(
                               onTap: () {
                                 controller.editLeaveRequest(leaveRequest!);
                               },
@@ -160,7 +160,9 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                                 ),
                               ),
                             ),
-                      8.width,
+                            8.width,
+                          ],
+                        ),
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 4),
@@ -216,7 +218,7 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                           (leaveRequest!.status?.toLowerCase() == 'cancelled' ||
                leaveRequest!.status?.toLowerCase() == 'pending_for_cancel' &&
                            leaveRequest!.status?.toLowerCase() == 'pending'||
-                         leaveRequest!.status?.toLowerCase() == 'rejected'))
+                              leaveRequest!.status?.toLowerCase() == 'rejected'))
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8.0),
                           child: GestureDetector(
@@ -273,15 +275,13 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                           ),
                         ),
 
-
                       GestureDetector(
-                        onTap: () {
-                          controller.toggleCardSection(index, 'reason');
-                        },
+                        onTap: onToggleReason,
                         child: AnimatedCrossFade(
                           duration: const Duration(milliseconds: 300),
-        crossFadeState:
-            isReasonExpanded ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                          crossFadeState: isReasonExpanded
+                              ? CrossFadeState.showSecond
+                              : CrossFadeState.showFirst,
                           firstChild: RichText(
                             text: TextSpan(
                               children: [
@@ -404,7 +404,7 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                               ),
                           ],
                         ),
-                        10.height,
+                      10.height,
                       if (leaveRequest != null &&
                           controller.shouldShowCancelButton(leaveRequest!))
                         Align(
@@ -433,11 +433,13 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                                 },
                               );
                             },
+                            icon: const Icon(Icons.cancel, size: 16),
                             label: const Text('Cancel Leave'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.redColorDark,
                               foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 10, horizontal: 12),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),

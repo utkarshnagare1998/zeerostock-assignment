@@ -102,7 +102,7 @@ class AllocatedAssetCard extends StatelessWidget {
             
             // Request Type
             if (asset.requestType != null && asset.requestType!.isNotEmpty)
-              _buildInfoRow( "Request Type", asset.requestType!.toLowerCase()),
+              _buildInfoRow( "Request Type", asset.requestType!),
           ],
         ),
       ),

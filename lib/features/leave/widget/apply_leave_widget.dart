@@ -15,11 +15,13 @@ import '../../../utils/navigation/app_routes.dart';
 import '../controller/leave_controller.dart';
 import 'custom_datepicked_filed_widget.dart';
 import 'custom_dropdown_widget.dart';
+
 class ApplyLeaveWidget extends StatefulWidget {
   const ApplyLeaveWidget({super.key});
   @override
   State<ApplyLeaveWidget> createState() => _ApplyLeaveWidgetState();
 }
+
 class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
   final LeaveController controller = Get.find<LeaveController>();
   @override
@@ -30,6 +32,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
       controller.getAllLeaveCount();
     }
   }
+
   @override
   void dispose() {
     controller.clearFormData();
@@ -50,8 +53,10 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
     String? managerName = controller.getManagerName;
     String displayText = managerName ?? "Manager not Assigned";
     // Check if we're using self-approval as fallback (no mapped manager)
-    final String? mappedManager = GetStorage().read(LocalStorageKeyStrings.searchManagerName);
-    final bool isUsingSelfApproval = (mappedManager == null || mappedManager.trim().isEmpty) &&
+    final String? mappedManager =
+        GetStorage().read(LocalStorageKeyStrings.searchManagerName);
+    final bool isUsingSelfApproval =
+        (mappedManager == null || mappedManager.trim().isEmpty) &&
             controller.hasSelfLeaveApproverPermission;
     return WillPopScope(
       onWillPop: () async {
@@ -74,7 +79,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                 Padding(
                   padding: const EdgeInsets.only(left: 20.0),
                   child: Text(
-                    controller.isEditMode ? "UPDATE LEAVE" :"APPLY FOR LEAVE",
+                    controller.isEditMode ? "UPDATE LEAVE" : "APPLY FOR LEAVE",
                     style: AppTextStyle.mediumNormalText.copyWith(
                         color: AppColors.white,
                         fontSize: 17,
@@ -133,24 +138,20 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                               20.height,
 
                               Padding(
-                                    padding:
-                                        const EdgeInsets.only(bottom: 7),
+                                padding: const EdgeInsets.only(bottom: 7),
                                 child: RichText(
                                   text: TextSpan(
                                     children: [
                                       TextSpan(
                                         text: "Leave from ",
-                                            style: AppTextStyle.hintStyle
-                                                .copyWith(
-                                              color:
-                                                  AppColors.textGreyColor,
+                                        style: AppTextStyle.hintStyle.copyWith(
+                                          color: AppColors.textGreyColor,
                                           fontSize: 16,
                                         ),
                                       ),
                                       TextSpan(
                                         text: "*",
-                                            style: AppTextStyle.hintStyle
-                                                .copyWith(
+                                        style: AppTextStyle.hintStyle.copyWith(
                                           color: AppColors.redColorDark,
                                           fontSize: 19,
                                         ),
@@ -172,26 +173,21 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                               ),
                               10.height,
                               Padding(
-                                    padding:
-                                        const EdgeInsets.only(bottom: 7),
+                                padding: const EdgeInsets.only(bottom: 7),
                                 child: RichText(
                                   text: TextSpan(
                                     children: [
                                       TextSpan(
                                         text: "Leave till ",
-                                            style: AppTextStyle.hintStyle
-                                                .copyWith(
-                                              color:
-                                                  AppColors.textGreyColor,
+                                        style: AppTextStyle.hintStyle.copyWith(
+                                          color: AppColors.textGreyColor,
                                           fontSize: 16,
                                         ),
                                       ),
                                       TextSpan(
                                         text: "*",
-                                            style: AppTextStyle.hintStyle
-                                                .copyWith(
-                                              color: AppColors
-                                                  .redColorDark, 
+                                        style: AppTextStyle.hintStyle.copyWith(
+                                          color: AppColors.redColorDark,
                                           fontSize: 19,
                                         ),
                                       ),
@@ -217,7 +213,9 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                 id: LeaveController.uiUpdate,
                                 builder: (controller) {
                                   final days = controller.getCalculatedDays();
-    final hasSelectedDates = controller.startDate != null && controller.endDate != null;
+                                  final hasSelectedDates =
+                                      controller.startDate != null &&
+                                          controller.endDate != null;
                                   final formattedDays = (days % 1 == 0)
                                       ? days.toInt().toString()
                                       : days.toStringAsFixed(1);
@@ -228,7 +226,8 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                       children: [
                                         Text(
                                           'Total Days: $formattedDays',
-            style: AppTextStyle.mediumNormalText.copyWith(
+                                          style: AppTextStyle.mediumNormalText
+                                              .copyWith(
                                             color: AppColors.white,
                                             fontSize: 16,
                                             fontWeight: FontWeight.w600,
@@ -252,147 +251,204 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                     onChanged: controller.selectLeaveType,
                                     controller: controller,
                                     border: true,
-                                    errorText: controller.leaveTypeError.isNotEmpty ? controller.leaveTypeError : null,
+                                    errorText:
+                                        controller.leaveTypeError.isNotEmpty
+                                            ? controller.leaveTypeError
+                                            : null,
                                     disabled: controller.isOnlyReasonEditMode,
                                   );
                                 },
                               ),
-                             GetBuilder<LeaveController>(
-  id: 'leaveAttachment',
-  builder: (c) {
-    // Show attachment section if:
-    // 1. Not in reason-only edit mode AND attachment is required, OR
-    // 2. In reason-only edit mode AND there are existing attachments to show
-    final bool hasAttachments = c.attachmentFileNames.isNotEmpty || c.uploadedFiles.isNotEmpty;
-    final bool shouldShow = (!c.isOnlyReasonEditMode && c.isAttachmentRequiredForSelectedType) ||
-                           (c.isOnlyReasonEditMode && hasAttachments);
-    
-    if (!shouldShow) {
-      return const SizedBox.shrink();
-    }
-    
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        12.height,
-        RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: "Attachment Upload",
-                style: AppTextStyle.hintStyle.copyWith(
-                  color: c.isOnlyReasonEditMode 
-                      ? AppColors.textGreyColor.withOpacity(0.5)
-                      : AppColors.textGreyColor,
-                  fontSize: 16,
-                ),
-              ),
-              if (!c.isOnlyReasonEditMode)
-                TextSpan(
-                  text: " *",
-                  style: AppTextStyle.hintStyle.copyWith(
-                    color: AppColors.redColorDark, 
-                    fontSize: 19,
-                  ),
-                ),
-            ],
-          ),
-        ),
-        if (!c.isOnlyReasonEditMode) ...[
-          5.height,
-          SizedBox(
-            width: double.infinity,
-            child: PrimaryElevatedButton(
-              label: c.uploadedFiles.isNotEmpty
-                  ? "${c.uploadedFiles.length} file(s) selected"
-                  : "Select File",
-              onPressed: c.isFileButtonDisabled ? null : c.pickLeaveAttachment,
-              borderColor: AppColors.textGreyColor,
-              fontSize: 14,
-              textColor: AppColors.white,
-            ),
-          ),
-        ],
-        10.height,
-        if (c.attachmentFileNames.isNotEmpty)
-          Wrap(
-            spacing: 8, 
-            runSpacing: 8, 
-            children: List.generate(
-              c.attachmentFileNames.length,
-              (index) {
-                final fileName = c.attachmentFileNames[index];
-                return Opacity(
-                  opacity: c.isOnlyReasonEditMode ? 0.6 : 1.0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: c.isOnlyReasonEditMode
-                          ? AppColors.bottomBarBackColor.withOpacity(0.5)
-                          : AppColors.bottomBarBackColor,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: c.isOnlyReasonEditMode
-                            ? AppColors.textGreyColor.withOpacity(0.3)
-                            : AppColors.textGreyColor.withOpacity(0.4),
-                      ),
-                    ),
-                    constraints: const BoxConstraints(maxWidth: 150),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            fileName,
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 1,
-                            softWrap: false,
-                            style: AppTextStyle.hintStyle.copyWith(
-                              color: c.isOnlyReasonEditMode
-                                  ? AppColors.white.withOpacity(0.6)
-                                  : AppColors.white,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                        if (!c.isOnlyReasonEditMode) ...[
-                          6.width,
-                          InkWell(
-                            onTap: () => c.removeUploadedFile(index),
-                            child: const Icon(Icons.close, color: Colors.white, size: 16),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        if (!c.isOnlyReasonEditMode && c.isUploading)
-          Padding(
-            padding: const EdgeInsets.only(top: 8.0),
-            child: LinearProgressIndicator(
-              value: c.uploadProgress,
-              backgroundColor: Colors.grey.shade700,
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.parentBgColor),
-            ),
-          ),
-        if (!c.isOnlyReasonEditMode && c.attachmentError.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 8.0),
-            child: Text(
-              c.attachmentError,
-              style: AppTextStyle.hintStyle.copyWith(
-                color: AppColors.redColorDark,
-                fontSize: 12,
-              ),
-            ),
-          ),
-      ],
-    );
-  },
-),
+                              GetBuilder<LeaveController>(
+                                id: 'leaveAttachment',
+                                builder: (c) {
+                                  // Show attachment section if:
+                                  // 1. Not in reason-only edit mode AND attachment is required, OR
+                                  // 2. In reason-only edit mode AND there are existing attachments to show
+                                  final bool hasAttachments =
+                                      c.attachmentFileNames.isNotEmpty ||
+                                          c.uploadedFiles.isNotEmpty;
+                                  final bool shouldShow = (!c
+                                              .isOnlyReasonEditMode &&
+                                          c.isAttachmentRequiredForSelectedType) ||
+                                      (c.isOnlyReasonEditMode && hasAttachments);
+
+                                  if (!shouldShow) {
+                                    return const SizedBox.shrink();
+                                  }
+
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      12.height,
+                                      RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "Attachment Upload",
+                                              style: AppTextStyle.hintStyle
+                                                  .copyWith(
+                                                color: c.isOnlyReasonEditMode
+                                                    ? AppColors.textGreyColor
+                                                        .withOpacity(0.5)
+                                                    : AppColors.textGreyColor,
+                                                fontSize: 16,
+                                              ),
+                                            ),
+                                            if (!c.isOnlyReasonEditMode)
+                                              TextSpan(
+                                                text: " *",
+                                                style: AppTextStyle.hintStyle
+                                                    .copyWith(
+                                                  color: AppColors.redColorDark,
+                                                  fontSize: 19,
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                      if (!c.isOnlyReasonEditMode) ...[
+                                        5.height,
+                                        SizedBox(
+                                          width: double.infinity,
+                                          child: PrimaryElevatedButton(
+                                            label: c.uploadedFiles.isNotEmpty
+                                                ? "${c.uploadedFiles.length} file(s) selected"
+                                                : "Select File",
+                                            onPressed: c.isFileButtonDisabled
+                                                ? null
+                                                : c.pickLeaveAttachment,
+                                            borderColor:
+                                                AppColors.textGreyColor,
+                                            fontSize: 14,
+                                            textColor: AppColors.white,
+                                          ),
+                                        ),
+                                      ],
+                                      10.height,
+                                      if (c.attachmentFileNames.isNotEmpty)
+                                        Wrap(
+                                          spacing: 8,
+                                          runSpacing: 8,
+                                          children: List.generate(
+                                            c.attachmentFileNames.length,
+                                            (index) {
+                                              final fileName =
+                                                  c.attachmentFileNames[index];
+                                              return Opacity(
+                                                opacity: c.isOnlyReasonEditMode
+                                                    ? 0.6
+                                                    : 1.0,
+                                                child: Container(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 6),
+                                                  decoration: BoxDecoration(
+                                                    color: c.isOnlyReasonEditMode
+                                                        ? AppColors
+                                                            .bottomBarBackColor
+                                                            .withOpacity(0.5)
+                                                        : AppColors
+                                                            .bottomBarBackColor,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            8),
+                                                    border: Border.all(
+                                                      color:
+                                                          c.isOnlyReasonEditMode
+                                                              ? AppColors
+                                                                  .textGreyColor
+                                                                  .withOpacity(
+                                                                      0.3)
+                                                              : AppColors
+                                                                  .textGreyColor
+                                                                  .withOpacity(
+                                                                      0.4),
+                                                    ),
+                                                  ),
+                                                  constraints:
+                                                      const BoxConstraints(
+                                                          maxWidth: 150),
+                                                  child: Row(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      Flexible(
+                                                        child: Text(
+                                                          fileName,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          maxLines: 1,
+                                                          softWrap: false,
+                                                          style: AppTextStyle
+                                                              .hintStyle
+                                                              .copyWith(
+                                                            color: c.isOnlyReasonEditMode
+                                                                ? AppColors
+                                                                    .white
+                                                                    .withOpacity(
+                                                                        0.6)
+                                                                : AppColors
+                                                                    .white,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      if (!c
+                                                          .isOnlyReasonEditMode) ...[
+                                                        6.width,
+                                                        InkWell(
+                                                          onTap: () => c
+                                                              .removeUploadedFile(
+                                                                  index),
+                                                          child: const Icon(
+                                                              Icons.close,
+                                                              color:
+                                                                  Colors.white,
+                                                              size: 16),
+                                                        ),
+                                                      ],
+                                                    ],
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                      if (!c.isOnlyReasonEditMode &&
+                                          c.isUploading)
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 8.0),
+                                          child: LinearProgressIndicator(
+                                            value: c.uploadProgress,
+                                            backgroundColor:
+                                                Colors.grey.shade700,
+                                            valueColor:
+                                                AlwaysStoppedAnimation<Color>(
+                                                    AppColors.parentBgColor),
+                                          ),
+                                        ),
+                                      if (!c.isOnlyReasonEditMode &&
+                                          c.attachmentError.isNotEmpty)
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 8.0),
+                                          child: Text(
+                                            c.attachmentError,
+                                            style:
+                                                AppTextStyle.hintStyle.copyWith(
+                                              color: AppColors.redColorDark,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        ),
+                                    ],
+                                  );
+                                },
+                              ),
                               15.height,
                               // New Half Selection Tabs
                               GetBuilder<LeaveController>(
@@ -420,17 +476,21 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                               GetBuilder<LeaveController>(
                                 id: 'customHalf',
                                 builder: (c) {
-                                if (c.halfSelectionMode != 1) return const SizedBox.shrink();
+                                  if (c.halfSelectionMode != 1)
+                                    return const SizedBox.shrink();
                                   final fromDate = c.startDate;
                                   final toDate = c.endDate;
                                   final isDisabled = c.isOnlyReasonEditMode;
                                   return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       const SizedBox(height: 12),
                                       Builder(builder: (_) {
-                                      final sameDay = c.startDate != null && c.endDate != null &&
-                                          DateUtils.isSameDay(c.startDate, c.endDate);
+                                        final sameDay = c.startDate != null &&
+                                            c.endDate != null &&
+                                            DateUtils.isSameDay(
+                                                c.startDate, c.endDate);
                                         if (sameDay) {
                                           return Row(
                                             children: [
@@ -455,19 +515,27 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                           children: [
                                             Expanded(
                                               child: _HalfDropdown(
-                                              label: 'From ${DateTimeConversion.formatBackendDateWithIST(fromDate.toString())}',
-                                              value: c.startHalfDayType == 'F' ? 'First Half' : 'Second Half',
-                                              onChanged: (val) => c.setStartHalfFromLabel(val),
-                                              disabled: isDisabled,
+                                                label:
+                                                    'From ${DateTimeConversion.formatBackendDateWithIST(fromDate.toString())}',
+                                                value: c.startHalfDayType == 'F'
+                                                    ? 'First Half'
+                                                    : 'Second Half',
+                                                onChanged: (val) => c
+                                                    .setStartHalfFromLabel(val),
+                                                disabled: isDisabled,
                                               ),
                                             ),
                                             const SizedBox(width: 12),
                                             Expanded(
                                               child: _HalfDropdown(
-                                              label: 'To ${DateTimeConversion.formatBackendDateWithIST(toDate.toString())}',
-                                              value: c.endHalfDayType == 'F' ? 'First Half' : 'Second Half',
-                                              onChanged: (val) => c.setEndHalfFromLabel(val),
-                                              disabled: isDisabled,
+                                                label:
+                                                    'To ${DateTimeConversion.formatBackendDateWithIST(toDate.toString())}',
+                                                value: c.endHalfDayType == 'F'
+                                                    ? 'First Half'
+                                                    : 'Second Half',
+                                                onChanged: (val) =>
+                                                    c.setEndHalfFromLabel(val),
+                                                disabled: isDisabled,
                                               ),
                                             ),
                                           ],
@@ -475,12 +543,17 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                       }),
                                       GetBuilder<LeaveController>(
                                         id: 'customHalfError',
-                                      builder: (_) => c.customHalfError.isNotEmpty
+                                        builder: (_) => c
+                                                .customHalfError.isNotEmpty
                                             ? Padding(
-                                              padding: const EdgeInsets.only(top: 6.0),
+                                                padding: const EdgeInsets.only(
+                                                    top: 6.0),
                                                 child: Text(
                                                   c.customHalfError,
-                                                style: AppTextStyle.hintStyle.copyWith(color: AppColors.redColor),
+                                                  style: AppTextStyle.hintStyle
+                                                      .copyWith(
+                                                          color: AppColors
+                                                              .redColor),
                                                 ),
                                               )
                                             : const SizedBox.shrink(),
@@ -494,13 +567,12 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                 id: 'reason',
                                 builder: (controller) => CustomTextField(
                                   obscureText: false,
-                                  labelText: controller.isOnlyReasonEditMode 
-                                      ? "Cancel Reason" 
+                                  labelText: controller.isOnlyReasonEditMode
+                                      ? "Cancel Reason"
                                       : "Reason For Leave",
-                                  
                                   border: true,
-                                  hintText: controller.isOnlyReasonEditMode 
-                                      ? 'Cancel Reason' 
+                                  hintText: controller.isOnlyReasonEditMode
+                                      ? 'Cancel Reason'
                                       : 'Reason for leave',
                                   controller: controller.reasonController,
                                   onChanged: controller.setReason,
@@ -560,7 +632,8 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                               //         color: AppColors.parentBgColor, fontSize: 12),
                               //     ),
                               //   ),
-                              // 30.height,
+                              
+                              15.height,
                               SafeArea(
                                 bottom: true,
                                 child: Row(
@@ -633,6 +706,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
     );
   }
 }
+
 class _HalfChip extends StatelessWidget {
   final String label;
   final bool selected;
@@ -702,8 +776,8 @@ class _HalfModeTab extends StatelessWidget {
   final VoidCallback onTap;
   final bool disabled;
   const _HalfModeTab({
-    required this.label, 
-    required this.selected, 
+    required this.label,
+    required this.selected,
     required this.onTap,
     this.disabled = false,
   });
@@ -718,19 +792,26 @@ class _HalfModeTab extends StatelessWidget {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: selected ? AppColors.parentBgColor : AppColors.cardBackgroundColor,
+            color: selected
+                ? AppColors.parentBgColor
+                : AppColors.cardBackgroundColor,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: selected ? AppColors.parentBgColor : AppColors.textGreyColor,
+              color:
+                  selected ? AppColors.parentBgColor : AppColors.textGreyColor,
               width: 1,
             ),
           ),
           child: Text(
             label,
             style: AppTextStyle.mediumNormalText.copyWith(
-              color: disabled 
-                  ? (selected ? AppColors.white.withOpacity(0.7) : AppColors.white.withOpacity(0.5))
-                  : (selected ? AppColors.white : AppColors.white.withOpacity(0.8)),
+              color: disabled
+                  ? (selected
+                      ? AppColors.white.withOpacity(0.7)
+                      : AppColors.white.withOpacity(0.5))
+                  : (selected
+                      ? AppColors.white
+                      : AppColors.white.withOpacity(0.8)),
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -747,8 +828,8 @@ class _HalfDropdown extends StatelessWidget {
   final ValueChanged<String?> onChanged;
   final bool disabled;
   const _HalfDropdown({
-    required this.label, 
-    required this.value, 
+    required this.label,
+    required this.value,
     required this.onChanged,
     this.disabled = false,
   });
@@ -761,7 +842,7 @@ class _HalfDropdown extends StatelessWidget {
         Text(
           label,
           style: AppTextStyle.mediumNormalText.copyWith(
-            color: disabled 
+            color: disabled
                 ? AppColors.textGreyColor.withOpacity(0.5)
                 : AppColors.textGreyColor,
             fontSize: 12,
@@ -775,29 +856,28 @@ class _HalfDropdown extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
-              color: disabled 
+              color: disabled
                   ? AppColors.cardBackgroundColor.withOpacity(0.5)
                   : AppColors.cardBackgroundColor,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: disabled 
-                    ? AppColors.textGreyColor.withOpacity(0.3)
-                    : AppColors.textGreyColor.withOpacity(0.4), 
-                width: 1
-              ),
+                  color: disabled
+                      ? AppColors.textGreyColor.withOpacity(0.3)
+                      : AppColors.textGreyColor.withOpacity(0.4),
+                  width: 1),
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
                 value: value,
                 isExpanded: true,
                 isDense: true,
-                iconEnabledColor: disabled 
+                iconEnabledColor: disabled
                     ? AppColors.white.withOpacity(0.5)
                     : AppColors.white,
                 iconDisabledColor: AppColors.white.withOpacity(0.5),
                 dropdownColor: AppColors.cardBackgroundColor,
                 style: AppTextStyle.mediumNormalText.copyWith(
-                  color: disabled 
+                  color: disabled
                       ? AppColors.white.withOpacity(0.6)
                       : AppColors.white,
                   fontSize: 12,

@@ -425,6 +425,18 @@ class AttendaceDashboardWidget extends StatelessWidget {
         userMappings.first.isRemote == "true" ||
         userMappings.first.isRemote == 1));
 
+        final bool isRemoteTracker = (userMappings != null &&
+    userMappings.isNotEmpty &&
+    (userMappings.first.isRemoteTracker == true ||
+        userMappings.first.isRemoteTracker == "true" ||
+        userMappings.first.isRemoteTracker == 1));
+
+         final bool isIpAddressBased = (userMappings != null &&
+    userMappings.isNotEmpty &&
+    (userMappings.first.isIpAddressBased == true ||
+        userMappings.first.isIpAddressBased == "true" ||
+        userMappings.first.isIpAddressBased == 1));
+
             Attendance? _getAttendanceForDate(DateTime date) {
   String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
               String formattedDate = DateFormat('yyyy-MM-dd').format(date);
@@ -488,6 +500,25 @@ class AttendaceDashboardWidget extends StatelessWidget {
     (userMappings.first.isGeofencing == true ||
         userMappings.first.isGeofencing == "true" ||
         userMappings.first.isGeofencing == 1));
+
+        bool shouldShowButtons() {
+  if (isIpAddressBased && !isRemoteTracker && !isMachinePunch && !isRemote && !isGeoFencing) {
+    return false;
+  }
+    if (isRemoteTracker && !isIpAddressBased && !isMachinePunch && !isRemote && !isGeoFencing) {
+    return false;
+  }
+  
+  if (isGeoFencing && isIpAddressBased) return true;
+    if (isGeoFencing && isRemoteTracker) return true;
+    if (isRemote && isIpAddressBased) return true;
+    if (isRemote && isRemoteTracker) return true;
+    if (!isRemoteTracker && !isIpAddressBased && (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing)))) {
+    return true;
+  }
+  
+  return false;
+}
 
             return SingleChildScrollView(
               child:
@@ -585,7 +616,7 @@ class AttendaceDashboardWidget extends StatelessWidget {
                         ),
                       );
                     }),
-                    if (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing))) ...[
+                if (shouldShowButtons()) ...[
                       if (!controller.isPunchIn &&
                       bottomNavController.hasPermissionAction('AT', 'Clock In'))
                         PrimaryElevatedButton(

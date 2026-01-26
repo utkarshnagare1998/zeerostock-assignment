@@ -1,0 +1,217 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:office_book_app/features/asset_managment/controller/asset_filter_controller.dart';
+import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
+ 
+class UserFilterDropdownWidget extends StatelessWidget {
+  final AssetFilterController controller;
+  final String? title;
+  final ValueChanged<String>? onChanged;
+ 
+  const UserFilterDropdownWidget({
+    Key? key,
+    required this.controller,
+    this.title,
+    this.onChanged,
+  }) : super(key: key);
+ 
+  @override
+  Widget build(BuildContext context) {
+    return GetBuilder<AssetFilterController>(
+      init: controller,
+      id: 'user_dropdown_update',
+      builder: (ctrl) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title ?? 'User',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            8.height,
+            TextFormField(
+              controller: ctrl.userSearchController,
+              onChanged: (value) {
+                ctrl.onUserSearchChanged(value);
+                // Parent callback should only be called on selection or clear
+                if (value.isEmpty && onChanged != null) {
+                   onChanged!('');
+                }
+              },
+
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+              ),
+              decoration: InputDecoration(
+                hintText: ctrl.selectedUserName ?? "Select user",
+                hintStyle: TextStyle(
+                  color: ctrl.selectedUserName != null 
+                      ? AppColors.white 
+                      : AppColors.textGreyColor,
+                ),
+                fillColor: AppColors.parentBgColor.withOpacity(0.15),
+                filled: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+                suffixIcon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (ctrl.selectedUserId != null)
+                      IconButton(
+                        icon: const Icon(
+                          Icons.clear,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                        onPressed: ctrl.clearUser,
+                      ),
+                    IconButton(
+                      icon: Icon(
+                        ctrl.isUserListVisible
+                            ? Icons.keyboard_arrow_up_rounded
+                            : Icons.keyboard_arrow_down_rounded,
+                        color: Colors.white,
+                      ),
+                      onPressed: ctrl.toggleUserList,
+                    ),
+                  ],
+                ),
+              ),
+              onTap: () {
+                if (!ctrl.isUserListVisible) {
+                  ctrl.toggleUserList();
+                }
+              },
+            ),
+            // Loading indicator
+            if (ctrl.isLoadingUsers && ctrl.isUserListVisible)
+              Container(
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.cardBackgroundColor,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white.withOpacity(0.1)),
+                ),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.parentBgColor,
+                    ),
+                  ),
+                ),
+              ),
+            // User list
+            if (ctrl.isUserListVisible && 
+                !ctrl.isLoadingUsers && 
+                ctrl.filteredUsers.isNotEmpty)
+              Container(
+                constraints: const BoxConstraints(maxHeight: 200),
+                margin: const EdgeInsets.only(top: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.cardBackgroundColor,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white.withOpacity(0.1)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  padding: EdgeInsets.zero,
+                  itemCount: ctrl.filteredUsers.length,
+                  itemBuilder: (context, index) {
+                    final user = ctrl.filteredUsers[index];
+                    final isSelected = user['id'] == ctrl.selectedUserId;
+                    return InkWell(
+                      onTap: () {
+                        ctrl.updateSelectedUser(
+                          user['id'],
+                          user['name'],
+                        );
+                        // Trigger the callback when user is selected
+                        if (onChanged != null && user['id'] != null) {
+                          onChanged!(user['id']!);
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppColors.parentBgColor.withOpacity(0.1)
+                              : Colors.transparent,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                user['name'] ?? '',
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: isSelected
+                                      ? AppColors.parentBgColor
+                                      : Colors.white,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w600
+                                      : FontWeight.normal,
+                                ),
+                              ),
+                            ),
+                            if (isSelected)
+                              Icon(
+                                Icons.check_circle,
+                                color: AppColors.parentBgColor,
+                                size: 20,
+                              ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            // Empty state
+            if (ctrl.isUserListVisible && 
+                !ctrl.isLoadingUsers && 
+                ctrl.filteredUsers.isEmpty)
+              Container(
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.cardBackgroundColor,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.white.withOpacity(0.1)),
+                ),
+                child: Center(
+                  child: Text(
+                    'Data Not Found',
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.textGreyColor,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

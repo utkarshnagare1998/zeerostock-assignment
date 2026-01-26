@@ -9,6 +9,7 @@ import 'package:office_book_app/features/visitor/controller/image_upload_control
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
+import '../../features/profile/controller/profile_controller.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_images.dart';
 import '../logger_service.dart';
@@ -229,48 +230,80 @@ class UserHeaderWidget extends StatelessWidget {
     return _buildSafeProfileImage();
   }
 
-  Widget _buildProfileImageContent(String? profileImageUrl) {
-    return InkWell(
-      onTap: () {
+Widget _buildProfileImageContent(String? profileImageUrl) {
+  final controller = Get.find<ProfileController>();
+  
+  return InkWell(
+    onTap: () {
+      try {
+        LocalStorageKeyStrings.appNavKey.currentContext
+            ?.push(AppRoutes.profileScreen);
+      } catch (e) {
+        LoggerService.log("Error navigating to profile: $e");
         try {
-          LocalStorageKeyStrings.appNavKey.currentContext
-              ?.push(AppRoutes.profileScreen);
-        } catch (e) {
-          LoggerService.log("Error navigating to profile: $e");
-          try {
-            final context = Get.context;
-            if (context != null) {
-              Navigator.of(context).pushNamed(AppRoutes.profileScreen);
-            }
-          } catch (e2) {
-            LoggerService.log("Fallback profile navigation failed: $e2");
+          final context = Get.context;
+          if (context != null) {
+            Navigator.of(context).pushNamed(AppRoutes.profileScreen);
           }
+        } catch (e2) {
+          LoggerService.log("Fallback profile navigation failed: $e2");
         }
-      },
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        height: 40,
-        width: 40,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.15),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-          border: Border.all(
-            color: Colors.white,
-            width: 2.5,
+      }
+    },
+    borderRadius: BorderRadius.circular(20),
+    child: GetBuilder<ProfileController>(
+      id: ProfileController.profileUserDataWidgetKey,
+      builder: (_) {
+        return SizedBox(
+          height: 40,
+          width: 40,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                height: 40,
+                width: 40,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                  border: Border.all(
+                    color: Colors.white,
+                    width: 2.5,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: _buildImageWidget(profileImageUrl),
+              ),
+              if (controller.isUserAvailabilityEnabled)
+                Positioned(
+                  right: 2,
+                  bottom: 0,
+                  child: Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: _getAvailabilityColor(),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white,
+                        width: 2,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: _buildImageWidget(profileImageUrl),
-      ),
-    );
-  }
-
+        );
+      },
+    ),
+  );
+}
   Widget _buildImageWidget(String? profileImageUrl) {
     try {
       // Get the controller to check for file image
@@ -349,130 +382,158 @@ class UserHeaderWidget extends StatelessWidget {
     return _buildDefaultProfileContent();
   }
 
-  Widget _buildSafeProfileImage() {
-    ImageUploadController? controller;
+Widget _buildSafeProfileImage() {
+  ImageUploadController? controller;
 
+  try {
+    controller = Get.find<ImageUploadController>();
+  } catch (e) {
+    LoggerService.log("ImageUploadController not found: $e");
     try {
-      controller = Get.find<ImageUploadController>();
-    } catch (e) {
-      LoggerService.log("ImageUploadController not found: $e");
-      try {
-        controller = Get.put(ImageUploadController());
-      } catch (e2) {
-        LoggerService.log("Failed to create ImageUploadController: $e2");
-        return _buildDefaultProfileLogo();
-      }
+      controller = Get.put(ImageUploadController());
+    } catch (e2) {
+      LoggerService.log("Failed to create ImageUploadController: $e2");
+      return _buildDefaultProfileLogo();
     }
+  }
 
-    if (controller != null) {
-      return GetBuilder<ImageUploadController>(
-        init: controller,
-        id: "profileImage",
-        builder: (ctrl) {
-          // WidgetsBinding.instance.addPostFrameCallback((_) {
-          //   ctrl.uploadedImageUrl =
-          //       GetStorage().read(LocalStorageKeyStrings.profileImage) ?? "";
-          //       controller?.update(['profileImage']);
-          // });
-          try {
-            // Show loading indicator if uploading
-            if (ctrl.isLoading) {
-              return Container(
+  if (controller != null) {
+    return GetBuilder<ImageUploadController>(
+      init: controller,
+      id: "profileImage",
+      builder: (ctrl) {
+        try {
+          // Show loading indicator if uploading
+          if (ctrl.isLoading) {
+            return Container(
+              height: 40,
+              width: 40,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.grey.withOpacity(0.3),
+                border: Border.all(
+                  color: Colors.white,
+                  width: 2.5,
+                ),
+              ),
+              child: const Center(
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    AppColors.parentBgColor,
+                  ),
+                ),
+              ),
+            );
+          }
+
+          return _buildProfileImageContent(ctrl.uploadedImageUrl);
+        } catch (e) {
+          LoggerService.log("Error building profile image content: $e");
+          return _buildDefaultProfileLogo();
+        }
+      },
+    );
+  } else {
+    return _buildDefaultProfileLogo();
+  }
+}
+
+Widget _buildDefaultProfileLogo() {
+  final controller = Get.find<ProfileController>();
+  
+  return InkWell(
+    onTap: () {
+      LocalStorageKeyStrings.appNavKey.currentContext
+          ?.push(AppRoutes.profileScreen);
+    },
+    borderRadius: BorderRadius.circular(20),
+    child: GetBuilder<ProfileController>(
+      id: ProfileController.profileUserDataWidgetKey,
+      builder: (_) {
+        return SizedBox(
+          height: 40,
+          width: 40,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
                 height: 40,
                 width: 40,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.grey.withOpacity(0.3),
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.parentBgColor.withOpacity(0.9),
+                      AppColors.parentBgColor.withOpacity(0.7),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.15),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                   border: Border.all(
                     color: Colors.white,
                     width: 2.5,
                   ),
                 ),
-                child: const Center(
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      AppColors.parentBgColor,
+                child: _buildDefaultProfileContent(),
+              ),
+              if (controller.isUserAvailabilityEnabled)
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: _getAvailabilityColor(),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white,
+                        width: 2,
+                      ),
                     ),
                   ),
                 ),
-              );
-            }
-
-            return _buildProfileImageContent(ctrl.uploadedImageUrl);
-          } catch (e) {
-            LoggerService.log("Error building profile image content: $e");
-            return _buildDefaultProfileLogo();
-          }
-        },
-      );
-    } else {
-      return _buildDefaultProfileLogo();
-    }
-  }
-
-  Widget _buildDefaultProfileLogo() {
-    return InkWell(
-      onTap: () {
-        LocalStorageKeyStrings.appNavKey.currentContext
-            ?.push(AppRoutes.profileScreen);
-      },
-      borderRadius: BorderRadius.circular(20),
-      child: Container(
-        height: 40,
-        width: 40,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            colors: [
-              AppColors.parentBgColor.withOpacity(0.9),
-              AppColors.parentBgColor.withOpacity(0.7),
             ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.15),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-          border: Border.all(
-            color: Colors.white,
-            width: 2.5,
-          ),
-        ),
-        child: _buildDefaultProfileContent(),
-      ),
-    );
-  }
+        );
+      },
+    ),
+  );
+}
 
-  Widget _buildDefaultProfileContent() {
-    return Container(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          colors: [
-            AppColors.parentBgColor.withOpacity(0.9),
-            AppColors.parentBgColor.withOpacity(0.7),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+Widget _buildDefaultProfileContent() {
+  return Container(
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      gradient: LinearGradient(
+        colors: [
+          AppColors.parentBgColor.withOpacity(0.9),
+          AppColors.parentBgColor.withOpacity(0.7),
+        ],
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+      ),
+    ),
+    child: Center(
+      child: Text(
+        _getUserInitials(),
+        style: AppTextStyle.mediumNormalText.copyWith(
+          color: AppColors.black,
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
         ),
       ),
-      child: Center(
-        child: Text(
-          _getUserInitials(),
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.black,
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    );
-  }
+    ),
+  );
+}
 
   // Helper methods
   String _getGreeting() {
@@ -555,5 +616,27 @@ class UserHeaderWidget extends StatelessWidget {
       LoggerService.log("Error getting user initials: $e");
     }
     return "OB";
+  }
+
+  Color _getAvailabilityColor() {
+    try {
+      final availability = GetStorage().read('user_availability') ?? 1;
+      
+      switch (availability) {
+        case 1: 
+          return Colors.green;
+        case 0:
+          return Colors.grey;
+        case 2: 
+          return Colors.orange;
+        case 3: 
+          return Colors.red;
+        default:
+          return Colors.green;
+      }
+    } catch (e) {
+      LoggerService.log("Error getting availability color: $e");
+      return Colors.green;
+    }
   }
 }

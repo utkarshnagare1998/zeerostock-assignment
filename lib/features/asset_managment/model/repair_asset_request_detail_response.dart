@@ -29,9 +29,9 @@ class Detail {
     dynamic assignedTo;
     String assetId;
     dynamic estimateCost;
-    dynamic condition;
+    String condition;
     String status;
-    dynamic reason;
+    String reason;
     String createdBy;
     String updatedBy;
     DateTime createdAt;
@@ -109,7 +109,7 @@ class Detail {
 
 class Asset {
     String id;
-    String serialNumber;
+    dynamic serialNumber;
     String uniqueIdentifier;
     String categoryName;
     dynamic categorySubType;
@@ -146,7 +146,7 @@ class Asset {
 class AssetRequest {
     String assetRequestId;
     String requestType;
-    dynamic description;
+    String description;
     String status;
     dynamic totalEstimatedCost;
 
@@ -172,33 +172,5 @@ class AssetRequest {
         "description": description,
         "status": status,
         "total_estimated_cost": totalEstimatedCost,
-    };
-}
-
-class AssignedUser {
-    String id;
-    String firstName;
-    String lastName;
-    String email;
-
-    AssignedUser({
-        required this.id,
-        required this.firstName,
-        required this.lastName,
-        required this.email,
-    });
-
-    factory AssignedUser.fromJson(Map<String, dynamic> json) => AssignedUser(
-        id: json["id"] ?? '',
-        firstName: json["first_name"] ?? '',
-        lastName: json["last_name"] ?? '',
-        email: json["email"] ?? '',
-    );
-
-    Map<String, dynamic> toJson() => {
-        "id": id,
-        "first_name": firstName,
-        "last_name": lastName,
-        "email": email,
     };
 }
