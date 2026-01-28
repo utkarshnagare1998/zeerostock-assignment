@@ -99,28 +99,42 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
 
-    final List<Tab> tabs = [
-      Tab(
-        child: Text(
-          'Asset Requests',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppColors.white,
-          ),
+         final bool assetPermissions = bottomNavController
+                              .hasPermissionAction('MAR', 'read');
+    final bool checkoutPermissions = bottomNavController
+                              .hasPermissionAction('ASCH', 'read');
+    final List<Tab> tabs = [];
+
+if (assetPermissions) {
+  tabs.add(
+    Tab(
+      child: Text(
+        'Asset Requests',
+        style: AppTextStyle.mediumNormalText.copyWith(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: AppColors.white,
         ),
       ),
-      Tab(
-        child: Text(
-          'Checkout Requests',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppColors.white,
-          ),
+    ),
+  );
+}
+
+if (checkoutPermissions) {
+  tabs.add(
+    Tab(
+      child: Text(
+        'Checkout Requests',
+        style: AppTextStyle.mediumNormalText.copyWith(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          color: AppColors.white,
         ),
       ),
-    ];
+    ),
+  );
+}
+
 
     return PopScope(
       canPop: false,
@@ -204,8 +218,8 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                   child: TabBarView(
                     controller: _tabController,
                     children: [
-                      _buildAssetRequestTab(controller),
-                      _buildCheckoutRequestTab(checkoutController, controller),
+                      _buildAssetRequestTab(controller,bottomNavController),
+                      _buildCheckoutRequestTab(checkoutController, controller,bottomNavController),
                     ],
                   ),
                 ),
@@ -237,7 +251,9 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
     );
   }
 
-  Widget _buildAssetRequestTab(NewAssetsController controller) {
+  Widget _buildAssetRequestTab(NewAssetsController controller , BottomNavBarController bottomNavController) {
+     final bool canManageAssets = bottomNavController
+                              .hasPermissionAction('MAR', 'create');
     return Padding(
       padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
       child: Column(
@@ -246,13 +262,15 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
           12.width,
           PrimaryElevatedButton(
             label: "Raise Request",
-            onPressed: () async {
+            onPressed: canManageAssets
+            ?() async {
               LocalStorageKeyStrings.appNavKey.currentContext
                   ?.push(AppRoutes.assignAssetScreen);
               controller.getAssetsNames(
                   controller.currentPage, controller.pageAssetSize,
                   isRefresh: true);
-            },
+            }
+            :null,
             buttonColor: AppColors.parentBgColor,
             fontSize: 14,
             borderRadius: 12,
@@ -348,20 +366,25 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
   }
 
   Widget _buildCheckoutRequestTab(AssetCheckoutController checkoutController,
-      NewAssetsController controller) {
+      NewAssetsController controller , BottomNavBarController bottomNavController) {
+         final bool canManageAssets = bottomNavController
+                              .hasPermissionAction('ASCH', 'create');
     return Padding(
       padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
+          
           PrimaryElevatedButton(
             label: "Add Checkout",
-            onPressed: () async {
+            onPressed: canManageAssets
+            ?() async {
               checkoutController.clearData();
               await LocalStorageKeyStrings.appNavKey.currentContext
                   ?.push(AppRoutes.addCheckoutScreen);
               checkoutController.getAllAssetCheckoutRequest();
-            },
+            }
+            :null,
             buttonColor: AppColors.parentBgColor,
             fontSize: 14,
             borderRadius: 12,
