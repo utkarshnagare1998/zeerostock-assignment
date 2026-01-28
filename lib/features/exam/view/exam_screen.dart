@@ -158,7 +158,7 @@ class ExamScreen extends StatelessWidget with BackNavigationHandler {
                         8.width,
                         Text(
                           "Class : $className",
-                          style: const TextStyle(
+                          style: AppTextStyle.hintStyle.copyWith(
                             color: AppColors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,

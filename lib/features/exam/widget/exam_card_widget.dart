@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:office_book_app/features/exam/controller/exam_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../../utils/constants/app_colors.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../model/get_my_exam_model.dart';
 
 class ExamCardWidget extends StatelessWidget {
@@ -32,7 +33,7 @@ class ExamCardWidget extends StatelessWidget {
               Expanded(
                 child: Text(
                   examData.examDetails.subject.name,
-                  style: const TextStyle(
+                  style: AppTextStyle.hintStyle.copyWith(
                     color: AppColors.white,
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -47,7 +48,7 @@ class ExamCardWidget extends StatelessWidget {
                         Border.all(color: examController.getStatusColor(examData.status))),
                 child: Text(
                    examController.formatStatus(examData.status),
-                  style: TextStyle(
+                  style: AppTextStyle.hintStyle.copyWith(
                     color: examController.getStatusColor(examData.status),
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
@@ -62,9 +63,9 @@ class ExamCardWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+               Text(
                 "Score",
-                style: TextStyle(
+                style: AppTextStyle.hintStyle.copyWith(
                   color: AppColors.textGreyColor,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
@@ -72,7 +73,7 @@ class ExamCardWidget extends StatelessWidget {
               ),
               Text(
                 "Total Marks : ${examData.examDetails.totalMarks}",
-                style: const TextStyle(
+                style: AppTextStyle.hintStyle.copyWith(
                   color: AppColors.white,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -85,9 +86,9 @@ class ExamCardWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+               Text(
                 "Exam Date & Time",
-                style: TextStyle(
+                style: AppTextStyle.hintStyle.copyWith(
                   color: AppColors.textGreyColor,
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
@@ -95,7 +96,7 @@ class ExamCardWidget extends StatelessWidget {
               ),
               Text(
                 "${DateFormat('dd/MM/yyyy h:mm:ss a').format(examData.bookedAt)}",
-                style: const TextStyle(
+                style: AppTextStyle.hintStyle.copyWith(
                   color: AppColors.white,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,

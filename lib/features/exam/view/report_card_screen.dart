@@ -4,6 +4,7 @@ import 'package:office_book_app/features/exam/controller/exam_controller.dart';
 import 'package:office_book_app/features/exam/model/get_all_results_model.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
@@ -127,7 +128,7 @@ class ReportCardScreen extends StatelessWidget {
                       Expanded(
                         child: Text(
                           controller.formatExamType(result.examType),
-                          style: const TextStyle(
+                          style:  AppTextStyle.largeHeader.copyWith(
                             fontSize: 15,
                             fontWeight: FontWeight.w500,
                             color: Colors.white,
@@ -262,7 +263,7 @@ class ReportCardScreen extends StatelessWidget {
             children: [
               Text(
                 '$serialNo. ${examDetails.subject.name}',
-                style: const TextStyle(
+                style: AppTextStyle.largeHeader.copyWith(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
@@ -279,7 +280,7 @@ class ReportCardScreen extends StatelessWidget {
                 ),
                 child: Text(
                   subject.status.toString().split('.').last.toUpperCase(),
-                  style:  TextStyle(
+                  style:  AppTextStyle.largeHeader.copyWith(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color:  _getResultColor(subject.status),
@@ -323,7 +324,7 @@ class ReportCardScreen extends StatelessWidget {
             width: 130,
             child: Text(
               '$label:',
-              style: const TextStyle(
+              style: AppTextStyle.hintStyle.copyWith(
                 fontSize: 13,
                 color: AppColors.textGreyColor,
                 fontWeight: FontWeight.w500,
@@ -333,7 +334,7 @@ class ReportCardScreen extends StatelessWidget {
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
+              style: AppTextStyle.hintStyle.copyWith(
                 fontSize: 13,
                 color: Colors.white70,
                 fontWeight: FontWeight.w500,
@@ -353,7 +354,7 @@ class ReportCardScreen extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: AppTextStyle.hintStyle.copyWith(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: Colors.white,
@@ -361,7 +362,7 @@ class ReportCardScreen extends StatelessWidget {
           ),
           Text(
             value,
-            style: const TextStyle(
+            style:AppTextStyle.hintStyle.copyWith(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: AppColors.parentBgColor,
