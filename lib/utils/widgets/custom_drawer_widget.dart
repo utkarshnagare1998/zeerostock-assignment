@@ -637,6 +637,15 @@ class CustomDrawer extends StatelessWidget {
                                   context, AppRoutes.myApprovalResignationRequestScreen);
                             },
                           ),
+                            if (_hasModule(logic, 'My HRMS'))
+                          EnhancedDrawerItem(
+                            permissionCode: "AT",
+                            title: "Result",
+                            icon: Icons.calendar_month_outlined,
+                            onTap: () {
+                              _navigateAndPop(context, AppRoutes.resultScreen);
+                            },
+                          ),
                         // _buildDrawerItem(
                         //   title: "Holiday Calendar",
                         //   icon: Icons.calendar_month,
