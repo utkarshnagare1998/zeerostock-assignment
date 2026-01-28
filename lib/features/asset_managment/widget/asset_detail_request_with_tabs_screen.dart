@@ -57,7 +57,7 @@ class _AssetRequestDetailWithTabsScreenState
     }
 
     if (widget.isCheckout) {
-       await _checkoutController.getCheckoutRequestDetails(widget.requestId);
+      await _checkoutController.getCheckoutRequestDetails(widget.requestId);
     } else {
       newAssetsController.clearAssetDetails();
       await newAssetsController.getAssetRequestDetails(widget.requestId);
@@ -337,7 +337,8 @@ class _AssetRequestDetailWithTabsScreenState
                         ),
                       ),
                       TextSpan(
-                        text: controller.getFormattedAssetStatus(checkout.status),
+                        text:
+                            controller.getFormattedAssetStatus(checkout.status),
                         style: AppTextStyle.mediumNormalText.copyWith(
                           color: controller.getStatusColor(checkout.status),
                           fontWeight: FontWeight.bold,
@@ -365,43 +366,43 @@ class _AssetRequestDetailWithTabsScreenState
                 ),
                 20.height,
                 if(checkout.asset != null)
-                _buildSectionCard(
-                  title: 'Request Information',
-                  children: [
+                  _buildSectionCard(
+                    title: 'Request Information',
+                    children: [
                     if(checkout.asset!.assetCategory != null)
-                     _buildDetailRow('Asset Category',
-                        checkout.asset!.assetCategory!.name ?? 'N/A'),
-                    if (checkout.asset!.assetCategory?.subType != null)
-                      _buildDetailRow('Sub Type',
-                          checkout.asset!.assetCategory!.subType!),
-                    _buildDetailRow('Unique Identifier',
-                        checkout.asset!.uniqueIdentifier ?? 'N/A'),
-                     if (checkout.asset!.serialNumber != null)
+                        _buildDetailRow('Asset Category',
+                            checkout.asset!.assetCategory!.name ?? 'N/A'),
+                      if (checkout.asset!.assetCategory?.subType != null)
+                        _buildDetailRow('Sub Type',
+                            checkout.asset!.assetCategory!.subType!),
+                      _buildDetailRow('Unique Identifier',
+                          checkout.asset!.uniqueIdentifier ?? 'N/A'),
+                      if (checkout.asset!.serialNumber != null)
                       _buildDetailRow('Serial Number',
                           checkout.asset!.serialNumber!),
                         if (checkout.asset!.assetCategory?.code != null && checkout.asset!.assetCategory!.code!.isNotEmpty)
                       _buildDetailRow('Asset Code',
                           checkout.asset!.assetCategory!.code!),
 
-                  ],
-                ),
+                    ],
+                  ),
                 20.height,
                 _buildSectionCard(
                   title: 'Date Information',
                   children: [
-                     if (checkout.validFrom != null)
+                    if (checkout.validFrom != null)
                     _buildDetailRow(
                         'Valid From', _formatDate(checkout.validFrom.toString())),
                     if (checkout.validTill != null)
                       _buildDetailRow(
                           'Valid Till', _formatDate(checkout.validTill.toString())),
-                     if (checkout.createdAt != null)
+                    if (checkout.createdAt != null)
                     _buildDetailRow(
                         'Created Date', _formatDate(checkout.createdAt.toString())),
                   ],
                 ),
                 20.height,
-                 if (checkout.description != null &&
+                if (checkout.description != null &&
                     checkout.description!.trim().isNotEmpty)
                   Column(
                     children: [
@@ -611,9 +612,9 @@ class _AssetRequestDetailWithTabsScreenState
               
 
              if (request.allocations != null && request.allocations.isNotEmpty) ...[
-  _buildAllocatedItemsSection(request.allocations),
-  20.height,
-],
+                _buildAllocatedItemsSection(request.allocations),
+                20.height,
+              ],
             ],
           ),
         );
@@ -726,78 +727,78 @@ class _AssetRequestDetailWithTabsScreenState
   String actualStatus =
       _getActualLevelStatus(level, levelIndex, allLevels);
 
-  final isCompleted = actualStatus.toLowerCase() == 'completed';
-  final isRejected = actualStatus.toLowerCase() == 'rejected';
-  final isPending = actualStatus.toLowerCase() == 'pending';
-  final isNotStarted = actualStatus.toLowerCase() == 'not started';
-  final isExpanded = expandedLevels.contains(levelIndex);
+    final isCompleted = actualStatus.toLowerCase() == 'completed';
+    final isRejected = actualStatus.toLowerCase() == 'rejected';
+    final isPending = actualStatus.toLowerCase() == 'pending';
+    final isNotStarted = actualStatus.toLowerCase() == 'not started';
+    final isExpanded = expandedLevels.contains(levelIndex);
 
-  final currentUserId =
-      GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    final currentUserId =
+        GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
 
-  return Column(
-    children: [
-      InkWell(
-        onTap: () {
-          if (isExpanded) {
-            expandedLevels.remove(levelIndex);
-          } else {
-            expandedLevels.add(levelIndex);
-          }
-          assetcontroller.update([assetcontroller.assetsKey]);
-        },
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.cardBackgroundColor,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isCompleted
-                  ? Colors.green.withOpacity(0.5)
-                  : isRejected
-                      ? Colors.red.withOpacity(0.5)
-                      : isPending
-                          ? Colors.orange.withOpacity(0.5)
-                          : AppColors.textGreyColor.withOpacity(0.3),
-              width: 2,
+    return Column(
+      children: [
+        InkWell(
+          onTap: () {
+            if (isExpanded) {
+              expandedLevels.remove(levelIndex);
+            } else {
+              expandedLevels.add(levelIndex);
+            }
+            assetcontroller.update([assetcontroller.assetsKey]);
+          },
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.cardBackgroundColor,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isCompleted
+                    ? Colors.green.withOpacity(0.5)
+                    : isRejected
+                        ? Colors.red.withOpacity(0.5)
+                        : isPending
+                            ? Colors.orange.withOpacity(0.5)
+                            : AppColors.textGreyColor.withOpacity(0.3),
+                width: 2,
+              ),
             ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: _getStatusColor(actualStatus).withOpacity(0.2),
-                      shape: BoxShape.circle,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: _getStatusColor(actualStatus).withOpacity(0.2),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        isCompleted
+                            ? Icons.check_circle
+                            : isRejected
+                                ? Icons.cancel
+                                : isPending
+                                    ? Icons.schedule
+                                    : Icons.lock_outline,
+                        color: _getStatusColor(actualStatus),
+                        size: 20,
+                      ),
                     ),
-                    child: Icon(
-                      isCompleted
-                          ? Icons.check_circle
-                          : isRejected
-                              ? Icons.cancel
-                              : isPending
-                                  ? Icons.schedule
-                                  : Icons.lock_outline,
-                      color: _getStatusColor(actualStatus),
-                      size: 20,
-                    ),
-                  ),
-                  12.width,
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Level ${level.placementOrder}',
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.white,
+                    12.width,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Level ${level.placementOrder}',
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.white,
+                            ),
                           ),
-                        ),
                           Text(
                             level.role?.name ?? '',
                             style: AppTextStyle.mediumNormalText.copyWith(
@@ -805,172 +806,172 @@ class _AssetRequestDetailWithTabsScreenState
                               color: AppColors.textGreyColor,
                             ),
                           ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: _getStatusColor(actualStatus).withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      actualStatus.toUpperCase(),
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        fontSize: 11,
-                        color: _getStatusColor(actualStatus),
-                        fontWeight: FontWeight.w600,
+                        ],
                       ),
                     ),
-                  ),
-                  8.width,
-                  Icon(
-                    isExpanded
-                        ? Icons.keyboard_arrow_up
-                        : Icons.keyboard_arrow_down,
-                    color: AppColors.white,
-                    size: 24,
-                  ),
-                ],
-              ),
+                    Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: _getStatusColor(actualStatus).withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        actualStatus.toUpperCase(),
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 11,
+                          color: _getStatusColor(actualStatus),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    8.width,
+                    Icon(
+                      isExpanded
+                          ? Icons.keyboard_arrow_up
+                          : Icons.keyboard_arrow_down,
+                      color: AppColors.white,
+                      size: 24,
+                    ),
+                  ],
+                ),
 
-              if (isExpanded && level.approvers!.isNotEmpty) ...[
-                const Divider(color: AppColors.textGreyColor, height: 24),
-                ...level.approvers!.map((approver) {
+                if (isExpanded && level.approvers!.isNotEmpty) ...[
+                  const Divider(color: AppColors.textGreyColor, height: 24),
+                  ...level.approvers!.map((approver) {
                   final currentUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
                   bool isCurrentUserApprover = approver.approvedBy!.id == currentUserId;
-                  
+
                   final levelStatusPending = level.status!.toLowerCase() == 'pending';
                   final approverStatusPending = approver.status!.toLowerCase() == 'pending';
-                  
+
                   final hasRejectedApprovers = level.approvers!.any(
                     (a) => a.status!.toLowerCase() == 'rejected'
                   );
-   
-                  bool canShowButtons = (isPending || levelStatusPending) && 
-                                       approverStatusPending &&
-                                       isCurrentUserApprover && 
-                                       approver.canApprove == true &&
-                                       !hasRejectedApprovers;
 
-                  return _buildApproverRow(approver, canShowButtons, level);
-                }).toList(),
+                    bool canShowButtons = (isPending || levelStatusPending) &&
+                        approverStatusPending &&
+                        isCurrentUserApprover &&
+                        approver.canApprove == true &&
+                        !hasRejectedApprovers;
+
+                    return _buildApproverRow(approver, canShowButtons, level);
+                  }).toList(),
+                ],
               ],
-            ],
+            ),
           ),
         ),
-      ),
-      if (!isLast)
-        Container(
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          height: 30,
-          width: 2,
-          color: AppColors.textGreyColor.withOpacity(0.3),
-        ),
-    ],
-  );
-}
-
-
-String _getActualLevelStatus(
-    Level currentLevel, int currentIndex, List<Level> allLevels) {
-  bool anyRejected = currentLevel.approvers!
-      .any((approver) => approver.status!.toLowerCase() == 'rejected');
-
-  if (anyRejected) {
-    return 'rejected';
+        if (!isLast)
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 8),
+            height: 30,
+            width: 2,
+            color: AppColors.textGreyColor.withOpacity(0.3),
+          ),
+      ],
+    );
   }
 
-  if (currentLevel.status!.toLowerCase() == 'completed') {
-    return 'completed';
-  }
 
-  bool allApproversCompleted = currentLevel.approvers!.every((approver) =>
-      approver.status!.toLowerCase() == 'approved' ||
-      approver.status!.toLowerCase() == 'completed');
+  String _getActualLevelStatus(
+      Level currentLevel, int currentIndex, List<Level> allLevels) {
+    bool anyRejected = currentLevel.approvers!
+        .any((approver) => approver.status!.toLowerCase() == 'rejected');
 
-  if (allApproversCompleted && currentLevel.approvers!.isNotEmpty) {
-    return 'completed';
-  }
-
-  bool hasPendingApprovers = currentLevel.approvers!
-      .any((approver) => approver.status!.toLowerCase() == 'pending');
-
-  if (hasPendingApprovers) {
-    if (currentIndex == 0) {
-      return 'pending';
+    if (anyRejected) {
+      return 'rejected';
     }
-    
+
+    if (currentLevel.status!.toLowerCase() == 'completed') {
+      return 'completed';
+    }
+
+    bool allApproversCompleted = currentLevel.approvers!.every((approver) =>
+        approver.status!.toLowerCase() == 'approved' ||
+        approver.status!.toLowerCase() == 'completed');
+
+    if (allApproversCompleted && currentLevel.approvers!.isNotEmpty) {
+      return 'completed';
+    }
+
+    bool hasPendingApprovers = currentLevel.approvers!
+        .any((approver) => approver.status!.toLowerCase() == 'pending');
+
+    if (hasPendingApprovers) {
+      if (currentIndex == 0) {
+        return 'pending';
+      }
+
+      if (currentIndex > 0) {
+        Level previousLevel = allLevels[currentIndex - 1];
+
+        bool previousRejected = previousLevel.approvers!
+            .any((approver) => approver.status!.toLowerCase() == 'rejected');
+
+        if (previousRejected) {
+          return 'not started';
+        }
+
+        bool previousCompleted =
+            previousLevel.status!.toLowerCase() == 'completed' ||
+                previousLevel.approvers!.every((approver) =>
+                    approver.status!.toLowerCase() == 'approved' ||
+                    approver.status!.toLowerCase() == 'completed');
+
+        if (previousCompleted) {
+          return 'pending';
+        }
+      }
+    }
+
+    if (currentLevel.status!.toLowerCase() == 'pending') {
+      if (currentIndex == 0) {
+        return 'pending';
+      }
+
+      if (currentIndex > 0) {
+        Level previousLevel = allLevels[currentIndex - 1];
+        bool previousRejected = previousLevel.approvers!
+            .any((approver) => approver.status!.toLowerCase() == 'rejected');
+
+        if (!previousRejected) {
+          bool previousCompleted =
+              previousLevel.status!.toLowerCase() == 'completed' ||
+                  previousLevel.approvers!.every((approver) =>
+                      approver.status!.toLowerCase() == 'approved' ||
+                      approver.status!.toLowerCase() == 'completed');
+
+          if (previousCompleted) {
+            return 'pending';
+          }
+        }
+      }
+    }
+
     if (currentIndex > 0) {
       Level previousLevel = allLevels[currentIndex - 1];
-      
+
       bool previousRejected = previousLevel.approvers!
           .any((approver) => approver.status!.toLowerCase() == 'rejected');
-      
+
       if (previousRejected) {
         return 'not started';
       }
-      
+
       bool previousCompleted =
           previousLevel.status!.toLowerCase() == 'completed' ||
               previousLevel.approvers!.every((approver) =>
                   approver.status!.toLowerCase() == 'approved' ||
                   approver.status!.toLowerCase() == 'completed');
 
-      if (previousCompleted) {
-        return 'pending';
+      if (!previousCompleted) {
+        return 'not started';
       }
     }
+
+    return 'not started';
   }
-
-  if (currentLevel.status!.toLowerCase() == 'pending') {
-    if (currentIndex == 0) {
-      return 'pending';
-    }
-    
-    if (currentIndex > 0) {
-      Level previousLevel = allLevels[currentIndex - 1];
-      bool previousRejected = previousLevel.approvers!
-          .any((approver) => approver.status!.toLowerCase() == 'rejected');
-      
-      if (!previousRejected) {
-        bool previousCompleted =
-            previousLevel.status!.toLowerCase() == 'completed' ||
-                previousLevel.approvers!.every((approver) =>
-                    approver.status!.toLowerCase() == 'approved' ||
-                    approver.status!.toLowerCase() == 'completed');
-        
-        if (previousCompleted) {
-          return 'pending';
-        }
-      }
-    }
-  }
-
-  if (currentIndex > 0) {
-    Level previousLevel = allLevels[currentIndex - 1];
-
-    bool previousRejected = previousLevel.approvers!
-        .any((approver) => approver.status!.toLowerCase() == 'rejected');
-
-    if (previousRejected) {
-      return 'not started';
-    }
-
-    bool previousCompleted =
-        previousLevel.status!.toLowerCase() == 'completed' ||
-            previousLevel.approvers!.every((approver) =>
-                approver.status!.toLowerCase() == 'approved' ||
-                approver.status!.toLowerCase() == 'completed');
-
-    if (!previousCompleted) {
-      return 'not started';
-    }
-  }
-
-  return 'not started';
-}
 
   Widget _buildManagerActionTab() {
     return GetBuilder<NewAssetsController>(
@@ -1005,16 +1006,16 @@ String _getActualLevelStatus(
             ),
           );
         }
-         if (widget.requestId.isEmpty || widget.request == null) {
-        return Center(
-          child: Text(
-            'Invalid request data',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.textGreyColor,
+        if (widget.requestId.isEmpty || widget.request == null) {
+          return Center(
+            child: Text(
+              'Invalid request data',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.textGreyColor,
+              ),
             ),
-          ),
-        );
-      }
+          );
+        }
 
         return NewAssetManagerActionWidget(
           requestId: widget.requestId,
@@ -1024,376 +1025,377 @@ String _getActualLevelStatus(
     );
   }
 Widget _buildApproverRow(Approver approver, bool showActionButtons, Level level) {
-final firstName = approver.levelApprover!.approverUser?.firstName?.trim();
+    final firstName = approver.levelApprover!.approverUser?.firstName?.trim();
 final lastName  = approver.levelApprover!.approverUser?.lastName?.trim();
 
 final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? false))
-    ? '${firstName ?? ''} ${lastName ?? ''}'.trim()
-    : '-';
+            ? '${firstName ?? ''} ${lastName ?? ''}'.trim()
+            : '-';
 
   final approverName = '${approver.approvedBy!.firstName} ${approver.approvedBy!.lastName}';
-  final leavelApprover = level.recipientType!.name;
-  final isApproved = approver.status!.toLowerCase() == 'approved';
-  final isRejected = approver.status!.toLowerCase() == 'rejected';
-  final isPending = approver.status!.toLowerCase() == 'pending';  
-  String? rejectionReason;
+    final leavelApprover = level.recipientType!.name;
+    final isApproved = approver.status!.toLowerCase() == 'approved';
+    final isRejected = approver.status!.toLowerCase() == 'rejected';
+    final isPending = approver.status!.toLowerCase() == 'pending';
+    String? rejectionReason;
   if (approver.reason != null && approver.reason.toString().trim().isNotEmpty) {
-    rejectionReason = approver.reason.toString();
-  }
-  
-  bool canShowButtons = isPending && 
-                       approver.canApprove == true &&
-                       !level.approvers!.any((a) => a.status!.toLowerCase() == 'rejected');
+      rejectionReason = approver.reason.toString();
+    }
 
-  return Container(
-    margin: const EdgeInsets.only(bottom: 12),
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: AppColors.backgroundColor,
-      borderRadius: BorderRadius.circular(8),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CircleAvatar(
-              radius: 24,
-              backgroundColor: AppColors.parentBgColor.withOpacity(0.3),
-              child: Text(
-              fullName != '-' && fullName.isNotEmpty
-                ? fullName[0].toUpperCase()
-                : 'U',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 18,
+    bool canShowButtons = isPending &&
+        approver.canApprove == true &&
+        !level.approvers!.any((a) => a.status!.toLowerCase() == 'rejected');
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.backgroundColor,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CircleAvatar(
+                radius: 24,
+                backgroundColor: AppColors.parentBgColor.withOpacity(0.3),
+                child: Text(
+                  fullName != '-' && fullName.isNotEmpty
+                      ? fullName[0].toUpperCase()
+                      : 'U',
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
                 ),
               ),
-            ),
-            12.width,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    fullName,
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 15,
-                      color: AppColors.white,
-                      fontWeight: FontWeight.w600,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  4.height,
-                  Text(
-                    leavelApprover!,
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 13,
-                      color: AppColors.textGreyColor,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            
-
-          ],
-        ),
-        10.height,
-        Row(
-          children: [
-            if (canShowButtons) ...[
-              8.width,
-              Flexible(
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  alignment: WrapAlignment.end,
+              12.width,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    SizedBox(
-                      height: 36,
-                      child: ElevatedButton.icon(
-                        onPressed: () async {
-                          showDialog(
-                            context: context,
-                            barrierDismissible: false,
-                            builder: (context) => const Center(
-                              child: CircularProgressIndicator(
-                                color: AppColors.parentBgColor,
-                              ),
-                            ),
-                          );
-                          await assetcontroller.approveWorkflowRequest(
-                            clientId: widget.request ?? '',
-                            approverId: approver.id!,
-                            requestId: widget.requestId,
-                          );
-                          if (context.mounted) Navigator.of(context).pop();
-                          await _refreshWorkflowData();
-                        },
-                        icon: const Icon(Icons.check_circle, size: 16),
-                        label: const Text(
-                          'Approve',
-                          style: TextStyle(fontSize: 12),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Color(0xff4ade80),
-                          foregroundColor: AppColors.white,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          elevation: 0,
-                        ),
+                    Text(
+                      fullName,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 15,
+                        color: AppColors.white,
+                        fontWeight: FontWeight.w600,
                       ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(
-                      height: 36,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          assetcontroller.showRejectDialog(
-                            context: context,
-                            clientId: widget.request ?? '',
-                            approverId: approver.id!,
-                            requestId: widget.requestId,
-                          );
-                        },
-                        icon: const Icon(Icons.cancel, size: 16),
-                        label: const Text(
-                          'Reject',
-                          style: TextStyle(fontSize: 12),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Color(0xffef4444),
-                          foregroundColor: AppColors.white,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          elevation: 0,
-                        ),
+                    4.height,
+                    Text(
+                      leavelApprover!,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 13,
+                        color: AppColors.textGreyColor,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
               ),
-            ],
-          ],
-        ),
+            
 
-        if (!isPending && (isApproved || isRejected)) ...[
-          12.height,
-          Row(
-            children: [
-              Icon(
-                isApproved ? Icons.check_circle : Icons.cancel,
-                size: 16,
-                color: _getStatusColor(approver.status),
-              ),
-              8.width,
-              Text(
-                isApproved ? "Approved By :" : "Rejected By :",
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 13,
-                  color: _getStatusColor(approver.status),
-                  fontWeight: FontWeight.w600,
-                ),
-              ),               
-              8.width,
-              Text(
-                approverName,
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 12,
-                  color: AppColors.white,
-                ),
-              ),
-              8.width,
             ],
           ),
+          10.height,
           Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                "Date Information :",
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 12,
-                  color: AppColors.white,
-                ),
-              ),
-              6.width,
-              Text(
-                _formatWorkFlowDate(approver.updatedAt.toString()),
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 11,
-                  color: AppColors.textGreyColor,
-                ),
-              ),
-            ],
-          ),
-        ],
-
-        if (isRejected && rejectionReason != null && rejectionReason != 'null') ...[
-          12.height,
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: Color(0xffef4444).withOpacity(0.1),
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(
-                color: Color(0xffef4444).withOpacity(0.3),
-              ),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  Icons.info_outline,
-                  size: 16,
-                  color: Color(0xffef4444),
-                ),
+              if (canShowButtons) ...[
                 8.width,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Flexible(
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.end,
                     children: [
-                      Text(
-                        'Reason: $rejectionReason',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 12,
-                          color: AppColors.white,
+                      SizedBox(
+                        height: 36,
+                        child: ElevatedButton.icon(
+                          onPressed: () async {
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (context) => const Center(
+                                child: CircularProgressIndicator(
+                                  color: AppColors.parentBgColor,
+                                ),
+                              ),
+                            );
+                            await assetcontroller.approveWorkflowRequest(
+                              clientId: widget.request ?? '',
+                              approverId: approver.id!,
+                              requestId: widget.requestId,
+                            );
+                            if (context.mounted) Navigator.of(context).pop();
+                            await _refreshWorkflowData();
+                          },
+                          icon: const Icon(Icons.check_circle, size: 16),
+                          label: const Text(
+                            'Approve',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Color(0xff4ade80),
+                            foregroundColor: AppColors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            elevation: 0,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        height: 36,
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            assetcontroller.showRejectDialog(
+                              context: context,
+                              clientId: widget.request ?? '',
+                              approverId: approver.id!,
+                              requestId: widget.requestId,
+                            );
+                          },
+                          icon: const Icon(Icons.cancel, size: 16),
+                          label: const Text(
+                            'Reject',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Color(0xffef4444),
+                            foregroundColor: AppColors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            elevation: 0,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
               ],
-            ),
+            ],
           ),
-        ],
-      ],
-    ),
-  );
-}
-Widget _buildAllocatedItemsSection(List allocations) {
-  return Container(
-    width: double.infinity,
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(
-      color: AppColors.cardBackgroundColor,
-      borderRadius: BorderRadius.circular(12),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.1),
-          spreadRadius: 1,
-          blurRadius: 5,
-          offset: const Offset(0, 2),
-        ),
-      ],
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Allocated Items (${allocations.length})',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: AppColors.white,
-          ),
-        ),
-        const Divider(color: AppColors.textGreyColor, height: 20),
-        ...allocations.map((allocation) {
-          final asset = allocation.asset;
-          final assetCategory = asset.assetCategory;
-          
-          final assetName = assetCategory.name ?? 'N/A';
-          final status = allocation.status;
-          final serialNumber = asset.serialNumber ?? 'N/A';
-          final uniqueIdentifier = asset.uniqueIdentifier;
-          
-          String? createdAtStr;
-          String? updatedAtStr;
-          
-          try {
-            createdAtStr = allocation.assignedDate.toString();
-            updatedAtStr = allocation.returnDate?.toString();
-          } catch (e) {
-            createdAtStr = null;
-            updatedAtStr = null;
-          }
-          
-          return Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: AppColors.backgroundColor,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: AppColors.textGreyColor.withOpacity(0.3),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+
+          if (!isPending && (isApproved || isRejected)) ...[
+            12.height,
+            Row(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        assetName,
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.white,
-                        ),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: _getStatusColor(status).withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        status.toUpperCase(),
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 11,
-                          color: _getStatusColor(status),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
+                Icon(
+                  isApproved ? Icons.check_circle : Icons.cancel,
+                  size: 16,
+                  color: _getStatusColor(approver.status),
                 ),
-                const Divider(color: AppColors.textGreyColor, height: 16),
-                _buildItemDetailRow('Serial Number', serialNumber),
-                _buildItemDetailRow('Unique ID', uniqueIdentifier),
-                if (createdAtStr != null)
-                  _buildItemDetailRow('Assigned Date', _formatDate(createdAtStr)),
-                if (updatedAtStr != null)
-                  _buildItemDetailRow('Return Date', _formatDate(updatedAtStr)),
-                _buildItemDetailRow('Asset Status', status),
+                8.width,
+                Text(
+                  isApproved ? "Approved By :" : "Rejected By :",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 13,
+                    color: _getStatusColor(approver.status),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                8.width,
+                Text(
+                  approverName,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 12,
+                    color: AppColors.white,
+                  ),
+                ),
+                8.width,
               ],
             ),
-          );
-        }).toList(),
-      ],
-    ),
-  );
-}
+            Row(
+              children: [
+                Text(
+                  "Date Information :",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 12,
+                    color: AppColors.white,
+                  ),
+                ),
+                6.width,
+                Text(
+                  _formatWorkFlowDate(approver.updatedAt.toString()),
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    fontSize: 11,
+                    color: AppColors.textGreyColor,
+                  ),
+                ),
+              ],
+            ),
+          ],
+
+        if (isRejected && rejectionReason != null && rejectionReason != 'null') ...[
+            12.height,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Color(0xffef4444).withOpacity(0.1),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: Color(0xffef4444).withOpacity(0.3),
+                ),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.info_outline,
+                    size: 16,
+                    color: Color(0xffef4444),
+                  ),
+                  8.width,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Reason: $rejectionReason',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 12,
+                            color: AppColors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+  Widget _buildAllocatedItemsSection(List allocations) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackgroundColor,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 5,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Allocated Items (${allocations.length})',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: AppColors.white,
+            ),
+          ),
+          const Divider(color: AppColors.textGreyColor, height: 20),
+          ...allocations.map((allocation) {
+            final asset = allocation.asset;
+            final assetCategory = asset.assetCategory;
+
+            final assetName = assetCategory.name ?? 'N/A';
+            final status = allocation.status;
+            final serialNumber = asset.serialNumber ?? 'N/A';
+            final uniqueIdentifier = asset.uniqueIdentifier;
+
+            String? createdAtStr;
+            String? updatedAtStr;
+
+            try {
+              createdAtStr = allocation.assignedDate.toString();
+              updatedAtStr = allocation.returnDate?.toString();
+            } catch (e) {
+              createdAtStr = null;
+              updatedAtStr = null;
+            }
+
+            return Container(
+              margin: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.backgroundColor,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: AppColors.textGreyColor.withOpacity(0.3),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          assetName,
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.white,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: _getStatusColor(status).withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          status.toUpperCase(),
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 11,
+                            color: _getStatusColor(status),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const Divider(color: AppColors.textGreyColor, height: 16),
+                  _buildItemDetailRow('Serial Number', serialNumber),
+                  _buildItemDetailRow('Unique ID', uniqueIdentifier),
+                  if (createdAtStr != null)
+                  _buildItemDetailRow('Assigned Date', _formatDate(createdAtStr)),
+                  if (updatedAtStr != null)
+                  _buildItemDetailRow('Return Date', _formatDate(updatedAtStr)),
+                  _buildItemDetailRow('Asset Status', status),
+                ],
+              ),
+            );
+          }).toList(),
+        ],
+      ),
+    );
+  }
 
   Widget _buildItemDetailRow(String label, String value) {
     return Padding(
@@ -1495,37 +1497,37 @@ Widget _buildAllocatedItemsSection(List allocations) {
     );
   }
 
-String _formatDate(String? isoDate) {
-  if (isoDate == null || isoDate.isEmpty || isoDate == 'null') {
-    return 'N/A';
-  }
-  
-  try {
+  String _formatDate(String? isoDate) {
+    if (isoDate == null || isoDate.isEmpty || isoDate == 'null') {
+      return 'N/A';
+    }
+
+    try {
     return DateFormat('MM/dd/yyyy')
         .format(DateTime.parse(isoDate).toLocal());
-  } catch (e) {
-    return 'Invalid Date';
+    } catch (e) {
+      return 'Invalid Date';
+    }
   }
-}
-String _formatWorkFlowDate(String? isoDate) {
-  if (isoDate == null || isoDate.isEmpty || isoDate == 'null') {
-    return 'N/A';
+  String _formatWorkFlowDate(String? isoDate) {
+    if (isoDate == null || isoDate.isEmpty || isoDate == 'null') {
+      return 'N/A';
+    }
+
+    try {
+      return DateFormat('MM/dd/yyyy, hh:mm a')
+          .format(DateTime.parse(isoDate).toLocal());
+    } catch (e) {
+      return 'Invalid Date';
+    }
   }
-  
-  try {
-    return DateFormat('MM/dd/yyyy, hh:mm a')
-        .format(DateTime.parse(isoDate).toLocal());
-  } catch (e) {
-    return 'Invalid Date';
-  }
-}
 
   Color _getStatusColor(String? status) {
     if (status == null) return Colors.grey;
 
     switch (status.toLowerCase()) {
       case 'not started':
-        return Color(0xff6b7280); 
+        return Color(0xff6b7280);
       case 'pending':
         return Color(0xfffacc15);
       case 'allocated':
