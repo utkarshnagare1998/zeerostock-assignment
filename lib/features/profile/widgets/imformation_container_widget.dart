@@ -17,6 +17,7 @@ import '../controller/resignation_controller.dart';
 import 'create_resignation_request_screen.dart';
 import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
 import 'resignation_requests_list.dart';
+import '../view/mark_attendance_screen.dart';
 
 class InformationContainerWidget extends StatelessWidget {
   final String statusLabel;
@@ -417,6 +418,18 @@ class InformationContainerWidget extends StatelessWidget {
                     body:const MyAssetRequestList(),
                   );
                 }),
+                 5.height,
+
+                // Mark Attendance
+                _buildMenuItem("Mark Attendance", () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const MarkAttendanceScreen(),
+                    ),
+                  );
+                }),
+
 
                 5.height,
 
