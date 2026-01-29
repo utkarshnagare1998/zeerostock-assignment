@@ -62,7 +62,7 @@ abstract class IProfileRepo {
       {int page = 1, int limit = 10});
 
   Future<bool> getConfigurationValue(String subType);
-  Future<GetAllUsersResponseModel?> getAllUsers(
+  Future<GetAllUsersResponseModel?> getHierarchyUsers(
       {required String clientId,
       int page = 1,
       int limit = 100,
@@ -532,14 +532,14 @@ class ProfileRepo implements IProfileRepo {
   }
 
   @override
-  Future<GetAllUsersResponseModel?> getAllUsers(
+  Future<GetAllUsersResponseModel?> getHierarchyUsers(
       {required String clientId,
       int page = 1,
       int limit = 20,
       Map<String, dynamic>? data}) async {
     try {
       final response = await _service.getRequest(
-          "/auth/api/users/client/$clientId/users",
+          "/auth/api/attendance/client/$clientId/hierarchy-attendance",
           queryParameters: data);
       return GetAllUsersResponseModel.fromJson(response);
     } catch (e) {

@@ -82,6 +82,9 @@ class ProfileController extends GetxController {
   bool isSavingAttendance = false;
   Map<String, String> userMonthlyAttendance = {}; 
   bool isFetchingAttendance = false;
+  DateTime selectedAttendanceDate = DateTime.now();
+  Map<String, String> bulkAttendance = {};
+  bool isSavingBulkAttendance = false;
 
   @override
   void onInit() {
@@ -544,14 +547,14 @@ class ProfileController extends GetxController {
       final Map<String, dynamic> queryParams = {
         "page": page.toString(),
         "limit": limit.toString(),
-        "status": "active"
+        "date_in_iso_format": "${selectedAttendanceDate.year}-${selectedAttendanceDate.month.toString().padLeft(2, '0')}-${selectedAttendanceDate.day.toString().padLeft(2, '0')}",
       };
 
       if (searchQuery.isNotEmpty) {
         queryParams["k"] = searchQuery;
       }
 
-      final response = await _profileRepo.getAllUsers(
+      final response = await _profileRepo.getHierarchyUsers(
         clientId: clientId,
         page: page,
         limit: limit,
@@ -569,7 +572,7 @@ class ProfileController extends GetxController {
         } else {
           allUsers.addAll(response.data);
         }
-        totalUsers = response.totalCount;
+        //totalUsers = response.pagination;
       } else {
       }
 
@@ -580,6 +583,90 @@ class ProfileController extends GetxController {
       update([allUsersWidgetKey]);
     }
   }
+
+  void updateSelectedAttendanceDate(DateTime date) {
+    selectedAttendanceDate = date;
+    bulkAttendance.clear();
+    update([allUsersWidgetKey]);
+    refreshUsers();
+  }
+
+  void markUserBulkAttendance(String userId, String status) {
+    if (bulkAttendance[userId] == status) {
+      bulkAttendance.remove(userId);
+    } else {
+      bulkAttendance[userId] = status;
+    }
+    update([allUsersWidgetKey]);
+  }
+
+  Future<void> saveBulkAttendance() async {
+  if (bulkAttendance.isEmpty) {
+    ToastServices.info("Info", "No attendance changes to save");
+    return;
+  }
+
+  try {
+    isSavingBulkAttendance = true;
+    update([allUsersWidgetKey]);
+
+    final String clientId =
+        GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+    final String dateKey =
+        "${selectedAttendanceDate.year}-${selectedAttendanceDate.month.toString().padLeft(2, '0')}-${selectedAttendanceDate.day.toString().padLeft(2, '0')}";
+
+    final List<Map<String, dynamic>> attendanceData = [];
+    bulkAttendance.forEach((userId, status) {
+      attendanceData.add({
+        "user_id": userId,
+        "records": [
+          {"date": dateKey, "status": status}
+        ],
+      });
+    });
+
+    final Map<String, dynamic> payload = {
+      "attendance": attendanceData,
+    };
+
+    final bool success = await _profileRepo.updateUserAttendance(payload, clientId);
+    
+    isSavingBulkAttendance = false;
+    update([allUsersWidgetKey]);
+    
+    if (success) {
+      bulkAttendance.clear();
+      
+      ToastServices.success("Success", "Attendance saved successfully");
+      
+      try {
+        if (Get.isRegistered<import_calendar.CalendarController>()) {
+          Get.find<import_calendar.CalendarController>().getAttendanceData();
+        }
+      } catch (_) {}
+
+      await refreshUsers();
+    } else {
+      ToastServices.error("Error", "Failed to save attendance");
+    }
+  } catch (e) {
+    LoggerService.log("Error saving bulk attendance: $e");
+    isSavingBulkAttendance = false;
+    update([allUsersWidgetKey]);
+    ToastServices.error("Error", "Something went wrong");
+  }
+}
+void resetMarkAttendanceState() {
+  isMarkAttendanceInitialized = false;
+  bulkAttendance.clear();
+  selectedAttendanceDate = DateTime.now();
+  searchController.clear();
+  searchQuery = "";
+  allUsers.clear();
+  totalUsers = 0;
+  isUsersLoading = false;
+  update([allUsersWidgetKey]);
+}
 
   Future<void> refreshUsers() async {
     allUsers.clear();
@@ -596,10 +683,19 @@ class ProfileController extends GetxController {
   void initializeMarkAttendanceScreen() {
     clearSearch();
     allUsers.clear();
-    totalUsers = 0;
     isUsersLoading = false;
-    update([allUsersWidgetKey]);
-    getAllUsers(1, userPageSize);
+    bulkAttendance.clear();
+     selectedAttendanceDate = DateTime.now();
+  searchController.clear();
+  searchQuery = "";
+  bulkAttendance.clear();
+  allUsers.clear();
+  totalUsers = 0;
+  isUsersLoading = false;
+  
+  update([allUsersWidgetKey]);
+  
+  getAllUsers(1, userPageSize);
   }
 
   void clearSearch() {
@@ -611,7 +707,10 @@ class ProfileController extends GetxController {
 
   void resetMarkAttendanceFlag() {
     isMarkAttendanceInitialized = false;
+    bulkAttendance.clear();
     clearSearch();
+    resetMarkAttendanceState();
+    selectedAttendanceDate = DateTime.now();
   }
 
   Future<void> selectUserForAttendance(userModel.Datum user) async {
@@ -651,7 +750,7 @@ class ProfileController extends GetxController {
         "client_id": clientId,
         "month": month,
         "year": year,
-        "user_id": selectedUserForAttendance!.id,
+        "user_id": selectedUserForAttendance!.userId,
       };
 
       final response = await _profileRepo.getUserAttendance(params);
@@ -696,11 +795,11 @@ class ProfileController extends GetxController {
       final String clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();
 
-      final List<Map<String, String>> attendanceList = [];
+      final List<Map<String, String>> recordsList = [];
 
       currentUserAttendance.forEach((dateKey, status) {
         if (status.isNotEmpty) {
-          attendanceList.add({
+          recordsList.add({
             "date": dateKey,
             "status": status,
           });
@@ -708,8 +807,12 @@ class ProfileController extends GetxController {
       });
 
       final Map<String, dynamic> payload = {
-        "user_id": selectedUserForAttendance!.id,
-        "attendance": attendanceList,
+        "attendance": [
+          {
+            "user_id": selectedUserForAttendance!.userId,
+            "records": recordsList,
+          }
+        ],
       };
 
       final bool success =

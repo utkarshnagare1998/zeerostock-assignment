@@ -18,6 +18,7 @@ import 'create_resignation_request_screen.dart';
 import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
 import 'resignation_requests_list.dart';
 import '../view/mark_attendance_screen.dart';
+import 'mark_attendance_sheet.dart';
 
 class InformationContainerWidget extends StatelessWidget {
   final String statusLabel;
@@ -282,6 +283,14 @@ class InformationContainerWidget extends StatelessWidget {
 
     final bool canReadResignationRequests =
         bottomNavController.hasPermissionAction('MA', 'read');
+
+        
+  final bool markAttendancePermission =
+    bottomNavController.hasPermissionAction('HMA', 'all') ||
+    bottomNavController.hasPermissionAction('HMA', 'my_hierarchy') ||
+    bottomNavController.hasPermissionAction('HMA', 'my_team');
+
+
     return SafeArea(
       bottom: true,
       top: false,
@@ -421,14 +430,16 @@ class InformationContainerWidget extends StatelessWidget {
                  5.height,
 
                 // Mark Attendance
-                _buildMenuItem("Mark Attendance", () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const MarkAttendanceScreen(),
-                    ),
-                  );
-                }),
+                
+               if (markAttendancePermission)
+  _buildMenuItem(
+    "Mark Attendance",
+    () {
+      CommonBottomSheet.show(
+        body: const MarkAttendanceSheet(),
+      );
+    },
+  ),
 
 
                 5.height,
