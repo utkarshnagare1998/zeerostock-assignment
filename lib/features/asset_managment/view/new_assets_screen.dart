@@ -42,24 +42,42 @@ class NewAssetsScreen extends StatefulWidget with BackNavigationHandler {
 class _NewAssetsScreenState extends State<NewAssetsScreen>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
-  late TabController _tabController;
-  int? _previousTabIndex;
+  bool assetPermissions = false;
+  bool checkoutPermissions = false;
+    late TabController _tabController;
+ int? _previousTabIndex;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
+    assetPermissions = bottomNavController.hasPermissionAction('MAR', 'read');
+    checkoutPermissions =
+        bottomNavController.hasPermissionAction('ASCH', 'read');
+
+    int tabCount = 0;
+    if (assetPermissions) tabCount++;
+    if (checkoutPermissions) tabCount++;
+
+    _tabController =
+        TabController(length: tabCount > 0 ? tabCount : 1, vsync: this);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final NewAssetsController controller = Get.find<NewAssetsController>();
-      final AssetCheckoutController checkoutController = Get.find<AssetCheckoutController>();
-      
+      final AssetCheckoutController checkoutController =
+          Get.find<AssetCheckoutController>();
+
       // Clear controllers on first entry
       controller.searchController.clear();
       checkoutController.searchController.clear();
 
       if (!controller.initialLoaded) {
-        controller.getAllAssetCategories();
+        if (assetPermissions) {
+          controller.getAllAssetCategories();
+        } else if (checkoutPermissions) {
+          checkoutController.refreshData();
+        }
       }
     });
 
@@ -67,14 +85,22 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
       if (_previousTabIndex != _tabController.index) {
         // Clear both tab controllers' search queries when switching
         final NewAssetsController controller = Get.find<NewAssetsController>();
-        final AssetCheckoutController checkoutController = Get.find<AssetCheckoutController>();
-        
+        final AssetCheckoutController checkoutController =
+            Get.find<AssetCheckoutController>();
+
         controller.searchController.clear();
         checkoutController.searchController.clear();
-        
-        if (_tabController.index == 0) {
+
+        int currentIndex = _tabController.index;
+        if (assetPermissions && checkoutPermissions) {
+          if (currentIndex == 0) {
+            controller.getAllAssetCategories();
+          } else {
+            checkoutController.refreshData();
+          }
+        } else if (assetPermissions) {
           controller.getAllAssetCategories();
-        } else {
+        } else if (checkoutPermissions) {
           checkoutController.refreshData();
         }
       }
@@ -99,28 +125,47 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
 
-    final List<Tab> tabs = [
-      Tab(
-        child: Text(
-          'Asset Requests',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppColors.white,
+    final List<Tab> tabs = [];
+
+    if (assetPermissions) {
+      tabs.add(
+        Tab(
+          child: Text(
+            'Asset Requests',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.white,
+            ),
           ),
         ),
-      ),
-      Tab(
-        child: Text(
-          'Checkout Requests',
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-            color: AppColors.white,
+      );
+    }
+
+    if (checkoutPermissions) {
+      tabs.add(
+        Tab(
+          child: Text(
+            'Checkout Requests',
+            style: AppTextStyle.mediumNormalText.copyWith(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.white,
+            ),
           ),
         ),
-      ),
-    ];
+      );
+    }
+
+    bool isAssetActive = false;
+    if (assetPermissions && checkoutPermissions) {
+      isAssetActive = _tabController.index == 0;
+    } else if (assetPermissions) {
+      isAssetActive = true;
+    } else {
+      isAssetActive = false;
+    }
+
 
     return PopScope(
       canPop: false,
@@ -157,55 +202,74 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: SearchTextField(
-                    controller: _tabController.index == 0
+                    controller: isAssetActive
                         ? controller.searchController
                         : checkoutController.searchController,
-                    hintText: _tabController.index == 0
+                    hintText: isAssetActive
                         ? 'Search Asset Requests...'
                         : 'Search Checkout Requests...',
-                    onChanged: _tabController.index == 0
+                    onChanged: isAssetActive
                         ? controller.onSearchChanged
                         : checkoutController.onSearchChanged,
                   ),
                 ),
                 10.height,
-                // TabBar
-                Container(
-                  margin: const EdgeInsets.symmetric(
-                      horizontal: 20, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: AppColors.backgroundColor,
-                    borderRadius: BorderRadius.circular(25),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.3),
-                        spreadRadius: 1,
-                        blurRadius: 5,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: TabBar(
-                    controller: _tabController,
-                    indicator: BoxDecoration(
+                if (tabs.length > 1)
+                  Container(
+                    margin: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: AppColors.backgroundColor,
                       borderRadius: BorderRadius.circular(25),
-                      color: AppColors.parentBgColor,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.3),
+                          spreadRadius: 1,
+                          blurRadius: 5,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
                     ),
-                    labelColor: AppColors.white,
-                    unselectedLabelColor: AppColors.parentBgColor,
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    dividerColor: Colors.transparent,
-                    tabs: tabs,
+                    child: TabBar(
+                      controller: _tabController,
+                      indicator: BoxDecoration(
+                        borderRadius: BorderRadius.circular(25),
+                        color: AppColors.parentBgColor,
+                      ),
+                      labelColor: AppColors.white,
+                      unselectedLabelColor: AppColors.parentBgColor,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      dividerColor: Colors.transparent,
+                      tabs: tabs,
+                    ),
+                  )
+                else if (tabs.length == 1)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 15),
+                    child: Align(
+                    alignment: Alignment.centerLeft,
+                      child: Text(
+                        assetPermissions ? "Asset Requests" : "Checkout Requests",
+                        style: AppTextStyle.mediumHeader.copyWith(
+                          fontSize: 18,
+                          color: AppColors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
 
                 // TabBarView
                 Expanded(
                   child: TabBarView(
                     controller: _tabController,
                     children: [
-                      _buildAssetRequestTab(controller),
-                      _buildCheckoutRequestTab(checkoutController, controller),
+                      if (assetPermissions)
+                        _buildAssetRequestTab(controller, bottomNavController),
+                      if (checkoutPermissions)
+                        _buildCheckoutRequestTab(
+                            checkoutController, controller, bottomNavController),
                     ],
                   ),
                 ),
@@ -237,28 +301,34 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
     );
   }
 
-  Widget _buildAssetRequestTab(NewAssetsController controller) {
+  Widget _buildAssetRequestTab(NewAssetsController controller , BottomNavBarController bottomNavController) {
+     final bool canManageAssets = bottomNavController
+                              .hasPermissionAction('MAR', 'create');
     return Padding(
       padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           12.width,
-          PrimaryElevatedButton(
+          canManageAssets
+         ? PrimaryElevatedButton(
             label: "Raise Request",
-            onPressed: () async {
+            onPressed: 
+            () async {
               LocalStorageKeyStrings.appNavKey.currentContext
                   ?.push(AppRoutes.assignAssetScreen);
               controller.getAssetsNames(
                   controller.currentPage, controller.pageAssetSize,
                   isRefresh: true);
             },
+            
             buttonColor: AppColors.parentBgColor,
             fontSize: 14,
             borderRadius: 12,
             iconPath: AppImages.coreArrowRight,
             showIcon: true,
-          ),
+          )
+          : const SizedBox.shrink(),
           10.height,
           Expanded(
             child: RefreshIndicator.adaptive(
@@ -348,26 +418,32 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
   }
 
   Widget _buildCheckoutRequestTab(AssetCheckoutController checkoutController,
-      NewAssetsController controller) {
+      NewAssetsController controller , BottomNavBarController bottomNavController) {
+         final bool canManageAssets = bottomNavController
+                              .hasPermissionAction('ASCH', 'create');
     return Padding(
       padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          PrimaryElevatedButton(
+          canManageAssets
+          ? PrimaryElevatedButton(
             label: "Add Checkout",
-            onPressed: () async {
+            onPressed: 
+            () async {
               checkoutController.clearData();
               await LocalStorageKeyStrings.appNavKey.currentContext
                   ?.push(AppRoutes.addCheckoutScreen);
               checkoutController.getAllAssetCheckoutRequest();
             },
+           
             buttonColor: AppColors.parentBgColor,
             fontSize: 14,
             borderRadius: 12,
             iconPath: AppImages.coreArrowRight,
             showIcon: true,
-          ),
+          )
+          : const SizedBox.shrink(),
           10.height,
           Expanded(
             child: RefreshIndicator.adaptive(

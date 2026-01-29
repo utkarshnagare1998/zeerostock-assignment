@@ -12,6 +12,7 @@ import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../../notice_board/widget/search_widget.dart';
 import '../controller/add_allocation_controller.dart';
@@ -43,43 +44,56 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       Get.find<AddAllocationController>();
   final AssetCheckoutController checkoutController =
       Get.put(AssetCheckoutController());
-  // late TabController _tabController;
-  // int? _previousTabIndex;
+  late TabController _tabController;
+  int? _previousTabIndex;
+  bool assetPermissions = false;
+  bool checkoutPermissions = false;
   final AssetFilterController filterController =
       Get.put(AssetFilterController());
 
   @override
   void initState() {
     super.initState();
+    controller.searchController.clear();
+    
+    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+        assetPermissions = 
+        bottomNavController.hasPermissionAction('ASRT', 'my_team') ||
+        bottomNavController.hasPermissionAction('ASRT', 'all');
+    
+    checkoutPermissions = 
+        bottomNavController.hasPermissionAction('ASCH', 'my_team') ||
+        bottomNavController.hasPermissionAction('ASCH', 'all');
+
+    int tabCount = 0;
+    if (assetPermissions) tabCount++;
+    if (checkoutPermissions) tabCount++;
+        _tabController = TabController(length: tabCount > 0 ? tabCount : 1, vsync: this);
+    
+    _tabController.addListener(() {
+      if (_previousTabIndex != _tabController.index) {
         controller.searchController.clear();
-    // _tabController = TabController(length: 2, vsync: this);
-    // _tabController.addListener(() {
-    //   if (_previousTabIndex != _tabController.index) {
-    //     if (_tabController.index == 0) {
-    //       controller.searchController.clear();
-    //       controller.searchQuery = '';
-    //     } else {
-    //       checkoutController.searchController.clear();
-    //     }
-    //   }
-    //   _previousTabIndex = _tabController.index;
-    //   setState(() {});
-    // });
+        controller.searchQuery = '';
+        checkoutController.searchController.clear();
+      }
+      _previousTabIndex = _tabController.index;
+      setState(() {});
+    });
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       controller.searchController.clear(); // Clear UI
       controller.searchQuery = ''; // Clear state
       controller.clearAllFilters(); // Clear advanced filters on entry
       checkoutController.resetAllFilters(); // Fully reset checkout filters on entry
-      controller.getSelectedStatus();
-      checkoutController.getAllAssetCheckoutRequest();
+      if (assetPermissions) controller.getSelectedStatus();
+      if (checkoutPermissions) checkoutController.getAllAssetCheckoutRequest();
       filterController.loadUsers();
     });
   }
 
   @override
   void dispose() {
-    // _tabController.dispose();
+    _tabController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -91,17 +105,110 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       controller.clearSearch();
       checkoutController.clearSearch();
     } else if (state == AppLifecycleState.resumed && mounted) {
-      controller.getFilteredAssetRequests();
+      if (assetPermissions) controller.getFilteredAssetRequests();
     }
   }
 
 
   @override
   Widget build(BuildContext context) {
+    if (!assetPermissions && !checkoutPermissions) {
+      return Scaffold(
+        backgroundColor: AppColors.backgroundColor,
+        body: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.lock_outline, color: Colors.white, size: 50),
+              10.height,
+              Text(
+                "Access Denied",
+                style: AppTextStyle.largeHeader.copyWith(color: Colors.white),
+              ),
+              5.height,
+              Text(
+                "You do not have permission to view requests.",
+                style: AppTextStyle.smallNormalText.copyWith(color: Colors.white70),
+              ),
+              20.height,
+              ElevatedButton(
+                onPressed: () => Navigator.of(context).pop(),
+                 style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.parentBgColor,
+                ),
+                child: const Text("Go Back", style: TextStyle(color: Colors.white)),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
 
     final AssetsController assetsController = controller;
     final AssetCheckoutController checkoutController = this.checkoutController;
+
+    final List<Widget> tabs = [];
+    if (assetPermissions) {
+      tabs.add(
+        Tab(
+          child: AnimatedBuilder(
+            animation: _tabController.animation!,
+            builder: (context, child) {
+              int currentIndex = _tabController.index;
+              final isSelected = currentIndex == 0;
+              return Container(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    width: 1.5,
+                    color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                  ),
+                ),
+                child: const Center(child: Text('Asset Requests')),
+              );
+            },
+          ),
+        ),
+      );
+    }
+    if (checkoutPermissions) {
+      tabs.add(
+        Tab(
+          child: AnimatedBuilder(
+            animation: _tabController.animation!,
+            builder: (context, child) {
+              int currentIndex = _tabController.index;
+              final isSelected = (assetPermissions && currentIndex == 1) || (!assetPermissions && currentIndex == 0);
+              return Container(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(
+                    width: 1.5,
+                    color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                  ),
+                ),
+                child: const Center(child: Text('Checkout Requests')),
+              );
+            },
+          ),
+        ),
+      );
+    }
+
+    bool isAssetActive = false;
+    if (assetPermissions && checkoutPermissions) {
+      isAssetActive = _tabController.index == 0;
+    } else if (assetPermissions) {
+      isAssetActive = true;
+    } else {
+      isAssetActive = false;
+    }
 
     return PopScope(
       canPop: false,
@@ -130,19 +237,15 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: SearchTextField(
-                          controller: assetsController.searchController,
-                         hintText: 'Search Asset Requests...',
-                          onChanged: assetsController.onSearchChanged,
-
-                          // controller: _tabController.index == 0
-                          //     ? assetsController.searchController
-                          //     : checkoutController.searchController,
-                          // hintText: _tabController.index == 0
-                          //     ? 'Search Asset Requests...'
-                          //     : 'Search Checkout Requests...',
-                          // onChanged: _tabController.index == 0
-                          //     ? assetsController.onSearchChanged
-                          //     : checkoutController.onSearchChanged,
+                          controller: isAssetActive
+                              ? assetsController.searchController
+                              : checkoutController.searchController,
+                          hintText: isAssetActive
+                              ? 'Search Asset Requests...'
+                              : 'Search Checkout Requests...',
+                          onChanged: isAssetActive
+                              ? assetsController.onSearchChanged
+                              : checkoutController.onSearchChanged,
                         ),
                       ),
                       10.height,
@@ -152,81 +255,39 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             
-                            // TabBar(
-                            //   controller: _tabController,
-                            //   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                            //   labelPadding: const EdgeInsets.symmetric(horizontal: 1),
-                            //   isScrollable: false,
-                            //   indicatorSize: TabBarIndicatorSize.tab,
-                            //   indicator: BoxDecoration(
-                            //     color: AppColors.parentBgColor,
-                            //     borderRadius: BorderRadius.circular(22),
-                            //   ),
-                            //   indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
-                            //   labelColor: AppColors.white,
-                            //   unselectedLabelColor: AppColors.white.withOpacity(0.75),
-                            //   labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                            //   unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                            //   dividerColor: Colors.transparent,
-                            //   overlayColor: const MaterialStatePropertyAll(Colors.transparent),
-                            //   tabs: [
-                            //     Tab(
-                            //       child: AnimatedBuilder(
-                            //         animation: _tabController.animation!,
-                            //         builder: (context, child) {
-                            //           final isSelected = _tabController.index == 0;
-                            //           return Container(
-                            //             padding: const EdgeInsets.symmetric(vertical: 2),
-                            //             margin: const EdgeInsets.symmetric(horizontal: 3),
-                            //             decoration: BoxDecoration(
-                            //               borderRadius: BorderRadius.circular(22),
-                            //               border: Border.all(
-                            //                 width: 1.5,
-                            //                 color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-                            //               ),
-                            //             ),
-                            //             child: const Center(child: Text('Asset Requests')),
-                            //           );
-                            //         },
-                            //       ),
-                            //     ),
-                            //     // Tab(
-                            //     //   child: AnimatedBuilder(
-                            //     //     animation: _tabController.animation!,
-                            //     //     builder: (context, child) {
-                            //     //       final isSelected = _tabController.index == 1;
-                            //     //       return Container(
-                            //     //         padding: const EdgeInsets.symmetric(vertical: 2),
-                            //     //         margin: const EdgeInsets.symmetric(horizontal: 3),
-                            //     //         decoration: BoxDecoration(
-                            //     //           borderRadius: BorderRadius.circular(22),
-                            //     //           border: Border.all(
-                            //     //             width: 1.5,
-                            //     //             color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-                            //     //           ),
-                            //     //         ),
-                            //     //         child: const Center(child: Text('Checkout Requests')),
-                            //     //       );
-                            //     //     },
-                            //     //   ),
-                            //     // ),
-                            //   ],
-                            // ),
+                             if (tabs.isNotEmpty)
+                              TabBar(
+                                controller: _tabController,
+                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                                labelPadding: const EdgeInsets.symmetric(horizontal: 1),
+                                isScrollable: false,
+                                indicatorSize: TabBarIndicatorSize.tab,
+                                indicator: BoxDecoration(
+                                  color: AppColors.parentBgColor,
+                                  borderRadius: BorderRadius.circular(22),
+                                ),
+                                indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
+                                labelColor: AppColors.white,
+                                unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                                labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                                unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                                dividerColor: Colors.transparent,
+                                overlayColor: const MaterialStatePropertyAll(Colors.transparent),
+                                tabs: tabs,
+                              ),
                           ],
                         ),
                       ),
-                      // Expanded(
-                      //   child: TabBarView(
-                      //     controller: _tabController,
-                      //     children: [
-                      //       _buildAssetRequestsTab(controller, bottomPadding),
-                      //       // _buildCheckoutRequestsTab(checkoutController, bottomPadding),
-                      //       // _buildCheckoutRequestsTab(checkoutController, bottomPadding),
-                      //     ],
-                      //   ),
-                      // ),
                       Expanded(
-                        child: _buildAssetRequestsTab(controller, bottomPadding),
+                        child: TabBarView(
+                          controller: _tabController,
+                          children: [
+                            if (assetPermissions)
+                              _buildAssetRequestsTab(controller, bottomPadding),
+                            if (checkoutPermissions)
+                              _buildCheckoutRequestsTab(checkoutController, bottomPadding),
+                          ],
+                        ),
                       ),
 
                     ],
@@ -287,124 +348,114 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       },
     );
   }
-  Widget _buildCheckoutRequestsTab(
-    AssetCheckoutController checkoutController,
-    double bottomPadding,
-) {
-  return Padding(
-    padding: const EdgeInsets.all(20),
-    child: Center(
-      child: DataNotFoundButtonWidget(
-        title: "asset checkout requests not implemented yet",
-        buttonActive: false,
-      ),
-    ),
-  );
-}
+  Widget _buildCheckoutRequestsTab(AssetCheckoutController controller, double bottomPadding) {
+    return GetBuilder<AssetCheckoutController>(
+      id: controller.assetCheckoutKey,
+      builder: (controller) {
+        if (controller.isLoading) {
+          return const Center(
+            child: CircularProgressIndicator(
+              color: AppColors.parentBgColor,
+            ),
+          );
+        }
 
+        if (controller.checkoutList.isEmpty && !controller.isLoading) {
+          return RefreshIndicator.adaptive(
+            backgroundColor: AppColors.cardBackgroundColor,
+            color: AppColors.parentBgColor,
+            onRefresh: () async {
+              await controller.getAllAssetCheckoutRequest();
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: const DataNotFoundButtonWidget(
+                title: "No Checkout Requests Found",
+                buttonActive: false,
+              ),
+            ),
+          );
+        }
 
-  // Widget _buildCheckoutRequestsTab(AssetCheckoutController controller, double bottomPadding) {
-  //   return GetBuilder<AssetCheckoutController>(
-  //     id: controller.assetCheckoutKey,
-  //     builder: (controller) {
-  //       if (controller.isLoading) {
-  //         return const Center(
-  //           child: CircularProgressIndicator(
-  //             color: AppColors.parentBgColor,
-  //           ),
-  //         );
-  //       }
-
-  //       if (controller.checkoutList.isEmpty && !controller.isLoading) {
-  //         return RefreshIndicator.adaptive(
-  //           backgroundColor: AppColors.cardBackgroundColor,
-  //           color: AppColors.parentBgColor,
-  //           onRefresh: () async {
-  //             await controller.getAllAssetCheckoutRequest();
-  //           },
-  //           child: SingleChildScrollView(
-  //             physics: const AlwaysScrollableScrollPhysics(),
-  //             child: const DataNotFoundButtonWidget(
-  //               title: "No Checkout Requests Found",
-  //               buttonActive: false,
-  //             ),
-  //           ),
-  //         );
-  //       }
-
-  //       return Padding(
-  //         padding: EdgeInsets.only(
-  //           left: 20,
-  //           right: 20,
-  //           bottom: bottomPadding > 0 ? bottomPadding : 16,
-  //         ),
-  //         child: RefreshIndicator.adaptive(
-  //           backgroundColor: AppColors.cardBackgroundColor,
-  //           color: AppColors.parentBgColor,
-  //           onRefresh: () async {
-  //             await controller.getAllAssetCheckoutRequest();
-  //           },
-  //           child: PaginationWidget(
-  //             totalRecords: controller.totalRecords,
-  //             itemCount: controller.checkoutList.length,
-  //             pageSize: controller.pageSize,
-  //             fetchData: (page, pageSize) => controller.fetchCheckoutRequests(page, pageSize),
-  //             shimmer: const Center(
-  //               child: CircularProgressIndicator(
-  //                 color: AppColors.parentBgColor,
-  //               ),
-  //             ),
-  //             noResultFound: SingleChildScrollView(
-  //               physics: const AlwaysScrollableScrollPhysics(),
-  //               child: const DataNotFoundButtonWidget(
-  //                 title: "No Checkout Requests Found",
-  //                 buttonActive: false,
-  //               ),
-  //             ),
-  //             itemBuilder: (context, index) {
-  //               final request = controller.checkoutList[index];
-  //               final categoryName = request.asset.assetCategory.name;
-  //               final subType = request.asset.assetCategory.subType;
-  //               final assetName = (subType != null && subType.isNotEmpty)
-  //                   ? '$categoryName - $subType'
-  //                   : categoryName;
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 20,
+            right: 20,
+            bottom: bottomPadding > 0 ? bottomPadding : 16,
+          ),
+          child: RefreshIndicator.adaptive(
+            backgroundColor: AppColors.cardBackgroundColor,
+            color: AppColors.parentBgColor,
+            onRefresh: () async {
+              await controller.getAllAssetCheckoutRequest();
+            },
+            child: PaginationWidget(
+              totalRecords: controller.totalRecords,
+              itemCount: controller.checkoutList.length,
+              pageSize: controller.pageSize,
+              fetchData: (page, pageSize) => controller.fetchCheckoutRequests(page, pageSize),
+              shimmer: const Center(
+                child: CircularProgressIndicator(
+                  color: AppColors.parentBgColor,
+                ),
+              ),
+              noResultFound: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: const DataNotFoundButtonWidget(
+                  title: "No Checkout Requests Found",
+                  buttonActive: false,
+                ),
+              ),
+              itemBuilder: (context, index) {
+                final request = controller.checkoutList[index];
+                
+                String assetName = '';
+                try {
+                   final categoryName = request.asset?.assetCategory?.name ?? 'Unknown';
+                   final subType = request.asset?.assetCategory?.subType;
+                   assetName = (subType != null && subType.toString().isNotEmpty)
+                      ? '$categoryName - $subType'
+                      : categoryName;
+                } catch (e) {
+                   assetName = 'Unknown Asset';
+                }
   
-  //               return Container(
-  //                   margin: const EdgeInsets.only(bottom: 10),
-  //                   child: InkWell(
-  //                     onTap: () async {
-  //                       final clientId =
-  //                           GetStorage().read(LocalStorageKeyStrings.clientId);
-  //                       await context.push(
-  //                         AppRoutes.assetRequestDetailWithTabsScreen,
-  //                         extra: {
-  //                           'requestId': request.id,
-  //                           'request': clientId,
-  //                           'isCheckout': true,
-  //                         },
-  //                       );
-  //                       controller.clearSearch();
-  //                     },
-  //                     child: AddAssetCheckoutCard(
-  //                       assetName: assetName,
-  //                       uniqueIdentifier: request.asset.uniqueIdentifier,
-  //                       status: request.status,
-  //                       description: request.description,
-  //                       validTill: request.validTill,
-  //                       validFrom: request.validFrom,
-  //                       userName: request.user.firstName != null
-  //                           ? "${request.user.firstName} ${request.user.lastName ?? ''}".trim()
-  //                           : '-',
-  //                       showEditDeleteButtons: false,
-  //                     ),
-  //                   ));
-  //             },
-  //           ),
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
+                return Container(
+                    margin: const EdgeInsets.only(bottom: 10),
+                    child: InkWell(
+                      onTap: () async {
+                        final clientId =
+                            GetStorage().read(LocalStorageKeyStrings.clientId);
+                        await context.push(
+                          AppRoutes.assetRequestDetailWithTabsScreen,
+                          extra: {
+                            'requestId': request.id,
+                            'request': clientId,
+                            'isCheckout': true,
+                          },
+                        );
+                        controller.clearSearch();
+                      },
+                      child: AddAssetCheckoutCard(
+                        assetName: assetName,
+                        uniqueIdentifier: request.asset?.uniqueIdentifier ?? '-',
+                        status: request.status ?? 'Unknown',
+                        description: request.description ?? '',
+                        validTill: request.validTill,
+                        validFrom: request.validFrom,
+                        userName: (request.user?.firstName != null)
+                            ? "${request.user!.firstName} ${request.user!.lastName ?? ''}".trim()
+                            : '-',
+                        showEditDeleteButtons: false,
+                      ),
+                    ));
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   Widget _buildUnifiedContent(AssetsController controller) {
     if (controller.isLoading) {

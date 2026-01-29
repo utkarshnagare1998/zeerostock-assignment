@@ -619,7 +619,8 @@ class CustomDrawer extends StatelessWidget {
                           ),
                             EnhancedDrawerItem(
                             permissionCode: 'ASRT',
-                            requiredActions: const ['read'],
+                            requiredActions: const ['read', 'my_team', 'all'],
+                            matchAnyAction: true,
                             title: "Assets Request",
                             icon: Icons.laptop_mac_outlined,
                             onTap: () {
@@ -1454,6 +1455,7 @@ class EnhancedDrawerItem extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final List<String>? requiredActions;
+  final bool matchAnyAction;
   final String? badge;
 
   const EnhancedDrawerItem({
@@ -1463,6 +1465,7 @@ class EnhancedDrawerItem extends StatelessWidget {
     required this.icon,
     required this.onTap,
     this.requiredActions,
+    this.matchAnyAction = false,
     this.badge,
   });
 
@@ -1477,8 +1480,13 @@ class EnhancedDrawerItem extends StatelessWidget {
     if (hasPermission &&
         requiredActions != null &&
         requiredActions!.isNotEmpty) {
-      hasPermission = requiredActions!.every(
+      if (matchAnyAction) {
+        hasPermission = requiredActions!.any(
           (action) => controller.hasPermissionAction(permissionCode, action));
+      } else {
+        hasPermission = requiredActions!.every(
+          (action) => controller.hasPermissionAction(permissionCode, action));
+      }
     }
 
     if (!hasPermission) {
