@@ -124,8 +124,8 @@ Widget build(BuildContext context) {
         );
       }
 
-      final bool isReadOnly = controller.allocationData != null && 
-                              controller.allocationData!.success;
+      final bool isReadOnly = (controller.allocationData != null && 
+                              controller.allocationData!.success) || (requestDetails.status?.toLowerCase() == 'allocated');
 
       final item = requestDetails.items.first;
       final quantity = item.quantity;
