@@ -4,9 +4,11 @@ import '../../../../utils/dependency_locator.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/networks/end_point.dart';
 import '../../../../utils/networks/network_service.dart';
+import '../../../profile/model/workflow_trigger_model.dart';
 import '../model/get_gatepass_approvals.dart';
 import '../model/getepass_reqeust_response.dart';
 import '../model/getpass_response_model.dart';
+import '../../../../features/profile/model/workflow_trigger_model.dart';
 
 abstract class IGatepassRepo {
   Future<GatepassResponse?> getAllGatepasses({
@@ -44,6 +46,17 @@ abstract class IGatepassRepo {
   Future<bool> deleteGatepass({
     required String clientId,
     required String gatepassId,
+  });
+
+  Future<WorkflowTriggerModel?> getWorkflowTriggerData({
+    required String clientId,
+    required String triggerId,
+  });
+
+  Future<dynamic> approveWorkflowTrigger({
+    required String clientId,
+    required String approverId,
+    Map<String, dynamic>? data,
   });
 }
 
@@ -85,7 +98,7 @@ class GatepassRepo implements IGatepassRepo {
   }) async {
     try {
       final response = await _service.getRequest(
-        "${EndPoint.getAllGatepassesUrl}$clientId/approvals",
+        "${EndPoint.getAllGatepassesUrl}$clientId/my-approvals",
         queryParameters: data,
       );
       return GatepassRequestResponse.fromJson(response);
@@ -204,6 +217,42 @@ class GatepassRepo implements IGatepassRepo {
     } catch (e) {
       LoggerService.error("Unexpected Error: $e");
       throw 'Failed to update gatepass';
+    }
+  }
+
+  @override
+  Future<WorkflowTriggerModel?> getWorkflowTriggerData({
+    required String clientId,
+    required String triggerId,
+  }) async {
+    try {
+      final response = await _service.getRequest(
+        "/auth/api/workflow-trigger/client/$clientId/trigger/$triggerId",
+      );
+      if (response != null) {
+        return WorkflowTriggerModel.fromJson(response);
+      }
+      return null;
+    } catch (e) {
+      LoggerService.error("Error getWorkflowTriggerData: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<dynamic> approveWorkflowTrigger({
+    required String clientId,
+    required String approverId,
+    Map<String, dynamic>? data,
+  }) async {
+    try {
+      final response = await _service.putRequest(
+          "/auth/api/workflow-trigger/client/$clientId/approver/$approverId",
+          body: data);
+      return response;
+    } catch (e) {
+      LoggerService.log("Error approveWorkflowTrigger: $e");
+      return null;
     }
   }
 }

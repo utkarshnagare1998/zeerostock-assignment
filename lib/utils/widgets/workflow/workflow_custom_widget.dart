@@ -198,10 +198,10 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
   }
 Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex) {
     final actualStatus = _calculateLevelStatus(level, levelIndex);
-        final hasRejectedApprover = level.approvers.any(
+    final hasRejectedApprover = level.approvers.any(
       (approver) => approver.status.toLowerCase() == 'rejected',
     );
-    
+
     final isCompleted = actualStatus.toLowerCase() == 'completed';
     final isRejected = actualStatus.toLowerCase() == 'rejected' || hasRejectedApprover;
     final isPending = actualStatus.toLowerCase() == 'pending';
@@ -218,7 +218,7 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
     } else {
       borderColor = AppColors.textGreyColor.withOpacity(0.3);
     }
-        Color statusColor;
+    Color statusColor;
     if (isRejected) {
       statusColor = const Color(0xffef4444); // Red color for rejected
     } else {
@@ -271,31 +271,45 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
                       ),
                     ),
                     12.width,
+                    // Expanded(
+                    // child: Column(
+
+                    // children: [
+                    //  child:        Text(
+                    //   'Level ${level.placementOrder}',
+                    //   style: AppTextStyle.mediumNormalText.copyWith(
+                    //     fontSize: 16,
+                    //     fontWeight: FontWeight.bold,
+                    //     color: AppColors.white,
+                    //   ),
+                    // ),
+                    // if (level.roleName != null)
+                    //   Text(
+                    //     level.roleName!,
+                    //     style: AppTextStyle.mediumNormalText.copyWith(
+                    //       fontSize: 12,
+                    //       color: AppColors.textGreyColor,
+                    //     ),
+                    //   ),
+
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Level ${level.placementOrder}',
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.white,
-                            ),
-                          ),
-                          if (level.roleName != null)
-                            Text(
-                              level.roleName!,
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                fontSize: 12,
-                                color: AppColors.textGreyColor,
-                              ),
-                            ),
-                        ],
+                      child: Text(
+                        'Level ${level.placementOrder}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.white,
+                        ),
                       ),
                     ),
+                    //   ],
+                    // ),
+
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: statusColor.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(12),
@@ -311,7 +325,9 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
                     ),
                     8.width,
                     Icon(
-                      isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      isExpanded
+                          ? Icons.keyboard_arrow_up
+                          : Icons.keyboard_arrow_down,
                       color: AppColors.white,
                       size: 24,
                     ),
@@ -353,8 +369,8 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
       for (int i = 0; i < currentIndex; i++) {
         final previousLevel = widget.levels[i];
         final previousStatus = _calculateLevelStatus(previousLevel, i);
-        
-        if (previousStatus.toLowerCase() != 'completed' && 
+
+        if (previousStatus.toLowerCase() != 'completed' &&
             previousStatus.toLowerCase() != 'approved') {
           return 'not started';
         }
@@ -406,29 +422,29 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
     return hasPending ? 'pending' : 'not started';
   }
 
-bool _shouldShowActionButtons({
-  required int levelIndex,
-  required WorkflowApprover approver,
-  required String levelStatus,
-}) {
-  // First check if callbacks are provided
-  if (widget.onApprove == null || widget.onReject == null) {
-    return false;
-  }
+  bool _shouldShowActionButtons({
+    required int levelIndex,
+    required WorkflowApprover approver,
+    required String levelStatus,
+  }) {
+    // First check if callbacks are provided
+    if (widget.onApprove == null || widget.onReject == null) {
+      return false;
+    }
     if (!approver.canApprove) {
-    return false;
-  }
-  
-  if (approver.status.toLowerCase() != 'pending') {
-    return false;
-  }
-  
-  if (levelStatus.toLowerCase() != 'pending') {
-    return false;
-  }
+      return false;
+    }
 
-  return true;
-}
+    if (approver.status.toLowerCase() != 'pending') {
+      return false;
+    }
+
+    if (levelStatus.toLowerCase() != 'pending') {
+      return false;
+    }
+
+    return true;
+  }
 
   Widget _buildApproverRow(
     WorkflowApprover approver,
@@ -578,10 +594,10 @@ bool _shouldShowActionButtons({
                     style: AppTextStyle.mediumNormalText.copyWith(
                       fontSize: 12,
                       color: AppColors.white,
-                      ),
-                      overflow: TextOverflow.ellipsis,
                     ),
+                    overflow: TextOverflow.ellipsis,
                   ),
+                ),
               ],
             ),
             if (approver.updatedAt != null) ...[

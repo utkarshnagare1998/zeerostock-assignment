@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/asset_managment/controller/new_assets_controller.dart';
@@ -152,8 +153,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                             final query = assetSearchController.text.toLowerCase();
                             final filteredItems = dropdownItems.where((item) {
                               final name = item['name'].toString().toLowerCase();
-                              return name.contains(query);
-                            }).toList();
+                                    return name.contains(query);
+                                  }).toList();
 
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,12 +238,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                         GetBuilder<NewAssetsController>(
                           id: controller.listKey,
                           builder: (controller) {
-                            final dropdownItems = controller.priorityDropdownItems;
-                            final query = prioritySearchController.text.toLowerCase();
-                            final filteredItems = dropdownItems.where((item) {
-                              final name = item['name'].toString().toLowerCase();
-                              return name.contains(query);
-                            }).toList();
+                            final dropdownItems =
+                                controller.priorityDropdownItems;
 
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -279,27 +276,43 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     decoration: BoxDecoration(
                                       color: AppColors.cardBackgroundColor,
                                       borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(color: AppColors.parentBgColor.withOpacity(0.3)),
+                                      border: Border.all(
+                                          color: AppColors.parentBgColor
+                                              .withOpacity(0.3)),
                                     ),
                                     child: ListView.builder(
                                       shrinkWrap: true,
                                       padding: EdgeInsets.zero,
-                                      itemCount: filteredItems.length,
+                                      itemCount: dropdownItems.length,
                                       itemBuilder: (context, index) {
-                                        final item = filteredItems[index];
+                                        final item = dropdownItems[index];
+                                        final isSelected = item['id'] ==
+                                            controller.selectedPriority;
+
                                         return InkWell(
                                           onTap: () {
-                                            prioritySearchController.text = item['name']!;
-                                            controller.selectedPriority = item['id'].toString();
-                                            controller.update([controller.listKey]);
-                                            setState(() => isPriorityListVisible = false);
+                                            prioritySearchController.text =
+                                                item['name']!;
+                                            controller.selectedPriority =
+                                                item['id']!;
+                                            controller
+                                                .update([controller.listKey]);
+                                            setState(() =>
+                                                isPriorityListVisible = false);
                                             priorityFocusNode.unfocus();
                                           },
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                          child: Container(
+                                            color: Colors.transparent,
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 16, vertical: 12),
                                             child: Text(
                                               item['name'] ?? '',
-                                              style: const TextStyle(color: Colors.white),
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontWeight: isSelected
+                                                    ? FontWeight.bold
+                                                    : FontWeight.normal,
+                                              ),
                                             ),
                                           ),
                                         );
@@ -316,12 +329,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                         GetBuilder<NewAssetsController>(
                           id: controller.listKey,
                           builder: (controller) {
-                            final dropdownItems = controller.requestTypeDropdownItems;
-                            final query = requestTypeSearchController.text.toLowerCase();
-                            final filteredItems = dropdownItems.where((item) {
-                              final name = item['name'].toString().toLowerCase();
-                              return name.contains(query);
-                            }).toList();
+                            final dropdownItems =
+                                controller.requestTypeDropdownItems;
 
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -340,12 +349,15 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                       setState(() => isRequestTypeListVisible = !isRequestTypeListVisible);
                                     },
                                     child: Icon(
-                                      isRequestTypeListVisible ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                                      isRequestTypeListVisible
+                                          ? Icons.keyboard_arrow_up
+                                          : Icons.keyboard_arrow_down,
                                       color: AppColors.white,
                                     ),
                                   ),
                                   validator: (value) {
-                                    if (controller.selectedRequestType == null) {
+                                    if (controller.selectedRequestType ==
+                                        null) {
                                       return "Request type is required";
                                     }
                                     return null;
@@ -353,48 +365,84 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                 ),
                                 if (isRequestTypeListVisible)
                                   Container(
-                                    constraints: const BoxConstraints(maxHeight: 200),
+                                    constraints:
+                                        const BoxConstraints(maxHeight: 200),
                                     margin: const EdgeInsets.only(top: 4),
                                     decoration: BoxDecoration(
                                       color: AppColors.cardBackgroundColor,
                                       borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(color: AppColors.parentBgColor.withOpacity(0.3)),
+                                      border: Border.all(
+                                          color: AppColors.parentBgColor
+                                              .withOpacity(0.3)),
                                     ),
                                     child: ListView.builder(
                                       shrinkWrap: true,
                                       padding: EdgeInsets.zero,
-                                      itemCount: filteredItems.length,
+                                      itemCount: dropdownItems.length,
                                       itemBuilder: (context, index) {
-                                        final item = filteredItems[index];
+                                        final item = dropdownItems[index];
+                                        final isSelected = item['id'] ==
+                                            controller.selectedRequestType;
+
                                         return InkWell(
                                           onTap: () {
-                                            requestTypeSearchController.text = item['name']!;
-                                            controller.selectedRequestType = item['id'].toString();
-                                            controller.update([controller.listKey]);
-                                            
-                                            if (controller.selectedRequestType == 'new') {
-                                              controller.quantityApiError = null;
+                                            requestTypeSearchController.text =
+                                                item['name']!;
+                                            controller.selectedRequestType =
+                                                item['id']!;
+                                            controller
+                                                .update([controller.listKey]);
+
+                                            // Existing logic for quantity
+                                            if (controller
+                                                    .selectedRequestType ==
+                                                'new') {
+                                              controller.quantityApiError =
+                                                  null;
                                               controller.fetchedQuantity = null;
-                                              controller.update([controller.listKey]);
-                                            } else if (controller.selectedRequestType == 'retired') {
-                                              controller.quantityApiError = null;
-                                              controller.quantityController.text = "1";
+                                              controller
+                                                  .update([controller.listKey]);
+                                            } else if (controller
+                                                    .selectedRequestType ==
+                                                'retired') {
+                                              controller.quantityApiError =
+                                                  null;
+                                              controller.quantityController
+                                                  .text = "1";
                                               controller.fetchedQuantity = null;
-                                              if (controller.selectedAssetId != null) {
-                                                controller.getAssetCategoryDetails(controller.selectedAssetId!);
+                                              if (controller.selectedAssetId !=
+                                                  null) {
+                                                controller
+                                                    .getAssetCategoryDetails(
+                                                        controller
+                                                            .selectedAssetId!);
                                               }
-                                            } else if (controller.selectedAssetId != null) {
-                                              controller.getAllocationQuantityDetails(controller.selectedAssetId!);
+                                            } else if (controller
+                                                    .selectedAssetId !=
+                                                null) {
+                                              controller
+                                                  .getAllocationQuantityDetails(
+                                                      controller
+                                                          .selectedAssetId!);
                                             }
-                                            
-                                            setState(() => isRequestTypeListVisible = false);
+
+                                            setState(() =>
+                                                isRequestTypeListVisible =
+                                                    false);
                                             requestTypeFocusNode.unfocus();
                                           },
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                          child: Container(
+                                            color: Colors.transparent,
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 16, vertical: 12),
                                             child: Text(
                                               item['name'] ?? '',
-                                              style: const TextStyle(color: Colors.white),
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontWeight: isSelected
+                                                    ? FontWeight.bold
+                                                    : FontWeight.normal,
+                                              ),
                                             ),
                                           ),
                                         );
@@ -405,7 +453,9 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                             );
                           },
                         ),
+
                         20.height,
+//Quantity
 
                         GetBuilder<NewAssetsController>(
                           id: controller.listKey,
@@ -463,10 +513,14 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     color: AppColors.white,
                                     fontSize: 16,
                                   ),
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly,
+                                    LengthLimitingTextInputFormatter(3),
+                                  ],
                                   decoration: InputDecoration(
                                     errorText: controller.quantityApiError,
                                     errorMaxLines: 2,
-                                    hintText: 'Enter Quantity',
+                                    hintText: 'Enter Quantity ',
                                     hintStyle:
                                         AppTextStyle.smallNormalText.copyWith(
                                       color: AppColors.textGreyColor,
@@ -480,12 +534,6 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                         color: Colors.grey.withOpacity(0.4),
                                       ),
                                     ),
-                                    disabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                      borderSide: BorderSide(
-                                        color: Colors.grey.withOpacity(0.2),
-                                      ),
-                                    ),
                                     focusedBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(8),
                                       borderSide: const BorderSide(
@@ -494,45 +542,50 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     ),
                                     errorBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(8),
-                                      borderSide: const BorderSide(
-                                        color: Colors.red,
-                                      ),
+                                      borderSide:
+                                          const BorderSide(color: Colors.red),
                                     ),
                                     focusedErrorBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(8),
-                                      borderSide: const BorderSide(
-                                        color: Colors.red,
-                                      ),
+                                      borderSide:
+                                          const BorderSide(color: Colors.red),
                                     ),
                                     contentPadding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 12,
-                                    ),
+                                        horizontal: 12, vertical: 12),
                                   ),
                                   onChanged: (value) {
                                     if (value.isEmpty) {
                                       controller.selectedQuantity = null;
-                                    } else {
-                                      controller.selectedQuantity =
-                                          int.tryParse(value);
+                                      return;
                                     }
+
+                                    final qty = int.tryParse(value);
+                                    controller.selectedQuantity = qty;
                                   },
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return 'Quantity is required';
                                     }
+
                                     final quantity = int.tryParse(value);
                                     if (quantity == null) {
                                       return 'Please enter a valid number';
                                     }
-                                    if (quantity <= 0) {
-                                      return 'Quantity must be greater than 0';
+
+                                    if (quantity < 1) {
+                                      return 'Quantity must be at least 1';
                                     }
+
+                                    if (quantity > 100) {
+                                      return 'Please enter quantity under 100';
+                                    }
+
                                     if (controller.fetchedQuantity != null &&
                                         quantity !=
                                             controller.fetchedQuantity) {
                                       return 'Quantity cannot exceed allocated quantity of ${controller.fetchedQuantity}';
                                     }
+
                                     return null;
                                   },
                                   autovalidateMode:
@@ -544,6 +597,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                         ),
 
                         17.height,
+                        //Description
                         Text(
                           'Description',
                           style: AppTextStyle.smallNormalText.copyWith(
@@ -675,10 +729,12 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
     );
   }
 
-  void _updateAssetRequest(NewAssetsController controller, String requestId) async {
+  void _updateAssetRequest(
+      NewAssetsController controller, String requestId) async {
     try {
       final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      final requesterId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+      final requesterId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
 
       final updateData = {
         'asset_category_id': controller.selectedAssetId,
@@ -688,7 +744,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
         'priority': controller.selectedPriority,
         'request_type': controller.selectedRequestType,
         'quantity': controller.selectedQuantity ?? 1,
-        'resolution_notes': controller.resolutionNotesController.text.trim().isEmpty
+        'resolution_notes':
+            controller.resolutionNotesController.text.trim().isEmpty
                 ? "N/A"
                 : controller.resolutionNotesController.text.trim(),
       };
@@ -699,7 +756,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       }
     } catch (e) {
-      ToastServices.error("Error", "Failed to update asset request: ${e.toString()}");
+      ToastServices.error(
+          "Error", "Failed to update asset request: ${e.toString()}");
     }
   }
 }

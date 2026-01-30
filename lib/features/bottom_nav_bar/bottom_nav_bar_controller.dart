@@ -148,7 +148,7 @@ class BottomNavBarController extends GetxController {
         moduleName: "Asset Management",
         iconIndex: 13,
         route: AppRoutes.assetManagmentScreen,
-        permissionCode: 'MAR',
+       additionalPermissionCodes: ['ASCH','MAR']
         ),
 
     NavigationItem(
@@ -186,6 +186,12 @@ class BottomNavBarController extends GetxController {
       moduleName: 'My HRMS',
       iconIndex: 18,
       route: AppRoutes.hostelAttendanceDetailScreen,
+      permissionCode: 'LM',
+    ),
+     NavigationItem(
+      moduleName: 'My HRMS',
+      iconIndex: 18,
+      route: AppRoutes.examScreen,
       permissionCode: 'LM',
     ),
   ];
@@ -777,20 +783,36 @@ class BottomNavBarController extends GetxController {
       return false;
     }
 
-    // If no permission required, show the item
-    if (navItem.permissionCode == null) {
+    // If no permission required (primary or additional), show the item
+    if (navItem.permissionCode == null && 
+        (navItem.additionalPermissionCodes == null || navItem.additionalPermissionCodes!.isEmpty)) {
       LoggerService.log(
           "No permission required for '${navItem.moduleName}' - showing");
       return true;
     }
 
-    if (navItem.permissionCode == 'WT' && navItem.permissionAction != null) {
-      bool hasAction = hasPermissionAction(navItem.permissionCode!, navItem.permissionAction!);
-      LoggerService.log("Timetable action check: $hasAction");
-      return hasAction;
+    // Check primary permission code
+    bool hasPrimaryPermission = false;
+    if (navItem.permissionCode != null) {
+      if (navItem.permissionCode == 'WT' && navItem.permissionAction != null) {
+        hasPrimaryPermission = hasPermissionAction(navItem.permissionCode!, navItem.permissionAction!);
+        LoggerService.log("Timetable action check: $hasPrimaryPermission");
+      } else {
+        hasPrimaryPermission = _hasPermission(navItem.permissionCode!);
+      }
+    }
+    if (hasPrimaryPermission) return true;
+    if (navItem.additionalPermissionCodes != null && 
+        navItem.additionalPermissionCodes!.isNotEmpty) {
+      for (String code in navItem.additionalPermissionCodes!) {
+        if (_hasPermission(code)) {
+          LoggerService.log("Additional permission check passed: $code");
+          return true;
+        }
+      }
     }
     
-    return _hasPermission(navItem.permissionCode!);
+    return false;
   }
 
   bool _moduleExists(String moduleName) {
@@ -1304,13 +1326,15 @@ class NavigationItem {
   final int iconIndex;
   final String route;
   final String? permissionCode;
+  final List<String>? additionalPermissionCodes;
   final String? permissionAction;
 
   NavigationItem({
     required this.moduleName,
-    required this.iconIndex,  
+    required this.iconIndex,
     required this.route,
     this.permissionCode,
+    this.additionalPermissionCodes,
     this.permissionAction,
   });
 }

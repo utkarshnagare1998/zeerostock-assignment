@@ -19,6 +19,9 @@ import 'package:office_book_app/features/assignment/view/assignment_screen.dart'
 import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
 import 'package:office_book_app/features/document/controller/document_controller.dart';
 import 'package:office_book_app/features/document/view/document_screen.dart';
+import 'package:office_book_app/features/exam/controller/exam_controller.dart';
+import 'package:office_book_app/features/exam/view/exam_screen.dart';
+import 'package:office_book_app/features/exam/view/report_card_screen.dart';
 import 'package:office_book_app/features/holiday_calendar/controller/holiday_calendar_controller.dart';
 import 'package:office_book_app/features/holiday_calendar/view/holiday_screen.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
@@ -739,6 +742,21 @@ GoRoute(
           );
         },
       ),
+
+       GoRoute(
+          path: AppRoutes.examScreen,
+          pageBuilder: (context, state) {
+            Get.lazyPut<ExamController>(
+                () => ExamController());
+            return hcCustomTransitionPage(const ExamScreen());
+          }),
+            GoRoute(
+          path: AppRoutes.resultScreen,
+          pageBuilder: (context, state) {
+            Get.lazyPut<ExamController>(
+                () => ExamController());
+            return hcCustomTransitionPage(const ReportCardScreen());
+          }),
     ],
   );
 }

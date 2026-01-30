@@ -64,9 +64,7 @@ class ResignationRequestsList extends StatelessWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.inbox_outlined,
-                                size: 64, color: Colors.grey.shade700),
-                            16.height,
+                           
                             DataNotFoundButtonWidget(title:  "No resignation requests found",des: '',buttonActive: false,),
                           ],
                         ),
