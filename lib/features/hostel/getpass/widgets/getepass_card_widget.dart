@@ -24,6 +24,7 @@ class GatepassCardWidget extends StatelessWidget {
   final VoidCallback? onDownload;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
+  final VoidCallback? onTap;
   final String? gatepassId;
 
   const GatepassCardWidget({
@@ -42,6 +43,7 @@ class GatepassCardWidget extends StatelessWidget {
     this.onDownload,
     this.onEdit,
     this.onDelete,
+    this.onTap,
     this.gatepassId,
   });
 
@@ -107,466 +109,470 @@ class GatepassCardWidget extends StatelessWidget {
 
         final bool isOverflowing = reasonPainter.didExceedMaxLines;
 
-        return Container(
-          margin: const EdgeInsets.only(bottom: 16),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppColors.bottomBarBackColor,
-                AppColors.bottomBarBackColor.withOpacity(0.9),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.blackColor.withOpacity(0.15),
-                blurRadius: 12,
-                offset: const Offset(0, 6),
+        return GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppColors.bottomBarBackColor,
+                  AppColors.bottomBarBackColor.withOpacity(0.9),
+                ],
               ),
-            ],
-            border: Border.all(
-              color: _getStatusBorderColor(statusText),
-              width: 2,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.blackColor.withOpacity(0.15),
+                  blurRadius: 12,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+              border: Border.all(
+                color: _getStatusBorderColor(statusText),
+                width: 2,
+              ),
             ),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Column(
-              children: [
-                // Header Section with Status
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        _getStatusColor(statusText).withOpacity(0.1),
-                        _getStatusColor(statusText).withOpacity(0.05),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Column(
+                children: [
+                  // Header Section with Status
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          _getStatusColor(statusText).withOpacity(0.1),
+                          _getStatusColor(statusText).withOpacity(0.05),
+                        ],
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  GestureDetector(
+                                    onTap: isOverflowing
+                                        ? () => _showReasonPopup(context)
+                                        : null,
+                                    child: Text(
+                                      reason ?? 'Gatepass Request',
+                                      style:
+                                          AppTextStyle.smallNormalText.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        color: AppColors.white,
+                                        fontSize: 18,
+                                        // decoration: isOverflowing
+                                        //     ? TextDecoration.underline
+                                        //     : TextDecoration.none,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            16.width,
+                            // Status Badge
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 8),
+                              decoration: BoxDecoration(
+                                color: _getStatusColor(statusText),
+                                borderRadius: BorderRadius.circular(25),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: _getStatusColor(statusText)
+                                        .withOpacity(0.4),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                              
+                                  Text(
+                                    statusText,
+                                  style: AppTextStyle.smallNormalText.copyWith(
+                                      color: AppColors.whiteColor,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
+
+                  // Main Content
+                  Padding(
+                    padding: const EdgeInsets.all(16),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Dates Section
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: AppColors.white.withOpacity(0.05),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.white.withOpacity(0.1),
+                          ),
+                        ),
+                        child: Column(
+                          children: [
+                            // Start Date
+                            _buildDateRow(
+                              icon: Icons.flight_takeoff_rounded,
+                              label: 'Start Date',
+                              date: startDate,
+                              iconColor: AppColors.blueColor,
+                            ),
+
+                            12.height,
+
+                            // Return Date
+                            _buildDateRow(
+                              icon: Icons.flight_land_rounded,
+                              label: 'Return Date',
+                              date: returnDate,
+                              iconColor: AppColors.orangeColor,
+                            ),
+
+                            // Returned Date (if available)
+                            if (hasReturned) ...[
+                              12.height,
+                              _buildDateRow(
+                                icon: Icons.check_circle_rounded,
+                                label: 'Returned Date',
+                                date: returnedDate,
+                                iconColor: isOverdue
+                                    ? AppColors.redColorDark
+                                    : AppColors.greenColor,
+                                isSpecial: true,
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      16.height,
+                      // Bottom Info Section
                       Row(
                         children: [
+                          // User Info
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                GestureDetector(
-                                  onTap: isOverflowing
-                                      ? () => _showReasonPopup(context)
-                                      : null,
-                                  child: Text(
-                                    reason ?? 'Gatepass Request',
-                                    style:
-                                        AppTextStyle.smallNormalText.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      color: AppColors.white,
-                                      fontSize: 18,
-                                      // decoration: isOverflowing
-                                      //     ? TextDecoration.underline
-                                      //     : TextDecoration.none,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          16.width,
-                          // Status Badge
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: _getStatusColor(statusText),
-                              borderRadius: BorderRadius.circular(25),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: _getStatusColor(statusText)
-                                      .withOpacity(0.4),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                              
-                                Text(
-                                  statusText,
-                                  style: AppTextStyle.smallNormalText.copyWith(
-                                    color: AppColors.whiteColor,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-
-                // Main Content
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    children: [
-                    // Dates Section
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.white.withOpacity(0.05),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: AppColors.white.withOpacity(0.1),
-                        ),
-                      ),
-                      child: Column(
-                        children: [
-                          // Start Date
-                          _buildDateRow(
-                            icon: Icons.flight_takeoff_rounded,
-                            label: 'Start Date',
-                            date: startDate,
-                            iconColor: AppColors.blueColor,
-                          ),
-
-                          12.height,
-
-                          // Return Date
-                          _buildDateRow(
-                            icon: Icons.flight_land_rounded,
-                            label: 'Return Date',
-                            date: returnDate,
-                            iconColor: AppColors.orangeColor,
-                          ),
-
-                          // Returned Date (if available)
-                          if (hasReturned) ...[
-                            12.height,
-                            _buildDateRow(
-                              icon: Icons.check_circle_rounded,
-                              label: 'Returned Date',
-                              date: returnedDate,
-                              iconColor: isOverdue
-                                  ? AppColors.redColorDark
-                                  : AppColors.greenColor,
-                              isSpecial: true,
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    16.height,
-                    // Bottom Info Section
-                    Row(
-                      children: [
-                        // User Info
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (statusText == 'PENDING' ||
-                                  statusText == 'Pending') ...[
-                                _buildApproversButton(context, controller),
+                                if (statusText == 'PENDING' ||
+                                    statusText == 'Pending') ...[
+                                  _buildApproversButton(context, controller),
                               ] else if (firstName != null || lastName != null) ...[
-  Container(
+                                  Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-    decoration: BoxDecoration(
-      color: AppColors.white.withOpacity(0.1),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        CircleAvatar(
-          radius: 12,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.white.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        CircleAvatar(
+                                          radius: 12,
           backgroundColor: AppColors.parentBgColor,
-          child: Text(
+                                          child: Text(
             (firstName?.isNotEmpty == true ? firstName![0] : 'U')
-                .toUpperCase(),
-            style: const TextStyle(
-              color: AppColors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-        8.width,
+                                                .toUpperCase(),
+                                            style: const TextStyle(
+                                              color: AppColors.white,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                        8.width,
 
-        Flexible(
-          child: Text(
+                                        Flexible(
+                                          child: Text(
             '${firstName ?? ''} ${lastName ?? ''}'.trim(),
             style: AppTextStyle.smallNormalText.copyWith(
-              color: AppColors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
-            ),
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
+                                              color: AppColors.white,
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
 
-        8.width,
-        GestureDetector(
-          onTap: () async {
-            final gatepassId = _getGatepassId();
+                                        8.width,
+                                        GestureDetector(
+                                          onTap: () async {
+                                            final gatepassId = _getGatepassId();
             final GatepassController controller =
-                Get.find<GatepassController>();
+                                                Get.find<GatepassController>();
 
             if (gatepassId != null && gatepassId.isNotEmpty) {
-              showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (_) => const Center(
+                                              showDialog(
+                                                context: context,
+                                                barrierDismissible: false,
+                                                builder: (_) => const Center(
                   child: CircularProgressIndicator(
                     color: AppColors.parentBgColor,
-                  ),
-                ),
-              );
+                                                  ),
+                                                ),
+                                              );
 
-              try {
+                                              try {
                 final approvalsList = await controller
                     .getGatepassApprovals(gatepassId, forceRefresh: true);
 
                 if (context.mounted) Navigator.of(context).pop();
 
-                if (context.mounted) {
+                                                if (context.mounted) {
                   if (approvalsList != null && approvalsList.isNotEmpty) {
                     _showApproversBottomSheet(context, approvalsList);
-                  } else {
-                    ToastServices.error(
-                      'Error',
-                      'No approvers found for this gatepass.',
-                    );
-                  }
-                }
-              } catch (e) {
+                                                  } else {
+                                                    ToastServices.error(
+                                                      'Error',
+                                                      'No approvers found for this gatepass.',
+                                                    );
+                                                  }
+                                                }
+                                              } catch (e) {
                 if (context.mounted) Navigator.of(context).pop();
 
-                if (context.mounted) {
-                  ToastServices.error(
-                    'Error',
-                    'Failed to load approvers.',
-                  );
-                }
-              }
-            }
-          },
-          child: Container(
-            padding: const EdgeInsets.all(5),
-            decoration: BoxDecoration(
+                                                if (context.mounted) {
+                                                  ToastServices.error(
+                                                    'Error',
+                                                    'Failed to load approvers.',
+                                                  );
+                                                }
+                                              }
+                                            }
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.all(5),
+                                            decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: AppColors.parentBgColor,
-                width: 1,
-              ),
-            ),
-            child: const Icon(
-              Icons.groups_2_rounded,
-              color: AppColors.parentBgColor,
-              size: 16,
-            ),
-          ),
-        ),
-      ],
-    ),
-  ),
-],
+                                              border: Border.all(
+                                                color: AppColors.parentBgColor,
+                                                width: 1,
+                                              ),
+                                            ),
+                                            child: const Icon(
+                                              Icons.groups_2_rounded,
+                                              color: AppColors.parentBgColor,
+                                              size: 16,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
 
                               
                              
-                            ],
-                          ),
-                        ),
-                        // Fine Amount (if any)
-                        if (hasFine) ...[
-                          16.width,
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 8),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  (paidStatus?.toLowerCase() == 'paid'
-                                          ? Colors.green
-                                          : AppColors.redColorDark)
-                                      .withOpacity(0.2),
-                                  (paidStatus?.toLowerCase() == 'paid'
-                                          ? Colors.green
-                                          : AppColors.redColorDark)
-                                      .withOpacity(0.1),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: (paidStatus?.toLowerCase() == 'paid'
-                                        ? Colors.green
-                                        : AppColors.redColorDark)
-                                    .withOpacity(0.5),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  paidStatus?.toLowerCase() == 'paid'
-                                      ? Icons.check_circle
-                                      : Icons.warning_amber_rounded,
-                                  color: paidStatus?.toLowerCase() == 'paid'
-                                      ? Colors.green
-                                      : AppColors.redColorDark,
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  paidStatus?.toLowerCase() == 'paid'
-                                      ? 'Paid'
-                                      : 'Fine',
-                                  style: AppTextStyle.smallNormalText.copyWith(
-                                    color: paidStatus?.toLowerCase() == 'paid'
-                                        ? Colors.green
-                                        : AppColors.redColorDark,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  '₹$fineAmount',
-                                  style: AppTextStyle.smallNormalText.copyWith(
-                                    color: paidStatus?.toLowerCase() == 'paid'
-                                        ? Colors.green
-                                        : AppColors.redColorDark,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
                               ],
                             ),
                           ),
-                        ]
-                      ],
-                    ),
-                    // Overdue Warning
-                    if (isOverdue && !hasReturned) ...[
-                      16.height,
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              AppColors.redColorDark.withOpacity(0.15),
-                              AppColors.redColorDark.withOpacity(0.05),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                              color: AppColors.redColorDark.withOpacity(0.4)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.warning_rounded,
-                              color: AppColors.redColorDark,
-                              size: 20,
-                            ),
-                            12.width,
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                          // Fine Amount (if any)
+                          if (hasFine) ...[
+                            16.width,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [
+                                    (paidStatus?.toLowerCase() == 'paid'
+                                            ? Colors.green
+                                            : AppColors.redColorDark)
+                                        .withOpacity(0.2),
+                                    (paidStatus?.toLowerCase() == 'paid'
+                                            ? Colors.green
+                                            : AppColors.redColorDark)
+                                        .withOpacity(0.1),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: (paidStatus?.toLowerCase() == 'paid'
+                                          ? Colors.green
+                                          : AppColors.redColorDark)
+                                      .withOpacity(0.5),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
+                                  Icon(
+                                    paidStatus?.toLowerCase() == 'paid'
+                                        ? Icons.check_circle
+                                        : Icons.warning_amber_rounded,
+                                    color: paidStatus?.toLowerCase() == 'paid'
+                                        ? Colors.green
+                                        : AppColors.redColorDark,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 6),
                                   Text(
-                                    'Overdue Alert!',
-                                    style:
-                                        AppTextStyle.smallNormalText.copyWith(
-                                      color: AppColors.redColorDark,
+                                    paidStatus?.toLowerCase() == 'paid'
+                                        ? 'Paid'
+                                        : 'Fine',
+                                  style: AppTextStyle.smallNormalText.copyWith(
+                                      color: paidStatus?.toLowerCase() == 'paid'
+                                          ? Colors.green
+                                          : AppColors.redColorDark,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    '₹$fineAmount',
+                                  style: AppTextStyle.smallNormalText.copyWith(
+                                      color: paidStatus?.toLowerCase() == 'paid'
+                                          ? Colors.green
+                                          : AppColors.redColorDark,
                                       fontSize: 14,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                  Text(
-                                    'This gatepass has exceeded its return date',
-                                    style:
-                                        AppTextStyle.smallNormalText.copyWith(
-                                      color: AppColors.redColorDark
-                                          .withOpacity(0.8),
-                                      fontSize: 11,
-                                    ),
-                                  ),
                                 ],
                               ),
                             ),
-                          ],
-                        ),
+                          ]
+                        ],
                       ),
-                    ],
-                    16.height,
-                    if (hasFine)
-                      SizedBox(
-                        width: double.infinity,
-                        child: paidStatus!.toLowerCase() == 'paid'
-                            ? SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton.icon(
-                                  onPressed: onDownload ?? () {},
-                                  icon: const Icon(Icons.download,
-                                      size: 18, color: Colors.white),
-                                  label: Text(
-                                    'Download Receipt',
-                                    style:
-                                        AppTextStyle.mediumNormalText.copyWith(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: Colors.white,
+                      // Overdue Warning
+                      if (isOverdue && !hasReturned) ...[
+                        16.height,
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                AppColors.redColorDark.withOpacity(0.15),
+                                AppColors.redColorDark.withOpacity(0.05),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                                color: AppColors.redColorDark.withOpacity(0.4)),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.warning_rounded,
+                                color: AppColors.redColorDark,
+                                size: 20,
+                              ),
+                              12.width,
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Overdue Alert!',
+                                      style:
+                                          AppTextStyle.smallNormalText.copyWith(
+                                        color: AppColors.redColorDark,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
-                                  ),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.parentBgColor,
-                                    foregroundColor: Colors.white,
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 12),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
+                                    Text(
+                                      'This gatepass has exceeded its return date',
+                                      style:
+                                          AppTextStyle.smallNormalText.copyWith(
+                                        color: AppColors.redColorDark
+                                            .withOpacity(0.8),
+                                        fontSize: 11,
+                                      ),
                                     ),
-                                  ),
-                                ),
-                              )
-                            : ElevatedButton(
-                                onPressed: onPay,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.redColorDark,
-                                  foregroundColor: AppColors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                  ),
-                                ),
-                                child: Text(
-                                  'Pay Now',
-                                  style: AppTextStyle.smallNormalText.copyWith(
-                                    fontSize: 14,
-                                    color: AppColors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                                  ],
                                 ),
                               ),
-                      ),
-                  ]),
-                ),
-              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                      16.height,
+                      if (hasFine)
+                        SizedBox(
+                          width: double.infinity,
+                          child: paidStatus!.toLowerCase() == 'paid'
+                              ? SizedBox(
+                                  width: double.infinity,
+                                  child: ElevatedButton.icon(
+                                    onPressed: onDownload ?? () {},
+                                    icon: const Icon(Icons.download,
+                                        size: 18, color: Colors.white),
+                                    label: Text(
+                                      'Download Receipt',
+                                    style:
+                                        AppTextStyle.mediumNormalText.copyWith(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.parentBgColor,
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 12),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : ElevatedButton(
+                                  onPressed: onPay,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.redColorDark,
+                                    foregroundColor: AppColors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    'Pay Now',
+                                  style: AppTextStyle.smallNormalText.copyWith(
+                                      fontSize: 14,
+                                      color: AppColors.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                        ),
+                    ]),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -621,7 +627,7 @@ class GatepassCardWidget extends StatelessWidget {
                       if (context.mounted) {
                         Navigator.of(context).pop();
                       }
-                      
+
                       if (context.mounted) {
                         ToastServices.error(
                           'Error',
@@ -704,7 +710,7 @@ class GatepassCardWidget extends StatelessWidget {
   }
 
   String? _getGatepassId() {
-      return gatepassId;
+    return gatepassId;
   }
 
   void _showApproversBottomSheet(
@@ -888,23 +894,23 @@ class GatepassCardWidget extends StatelessWidget {
     }
   }
 
-void _showReasonPopup(BuildContext context) {
-  showDialog(
-    context: context,
-    builder: (_) => Dialog(
-      backgroundColor: AppColors.bottomBarBackColor,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
+  void _showReasonPopup(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        backgroundColor: AppColors.bottomBarBackColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
             // Calculate available space
-          final screenWidth = MediaQuery.of(context).size.width;
-          final screenHeight = MediaQuery.of(context).size.height;
+            final screenWidth = MediaQuery.of(context).size.width;
+            final screenHeight = MediaQuery.of(context).size.height;
 
             // Responsive constraints
-          final maxWidth = screenWidth * 0.9;
-          final maxHeight = screenHeight * 0.8;
+            final maxWidth = screenWidth * 0.9;
+            final maxHeight = screenHeight * 0.8;
 
             // Calculate content height with better precision
             final titleHeight = 40.0; // Title height
@@ -913,18 +919,18 @@ void _showReasonPopup(BuildContext context) {
             final spacing = 20.0; // Spacing between elements
 
             // Get the reason text
-          final reasonText = reason ?? 'No reason provided';
+            final reasonText = reason ?? 'No reason provided';
 
             // Calculate text height with proper line height and padding
-          final estimatedTextHeight = _calculateTextHeight(
-            reasonText,
+            final estimatedTextHeight = _calculateTextHeight(
+              reasonText,
               maxWidth - 40, // Account for horizontal padding
-            AppTextStyle.smallNormalText.copyWith(
-              color: AppColors.white.withOpacity(0.8),
-              fontSize: 16,
+              AppTextStyle.smallNormalText.copyWith(
+                color: AppColors.white.withOpacity(0.8),
+                fontSize: 16,
                 height: 1.4, // Add line height for better spacing
-            ),
-          );
+              ),
+            );
 
             // Calculate total height needed with extra buffer
             final totalHeight = titleHeight + estimatedTextHeight + buttonHeight + padding + spacing + 20; // Added 20px buffer
@@ -933,107 +939,107 @@ void _showReasonPopup(BuildContext context) {
           final finalHeight = totalHeight < maxHeight ? totalHeight : maxHeight;
 
             // Determine if scrolling is needed
-          final needsScrolling = totalHeight > maxHeight;
+            final needsScrolling = totalHeight > maxHeight;
 
-          return Container(
-            width: maxWidth,
-            height: finalHeight,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: AppColors.bottomBarBackColor,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.black.withOpacity(0.3),
-                  blurRadius: 24,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.max, 
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Title
-                Text(
-                  'Reason',
-                  style: AppTextStyle.smallNormalText.copyWith(
-                    color: AppColors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+            return Container(
+              width: maxWidth,
+              height: finalHeight,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: AppColors.bottomBarBackColor,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.black.withOpacity(0.3),
+                    blurRadius: 24,
+                    offset: const Offset(0, 10),
                   ),
-                ),
-                20.height,
-                // Scroll indicator (show when scrolling is needed)
-                if (needsScrolling) ...[
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: AppColors.white.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.keyboard_arrow_up,
-                          size: 16,
-                          color: AppColors.white.withOpacity(0.6),
-                        ),
-                        4.width,
-                        Text(
-                          'Scroll to read more',
-                          style: AppTextStyle.smallNormalText.copyWith(
-                            color: AppColors.white.withOpacity(0.6),
-                            fontSize: 12,
-                          ),
-                        ),
-                        4.width,
-                        Icon(
-                          Icons.keyboard_arrow_down,
-                          size: 16,
-                          color: AppColors.white.withOpacity(0.6),
-                        ),
-                      ],
-                    ),
-                  ),
-                  8.height,
                 ],
-                // Scrollable content
-                Expanded(
-                  child: SingleChildScrollView(
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.max,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Title
+                  Text(
+                    'Reason',
+                    style: AppTextStyle.smallNormalText.copyWith(
+                      color: AppColors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  20.height,
+                  // Scroll indicator (show when scrolling is needed)
+                  if (needsScrolling) ...[
+                    Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.white.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.keyboard_arrow_up,
+                            size: 16,
+                            color: AppColors.white.withOpacity(0.6),
+                          ),
+                          4.width,
+                          Text(
+                            'Scroll to read more',
+                            style: AppTextStyle.smallNormalText.copyWith(
+                              color: AppColors.white.withOpacity(0.6),
+                              fontSize: 12,
+                            ),
+                          ),
+                          4.width,
+                          Icon(
+                            Icons.keyboard_arrow_down,
+                            size: 16,
+                            color: AppColors.white.withOpacity(0.6),
+                          ),
+                        ],
+                      ),
+                    ),
+                    8.height,
+                  ],
+                  // Scrollable content
+                  Expanded(
+                    child: SingleChildScrollView(
                               physics: const BouncingScrollPhysics(), // Smooth scrolling
                               padding: const EdgeInsets.only(bottom: 10), // Add bottom padding for scroll
-                    child: Text(
-                      reasonText,
-                      style: AppTextStyle.smallNormalText.copyWith(
-                        color: AppColors.white.withOpacity(0.8),
-                        fontSize: 16,
-                                  height: 1.4, // Better line height for readability
+                      child: Text(
+                        reasonText,
+                        style: AppTextStyle.smallNormalText.copyWith(
+                          color: AppColors.white.withOpacity(0.8),
+                          fontSize: 16,
+                          height: 1.4, // Better line height for readability
+                        ),
                       ),
                     ),
                   ),
-                ),
-                20.height,
-                // Close Button
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text(
-                      'Close',
+                  20.height,
+                  // Close Button
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(
+                        'Close',
                       style: AppTextStyle.hintStyle.copyWith(color: AppColors.white),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          );
-        },
+                ],
+              ),
+            );
+          },
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   // Helper method to calculate text height with better precision
   double _calculateTextHeight(String text, double maxWidth, TextStyle style) {
@@ -1118,13 +1124,13 @@ void _showReasonPopup(BuildContext context) {
         return Colors.green;
       case 'rejected':
         return Colors.red;
-           case 'out':
+      case 'out':
         return Colors.red;
       case 'pending':
         return Colors.orange;
-         case 'late':
+      case 'late':
         return const Color(0xffea580c);
-          case 'in':
+      case 'in':
         return  Colors.green;
       default:
         return Colors.grey;
@@ -1147,89 +1153,89 @@ void _showReasonPopup(BuildContext context) {
       return false;
     }
   }
-String getStatusText() {
-  final serverStatus = (status ?? "Pending").toLowerCase();
-  if (serverStatus == 'pending') {
-    return "Pending";
-  }
-  if (serverStatus == 'rejected') {
-    return "Rejected";
-  }
-  DateTime? start;
-  DateTime? expectedReturn;
-  DateTime? actualReturn;
+  String getStatusText() {
+    final serverStatus = (status ?? "Pending").toLowerCase();
+    if (serverStatus == 'pending') {
+      return "Pending";
+    }
+    if (serverStatus == 'rejected') {
+      return "Rejected";
+    }
+    DateTime? start;
+    DateTime? expectedReturn;
+    DateTime? actualReturn;
 
-  try {
-    if (startDate != null && startDate!.isNotEmpty) {
-      start = DateTime.parse(startDate!);
-    }
-    if (returnDate != null && returnDate!.isNotEmpty) {
-      expectedReturn = DateTime.parse(returnDate!);
-    }
-    if (returnedDate != null && returnedDate!.isNotEmpty) {
-      actualReturn = DateTime.parse(returnedDate!);
-    }
+    try {
+      if (startDate != null && startDate!.isNotEmpty) {
+        start = DateTime.parse(startDate!);
+      }
+      if (returnDate != null && returnDate!.isNotEmpty) {
+        expectedReturn = DateTime.parse(returnDate!);
+      }
+      if (returnedDate != null && returnedDate!.isNotEmpty) {
+        actualReturn = DateTime.parse(returnedDate!);
+      }
   } catch (e) {
   }
 
-  DateTime toDateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
+    DateTime toDateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
-  if (start != null && expectedReturn != null) {
-    final startDateOnly = toDateOnly(start);
-    final returnDateOnly = toDateOnly(expectedReturn);
-    if (returnDateOnly.isBefore(startDateOnly)) {
-      return "-";
+    if (start != null && expectedReturn != null) {
+      final startDateOnly = toDateOnly(start);
+      final returnDateOnly = toDateOnly(expectedReturn);
+      if (returnDateOnly.isBefore(startDateOnly)) {
+        return "-";
+      }
     }
-  }
 
-  if (actualReturn != null && expectedReturn != null) {
-    final actual = toDateOnly(actualReturn);
-    final expected = toDateOnly(expectedReturn);
+    if (actualReturn != null && expectedReturn != null) {
+      final actual = toDateOnly(actualReturn);
+      final expected = toDateOnly(expectedReturn);
 
-    if (actual.isAfter(expected)) {
-      return "Late"; 
+      if (actual.isAfter(expected)) {
+        return "Late";
+      }
     }
+
+    // if (actualReturn != null) {
+    //   final actual = toDateOnly(actualReturn);
+
+    //   if (start != null && expectedReturn != null) {
+    //     final startDateOnly = toDateOnly(start);
+    //     final returnDateOnly = toDateOnly(expectedReturn);
+
+    //     if ((actual.isAtSameMomentAs(startDateOnly) || actual.isAfter(startDateOnly)) &&
+    //         (actual.isBefore(returnDateOnly) || actual.isAtSameMomentAs(returnDateOnly))) {
+    //       return "Returned";
+    //     }
+
+    //     if (actual.isBefore(startDateOnly)) {
+    //       return "Returned";
+    //     }
+    //   }
+
+    //   return "Returned";
+    // }
+
+    // if (expectedReturn != null) {
+    //   final expected = toDateOnly(expectedReturn);
+    //   final today = toDateOnly(DateTime.now());
+
+    //   if (actualReturn == null && today.isAfter(expected)) {
+    //     return "Late";
+    //   }
+    // }
+
+
+    if (actualReturn != null && expectedReturn != null) {
+      final actual = toDateOnly(actualReturn);
+      final expected = toDateOnly(expectedReturn);
+
+      if (actual.isAfter(expected)) {
+        return "Late";
+      }
+    }
+
+    return status ?? "Approved";
   }
-
-  // if (actualReturn != null) {
-  //   final actual = toDateOnly(actualReturn);
-
-  //   if (start != null && expectedReturn != null) {
-  //     final startDateOnly = toDateOnly(start);
-  //     final returnDateOnly = toDateOnly(expectedReturn);
-
-  //     if ((actual.isAtSameMomentAs(startDateOnly) || actual.isAfter(startDateOnly)) &&
-  //         (actual.isBefore(returnDateOnly) || actual.isAtSameMomentAs(returnDateOnly))) {
-  //       return "Returned";
-  //     }
-
-  //     if (actual.isBefore(startDateOnly)) {
-  //       return "Returned";
-  //     }
-  //   }
-
-  //   return "Returned";
-  // }
-
-  // if (expectedReturn != null) {
-  //   final expected = toDateOnly(expectedReturn);
-  //   final today = toDateOnly(DateTime.now());
-
-  //   if (actualReturn == null && today.isAfter(expected)) {
-  //     return "Late";
-  //   }
-  // }
-
-
-if (actualReturn != null && expectedReturn != null) {
-  final actual = toDateOnly(actualReturn);
-  final expected = toDateOnly(expectedReturn);
-
-  if (actual.isAfter(expected)) {
-    return "Late"; 
-  }
-}
-
-  return status ?? "Approved";
-}
 }

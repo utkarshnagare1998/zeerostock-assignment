@@ -20,7 +20,9 @@ import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../../leave_request/widget/comment_bottom_sheet_widget.dart';
 import '../../../shimmer/leave_request_shimmer_lodder.dart';
 import '../controller/gatepass_request_controller.dart';
+import '../controller/getpass_controller.dart';
 import '../widgets/gatepass_request_widget.dart';
+import 'gatepass_workflow_screen.dart';
 
 class GatePassRequestScreen extends StatefulWidget {
   const GatePassRequestScreen({super.key});
@@ -177,6 +179,24 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> {
                                 isDateValid;
 
                             return GatepassRequestContainerWidget(
+                              onTap: () {
+                                if (request.gatepassId != null) {
+                                  if (!Get.isRegistered<GatepassController>()) {
+                                    Get.put(GatepassController());
+                                  }
+                                  
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => GatepassWorkflowScreen(
+                                        gatepassId: request.gatepassId.toString(),
+                                        isEditable: true,
+                                        userName: "${request.gatepassUser?.firstName ?? ''} ${request.gatepassUser?.lastName ?? ''}".trim(),
+                                        reason: request.reason,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
                               firstname: request.gatepassUser?.firstName ??
                                   "Unknown User",
                               lastname: request.gatepassUser?.lastName ??

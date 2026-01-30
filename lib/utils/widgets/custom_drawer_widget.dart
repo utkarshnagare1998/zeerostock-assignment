@@ -479,6 +479,7 @@ import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controlle
 import 'package:office_book_app/features/login/controller/group_helper.dart';
 import 'package:office_book_app/features/login/controller/login_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../features/profile/controller/profile_controller.dart';
 import '../../features/visitor/controller/image_upload_controller.dart';
 import '../constants/app_colors.dart';
 import '../constants/local_storage_key_strings.dart';
@@ -497,6 +498,9 @@ class CustomDrawer extends StatelessWidget {
         Get.find<BottomNavBarController>();
     
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
+                       final profileController = Get.find<ProfileController>();
+final bool isManager =
+    profileController.profileUserDataResponse?.user?.isManager ?? false;
 
     return Drawer(
       // width: MediaQuery.of(context).size.width * 0.75,
@@ -595,14 +599,16 @@ class CustomDrawer extends StatelessWidget {
                         //       _navigateAndPop(context, AppRoutes.leaveRequest);
                         //     },
                         //   ),
-                        if (_hasModule(logic, 'My HRMS'))
+                        if (isManager && _hasModule(logic, 'My HRMS'))
                           EnhancedDrawerItem(
                             permissionCode: 'RR',
                             title: "Team Requests",
                             icon: Icons.schedule_outlined,
                             onTap: () {
-                              _navigateAndPop(context,
-                                  AppRoutes.regularizationRequestScreen);
+                              _navigateAndPop(
+                                context,
+                                AppRoutes.regularizationRequestScreen,
+                              );
                             },
                           ),
                         // Gatepass Request
