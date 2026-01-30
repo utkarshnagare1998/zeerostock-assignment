@@ -27,7 +27,7 @@ class User {
   String? status;
   String? gender;
   DateTime? dateOfBirth;
-  String? profileImage;
+  dynamic profileImage;
   List<UserMapping>? userMappings;
   List<UserEmergencyContact>? userEmergencyContacts;
   List<UserLocationDepartment>? userLocationDepartment; 
@@ -149,7 +149,7 @@ class UserMapping {
    bool isIpAddressBased;
   Shift? shift;
     bool isRemote;
-     int userAvailability;
+     dynamic userAvailability;
      bool isRemoteTracker;
 
   UserMapping({
