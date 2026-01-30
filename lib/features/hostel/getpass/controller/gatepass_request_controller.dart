@@ -117,13 +117,6 @@ class GatepassRequestController extends GetxController {
   String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
 
   String apiStatus = _selectedStatus;
-  if (_selectedStatus.toLowerCase() == 'late') {
-    apiStatus = 'in'; 
-  } else if (_selectedStatus.toLowerCase() == 'approved') {
-    apiStatus = 'approved'; 
-  } else if (_selectedStatus.toLowerCase() == 'in') {
-    apiStatus = 'in'; 
-  }
 
   Map<String, dynamic> queryParams = {
     "page": page.toString(),
@@ -147,34 +140,6 @@ class GatepassRequestController extends GetxController {
 
     List<Gatepass> fetchedItems = response.gatepass ?? [];
 
-   if (_selectedStatus.toLowerCase() == 'in') {
-      fetchedItems = fetchedItems.where((gatepass) {
-        if (gatepass.returnedDate != null && gatepass.startDate != null) {
-          final returned = gatepass.returnedDate!.toLocal();
-          final start = gatepass.startDate!.toLocal();
-          
-          final returnedDay = DateTime(returned.year, returned.month, returned.day);
-          final startDay = DateTime(start.year, start.month, start.day);
-
-          return !returnedDay.isAfter(startDay);
-        }
-        return true; 
-      }).toList();
-    } else if (_selectedStatus.toLowerCase() == 'late') {
-      fetchedItems = fetchedItems.where((gatepass) {
-        if (gatepass.returnedDate != null && gatepass.startDate != null) {
-          final returned = gatepass.returnedDate!.toLocal();
-          final start = gatepass.startDate!.toLocal();
-          
-          final returnedDay = DateTime(returned.year, returned.month, returned.day);
-          final startDay = DateTime(start.year, start.month, start.day);
-
-          return returnedDay.isAfter(startDay); 
-        }
-        return false; 
-      }).toList();
-    }
-
 
     // Add new items to the list
     if (page == 1) {
@@ -186,11 +151,7 @@ class GatepassRequestController extends GetxController {
     }
     final bool hasMorePagesFromAPI = currentPage < totalPages;
     final bool lastPageHadItems = fetchedItems.isNotEmpty;
-    if (_selectedStatus.toLowerCase() == 'in' || _selectedStatus.toLowerCase() == 'late') {
-      hasMoreData = hasMorePagesFromAPI;
-    } else {
-      hasMoreData = hasMorePagesFromAPI && lastPageHadItems;
-    }
+    hasMoreData = hasMorePagesFromAPI && lastPageHadItems;
 
     update([gatepassRequestWidgetKey]);
   }

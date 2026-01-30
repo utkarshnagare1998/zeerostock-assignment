@@ -12,6 +12,7 @@ import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../profile/controller/profile_controller.dart';
+import '../../profile/widgets/mark_attendance_sheet.dart';
 import '../controller/dashboard_controller.dart';
 import '../controller/calendar_controller.dart';
 import '../controller/shift_controller.dart';
@@ -54,12 +55,46 @@ class AttendaceDashboardWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          AppStrings.attendanceText,
-          style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.bold),
+Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              AppStrings.attendanceText,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold),
+            ),
+            Builder(
+              builder: (context) {
+                final bool markAttendancePermission =
+                    bottomNavController.hasPermissionAction('HMA', 'all') ||
+                        bottomNavController.hasPermissionAction('HMA', 'my_hierarchy') ||
+                        bottomNavController.hasPermissionAction('HMA', 'my_team');
+
+                if (!markAttendancePermission) return const SizedBox.shrink();
+
+                return TextButton(
+                  onPressed: () {
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) => const MarkAttendanceSheet(),
+                    );
+                  },
+                  child: Text(
+                    "Mark Attendance",
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.parentBgColor,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                );
+              }
+            ),
+          ],
         ),
         10.height,
         const Row(

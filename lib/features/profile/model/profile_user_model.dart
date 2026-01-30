@@ -31,6 +31,7 @@ class User {
   List<UserMapping>? userMappings;
   List<UserEmergencyContact>? userEmergencyContacts;
   List<UserLocationDepartment>? userLocationDepartment; 
+   bool isManager;
 
   User({
     this.id,
@@ -45,6 +46,7 @@ class User {
     this.userMappings,
     this.userEmergencyContacts,
     this.userLocationDepartment, 
+     required this.isManager,
   });
 
   factory User.fromJson(Map<String, dynamic> json) => User(
@@ -68,6 +70,7 @@ class User {
         userLocationDepartment: json["user_location_department"] == null 
             ? [] 
             : List<UserLocationDepartment>.from(json["user_location_department"]!.map((x) => UserLocationDepartment.fromJson(x))),
+             isManager: json["is_manager"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -89,6 +92,7 @@ class User {
         "user_location_department": userLocationDepartment == null 
             ? [] 
             : List<dynamic>.from(userLocationDepartment!.map((x) => x.toJson())), // NEW
+            "is_manager": isManager,
       };
 }
 
@@ -149,7 +153,7 @@ class UserMapping {
    bool isIpAddressBased;
   Shift? shift;
     bool isRemote;
-     dynamic userAvailability;
+     int userAvailability;
      bool isRemoteTracker;
 
   UserMapping({

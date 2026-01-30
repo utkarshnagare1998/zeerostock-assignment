@@ -334,16 +334,6 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
                   ],
                 ),
                 if (isExpanded && level.approvers.isNotEmpty) ...[
-                  if (isExpanded && level.roleName != null) ...[
-                    8.height,
-                    Text(
-                      level.roleName!,
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        fontSize: 13,
-                        color: AppColors.textGreyColor,
-                      ),
-                    ),
-                  ],
                   const Divider(color: AppColors.textGreyColor, height: 24),
                   ...level.approvers.map((approver) {
                     final showButtons = _shouldShowActionButtons(
