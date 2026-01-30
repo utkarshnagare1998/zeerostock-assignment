@@ -427,20 +427,8 @@ class InformationContainerWidget extends StatelessWidget {
                     body:const MyAssetRequestList(),
                   );
                 }),
-                 5.height,
 
-                // Mark Attendance
-                
-               if (markAttendancePermission)
-  _buildMenuItem(
-    "Mark Attendance",
-    () {
-      CommonBottomSheet.show(
-        body: const MarkAttendanceSheet(),
-      );
-    },
-  ),
-
+               
 
                 5.height,
 
