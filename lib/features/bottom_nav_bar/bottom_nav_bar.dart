@@ -28,6 +28,16 @@ class _BottomNavBarState extends State<BottomNavBar> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (Get.isRegistered<BottomNavBarController>()) {
+        Get.find<BottomNavBarController>().fetchAppVersion(context);
+      }
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     // Initialize controller
     if (!Get.isRegistered<BottomNavBarController>()) {
@@ -36,7 +46,6 @@ class _BottomNavBarState extends State<BottomNavBar> {
       ConfigurationController().refreshData();
     }
     final controller = Get.find<BottomNavBarController>();
-    controller.fetchAppVersion(context);
 
     return GetBuilder<BottomNavBarController>(
       id: controller.bottomBarWidgetKey,
