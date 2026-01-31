@@ -623,10 +623,11 @@ final bool isManager =
                                   context, AppRoutes.gatepassRequestScreen);
                             },
                           ),
-                            EnhancedDrawerItem(
-                            permissionCode: 'ASRT',
-                            requiredActions: const ['read', 'my_team', 'all'],
-                            matchAnyAction: true,
+                        if ((logic.hasPermissionAction('ASRT', 'my_team') ||
+                                logic.hasPermissionAction('ASRT', 'all')) ||
+                            (logic.hasPermissionAction('ASCH', 'my_team') ||
+                                logic.hasPermissionAction('ASCH', 'all')))
+                          _buildDrawerItem(
                             title: "Assets Request",
                             icon: Icons.laptop_mac_outlined,
                             onTap: () {

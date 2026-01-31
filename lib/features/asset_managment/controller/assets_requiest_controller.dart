@@ -1234,7 +1234,7 @@ void clearAllFiltersFromWidget() {
         expandedLevels.clear();
 
         update([assetsKey]);
-
+        
         await getWorkflowTriggerData(
           clientId: clientId,
           triggerId: requestId,
