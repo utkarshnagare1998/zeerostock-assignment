@@ -255,7 +255,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             
-                             if (tabs.isNotEmpty)
+                             if (tabs.length > 1)
                               TabBar(
                                 controller: _tabController,
                                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
@@ -304,7 +304,12 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    HcNormalAppbarWidget(title: 'Assets Request'),
+                    HcNormalAppbarWidget(
+                        title: (assetPermissions && !checkoutPermissions)
+                            ? 'Asset Requests'
+                            : (!assetPermissions && checkoutPermissions)
+                                ? 'Checkout Requests'
+                                : 'Assets Request'),
                     20.height,
                     Text(
                       "REQUESTS",
@@ -434,6 +439,9 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                             'isCheckout': true,
                           },
                         );
+                        if (context.mounted) {
+                           controller.getAllAssetCheckoutRequest();
+                        }
                         controller.clearSearch();
                       },
                       child: AddAssetCheckoutCard(
@@ -647,6 +655,9 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
             'request': request.clientId ?? '',
           },
         );
+        if (context.mounted) {
+           controller.getFilteredAssetRequests();
+        }
         controller.clearSearch();
       },
       child: AssetRequestCard(

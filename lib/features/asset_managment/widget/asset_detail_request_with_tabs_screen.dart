@@ -4,7 +4,8 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/asset_managment/controller/asset_checkout_controller.dart';
-import 'package:office_book_app/features/asset_managment/model/get_checkout_by_id_response.dart' as checkout_details;
+import 'package:office_book_app/features/asset_managment/model/get_checkout_by_id_response.dart'
+    as checkout_details;
 import 'package:office_book_app/features/asset_managment/controller/new_assets_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/repair_manager_action_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/replacement_manager_action_controller.dart';
@@ -182,9 +183,12 @@ class _AssetRequestDetailWithTabsScreenState
                           child: Row(
                             children: [
                               InkWell(
-                                onTap: () => LocalStorageKeyStrings
-                                    .appNavKey.currentContext
-                                    ?.pop(),
+                                onTap: () {
+                                  LocalStorageKeyStrings
+                                      .appNavKey.currentContext
+                                      ?.pop();
+                                  newAssetsController.fetchAssetRequests;
+                                },
                                 child: const Icon(
                                   Icons.arrow_back_outlined,
                                   color: AppColors.white,
@@ -839,20 +843,13 @@ class _AssetRequestDetailWithTabsScreenState
                 if (isExpanded && level.approvers!.isNotEmpty) ...[
                   const Divider(color: AppColors.textGreyColor, height: 24),
                   ...level.approvers!.map((approver) {
-                  final currentUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-                  bool isCurrentUserApprover = approver.approvedBy!.id == currentUserId;
+                    final hasRejectedApprovers = level.approvers!
+                        .any((a) => a.status!.toLowerCase() == 'rejected');
 
-                  final levelStatusPending = level.status!.toLowerCase() == 'pending';
-                  final approverStatusPending = approver.status!.toLowerCase() == 'pending';
-
-                  final hasRejectedApprovers = level.approvers!.any(
-                    (a) => a.status!.toLowerCase() == 'rejected'
-                  );
-
-                    bool canShowButtons = (isPending || levelStatusPending) &&
-                        approverStatusPending &&
-                        isCurrentUserApprover &&
+                    bool canShowButtons = isPending &&
                         approver.canApprove == true &&
+                        !['approved', 'rejected']
+                            .contains(approver.status!.toLowerCase()) &&
                         !hasRejectedApprovers;
 
                     return _buildApproverRow(approver, canShowButtons, level);
@@ -1042,10 +1039,6 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
       rejectionReason = approver.reason.toString();
     }
 
-    bool canShowButtons = isPending &&
-        approver.canApprove == true &&
-        !level.approvers!.any((a) => a.status!.toLowerCase() == 'rejected');
-
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -1110,7 +1103,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (canShowButtons) ...[
+              if (showActionButtons) ...[
                 8.width,
                 Flexible(
                   child: Wrap(
@@ -1121,23 +1114,12 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
                       SizedBox(
                         height: 36,
                         child: ElevatedButton.icon(
-                          onPressed: () async {
-                            showDialog(
-                              context: context,
-                              barrierDismissible: false,
-                              builder: (context) => const Center(
-                                child: CircularProgressIndicator(
-                                  color: AppColors.parentBgColor,
-                                ),
-                              ),
-                            );
-                            await assetcontroller.approveWorkflowRequest(
+                          onPressed: () {
+                            assetcontroller.approveWorkflowRequest(
                               clientId: widget.request ?? '',
                               approverId: approver.id!,
                               requestId: widget.requestId,
                             );
-                            if (context.mounted) Navigator.of(context).pop();
-                            await _refreshWorkflowData();
                           },
                           icon: const Icon(Icons.check_circle, size: 16),
                           label: const Text(
@@ -1244,8 +1226,9 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
               ],
             ),
           ],
-
-        if (isRejected && rejectionReason != null && rejectionReason != 'null') ...[
+          if (isRejected &&
+              rejectionReason != null &&
+              rejectionReason != 'null') ...[
             12.height,
             Container(
               width: double.infinity,
