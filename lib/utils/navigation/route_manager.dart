@@ -126,37 +126,8 @@ class AppRouter {
         builder: (context, state) {
           Get.put<BottomNavBarController>(BottomNavBarController(),
               permanent: true);
-          ///If logged in and not onboarded
-          bool isLogin =
-              GetStorage().read(LocalStorageKeyStrings.isLogin) ?? false;
-          if (isLogin) {
-            Get.put<BottomNavBarController>(BottomNavBarController(),
-                permanent: true);
-            // Get.put<ImageUploadController>(ImageUploadController(),
-            //     permanent: true);
-            Get.lazyPut<DashboardController>(
-              () => DashboardController(),
-            );
-            Get.lazyPut<AttendanceRegularizationController>(
-              () => AttendanceRegularizationController(),
-            );
-            Get.lazyPut<CalendarController>(
-              () => CalendarController(),
-            );
-            Get.lazyPut<ProfileController>(
-              () => ProfileController(),
-            );
-             Get.lazyPut<ShiftController>(
-              () => ShiftController(),
-            );
-            Get.lazyPut<ConfigurationController>(() => ConfigurationController());
-            return const DashboardScreen();
-          } else {
-            Get.lazyPut<SplashController>(
-              () => SplashController(),
-            );
-            return const SplashScreen();
-          }
+          Get.lazyPut<SplashController>(() => SplashController());
+          return const SplashScreen();
         },
       ),
       GoRoute(

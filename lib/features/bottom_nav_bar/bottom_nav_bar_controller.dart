@@ -1180,10 +1180,13 @@ class BottomNavBarController extends GetxController {
   AppVersionModelResponse? get appVersionModelResponse =>
       _appVersionModelResponse;
   final String _dismissedVersionKey = 'dissmiss version key';
+  bool _isVersionChecked = false;
 
-  Future<void> fetchAppVersion(BuildContext context) async {
+  Future<bool> fetchAppVersion(BuildContext context) async {
+    if (_isVersionChecked) return false;
     try {
       _appVersionModelResponse = await _repo.getAppVersionCheck();
+      _isVersionChecked = true;
       final currentPlatform = Platform.isAndroid ? "android" : "ios";
 
       if (_appVersionModelResponse != null &&
@@ -1196,7 +1199,7 @@ class BottomNavBarController extends GetxController {
         );
 
         if (versionData?.latestVersion == null ||
-            versionData?.minSupportedVersion == null) return;
+            versionData?.minSupportedVersion == null) return false;
 
         final minSupported = versionData?.minSupportedVersion ?? '0.0.0';
         final latest = versionData?.latestVersion ?? '0.0.0';
@@ -1208,6 +1211,7 @@ class BottomNavBarController extends GetxController {
 
         if (_isVersionLess(currentVersion, minSupported)) {
           _showUpdateDialog(context, storeUrl, forceUpdate: true);
+          return true; // Force update required
         } else if (_isVersionLess(currentVersion, latest)) {
           if (dismissedVersion != latest) {
             _showUpdateDialog(context, storeUrl,
@@ -1218,6 +1222,7 @@ class BottomNavBarController extends GetxController {
     } catch (e) {
       LoggerService.log('Version check error: $e');
     }
+    return false;
   }
 
   bool _isVersionLess(String current, String latest) {
