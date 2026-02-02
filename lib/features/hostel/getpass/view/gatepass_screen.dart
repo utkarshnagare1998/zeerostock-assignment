@@ -178,6 +178,8 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                               paidStatus: gatepass
                                                       .hostelPayment?.paymentStatus ??
                                                   '',
+                                              fineCancelReason:
+                                                  gatepass.fineCancelReason?.toString(),
                                               onEdit: canModify &&
                                                       gatepass.gatepassId != null
                                                   ? () {

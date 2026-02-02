@@ -13,12 +13,13 @@ class GatepassRequestContainerWidget extends StatelessWidget {
   final String returnDate;
   final String? returnedDate;
   final String? outDate;
+  final String? fineCancelReason;
   final int fineAmount;
   final bool showApprovalButtons;
   final bool isApproved;
   final bool isRejected;
-  final VoidCallback onApprove;
-  final VoidCallback onReject;
+  final VoidCallback ?onApprove;
+  final VoidCallback? onReject;
   final VoidCallback? onOut;
   final VoidCallback? onIn;
   final bool? canShowOut;
@@ -37,12 +38,13 @@ class GatepassRequestContainerWidget extends StatelessWidget {
     required this.returnDate,
     this.returnedDate,
     this.outDate,
+    this.fineCancelReason,
     required this.fineAmount,
     required this.showApprovalButtons,
     required this.isApproved,
     required this.isRejected,
-    required this.onApprove,
-    required this.onReject,
+     this.onApprove,
+     this.onReject,
     this.onOut,
     this.onIn,
     this.canShowOut = false,
@@ -54,8 +56,9 @@ class GatepassRequestContainerWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final displayStatus = fineAmount > 0 ? "LATE" : status;
-    final statusColor = fineAmount > 0 ? Colors.red : _getStatusColor();
+    final isFineCancelled = fineCancelReason != null && fineCancelReason!.isNotEmpty;
+    final displayStatus = isFineCancelled ? "Fine Cancelled" : (fineAmount > 0 ? "LATE" : status);
+    final statusColor = isFineCancelled ? AppColors.orange : (fineAmount > 0 ? Colors.red : _getStatusColor());
 
     return InkWell(
       onTap: onTap,
@@ -109,7 +112,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (fineAmount > 0) ...[
+                    if (fineAmount > 0 && !isFineCancelled) ...[
                       8.width,
                       SizedBox(
                         height: 28,
@@ -188,44 +191,44 @@ class GatepassRequestContainerWidget extends StatelessWidget {
             ],
             
             // Approval buttons
-            if (showApprovalButtons) ...[
-              16.height,
-                Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  OutlinedButton(
-                    onPressed:onReject,
+            // if (showApprovalButtons) ...[
+            //   16.height,
+            //     Row(
+            //     mainAxisAlignment: MainAxisAlignment.end,
+            //     children: [
+            //       OutlinedButton(
+            //         onPressed:onReject,
                     
                     
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.red,
-                      side: const BorderSide(color: AppColors.redColor, width: 1),
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
-                    ),
-                    child:  Text("Reject", style:  AppTextStyle.largeHeader.copyWith(fontSize: 12,color: AppColors.redColor)),
-                  ),
-                  13.width,
-                  ElevatedButton(
-                    onPressed: onApprove,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8)),
-                    ),
-                    child:Text("Approve", style:  AppTextStyle.largeHeader.copyWith(fontSize: 12,color: AppColors.white)),
-                  ),
-                ],
-              ),
+            //         style: OutlinedButton.styleFrom(
+            //           foregroundColor: Colors.red,
+            //           side: const BorderSide(color: AppColors.redColor, width: 1),
+            //           padding:
+            //               const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            //           minimumSize: Size.zero,
+            //           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            //           shape: RoundedRectangleBorder(
+            //               borderRadius: BorderRadius.circular(8)),
+            //         ),
+            //         child:  Text("Reject", style:  AppTextStyle.largeHeader.copyWith(fontSize: 12,color: AppColors.redColor)),
+            //       ),
+            //       13.width,
+            //       ElevatedButton(
+            //         onPressed: onApprove,
+            //         style: ElevatedButton.styleFrom(
+            //           backgroundColor: Colors.green,
+            //           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            //           minimumSize: Size.zero,
+            //           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            //           shape: RoundedRectangleBorder(
+            //               borderRadius: BorderRadius.circular(8)),
+            //         ),
+            //         child:Text("Approve", style:  AppTextStyle.largeHeader.copyWith(fontSize: 12,color: AppColors.white)),
+            //       ),
+            //     ],
+            //   ),
  
-            ],
+            // ],
           ],
         ),
       ),
@@ -445,8 +448,12 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                               _buildDetailRow(
                                 icon: Icons.info_outline_rounded,
                                 label: 'Status',
-                                value: fineAmount > 0 ? "LATE" : status,
-                                valueColor: fineAmount > 0 ? Colors.red : _getStatusColor(),
+                                value: (fineCancelReason != null && fineCancelReason!.isNotEmpty)
+                                    ? "Fine Cancelled"
+                                    : (fineAmount > 0 ? "LATE" : status),
+                                valueColor: (fineCancelReason != null && fineCancelReason!.isNotEmpty)
+                                    ? AppColors.orange
+                                    : (fineAmount > 0 ? Colors.red : _getStatusColor()),
                               ),
                               if (returnedDate != null) ...[
                                 16.height,
