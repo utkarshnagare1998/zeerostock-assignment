@@ -32,7 +32,8 @@ class ReportCardScreen extends StatelessWidget {
               Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 20, right: 10, left: 10),
+                    padding:
+                        const EdgeInsets.only(top: 20, right: 10, left: 10),
                     child: HcNormalAppbarWidget(
                       title: 'Report Card',
                       textColor: Colors.white,
@@ -40,47 +41,50 @@ class ReportCardScreen extends StatelessWidget {
                   ),
                   
                   20.height,
-                                    Expanded(
-                    child: controller.isLoading
-                        ? const Center(
-                            child: CircularProgressIndicator(
-                                color: AppColors.parentBgColor),
-                          )
-                        : controller.allResults == null ||
-                                controller.allResults!.isEmpty
-                            ? const Center(
-                                child: DataNotFoundButtonWidget(
-                                  title: 'No exam result found',
-                                  buttonActive: false,
-                                  des: '',
-                                ),
-                              )
-                            : RefreshIndicator(
-                                onRefresh: controller.refreshData,
-                                child: SingleChildScrollView(
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 130),
+                      child: controller.isLoading
+                          ? const Center(
+                              child: CircularProgressIndicator(
+                                  color: AppColors.parentBgColor),
+                            )
+                          : controller.allResults == null ||
+                                  controller.allResults!.isEmpty
+                              ? const Center(
+                                  child: DataNotFoundButtonWidget(
+                                    title: 'No exam result found',
+                                    buttonActive: false,
+                                    des: '',
+                                  ),
+                                )
+                              : RefreshIndicator(
+                                  onRefresh: controller.refreshData,
+                                  child: SingleChildScrollView(
                                   physics: const AlwaysScrollableScrollPhysics(),
-                                  padding: const EdgeInsets.all(16),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      ...controller.allResults!.map((result) {
-                                        final key =
+                                    padding: const EdgeInsets.all(16),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        ...controller.allResults!.map((result) {
+                                          final key =
                                             "${result.classId}_${result.examType}".toLowerCase();
-                                        final isExpanded =
-                                            controller.expandedCards[key] ??
-                                                false;
-                                        return _buildExamGroup(
-                                          controller,
-                                          result,
-                                          isExpanded,
-                                        );
-                                      }).toList(),
-                                    ],
+                                          final isExpanded =
+                                              controller.expandedCards[key] ??
+                                                  false;
+                                          return _buildExamGroup(
+                                            controller,
+                                            result,
+                                            isExpanded,
+                                          );
+                                        }).toList(),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                  ),
+                    ),
+                  )
                 ],
               ),
             ],
@@ -276,7 +280,7 @@ class ReportCardScreen extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(12),
                   border: Border.all(color:  _getResultColor(subject.status),)
                 ),
                 child: Text(
@@ -319,27 +323,22 @@ class ReportCardScreen extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 130,
-            child: Text(
-              '$label:',
-              style: AppTextStyle.hintStyle.copyWith(
-                fontSize: 13,
-                color: AppColors.textGreyColor,
-                fontWeight: FontWeight.w500,
-              ),
+          Text(
+            '$label:',
+            style: AppTextStyle.hintStyle.copyWith(
+              fontSize: 13,
+              color: AppColors.textGreyColor,
+              fontWeight: FontWeight.w500,
             ),
           ),
-          Expanded(
-            child: Text(
-              value,
-              style: AppTextStyle.hintStyle.copyWith(
-                fontSize: 13,
-                color: Colors.white70,
-                fontWeight: FontWeight.w500,
-              ),
+          const Spacer(),
+          Text(
+            value,
+            style: AppTextStyle.hintStyle.copyWith(
+              fontSize: 13,
+              color: Colors.white70,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ],
