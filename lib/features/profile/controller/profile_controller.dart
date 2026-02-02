@@ -75,6 +75,9 @@ class ProfileController extends GetxController {
   int totalUsers = 0;
   int userPageSize = 20;
   bool isUsersLoading = false;
+  int currentPage = 1;
+  int totalPages = 1;
+  final ScrollController scrollController = ScrollController();
 
   DateTime selectedAttendanceMonth = DateTime.now();
   Map<String, String> currentUserAttendance = {}; 
@@ -83,7 +86,7 @@ class ProfileController extends GetxController {
   Map<String, String> userMonthlyAttendance = {}; 
   bool isFetchingAttendance = false;
   DateTime selectedAttendanceDate = DateTime.now();
-  Map<String, String> bulkAttendance = {};
+  Map<String, Map<String, String>> bulkAttendance = {};
   bool isSavingBulkAttendance = false;
 
   @override
@@ -95,6 +98,16 @@ class ProfileController extends GetxController {
     // emailController.addListener(validProfile);
     // addressController.addListener(validProfile);
     validProfile();
+        scrollController.addListener(_scrollListener);
+  }
+
+  void _scrollListener() {
+    if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 200) {
+      if (!isUsersLoading && currentPage < totalPages) {
+        currentPage++;
+        getAllUsers(currentPage, userPageSize);
+      }
+    }
   }
 
   @override
@@ -109,6 +122,7 @@ class ProfileController extends GetxController {
     managerController.dispose();
     addressController.dispose();
     searchController.dispose();
+    scrollController.dispose();
     super.onClose();
   }
 
@@ -529,10 +543,8 @@ class ProfileController extends GetxController {
 
   Future<void> getAllUsers(int page, int limit) async {
     try {
-      if (page == 1) {
-        isUsersLoading = true;
-        update([allUsersWidgetKey]);
-      }
+      isUsersLoading = true;
+      update([allUsersWidgetKey]);
 
       String? storageClientId =
           GetStorage().read(LocalStorageKeyStrings.clientId);
@@ -562,18 +574,13 @@ class ProfileController extends GetxController {
       );
 
       if (response != null) {
-        if (response.data.isNotEmpty) {
-          final firstUser = response.data[0];
-        } else {
-        }
-
         if (page == 1) {
           allUsers = response.data;
         } else {
           allUsers.addAll(response.data);
         }
-        //totalUsers = response.pagination;
-      } else {
+        totalPages = response.pagination.totalPages;
+        totalUsers = response.pagination.totalCount;
       }
 
       isUsersLoading = false;
@@ -592,10 +599,34 @@ class ProfileController extends GetxController {
   }
 
   void markUserBulkAttendance(String userId, String status) {
-    if (bulkAttendance[userId] == status) {
-      bulkAttendance.remove(userId);
+    final currentRecord = bulkAttendance[userId];
+    if (currentRecord != null) {
+      if (status == "FH" && currentRecord["status"] == "HUL" && currentRecord["leave_half"] == "FH") {
+        bulkAttendance.remove(userId);
+        update([allUsersWidgetKey]);
+        return;
+      }
+      if (status == "SH" && currentRecord["status"] == "HUL" && currentRecord["leave_half"] == "SH") {
+        bulkAttendance.remove(userId);
+        update([allUsersWidgetKey]);
+        return;
+      }
+      if (currentRecord["status"] == status && status != "FH" && status != "SH") {
+        bulkAttendance.remove(userId);
+        update([allUsersWidgetKey]);
+        return;
+      }
+    }
+    
+    if (status == "FH" || status == "SH") {
+      bulkAttendance[userId] = {
+        "status": "HUL",
+        "leave_half": status,
+      };
     } else {
-      bulkAttendance[userId] = status;
+      bulkAttendance[userId] = {
+        "status": status,
+      };
     }
     update([allUsersWidgetKey]);
   }
@@ -616,12 +647,19 @@ class ProfileController extends GetxController {
         "${selectedAttendanceDate.year}-${selectedAttendanceDate.month.toString().padLeft(2, '0')}-${selectedAttendanceDate.day.toString().padLeft(2, '0')}";
 
     final List<Map<String, dynamic>> attendanceData = [];
-    bulkAttendance.forEach((userId, status) {
+    bulkAttendance.forEach((userId, record) {
+      final Map<String, dynamic> recordData = {
+        "date": dateKey,
+        "status": record["status"]!,
+      };
+      
+      if (record.containsKey("leave_half")) {
+        recordData["leave_half"] = record["leave_half"];
+      }
+      
       attendanceData.add({
         "user_id": userId,
-        "records": [
-          {"date": dateKey, "status": status}
-        ],
+        "records": [recordData],
       });
     });
 
@@ -662,6 +700,7 @@ void resetMarkAttendanceState() {
   selectedAttendanceDate = DateTime.now();
   searchController.clear();
   searchQuery = "";
+  currentPage = 1;
   allUsers.clear();
   totalUsers = 0;
   isUsersLoading = false;
@@ -669,12 +708,14 @@ void resetMarkAttendanceState() {
 }
 
   Future<void> refreshUsers() async {
+    currentPage = 1;
     allUsers.clear();
     await getAllUsers(1, userPageSize);
   }
 
   void searchUsers(String query) {
     searchQuery = query;
+    currentPage = 1;
     allUsers.clear();
     totalUsers = 0;
     getAllUsers(1, userPageSize);
@@ -682,20 +723,18 @@ void resetMarkAttendanceState() {
 
   void initializeMarkAttendanceScreen() {
     clearSearch();
-    allUsers.clear();
-    isUsersLoading = false;
+    selectedAttendanceDate = DateTime.now();
+    searchController.clear();
+    searchQuery = "";
     bulkAttendance.clear();
-     selectedAttendanceDate = DateTime.now();
-  searchController.clear();
-  searchQuery = "";
-  bulkAttendance.clear();
-  allUsers.clear();
-  totalUsers = 0;
-  isUsersLoading = false;
-  
-  update([allUsersWidgetKey]);
-  
-  getAllUsers(1, userPageSize);
+    allUsers.clear();
+    totalUsers = 0;
+    currentPage = 1;
+    isUsersLoading = false;
+    
+    update([allUsersWidgetKey]);
+    
+    getAllUsers(1, userPageSize);
   }
 
   void clearSearch() {

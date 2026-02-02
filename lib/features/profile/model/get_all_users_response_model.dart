@@ -33,10 +33,13 @@ class Datum {
     dynamic inTime;
     dynamic outTime;
     bool isLate;
-    String status;
+    Status status;
+    String? startHalfDayType;
+    String? endHalfDayType;
     String totalBreak;
     int totalBreakCount;
     User user;
+    Leave? leave;
 
     Datum({
         required this.userId,
@@ -45,9 +48,12 @@ class Datum {
         required this.outTime,
         required this.isLate,
         required this.status,
+        this.startHalfDayType,
+        this.endHalfDayType,
         required this.totalBreak,
         required this.totalBreakCount,
         required this.user,
+        this.leave,
     });
 
     factory Datum.fromJson(Map<String, dynamic> json) => Datum(
@@ -56,10 +62,13 @@ class Datum {
         inTime: json["in_time"],
         outTime: json["out_time"],
         isLate: json["is_late"],
-        status: json["status"] ?? "",
+        status: statusValues.map[json["status"]] ?? Status.A,
+        startHalfDayType: json["start_half_day_type"] ?? json["leave"]?["start_half_day_type"],
+        endHalfDayType: json["end_half_day_type"] ?? json["leave"]?["end_half_day_type"],
         totalBreak: json["total_break"],
         totalBreakCount: json["total_break_count"],
         user: User.fromJson(json["user"]),
+        leave: json["leave"] == null ? null : Leave.fromJson(json["leave"]),
     );
 
     Map<String, dynamic> toJson() => {
@@ -68,19 +77,70 @@ class Datum {
         "in_time": inTime,
         "out_time": outTime,
         "is_late": isLate,
-        "status": status,
+        "status": statusValues.reverse[status],
+        "start_half_day_type": startHalfDayType,
+        "end_half_day_type": endHalfDayType,
         "total_break": totalBreak,
         "total_break_count": totalBreakCount,
         "user": user.toJson(),
+        "leave": leave?.toJson(),
     };
 }
+
+class Leave {
+    String? id;
+    String? leaveType;
+    DateTime? leaveFrom;
+    DateTime? leaveTill;
+    String? startHalfDayType;
+    dynamic endHalfDayType;
+
+    Leave({
+        this.id,
+        this.leaveType,
+        this.leaveFrom,
+        this.leaveTill,
+        this.startHalfDayType,
+        this.endHalfDayType,
+    });
+
+    factory Leave.fromJson(Map<String, dynamic> json) => Leave(
+        id: json["id"],
+        leaveType: json["leave_type"],
+        leaveFrom: json["leave_from"] == null ? null : DateTime.parse(json["leave_from"]),
+        leaveTill: json["leave_till"] == null ? null : DateTime.parse(json["leave_till"]),
+        startHalfDayType: json["start_half_day_type"],
+        endHalfDayType: json["end_half_day_type"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "leave_type": leaveType,
+        "leave_from": "${leaveFrom!.year.toString().padLeft(4, '0')}-${leaveFrom!.month.toString().padLeft(2, '0')}-${leaveFrom!.day.toString().padLeft(2, '0')}",
+        "leave_till": "${leaveTill!.year.toString().padLeft(4, '0')}-${leaveTill!.month.toString().padLeft(2, '0')}-${leaveTill!.day.toString().padLeft(2, '0')}",
+        "start_half_day_type": startHalfDayType,
+        "end_half_day_type": endHalfDayType,
+    };
+}
+
+enum Status {
+    A,
+    HUL,
+    UL
+}
+
+final statusValues = EnumValues({
+    "A": Status.A,
+    "HUL": Status.HUL,
+    "UL": Status.UL
+});
 
 class User {
     String id;
     String firstName;
     String? middleName;
     String lastName;
-    dynamic userAvailability;
+    int? userAvailability;
 
     User({
         required this.id,

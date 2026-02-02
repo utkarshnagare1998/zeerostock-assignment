@@ -1,15 +1,16 @@
 import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart' show GetStorage;
- 
+
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
+import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../model/attendance_regularizetion_configration_model.dart';
 import '../model/attendance_response_model.dart';
 import '../model/shift_response_model.dart';
- 
+
 abstract class IDashboardRepo {
   Future<Map<String, dynamic>> puntchInOut(
       {required Map<String, dynamic> data , required String clientID});
@@ -23,15 +24,16 @@ abstract class IDashboardRepo {
     required String clientId,
     required String userId,
   });
+  Future<Map<String, dynamic>> applyMarkAttendaceLeave(String clientId, Map<String, dynamic> data);
 }
- 
+
 class DashboardRepo implements IDashboardRepo {
   static final _instance = DashboardRepo._internal();
   DashboardRepo._internal();
   factory DashboardRepo() => _instance;
- 
+
   final NetworkService _service = getIt<NetworkService>();
- 
+
   @override
   Future<Map<String, dynamic>> puntchInOut(
       {required Map<String, dynamic> data ,  required String clientID}) async {
@@ -45,7 +47,7 @@ class DashboardRepo implements IDashboardRepo {
       return response;
     } catch (e) {
       log("Error in punchInOut: $e");
- 
+
       if (e is DioError && e.response != null) {
         final responseData = e.response!.data;
         log("Error response: $responseData");
@@ -59,12 +61,12 @@ class DashboardRepo implements IDashboardRepo {
       };
     }
   }
- 
+
   @override
   Future<AttendenaceResponseModel?> getAttendanceData({required Map<String, dynamic> data}) async {
     try {
       final response = await _service.getRequest(
-       EndPoint.attendanceGetUrl,
+        EndPoint.attendanceGetUrl,
         queryParameters: data,
         baseUrl: EndPoint.appBaseUrl,
       );
@@ -73,7 +75,7 @@ class DashboardRepo implements IDashboardRepo {
       return null;
     }
   }
- 
+
   @override
   Future<bool> regulationalRequest({required Map<String, dynamic> data}) async {
     String? clientId =
@@ -95,12 +97,12 @@ class DashboardRepo implements IDashboardRepo {
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
            String? userId=
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
- 
+
       final response = await _service.getRequest(
         "${EndPoint.regularizationConfigUrl}client/$clientId/user/$userId",);
- 
+
       log("Regularization Config Response: $response");
- 
+
       return RegularizetionConfigrationResponseModel.fromJson(response);
     } on DioException catch (dioError) {
       log("Dio Error: ${dioError.message}");
@@ -110,7 +112,7 @@ class DashboardRepo implements IDashboardRepo {
       return null;
     }
   }
- 
+
   @override
   Future<bool> applyCompOff({required Map<String, dynamic> data}) async {
     try {
@@ -122,7 +124,7 @@ class DashboardRepo implements IDashboardRepo {
       throw Exception("Unknown error: $e");
     }
   }
- 
+
   @override
   Future<ShiftResponseModel?> getShiftData({required String clientId ,required String userId,
   }) async {
@@ -135,5 +137,31 @@ class DashboardRepo implements IDashboardRepo {
       return null;
     }
   }
+
+  @override
+  Future<Map<String, dynamic>> applyMarkAttendaceLeave(String clientId, Map<String, dynamic> data) async {
+    try {
+      final response = await _service.postRequest(
+        "/auth/api/leave-management/client/$clientId/manager",
+        body: data,
+      );
+      return {
+        "success": true,
+        "message": response['message'] ?? "Leave applied successfully"
+      };
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data['error'] ?? e.response?.data['message'] ?? 'Something went wrong';
+      LoggerService.error("API Error: $errorMessage");
+      return {
+        "success": false,
+        "message": errorMessage
+      };
+    } catch (e) {
+      LoggerService.error("Unexpected Error: $e");
+      return {
+        "success": false,
+        "message": "Failed to create leave request"
+      };
+    }
+  }
 }
- 

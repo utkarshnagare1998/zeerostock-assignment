@@ -61,6 +61,7 @@ import '../../features/dashboard/controller/attendance_regularization_controller
 import '../../features/dashboard/controller/calendar_controller.dart';
 import '../../features/dashboard/controller/dashboard_controller.dart';
 import '../../features/dashboard/view/dashboard_screen.dart';
+import '../../features/dashboard/widget/mark_attendance_apply_leave_screen.dart';
 import '../../features/fees/controller/fees_details_controller.dart';
 import '../../features/fees/controller/fees_payment_history_controller.dart';
 import '../../features/fees/view/fees_components_screen.dart';
@@ -235,6 +236,15 @@ class AppRouter {
             () => LeaveController(),
           );
           return hcCustomTransitionPage(const LeaveScreen());
+        },
+      ),
+       GoRoute(
+        path: AppRoutes.markAttendanceLeaveScreen,
+        pageBuilder: (context, state) {
+         Get.lazyPut<LeaveController>(
+            () => LeaveController(),
+          );
+          return hcCustomTransitionPage(const MarkAttendanceApplyLeaveScreen());
         },
       ),
       GoRoute(

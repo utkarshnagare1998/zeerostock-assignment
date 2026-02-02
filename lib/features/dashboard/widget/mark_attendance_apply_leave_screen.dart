@@ -1,0 +1,802 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/app_images.dart';
+import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/buttons/primary_elevated_button.dart';
+import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
+import '../../leave/controller/leave_controller.dart';
+import '../../leave/widget/custom_datepicked_filed_widget.dart';
+import '../../leave/widget/custom_dropdown_widget.dart';
+import '../../profile/controller/profile_controller.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
+import '../controller/dashboard_controller.dart';
+
+class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
+  const MarkAttendanceApplyLeaveScreen({super.key});
+
+  void _handleBackNavigation(BuildContext context) {
+    LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dashboardController = Get.find<DashboardController>();
+    return GetBuilder<DashboardController>(
+      id: dashboardController.dashboardUiChangeKey,
+      initState: (state) {
+        state.controller?.applyLeaveForUser();
+      },
+      dispose: (state) {
+        state.controller?.disposeApplyLeaveForUser();
+      },
+      builder: (dashboardController) {
+        final leaveController = Get.find<LeaveController>();
+
+        return WillPopScope(
+          onWillPop: () async {
+            _handleBackNavigation(context);
+            return false;
+          },
+          child: Scaffold(
+            resizeToAvoidBottomInset: true,
+            backgroundColor: AppColors.backgroundColor,
+            body: Stack(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const BackgroundImageWidget(
+                      mobileHeightFactor: 0.25,
+                      webHeight: 0.2,
+                      imagePath: AppImages.dashboardScreenBgImage,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 20.0),
+                      child: Text(
+                        "APPLY LEAVE FOR USER",
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.white,
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                    Expanded(
+                      child: GetBuilder<LeaveController>(
+                        id: LeaveController.leaveCountWidgetKey,
+                        builder: (controller) {
+                          if (controller.leaveTypeNames.isEmpty) {
+                            return Center(
+                              child: Padding(
+                                padding: const EdgeInsets.all(20.0),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                   const Icon(
+                                      Icons.block,
+                                      size: 80,
+                                      color: AppColors.textGreyColor,
+                                    ),
+                                    20.height,
+                                    Text(
+                                      'No leave types available',
+                                      style: AppTextStyle.largeHeader.copyWith(
+                                        color: AppColors.textGreyColor,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                    10.height,
+                                    Text(
+                                      'please contact your administrator',
+                                      style: AppTextStyle.hintStyle.copyWith(
+                                        color: AppColors.textGreyColor,
+                                        fontSize: 16,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+
+                          return Padding(
+                            padding: const EdgeInsets.all(20.0),
+                            child: SingleChildScrollView(
+                              physics: const BouncingScrollPhysics(),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  20.height,
+                                  GetBuilder<ProfileController>(
+                                    id: ProfileController.allUsersWidgetKey,
+                                    builder: (profileController) {
+                                      final userNames = profileController.allUsers
+                                          .map((user) =>
+                                              '${user.user.firstName ?? ''} ${user.user.middleName ?? ''} ${user.user.lastName ?? ''}'
+                                                  .trim())
+                                          .where((name) => name.isNotEmpty)
+                                          .toList();
+
+                                      return Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          CustomTextField(
+                                            labelText: "Select User",
+                                            controller: dashboardController
+                                                .userSearchController,
+                                            hintText: "Select User",
+                                            border: true,
+                                            focusNode: dashboardController
+                                                .userFocusNode,
+                                            onChanged: (val) =>
+                                                dashboardController
+                                                    .onUserSearchChanged(val),
+                                            suffixIcon: GestureDetector(
+                                              onTap: () {
+                                                dashboardController
+                                                        .isUserListVisible =
+                                                    !dashboardController
+                                                        .isUserListVisible;
+                                                dashboardController.update([
+                                                  dashboardController
+                                                      .dashboardUiChangeKey
+                                                ]);
+                                              },
+                                              child: Icon(
+                                                dashboardController
+                                                        .isUserListVisible
+                                                    ? Icons.keyboard_arrow_up
+                                                    : Icons.keyboard_arrow_down,
+                                                color: AppColors.white,
+                                              ),
+                                            ),
+                                            validator: (value) {
+                                              if (leaveController
+                                                      .selectedTargetUserId ==
+                                                  null) {
+                                                return "User selection is required";
+                                              }
+                                              return null;
+                                            },
+                                          ),
+                                          if (dashboardController.isUserListVisible)
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(vertical: 8),
+                                              constraints: const BoxConstraints(maxHeight: 200),
+                                              margin: const EdgeInsets.only(top: 4),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.cardBackgroundColor,
+                                                borderRadius: BorderRadius.circular(8),
+                                                border: Border.all(
+                                                    color: AppColors.parentBgColor.withOpacity(0.3)),
+                                              ),
+                                              child: profileController.isUsersLoading
+                                                  ? const Center(
+                                                      child: Padding(
+                                                        padding: EdgeInsets.all(16.0),
+                                                        child: CircularProgressIndicator(
+                                                          color: AppColors.parentBgColor,
+                                                          strokeWidth: 2,
+                                                        ),
+                                                      ),
+                                                    )
+                                                  : userNames.isEmpty
+                                                      ? const Center(
+                                                          child: Padding(
+                                                            padding: EdgeInsets.all(16.0),
+                                                            child: Text(
+                                                              "No users found",
+                                                              style: TextStyle(color: Colors.white70),
+                                                            ),
+                                                          ),
+                                                        )
+                                                      : ListView.builder(
+                                                          shrinkWrap: true,
+                                                          padding: EdgeInsets.zero,
+                                                          itemCount: userNames.length,
+                                                          itemBuilder: (context, index) {
+                                                            final name = userNames[index];
+                                                            return InkWell(
+                                                              onTap: () => dashboardController
+                                                                  .onUserSelected(name),
+                                                              child: Padding(
+                                                                padding: const EdgeInsets.symmetric(
+                                                                    horizontal: 16, vertical: 12),
+                                                                child: Text(
+                                                                  name,
+                                                                  style: const TextStyle(
+                                                                      color: Colors.white),
+                                                                ),
+                                                              ),
+                                                            );
+                                                          },
+                                                        ),
+                                            ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                                  20.height,
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 7),
+                                    child: RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: "Leave from ",
+                                            style:
+                                                AppTextStyle.hintStyle.copyWith(
+                                              color: AppColors.textGreyColor,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: "*",
+                                            style:
+                                                AppTextStyle.hintStyle.copyWith(
+                                              color: AppColors.redColorDark,
+                                              fontSize: 19,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  GetBuilder<LeaveController>(
+                                    id: LeaveController.uiUpdate,
+                                    builder: (controller) {
+                                      return DatePickerField(
+                                        id: 'startDate',
+                                        hint: 'Leave Start Date',
+                                        controller: controller,
+                                        disabled: false,
+                                      );
+                                    },
+                                  ),
+                                  10.height,
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 7),
+                                    child: RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: "Leave till ",
+                                            style:
+                                                AppTextStyle.hintStyle.copyWith(
+                                              color: AppColors.textGreyColor,
+                                              fontSize: 16,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: "*",
+                                            style:
+                                                AppTextStyle.hintStyle.copyWith(
+                                              color: AppColors.redColorDark,
+                                              fontSize: 19,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  GetBuilder<LeaveController>(
+                                    id: LeaveController.uiUpdate,
+                                    builder: (controller) {
+                                      return DatePickerField(
+                                        id: 'endDate',
+                                        hint: 'Leave End Date',
+                                        controller: controller,
+                                        disabled: false,
+                                      );
+                                    },
+                                  ),
+                                  10.height,
+                                  GetBuilder<LeaveController>(
+                                    id: LeaveController.uiUpdate,
+                                    builder: (controller) {
+                                      final days =
+                                          controller.getCalculatedDays();
+                                      final hasSelectedDates =
+                                          controller.startDate != null &&
+                                              controller.endDate != null;
+                                      final formattedDays = (days % 1 == 0)
+                                          ? days.toInt().toString()
+                                          : days.toStringAsFixed(1);
+
+                                      return Visibility(
+                                        visible: hasSelectedDates,
+                                        child: Row(
+                                          children: [
+                                            Text(
+                                              'Total Days: $formattedDays',
+                                              style: AppTextStyle
+                                                  .mediumNormalText
+                                                  .copyWith(
+                                                color: AppColors.white,
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                  8.height,
+                                  GetBuilder<LeaveController>(
+                                    id: LeaveController.uiUpdate,
+                                    builder: (controller) {
+                                      return CustomDropdown(
+                                        label: "Select Leave Type",
+                                        id: 'leaveType',
+                                        hint: 'Leave Type',
+                                        items: controller.leaveTypeNames,
+                                        onChanged: controller.selectLeaveType,
+                                        controller: controller,
+                                        border: true,
+                                        errorText: controller
+                                                .leaveTypeError.isNotEmpty
+                                            ? controller.leaveTypeError
+                                            : null,
+                                        disabled: false,
+                                      );
+                                    },
+                                  ),
+                                  GetBuilder<LeaveController>(
+                                    id: 'leaveAttachment',
+                                    builder: (c) {
+                                      final bool shouldShow =
+                                          c.isAttachmentRequiredForSelectedType;
+
+                                      if (!shouldShow) {
+                                        return const SizedBox.shrink();
+                                      }
+
+                                      return Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          12.height,
+                                          RichText(
+                                            text: TextSpan(
+                                              children: [
+                                                TextSpan(
+                                                  text: "Attachment Upload",
+                                                  style: AppTextStyle.hintStyle
+                                                      .copyWith(
+                                                    color:
+                                                        AppColors.textGreyColor,
+                                                    fontSize: 16,
+                                                  ),
+                                                ),
+                                                TextSpan(
+                                                  text: " *",
+                                                  style: AppTextStyle.hintStyle
+                                                      .copyWith(
+                                                    color:
+                                                        AppColors.redColorDark,
+                                                    fontSize: 19,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          5.height,
+                                          SizedBox(
+                                            width: double.infinity,
+                                            child: PrimaryElevatedButton(
+                                              label: c.uploadedFiles.isNotEmpty
+                                                  ? "${c.uploadedFiles.length} file(s) selected"
+                                                  : "Select File",
+                                              onPressed: c.isFileButtonDisabled
+                                                  ? null
+                                                  : c.pickLeaveAttachment,
+                                              borderColor:
+                                                  AppColors.textGreyColor,
+                                              fontSize: 14,
+                                              textColor: AppColors.white,
+                                            ),
+                                          ),
+                                          10.height,
+                                          if (c.attachmentFileNames.isNotEmpty)
+                                            Wrap(
+                                              spacing: 8,
+                                              runSpacing: 8,
+                                              children: List.generate(
+                                                c.attachmentFileNames.length,
+                                                (index) {
+                                                  final fileName = c
+                                                      .attachmentFileNames[index];
+                                                  return Container(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 6),
+                                                    decoration: BoxDecoration(
+                                                      color: AppColors
+                                                          .bottomBarBackColor,
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              8),
+                                                      border: Border.all(
+                                                        color: AppColors
+                                                            .textGreyColor
+                                                            .withOpacity(0.4),
+                                                      ),
+                                                    ),
+                                                    constraints:
+                                                        const BoxConstraints(
+                                                            maxWidth: 150),
+                                                    child: Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        Flexible(
+                                                          child: Text(
+                                                            fileName,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            maxLines: 1,
+                                                            softWrap: false,
+                                                            style: AppTextStyle
+                                                                .hintStyle
+                                                                .copyWith(
+                                                              color: AppColors
+                                                                  .white,
+                                                              fontSize: 12,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        6.width,
+                                                        InkWell(
+                                                          onTap: () => c
+                                                              .removeUploadedFile(
+                                                                  index),
+                                                          child: const Icon(
+                                                              Icons.close,
+                                                              color:
+                                                                  Colors.white,
+                                                              size: 16),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                          if (c.isUploading)
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                  top: 8.0),
+                                              child: LinearProgressIndicator(
+                                                value: c.uploadProgress,
+                                                backgroundColor:
+                                                    Colors.grey.shade700,
+                                                valueColor:
+                                                    AlwaysStoppedAnimation<
+                                                            Color>(
+                                                        AppColors.parentBgColor),
+                                              ),
+                                            ),
+                                          if (c.attachmentError.isNotEmpty)
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                  top: 8.0),
+                                              child: Text(
+                                                c.attachmentError,
+                                                style: AppTextStyle.hintStyle
+                                                    .copyWith(
+                                                  color: AppColors.redColorDark,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                                  15.height,
+                                  GetBuilder<LeaveController>(
+                                    id: 'halfMode',
+                                    builder: (c) {
+                                      return Row(
+                                        children: [
+                                          _HalfModeTab(
+                                            label: 'Full Day',
+                                            selected: c.halfSelectionMode == 0,
+                                            onTap: () => c.setHalfMode(0),
+                                            disabled: false,
+                                          ),
+                                          const SizedBox(width: 10),
+                                          _HalfModeTab(
+                                            label: 'Custom',
+                                            selected: c.halfSelectionMode == 1,
+                                            onTap: () => c.setHalfMode(1),
+                                            disabled: false,
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                                  GetBuilder<LeaveController>(
+                                    id: 'customHalf',
+                                    builder: (c) {
+                                      if (c.halfSelectionMode != 1) {
+                                        return const SizedBox.shrink();
+                                      }
+                                      final fromDate = c.startDate;
+                                      final toDate = c.endDate;
+                                      return Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          const SizedBox(height: 12),
+                                          Builder(builder: (_) {
+                                            final sameDay = c.startDate !=
+                                                    null &&
+                                                c.endDate != null &&
+                                                DateUtils.isSameDay(
+                                                    c.startDate, c.endDate);
+                                            if (sameDay) {
+                                              return Row(
+                                                children: [
+                                                  Expanded(
+                                                    child: _HalfDropdown(
+                                                      label:
+                                                          'On (${DateTimeConversion.formatBackendDateWithIST(fromDate.toString())})',
+                                                      value: c.startHalfDayType ==
+                                                              'F'
+                                                          ? 'First Half'
+                                                          : 'Second Half',
+                                                      onChanged: (val) => c
+                                                          .setStartHalfFromLabel(
+                                                              val),
+                                                      disabled: false,
+                                                    ),
+                                                  ),
+                                                ],
+                                              );
+                                            }
+                                            return Row(
+                                              children: [
+                                                Expanded(
+                                                  child: _HalfDropdown(
+                                                    label:
+                                                        'From ${DateTimeConversion.formatBackendDateWithIST(fromDate.toString())}',
+                                                    value: c.startHalfDayType ==
+                                                            'F'
+                                                        ? 'First Half'
+                                                        : 'Second Half',
+                                                    onChanged: (val) => c
+                                                        .setStartHalfFromLabel(
+                                                            val),
+                                                    disabled: false,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 12),
+                                                Expanded(
+                                                  child: _HalfDropdown(
+                                                    label:
+                                                        'To ${DateTimeConversion.formatBackendDateWithIST(toDate.toString())}',
+                                                    value: c.endHalfDayType ==
+                                                            'F'
+                                                        ? 'First Half'
+                                                        : 'Second Half',
+                                                    onChanged: (val) => c
+                                                        .setEndHalfFromLabel(
+                                                            val),
+                                                    disabled: false,
+                                                  ),
+                                                ),
+                                              ],
+                                            );
+                                          }),
+                                          GetBuilder<LeaveController>(
+                                            id: 'customHalfError',
+                                            builder: (_) => c.customHalfError
+                                                    .isNotEmpty
+                                                ? Padding(
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                            top: 6.0),
+                                                    child: Text(
+                                                      c.customHalfError,
+                                                      style: AppTextStyle
+                                                          .hintStyle
+                                                          .copyWith(
+                                                              color: AppColors
+                                                                  .redColor),
+                                                    ),
+                                                  )
+                                                : const SizedBox.shrink(),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                                  20.height,
+                                  GetBuilder<LeaveController>(
+                                    id: 'reason',
+                                    builder: (controller) => CustomTextField(
+                                      obscureText: false,
+                                      labelText: "Reason For Leave",
+                                      border: true,
+                                      hintText: 'Reason for leave',
+                                      controller: controller.reasonController,
+                                      onChanged: controller.setReason,
+                                      errorText: controller
+                                              .reasonError.isNotEmpty
+                                          ? controller.reasonError
+                                          : null,
+                                      maxLines: 3,
+                                    ),
+                                  ),
+                                  15.height,
+                                  SafeArea(
+                                    bottom: true,
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        GetBuilder<LeaveController>(
+                                          id: LeaveController
+                                              .leaveRequestWidgetKey,
+                                          builder: (controller) =>
+                                              PrimaryElevatedButton(
+                                            borderColor:
+                                                AppColors.parentBgColor,
+                                            label: "Apply",
+                                            onPressed: () => dashboardController
+                                                .submitLeaveApplication(),
+                                            buttonColor:
+                                                AppColors.parentBgColor,
+                                            showIcon: true,
+                                            iconPath: AppImages.coreArrowRight,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  150.height,
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                Positioned(
+                  top: 50,
+                  left: 20,
+                  child: GestureDetector(
+                    onTap: () => _handleBackNavigation(context),
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.arrow_back, color: Colors.white),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _HalfModeTab extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  final bool disabled;
+
+  const _HalfModeTab({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    required this.disabled,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: disabled ? null : onTap,
+        child: Opacity(
+          opacity: disabled ? 0.5 : 1.0,
+          child: Container(
+            height: 45,
+            decoration: BoxDecoration(
+              color: selected ? AppColors.parentBgColor : Colors.transparent,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: selected
+                    ? AppColors.parentBgColor
+                    : AppColors.white.withOpacity(0.3),
+              ),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              label,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: selected ? Colors.black : Colors.white,
+                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HalfDropdown extends StatelessWidget {
+  final String label;
+  final String value;
+  final Function(String?) onChanged;
+  final bool disabled;
+
+  const _HalfDropdown({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    required this.disabled,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTextStyle.hintStyle.copyWith(
+            color: AppColors.textGreyColor,
+            fontSize: 12,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Container(
+          height: 45,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: AppColors.cardBackgroundColor,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.white.withOpacity(0.3)),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: value,
+              dropdownColor: AppColors.cardBackgroundColor,
+              icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white),
+              isExpanded: true,
+              disabledHint: Text(value, style: const TextStyle(color: Colors.grey)),
+              onChanged: disabled ? null : onChanged,
+              items: ['First Half', 'Second Half']
+                  .map((e) => DropdownMenuItem(
+                        value: e,
+                        child: Text(e, style: const TextStyle(color: Colors.white)),
+                      ))
+                  .toList(),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
