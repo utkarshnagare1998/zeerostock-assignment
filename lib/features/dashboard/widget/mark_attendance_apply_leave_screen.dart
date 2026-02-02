@@ -15,6 +15,7 @@ import '../../leave/widget/custom_dropdown_widget.dart';
 import '../../profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import '../controller/dashboard_controller.dart';
+import '../../../utils/widgets/hc_app_bar_widget.dart';
 
 class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
   const MarkAttendanceApplyLeaveScreen({super.key});
@@ -55,16 +56,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                       webHeight: 0.2,
                       imagePath: AppImages.dashboardScreenBgImage,
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 20.0),
-                      child: Text(
-                        "APPLY LEAVE FOR USER",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                            color: AppColors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold),
-                      ),
-                    ),
+                  
                     Expanded(
                       child: GetBuilder<LeaveController>(
                         id: LeaveController.leaveCountWidgetKey,
@@ -72,7 +64,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                           if (controller.leaveTypeNames.isEmpty) {
                             return Center(
                               child: Padding(
-                                padding: const EdgeInsets.all(20.0),
+                                padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
@@ -510,18 +502,22 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                     builder: (c) {
                                       return Row(
                                         children: [
-                                          _HalfModeTab(
-                                            label: 'Full Day',
-                                            selected: c.halfSelectionMode == 0,
-                                            onTap: () => c.setHalfMode(0),
-                                            disabled: false,
+                                          Expanded(
+                                            child: _HalfModeTab(
+                                              label: 'Full Day',
+                                              selected: c.halfSelectionMode == 0,
+                                              onTap: () => c.setHalfMode(0),
+                                              disabled: false,
+                                            ),
                                           ),
                                           const SizedBox(width: 10),
-                                          _HalfModeTab(
-                                            label: 'Custom',
-                                            selected: c.halfSelectionMode == 1,
-                                            onTap: () => c.setHalfMode(1),
-                                            disabled: false,
+                                          Expanded(
+                                            child: _HalfModeTab(
+                                              label: 'Custom',
+                                              selected: c.halfSelectionMode == 1,
+                                              onTap: () => c.setHalfMode(1),
+                                              disabled: false,
+                                            ),
                                           ),
                                         ],
                                       );
@@ -678,16 +674,28 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                 Positioned(
                   top: 50,
                   left: 20,
-                  child: GestureDetector(
-                    onTap: () => _handleBackNavigation(context),
-                    child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.1),
-                        shape: BoxShape.circle,
+                  right: 20,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      InkWell(
+                        onTap: () => _handleBackNavigation(context),
+                        child: const Icon(
+                          Icons.arrow_back_ios,
+                          color: AppColors.black,
+                        ),
                       ),
-                      child: const Icon(Icons.arrow_back, color: Colors.white),
-                    ),
+                      20.width,
+                      Text(
+                        'Apply Leave',
+                        style: AppTextStyle.largeHeader.copyWith(
+                            color: AppColors.black,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold),
+                      ),
+                      const Spacer(),
+                      50.width,
+                    ],
                   ),
                 ),
               ],
@@ -704,39 +712,45 @@ class _HalfModeTab extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
   final bool disabled;
-
   const _HalfModeTab({
     required this.label,
     required this.selected,
     required this.onTap,
-    required this.disabled,
+    this.disabled = false,
   });
-
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
+    return Opacity(
+      opacity: disabled ? 0.6 : 1.0,
+      child: InkWell(
         onTap: disabled ? null : onTap,
-        child: Opacity(
-          opacity: disabled ? 0.5 : 1.0,
-          child: Container(
-            height: 45,
-            decoration: BoxDecoration(
-              color: selected ? AppColors.parentBgColor : Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: selected
-                    ? AppColors.parentBgColor
-                    : AppColors.white.withOpacity(0.3),
-              ),
+        borderRadius: BorderRadius.circular(10),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: selected
+                ? AppColors.parentBgColor
+                : AppColors.cardBackgroundColor,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color:
+                  selected ? AppColors.parentBgColor : AppColors.textGreyColor,
+              width: 1,
             ),
-            alignment: Alignment.center,
-            child: Text(
-              label,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: selected ? Colors.black : Colors.white,
-                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
-              ),
+          ),
+          child: Text(
+            label,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: disabled
+                  ? (selected
+                      ? AppColors.white.withOpacity(0.7)
+                      : AppColors.white.withOpacity(0.5))
+                  : (selected
+                      ? AppColors.white
+                      : AppColors.white.withOpacity(0.8)),
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ),
@@ -748,14 +762,13 @@ class _HalfModeTab extends StatelessWidget {
 class _HalfDropdown extends StatelessWidget {
   final String label;
   final String value;
-  final Function(String?) onChanged;
+  final ValueChanged<String?> onChanged;
   final bool disabled;
-
   const _HalfDropdown({
     required this.label,
     required this.value,
     required this.onChanged,
-    required this.disabled,
+    this.disabled = false,
   });
 
   @override
@@ -765,34 +778,75 @@ class _HalfDropdown extends StatelessWidget {
       children: [
         Text(
           label,
-          style: AppTextStyle.hintStyle.copyWith(
-            color: AppColors.textGreyColor,
+          style: AppTextStyle.mediumNormalText.copyWith(
+            color: disabled
+                ? AppColors.textGreyColor.withOpacity(0.5)
+                : AppColors.textGreyColor,
             fontSize: 12,
+            fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 4),
-        Container(
-          height: 45,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: BoxDecoration(
-            color: AppColors.cardBackgroundColor,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.white.withOpacity(0.3)),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: value,
-              dropdownColor: AppColors.cardBackgroundColor,
-              icon: const Icon(Icons.keyboard_arrow_down, color: Colors.white),
-              isExpanded: true,
-              disabledHint: Text(value, style: const TextStyle(color: Colors.grey)),
-              onChanged: disabled ? null : onChanged,
-              items: ['First Half', 'Second Half']
-                  .map((e) => DropdownMenuItem(
-                        value: e,
-                        child: Text(e, style: const TextStyle(color: Colors.white)),
-                      ))
-                  .toList(),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 36,
+          width: 130,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              color: disabled
+                  ? AppColors.cardBackgroundColor.withOpacity(0.5)
+                  : AppColors.cardBackgroundColor,
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                  color: disabled
+                      ? AppColors.textGreyColor.withOpacity(0.3)
+                      : AppColors.textGreyColor.withOpacity(0.4),
+                  width: 1),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                value: value,
+                isExpanded: true,
+                isDense: true,
+                iconEnabledColor: disabled
+                    ? AppColors.white.withOpacity(0.5)
+                    : AppColors.white,
+                iconDisabledColor: AppColors.white.withOpacity(0.5),
+                dropdownColor: AppColors.cardBackgroundColor,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: disabled
+                      ? AppColors.white.withOpacity(0.6)
+                      : AppColors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+                items: [
+                  DropdownMenuItem(
+                    value: 'First Half',
+                    child: Text(
+                      'First Half',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 'Second Half',
+                    child: Text(
+                      'Second Half',
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+                onChanged: disabled ? null : onChanged,
+                menuMaxHeight: 180,
+              ),
             ),
           ),
         ),

@@ -5,6 +5,7 @@ import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/navigation/app_routes.dart';
 import '../../../utils/constants/app_colors.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/custom_calendar_widget.dart';
@@ -304,19 +305,88 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                           fontSize: 15,
                                         ),
                                       ),
+                                      Builder(builder: (context) {
+                                        final String rawStatus =
+                                            user.status ?? "";
+                                        final String apiStatus =
+                                            rawStatus.trim().toUpperCase();
+                                        final bool isStandard =
+                                            ["P", "A"].contains(apiStatus);
+                                        final bool isHalf = user
+                                                    .startHalfDayType
+                                                    ?.trim()
+                                                    .toUpperCase() ==
+                                                'F' ||
+                                            user.startHalfDayType
+                                                    ?.trim()
+                                                    .toUpperCase() ==
+                                                'S';
+
+                                        if (isStandard ||
+                                            isHalf ||
+                                            apiStatus == "HUL") {
+                                          return const SizedBox.shrink();
+                                        }
+
+                                        String fullStatusName = rawStatus;
+                                        if (Get.isRegistered<
+                                            import_calendar
+                                            .CalendarController>()) {
+                                          final calendarController = Get.find<
+                                              import_calendar
+                                              .CalendarController>();
+                                          fullStatusName = calendarController
+                                              .getReadableStatus(apiStatus);
+                                        }
+
+                                        return Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 2),
+                                          child: Text(
+                                            "Status: $fullStatusName",
+                                            style: AppTextStyle.smallNormalText
+                                                .copyWith(
+                                              color: AppColors.textGreyColor,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        );
+                                      }),
                                     ],
                                   ),
                                 ),
                                 _buildAttendanceToggle(
-                                  currentStatus: userModel
-                                          .statusValues.reverse[user.status] ??
-                                      '',
-                                  startHalfDayType: user.startHalfDayType,
+                                  user: user, 
+                                   context: context, 
+                                  currentStatus: user.status ?? '',
+                                  startHalfDayType: user.leave.startHalfDayType,
                                   bulkStatus:
                                       controller.bulkAttendance[user.user.id],
                                   onStatusChanged: (status) {
+                                    final String rawStatus = user.status ?? "";
+                                    final String apiStatus =
+                                        rawStatus.trim().toUpperCase();
+
+                                    final bool isHalfDayLeave = (user
+                                                .leave.startHalfDayType
+                                                ?.trim()
+                                                .toUpperCase() ==
+                                            'F' ||
+                                        user.leave.startHalfDayType
+                                                ?.trim()
+                                                .toUpperCase() ==
+                                            'S' ||
+                                        apiStatus == 'FH' ||
+                                        apiStatus == 'SH' );
+
+                                    if (status == "P" && isHalfDayLeave) {
+                                      ToastServices.error("Error",
+                                          "You cannot mark present when leave is applied");
+                                      return; 
+                                    }
+
                                     controller.markUserBulkAttendance(
-                                        user.user.id, status);
+                                        user.user.id, status, user);
                                   },
                                 ),
                               ],
@@ -352,7 +422,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                               padding: const EdgeInsets.symmetric(vertical: 15),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
-                                side:const BorderSide(
+                                side: const BorderSide(
                                   color: AppColors.textGreyColor,
                                   width: 1.5,
                                 ),
@@ -407,7 +477,6 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                         Expanded(
                           child: ElevatedButton(
                             onPressed: () async {
-
                               LocalStorageKeyStrings.appNavKey.currentContext!
                                   .push(AppRoutes.markAttendanceLeaveScreen);
                             },
@@ -439,91 +508,115 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
     );
   }
 
-  Widget _buildAttendanceToggle({
-    required String currentStatus,
-    required String? startHalfDayType,
-    required Map<String, String>? bulkStatus,
-    required Function(String) onStatusChanged,
-  }) {
-    String effectiveStatus;
-    if (bulkStatus != null) {
-      if (bulkStatus["status"] == "HUL" &&
-          bulkStatus.containsKey("leave_half")) {
-        effectiveStatus = bulkStatus["leave_half"]!;
-      } else {
-        effectiveStatus = bulkStatus["status"]!;
-      }
+Widget _buildAttendanceToggle({
+  required String currentStatus,
+  required String? startHalfDayType,
+  required Map<String, String>? bulkStatus,
+  required Function(String) onStatusChanged,
+  required userModel.Datum user,
+  required BuildContext context, 
+}) {
+  String effectiveStatus;
+  if (bulkStatus != null) {
+    if (bulkStatus["status"] == "HUL" &&
+        bulkStatus.containsKey("leave_half")) {
+      effectiveStatus = bulkStatus["leave_half"]!;
     } else {
-      final String? type = startHalfDayType?.trim().toUpperCase();
-      if (type == 'F') {
-        effectiveStatus = 'FH';
-      } else if (type == 'S') {
-        effectiveStatus = 'SH';
-      } else {
-        effectiveStatus = currentStatus;
-      }
+      effectiveStatus = bulkStatus["status"]!;
     }
+  } else {
+    final String? type = startHalfDayType?.trim().toUpperCase();
+    if (type == 'F') {
+      effectiveStatus = 'FH';
+    } else if (type == 'S') {
+      effectiveStatus = 'SH';
+    } else {
+      effectiveStatus = currentStatus;
+    }
+  }
 
-    final ProfileController profileController = Get.find<ProfileController>();
+  final ProfileController profileController = Get.find<ProfileController>();
 
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final selectedDate = DateTime(
-      profileController.selectedAttendanceDate.year,
-      profileController.selectedAttendanceDate.month,
-      profileController.selectedAttendanceDate.day,
-    );
-    final isFutureDate = selectedDate.isAfter(today);
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final selectedDate = DateTime(
+    profileController.selectedAttendanceDate.year,
+    profileController.selectedAttendanceDate.month,
+    profileController.selectedAttendanceDate.day,
+  );
+  final isFutureDate = selectedDate.isAfter(today);
 
-    final String apiStatus = currentStatus.trim().toUpperCase();
-    final List<String> standardStatuses = ["P", "A"];
+  final String apiStatus = currentStatus.trim().toUpperCase();
+  
+  final bool isApiFH = startHalfDayType?.trim().toUpperCase() == 'F';
+  final bool isApiSH = startHalfDayType?.trim().toUpperCase() == 'S';
 
-    final bool hasOtherStatus =
-        !standardStatuses.contains(apiStatus) && apiStatus.isNotEmpty;
+  final bool isHalfDayLeave = (user.leave.startHalfDayType?.trim().toUpperCase() == 'F' ||
+                               user.leave.startHalfDayType?.trim().toUpperCase() == 'S' ||
+                               apiStatus == 'FH' ||
+                               apiStatus == 'SH' ||
+                               apiStatus == 'HFD' ||
+                               apiStatus == 'HUL');
 
-    final bool isApiFH = startHalfDayType?.trim().toUpperCase() == 'F';
-    final bool isApiSH = startHalfDayType?.trim().toUpperCase() == 'S';
+  final LayerLink pButtonLink = LayerLink();
 
-    return Row(
-      children: [
-        _statusButton(
-          "P",
-          effectiveStatus.toUpperCase() == "P",
-          Colors.green,
-          isFutureDate ? null : () => onStatusChanged("P"),
-        ),
+  return Row(
+    children: [
+      GetBuilder<ProfileController>(
+        id: profileController.topTooltip,
+        builder: (_) {
+          return CompositedTransformTarget(
+            link: pButtonLink,
+            child: _statusButton(
+              "P",
+              effectiveStatus.toUpperCase() == "P",
+              Colors.green,
+              isFutureDate 
+                  ? null 
+                  : () {
+                      if (isHalfDayLeave) {
+                        profileController.toggleTooltip(
+                          context: context,
+                          value: "Cannot mark present when leave is applied",
+                          maxWidth: 100,
+                          layerLink: pButtonLink,
+                        );
+                        return;
+                      }
+                      onStatusChanged("P");
+                    },
+            ),
+          );
+        },
+      ),
+      3.width,
+      _statusButton(
+        "A",
+        effectiveStatus.toUpperCase() == "A",
+        Colors.red,
+        isFutureDate ? null : () => onStatusChanged("A"),
+      ),
+      if (isApiFH || effectiveStatus.toUpperCase() == 'FH') ...[
         3.width,
         _statusButton(
-          "A",
-          effectiveStatus.toUpperCase() == "A",
-          Colors.red,
-          isFutureDate ? null : () => onStatusChanged("A"),
+          "FH",
+          effectiveStatus.toUpperCase() == 'FH',
+          Colors.orange,
+          isFutureDate ? null : () => onStatusChanged("FH"),
         ),
-        if (isApiFH || effectiveStatus.toUpperCase() == 'FH') ...[
-          3.width,
-          _statusButton(
-            "FH",
-            effectiveStatus.toUpperCase() == 'FH',
-            Colors.orange,
-            isFutureDate ? null : () => onStatusChanged("FH"),
-          ),
-        ],
-        if (isApiSH || effectiveStatus.toUpperCase() == 'SH') ...[
-          3.width,
-          _statusButton(
-            "SH",
-            effectiveStatus.toUpperCase() == 'SH',
-            Colors.blue,
-            isFutureDate ? null : () => onStatusChanged("SH"),
-          ),
-        ],
-        if (hasOtherStatus) ...[
-          3.width,
-          _buildOtherStatusTag(currentStatus.trim()),
-        ],
       ],
-    );
-  }
+      if (isApiSH || effectiveStatus.toUpperCase() == 'SH') ...[
+        3.width,
+        _statusButton(
+          "SH",
+          effectiveStatus.toUpperCase() == 'SH',
+          Colors.blue,
+          isFutureDate ? null : () => onStatusChanged("SH"),
+        ),
+      ],
+    ],
+  );
+}
 
   Widget _statusButton(
       String label, bool isSelected, Color color, VoidCallback? onTap) {
@@ -558,41 +651,5 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
     );
   }
 
-  Widget _buildOtherStatusTag(String status) {
-    final ProfileController controller = Get.find<ProfileController>();
-    final LayerLink localLink = LayerLink();
 
-    String fullStatusName = status;
-    if (Get.isRegistered<import_calendar.CalendarController>()) {
-      final calendarController = Get.find<import_calendar.CalendarController>();
-      fullStatusName =
-          calendarController.shiftStatusMap[status.toUpperCase()] ?? status;
-    }
-
-    return GetBuilder<ProfileController>(
-      id: controller.topTooltip,
-      builder: (_) {
-        return CompositedTransformTarget(
-          link: localLink,
-          child: GestureDetector(
-            onTap: () {
-              controller.toggleTooltip(
-                context: context,
-                value: fullStatusName,
-                maxWidth: 180,
-                layerLink: localLink,
-              );
-            },
-            child: Center(
-              child: Icon(
-                Icons.info_outline,
-                color: Colors.white.withOpacity(0.4),
-                size: 28,
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
 }

@@ -598,40 +598,55 @@ class ProfileController extends GetxController {
     refreshUsers();
   }
 
-  void markUserBulkAttendance(String userId, String status) {
-    final currentRecord = bulkAttendance[userId];
-    if (currentRecord != null) {
-      if (status == "FH" && currentRecord["status"] == "HUL" && currentRecord["leave_half"] == "FH") {
-        bulkAttendance.remove(userId);
-        update([allUsersWidgetKey]);
-        return;
-      }
-      if (status == "SH" && currentRecord["status"] == "HUL" && currentRecord["leave_half"] == "SH") {
-        bulkAttendance.remove(userId);
-        update([allUsersWidgetKey]);
-        return;
-      }
-      if (currentRecord["status"] == status && status != "FH" && status != "SH") {
-        bulkAttendance.remove(userId);
-        update([allUsersWidgetKey]);
-        return;
-      }
+ void markUserBulkAttendance(String userId, String status, userModel.Datum user) {
+  final String originalStatus = user.status ?? "";
+  final String originalStatusUpper = originalStatus.trim().toUpperCase();
+  
+  String? originalHalfDayType = user.leave.startHalfDayType?.trim().toUpperCase();
+  
+  String originalEffectiveStatus;
+  if (originalHalfDayType == 'F') {
+    originalEffectiveStatus = 'FH';
+  } else if (originalHalfDayType == 'S') {
+    originalEffectiveStatus = 'SH';
+  } else {
+    originalEffectiveStatus = originalStatusUpper;
+  }
+  
+  final currentRecord = bulkAttendance[userId];
+  
+  if (status == "FH" || status == "SH") {
+    if (status == originalEffectiveStatus) {
+      bulkAttendance.remove(userId);
+      update([allUsersWidgetKey]);
+      return;
     }
     
-    if (status == "FH" || status == "SH") {
-      bulkAttendance[userId] = {
-        "status": "HUL",
-        "leave_half": status,
-      };
-    } else {
-      bulkAttendance[userId] = {
-        "status": status,
-      };
-    }
+    bulkAttendance[userId] = {
+      "status": "HUL",
+      "leave_half": status,
+    };
     update([allUsersWidgetKey]);
+    return;
   }
+  
+  if (status == originalEffectiveStatus) {
+    bulkAttendance.remove(userId);
+    update([allUsersWidgetKey]);
+    return;
+  }
+    if (currentRecord != null && currentRecord["status"] == status) {
+    bulkAttendance.remove(userId);
+    update([allUsersWidgetKey]);
+    return;
+  }
+    bulkAttendance[userId] = {
+    "status": status,
+  };
+  update([allUsersWidgetKey]);
+}
 
-  Future<void> saveBulkAttendance() async {
+Future<void> saveBulkAttendance() async {
   if (bulkAttendance.isEmpty) {
     ToastServices.info("Info", "No attendance changes to save");
     return;
@@ -667,13 +682,24 @@ class ProfileController extends GetxController {
       "attendance": attendanceData,
     };
 
-    final bool success = await _profileRepo.updateUserAttendance(payload, clientId);
+    bool success = false;
+    String? errorMessage;
+    
+    try {
+      success = await _profileRepo.updateUserAttendance(payload, clientId);
+    } catch (e) {
+      errorMessage = e.toString();
+      success = false;
+    }
     
     isSavingBulkAttendance = false;
     update([allUsersWidgetKey]);
     
     if (success) {
       bulkAttendance.clear();
+      searchController.clear();
+      searchQuery = "";
+      update([allUsersWidgetKey]);
       
       ToastServices.success("Success", "Attendance saved successfully");
       
@@ -685,7 +711,7 @@ class ProfileController extends GetxController {
 
       await refreshUsers();
     } else {
-      ToastServices.error("Error", "Failed to save attendance");
+      ToastServices.error("Error", errorMessage ?? "Failed to save attendance");
     }
   } catch (e) {
     LoggerService.log("Error saving bulk attendance: $e");
@@ -716,13 +742,12 @@ void resetMarkAttendanceState() {
   void searchUsers(String query) {
     searchQuery = query;
     currentPage = 1;
-    allUsers.clear();
-    totalUsers = 0;
+    isUsersLoading = true;
+    update([allUsersWidgetKey]);
     getAllUsers(1, userPageSize);
   }
 
   void initializeMarkAttendanceScreen() {
-    clearSearch();
     selectedAttendanceDate = DateTime.now();
     searchController.clear();
     searchQuery = "";
@@ -730,8 +755,7 @@ void resetMarkAttendanceState() {
     allUsers.clear();
     totalUsers = 0;
     currentPage = 1;
-    isUsersLoading = false;
-    
+    isUsersLoading = true;
     update([allUsersWidgetKey]);
     
     getAllUsers(1, userPageSize);

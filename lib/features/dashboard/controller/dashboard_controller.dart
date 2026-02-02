@@ -244,7 +244,11 @@ class DashboardController extends GetxController {
 
       if (response['success'] == true) {
         ToastServices.success("Success", response['message'] ?? "Leave applied successfully");
-        profileController.refreshUsers();
+        profileController.selectedAttendanceDate = DateTime.now();
+        profileController.searchController.clear();
+        profileController.searchQuery = "";
+        
+        profileController.refreshUsers(); 
         LocalStorageKeyStrings.appNavKey.currentContext!.pop();
       } else {
         ToastServices.error("Error", response['message'] ?? "Failed to apply leave");

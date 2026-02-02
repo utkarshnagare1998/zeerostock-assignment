@@ -33,13 +33,13 @@ class Datum {
     dynamic inTime;
     dynamic outTime;
     bool isLate;
-    Status status;
+    String status; 
     String? startHalfDayType;
     String? endHalfDayType;
     String totalBreak;
     int totalBreakCount;
     User user;
-    Leave? leave;
+    Leave leave;
 
     Datum({
         required this.userId,
@@ -53,7 +53,7 @@ class Datum {
         required this.totalBreak,
         required this.totalBreakCount,
         required this.user,
-        this.leave,
+        required this.leave,
     });
 
     factory Datum.fromJson(Map<String, dynamic> json) => Datum(
@@ -62,13 +62,13 @@ class Datum {
         inTime: json["in_time"],
         outTime: json["out_time"],
         isLate: json["is_late"],
-        status: statusValues.map[json["status"]] ?? Status.A,
+        status: json["status"],
         startHalfDayType: json["start_half_day_type"] ?? json["leave"]?["start_half_day_type"],
         endHalfDayType: json["end_half_day_type"] ?? json["leave"]?["end_half_day_type"],
         totalBreak: json["total_break"],
         totalBreakCount: json["total_break_count"],
         user: User.fromJson(json["user"]),
-        leave: json["leave"] == null ? null : Leave.fromJson(json["leave"]),
+        leave: Leave.fromJson(json["leave"]),
     );
 
     Map<String, dynamic> toJson() => {
@@ -77,13 +77,13 @@ class Datum {
         "in_time": inTime,
         "out_time": outTime,
         "is_late": isLate,
-        "status": statusValues.reverse[status],
+        "status": status, 
         "start_half_day_type": startHalfDayType,
         "end_half_day_type": endHalfDayType,
         "total_break": totalBreak,
         "total_break_count": totalBreakCount,
         "user": user.toJson(),
-        "leave": leave?.toJson(),
+        "leave": leave.toJson(),
     };
 }
 
@@ -122,18 +122,6 @@ class Leave {
         "end_half_day_type": endHalfDayType,
     };
 }
-
-enum Status {
-    A,
-    HUL,
-    UL
-}
-
-final statusValues = EnumValues({
-    "A": Status.A,
-    "HUL": Status.HUL,
-    "UL": Status.UL
-});
 
 class User {
     String id;
@@ -189,16 +177,4 @@ class Pagination {
         "totalPages": totalPages,
         "totalCount": totalCount,
     };
-}
-
-class EnumValues<T> {
-    Map<String, T> map;
-    late Map<T, String> reverseMap;
-
-    EnumValues(this.map);
-
-    Map<T, String> get reverse {
-            reverseMap = map.map((k, v) => MapEntry(v, k));
-            return reverseMap;
-    }
 }
