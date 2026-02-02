@@ -29,58 +29,59 @@ class ReportCardScreen extends StatelessWidget {
                 mobileHeightFactor: 0.3,
                 webHeight: 0.3,
               ),
-              Padding(
-                padding: const EdgeInsets.only(top: 20, right: 10, left: 10),
-                child: Column(
-                  children: [
-                    HcNormalAppbarWidget(
+              Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 20, right: 10, left: 10),
+                    child: HcNormalAppbarWidget(
                       title: 'Report Card',
                       textColor: Colors.white,
                     ),
-                    20.height,
-                    Expanded(
-                      child: controller.isLoading
-                          ? const Center(
-                              child: CircularProgressIndicator(
-                                  color: AppColors.parentBgColor),
-                            )
-                          : controller.allResults == null ||
-                                  controller.allResults!.isEmpty
-                              ? const Center(
-                                  child: DataNotFoundButtonWidget(
-                                    title: 'No exam result found',
-                                    buttonActive: false,
-                                    des: '',
-                                  ),
-                                )
-                              : RefreshIndicator(
-                                  onRefresh: controller.refreshData,
-                                  child: SingleChildScrollView(
-                                    physics: const AlwaysScrollableScrollPhysics(),
-                                    padding: const EdgeInsets.all(16),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        ...controller.allResults!.map((result) {
-                                          final key =
-                                              "${result.classId}_${result.examType}".toLowerCase();
-                                          final isExpanded =
-                                              controller.expandedCards[key] ??
-                                                  false;
-                                          return _buildExamGroup(
-                                            controller,
-                                            result,
-                                            isExpanded,
-                                          );
-                                        }).toList(),
-                                      ],
-                                    ),
+                  ),
+                  
+                  20.height,
+                                    Expanded(
+                    child: controller.isLoading
+                        ? const Center(
+                            child: CircularProgressIndicator(
+                                color: AppColors.parentBgColor),
+                          )
+                        : controller.allResults == null ||
+                                controller.allResults!.isEmpty
+                            ? const Center(
+                                child: DataNotFoundButtonWidget(
+                                  title: 'No exam result found',
+                                  buttonActive: false,
+                                  des: '',
+                                ),
+                              )
+                            : RefreshIndicator(
+                                onRefresh: controller.refreshData,
+                                child: SingleChildScrollView(
+                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      ...controller.allResults!.map((result) {
+                                        final key =
+                                            "${result.classId}_${result.examType}".toLowerCase();
+                                        final isExpanded =
+                                            controller.expandedCards[key] ??
+                                                false;
+                                        return _buildExamGroup(
+                                          controller,
+                                          result,
+                                          isExpanded,
+                                        );
+                                      }).toList(),
+                                    ],
                                   ),
                                 ),
-                    ),
-                  ],
-                ),
+                              ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -262,7 +263,7 @@ class ReportCardScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '$serialNo. ${examDetails.subject.name}',
+                '$serialNo. ${examDetails.subject.name.trim().replaceAll(RegExp(r'\s+'), ' ')}',
                 style: AppTextStyle.largeHeader.copyWith(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,

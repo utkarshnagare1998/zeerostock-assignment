@@ -627,10 +627,12 @@ class GatepassRequestContainerWidget extends StatelessWidget {
         return Colors.red;
       case 'pending':
         return AppColors.orange;
-         case 'out':
+      case 'out':
         return Colors.red;
-         case 'in':
+      case 'in':
         return Colors.green;
+      case 'fine cancelled':
+        return Colors.yellow;
       default:
         return AppColors.greyTextColor;
     }
