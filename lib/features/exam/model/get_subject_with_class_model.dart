@@ -49,7 +49,7 @@ class SubjectResult {
     DateTime updatedAt;
     ExamDetails examDetails;
     User user;
-        String grade;
+    String? grade;
 
 
     SubjectResult({
@@ -69,7 +69,7 @@ class SubjectResult {
         required this.updatedAt,
         required this.examDetails,
         required this.user,
-                required this.grade,
+        this.grade,
 
     });
 
@@ -90,7 +90,7 @@ class SubjectResult {
         updatedAt: DateTime.parse(json["updated_at"]),
         examDetails: ExamDetails.fromJson(json["exam_details"]),
         user: User.fromJson(json["user"]),
-                grade: json["grade"],
+        grade: json["grade"],
 
     );
 

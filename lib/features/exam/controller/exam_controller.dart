@@ -103,8 +103,13 @@ class ExamController extends GetxController {
   void toggleCard(String classId, String examType) {
     final key = "${classId}_$examType".toLowerCase();
     final isCurrentlyExpanded = expandedCards[key] ?? false;
+        if (!isCurrentlyExpanded) {
+      expandedCards.clear();
+    }
+    
     expandedCards[key] = !isCurrentlyExpanded;
-    if (expandedCards[key]! && !subjectResults.containsKey(key)) {
+    
+    if (expandedCards[key]!) {
       getSubjectDetails(classId, examType);
     }
 

@@ -6,6 +6,7 @@ import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../../../../utils/networks/toast_services/toast_services.dart';
 import '../../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/getepass_reqeust_response.dart';
+import '../model/get_all_in_out_gatepass_model.dart' as in_out_model;
 import '../repo/gatepass_repo.dart';
 
 class GatepassRequestController extends GetxController {
@@ -14,6 +15,7 @@ class GatepassRequestController extends GetxController {
 
   // Loading state
   bool isLoading = false;
+  bool isInOutLoading = false;
   bool isPaginationLoading = false;
 
   // Pagination properties
@@ -23,16 +25,33 @@ class GatepassRequestController extends GetxController {
   int totalPages = 0; 
   bool hasMoreData = true;
 
+  int inOutCurrentPage = 1;
+  int inOutTotalRecords = 0;
+  int inOutTotalPages = 0;
+  bool inOutHasMoreData = true;
+
+  List<in_out_model.Gatepass> _allFetchedInOutRequests = [];
+
 
   String _selectedStatus = 'pending';
   String get selectedStatus => _selectedStatus;
+
+  String _inOutSelectedStatus = 'pending';
+  String get inOutSelectedStatus => _inOutSelectedStatus;
 
   void setSelectedStatus(String status) {
     _selectedStatus = status;
     getAllGatepassRequest(page: 1, pageSize: pageSize);
   }
 
+  void setInOutSelectedStatus(String status) {
+    _inOutSelectedStatus = status;
+    fetchAllInOutGatepassRequests(page: 1, reset: true);
+  }
+
   void resetFilterToDefault() {
+    searchQuery = '';
+    _inOutSelectedStatus = 'pending';
     if (_selectedStatus != 'pending') {
       _selectedStatus = 'pending';
       getAllGatepassRequest(page: 1, pageSize: pageSize);
@@ -112,6 +131,13 @@ class GatepassRequestController extends GetxController {
     }
   }
 
+  String searchQuery = '';
+
+  void updateSearchQuery(String query) {
+    searchQuery = query;
+    getAllGatepassRequest(page: 1, pageSize: pageSize);
+  }
+
   /// Private method to fetch gatepass requests from API
  Future<void> _fetchGatepassRequests({required int page, required int pageSize}) async {
   String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
@@ -122,6 +148,10 @@ class GatepassRequestController extends GetxController {
     "page": page.toString(),
     "limit": pageSize.toString(),
   };
+
+  if (searchQuery.isNotEmpty) {
+    queryParams["k"] = searchQuery;
+  }
 
   if (apiStatus.toLowerCase() != 'all') {
     queryParams["status"] = apiStatus;
@@ -228,5 +258,90 @@ class GatepassRequestController extends GetxController {
       isLoading = false;
       update([gatepassRequestWidgetKey]);
     }
+  }
+
+  List<in_out_model.Gatepass> allInOutGatepassRequests = [];
+
+  Future<void> fetchAllInOutGatepassRequests({int page = 1, bool reset = true}) async {
+    try {
+      if (reset) {
+        isLoading = true;
+        inOutCurrentPage = 1;
+        inOutTotalPages = 0;
+        inOutTotalRecords = 0;
+        allInOutGatepassRequests.clear();
+        _allFetchedInOutRequests.clear();
+        inOutHasMoreData = true;
+        update([gatepassRequestWidgetKey]);
+      } else {
+        isInOutLoading = true;
+      }
+      
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+      
+      Map<String, dynamic> queryParams = {
+        'page': page.toString(),
+        'limit': pageSize.toString(),
+      };
+
+      if (_inOutSelectedStatus.toLowerCase() != 'all' && 
+          _inOutSelectedStatus.toLowerCase() != 'fine_cancelled') {
+        queryParams['status'] = _inOutSelectedStatus;
+      }
+
+      final response = await _gatepassRepo.getAllInOutGatepasses(
+        clientId,
+        page: page,
+        limit: pageSize,
+        queryParams: queryParams,
+      );
+      
+      if (response != null) {
+        inOutTotalRecords = response.totalGatepass;
+        inOutTotalPages = response.totalPages;
+        inOutCurrentPage = response.currentPage;
+
+        List<in_out_model.Gatepass> fetchedItems = response.gatepass;
+
+        if (reset) {
+          _allFetchedInOutRequests = fetchedItems;
+        } else {
+          _allFetchedInOutRequests.addAll(fetchedItems);
+        }
+
+        if (_inOutSelectedStatus.toLowerCase() == 'fine_cancelled') {
+          allInOutGatepassRequests = _allFetchedInOutRequests
+              .where((gatepass) => isFineCancelled(gatepass))
+              .toList();
+          inOutTotalRecords = allInOutGatepassRequests.length;
+        } else {
+          allInOutGatepassRequests = List.from(_allFetchedInOutRequests);
+        }
+
+        final bool hasMorePagesFromAPI = inOutCurrentPage < inOutTotalPages;
+        final bool lastPageHadItems = fetchedItems.isNotEmpty;
+        inOutHasMoreData = hasMorePagesFromAPI && lastPageHadItems;
+      }
+    } catch (e) {
+      if (reset) {
+         ToastServices.error('Error', 'Failed to fetch in/out gatepasses: $e');
+      }
+    } finally {
+      if (reset) {
+        isLoading = false;
+      } else {
+        isInOutLoading = false;
+      }
+      update([gatepassRequestWidgetKey]);
+    }
+  }
+
+  Future<void> fetchInOutGatepassRequestsPaginated(int page, int limit) async {
+      if (isInOutLoading || !inOutHasMoreData) return;
+      await fetchAllInOutGatepassRequests(page: page, reset: false);
+  }
+
+  bool isFineCancelled(in_out_model.Gatepass gatepass) {
+    return gatepass.fineCancelReason != null && gatepass.fineCancelReason!.isNotEmpty;
   }
 }

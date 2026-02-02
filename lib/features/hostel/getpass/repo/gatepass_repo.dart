@@ -5,6 +5,7 @@ import '../../../../utils/logger_service.dart';
 import '../../../../utils/networks/end_point.dart';
 import '../../../../utils/networks/network_service.dart';
 import '../../../profile/model/workflow_trigger_model.dart';
+import '../model/get_all_in_out_gatepass_model.dart';
 import '../model/get_gatepass_approvals.dart';
 import '../model/getepass_reqeust_response.dart';
 import '../model/getpass_response_model.dart';
@@ -37,7 +38,7 @@ abstract class IGatepassRepo {
     required String gatepassId,
     required Map<String, dynamic> data,
   });
-   Future<bool> updateAttendanceGatepass({
+  Future<bool> updateAttendanceGatepass({
     required String clientId,
     required String gatepassId,
     required Map<String, dynamic> data,
@@ -58,6 +59,7 @@ abstract class IGatepassRepo {
     required String approverId,
     Map<String, dynamic>? data,
   });
+  Future<GetAllInOutGatepassModule?> getAllInOutGatepasses(String clientId, {int page = 1, int limit = 10, Map<String, dynamic>? queryParams});
 }
 
 class GatepassRepo implements IGatepassRepo {
@@ -252,6 +254,24 @@ class GatepassRepo implements IGatepassRepo {
       return response;
     } catch (e) {
       LoggerService.log("Error approveWorkflowTrigger: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<GetAllInOutGatepassModule?> getAllInOutGatepasses(String clientId,
+      {int page = 1, int limit = 10, Map<String, dynamic>? queryParams}) async {
+    try {
+      final Map<String, dynamic> params = queryParams ?? {
+        'page': page.toString(),
+        'limit': limit.toString(),
+      };
+      final response = await _service.getRequest(
+        "${EndPoint.getAllGatepassesUrl}$clientId",
+        queryParameters: params,
+      );
+      return GetAllInOutGatepassModule.fromJson(response);
+    } catch (e) {
       return null;
     }
   }

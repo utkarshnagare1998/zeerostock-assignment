@@ -1,0 +1,156 @@
+
+class GetAllInOutGatepassModule {
+    bool success;
+    String message;
+    List<Gatepass> gatepass;
+    int totalGatepass;
+    int totalPages;
+    int currentPage;
+
+    GetAllInOutGatepassModule({
+        required this.success,
+        required this.message,
+        required this.gatepass,
+        required this.totalGatepass,
+        required this.totalPages,
+        required this.currentPage,
+    });
+
+    factory GetAllInOutGatepassModule.fromJson(Map<String, dynamic> json) => GetAllInOutGatepassModule(
+        success: json["success"],
+        message: json["message"],
+        gatepass: List<Gatepass>.from(json["gatepass"].map((x) => Gatepass.fromJson(x))),
+        totalGatepass: json["totalGatepass"],
+        totalPages: json["totalPages"],
+        currentPage: json["currentPage"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "success": success,
+        "message": message,
+        "gatepass": List<dynamic>.from(gatepass.map((x) => x.toJson())),
+        "totalGatepass": totalGatepass,
+        "totalPages": totalPages,
+        "currentPage": currentPage,
+    };
+}
+
+class Gatepass {
+    String gatepassId;
+    String clientId;
+    String gatepassRequester;
+    String reason;
+    DateTime startDate;
+    DateTime returnDate;
+    DateTime? returnedDate;
+    DateTime? outTime;
+    bool isDeleted;
+    int fineAmount;
+    String status;
+    dynamic fineCancelReason;
+    String? rejectedReason;
+    String createdBy;
+    String updatedBy;
+    DateTime createdAt;
+    DateTime updatedAt;
+    GatepassUser gatepassUser;
+    List<dynamic> gatepassApprovals;
+    dynamic hostelPayment;
+    bool paidStatus;
+
+    Gatepass({
+        required this.gatepassId,
+        required this.clientId,
+        required this.gatepassRequester,
+        required this.reason,
+        required this.startDate,
+        required this.returnDate,
+        required this.returnedDate,
+        required this.outTime,
+        required this.isDeleted,
+        required this.fineAmount,
+        required this.status,
+        required this.fineCancelReason,
+        required this.rejectedReason,
+        required this.createdBy,
+        required this.updatedBy,
+        required this.createdAt,
+        required this.updatedAt,
+        required this.gatepassUser,
+        required this.gatepassApprovals,
+        required this.hostelPayment,
+        required this.paidStatus,
+    });
+
+    factory Gatepass.fromJson(Map<String, dynamic> json) => Gatepass(
+        gatepassId: json["gatepass_id"],
+        clientId: json["client_id"],
+        gatepassRequester: json["gatepass_requester"],
+        reason: json["reason"],
+        startDate: DateTime.parse(json["start_date"]),
+        returnDate: DateTime.parse(json["return_date"]),
+        returnedDate: json["returned_date"] == null ? null : DateTime.parse(json["returned_date"]),
+        outTime: json["out_time"] == null ? null : DateTime.parse(json["out_time"]),
+        isDeleted: json["is_deleted"],
+        fineAmount: json["fine_amount"],
+        status: json["status"],
+        fineCancelReason: json["fine_cancel_reason"],
+        rejectedReason: json["rejected_reason"],
+        createdBy: json["created_by"],
+        updatedBy: json["updated_by"],
+        createdAt: DateTime.parse(json["created_at"]),
+        updatedAt: DateTime.parse(json["updated_at"]),
+        gatepassUser: GatepassUser.fromJson(json["gatepass_user"]),
+        gatepassApprovals: List<dynamic>.from(json["gatepass_approvals"].map((x) => x)),
+        hostelPayment: json["hostel_payment"],
+        paidStatus: json["paid_status"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "gatepass_id": gatepassId,
+        "client_id": clientId,
+        "gatepass_requester": gatepassRequester,
+        "reason": reason,
+        "start_date": startDate.toIso8601String(),
+        "return_date": returnDate.toIso8601String(),
+        "returned_date": returnedDate?.toIso8601String(),
+        "out_time": outTime?.toIso8601String(),
+        "is_deleted": isDeleted,
+        "fine_amount": fineAmount,
+        "status": status,
+        "fine_cancel_reason": fineCancelReason,
+        "rejected_reason": rejectedReason,
+        "created_by": createdBy,
+        "updated_by": updatedBy,
+        "created_at": createdAt.toIso8601String(),
+        "updated_at": updatedAt.toIso8601String(),
+        "gatepass_user": gatepassUser.toJson(),
+        "gatepass_approvals": List<dynamic>.from(gatepassApprovals.map((x) => x)),
+        "hostel_payment": hostelPayment,
+        "paid_status": paidStatus,
+    };
+}
+
+class GatepassUser {
+    String id;
+    String firstName;
+    String lastName;
+
+    GatepassUser({
+        required this.id,
+        required this.firstName,
+        required this.lastName,
+    });
+
+    factory GatepassUser.fromJson(Map<String, dynamic> json) => GatepassUser(
+        id: json["id"],
+        firstName: json["first_name"],
+        lastName: json["last_name"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "first_name": firstName,
+        "last_name": lastName,
+    };
+}
