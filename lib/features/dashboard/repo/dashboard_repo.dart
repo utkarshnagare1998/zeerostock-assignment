@@ -142,7 +142,7 @@ class DashboardRepo implements IDashboardRepo {
   Future<Map<String, dynamic>> applyMarkAttendaceLeave(String clientId, Map<String, dynamic> data) async {
     try {
       final response = await _service.postRequest(
-        "/auth/api/leave-management/client/$clientId/manager",
+        "/auth/api/leave-management/client/$clientId/others",
         body: data,
       );
       return {

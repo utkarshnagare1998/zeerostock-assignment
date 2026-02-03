@@ -310,21 +310,44 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                             user.status ?? "";
                                         final String apiStatus =
                                             rawStatus.trim().toUpperCase();
-                                        final bool isStandard =
-                                            ["P", "A"].contains(apiStatus);
-                                        final bool isHalf = user
-                                                    .startHalfDayType
-                                                    ?.trim()
-                                                    .toUpperCase() ==
-                                                'F' ||
-                                            user.startHalfDayType
-                                                    ?.trim()
-                                                    .toUpperCase() ==
-                                                'S';
+
+                                        final bulkRecord = controller
+                                            .bulkAttendance[user.user.id];
+                                        String effectiveDisplayStatus =
+                                            apiStatus;
+
+                                        if (bulkRecord != null) {
+                                          if (bulkRecord["status"] == "HUL" &&
+                                              bulkRecord
+                                                  .containsKey("leave_half")) {
+                                            effectiveDisplayStatus = bulkRecord[
+                                                    "leave_half"]!
+                                                .toUpperCase();
+                                          } else {
+                                            effectiveDisplayStatus =
+                                                bulkRecord["status"]!
+                                                    .toUpperCase();
+                                          }
+                                        }
+
+                                        final bool isStandard = ["P", "A"]
+                                            .contains(effectiveDisplayStatus);
+                                        final bool isHalf =
+                                            effectiveDisplayStatus == "FH" ||
+                                                effectiveDisplayStatus ==
+                                                    "SH" ||
+                                                user.leave.startHalfDayType
+                                                        ?.trim()
+                                                        .toUpperCase() ==
+                                                    'F' ||
+                                                user.leave.startHalfDayType
+                                                        ?.trim()
+                                                        .toUpperCase() ==
+                                                    'S';
 
                                         if (isStandard ||
                                             isHalf ||
-                                            apiStatus == "HUL") {
+                                            effectiveDisplayStatus == "HUL") {
                                           return const SizedBox.shrink();
                                         }
 
@@ -411,11 +434,14 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                         Expanded(
                           child: ElevatedButton(
                             onPressed: () {
-                              controller.bulkAttendance.clear();
-                              controller.update(
-                                  [ProfileController.allUsersWidgetKey]);
-                              LocalStorageKeyStrings.appNavKey.currentContext!
-                                  .pop();
+                              if (controller.bulkAttendance.isEmpty) {
+                                LocalStorageKeyStrings.appNavKey.currentContext!
+                                    .pop();
+                              } else {
+                                controller.bulkAttendance.clear();
+                                controller.update(
+                                    [ProfileController.allUsersWidgetKey]);
+                              }
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.backgroundColor,
@@ -530,6 +556,8 @@ Widget _buildAttendanceToggle({
       effectiveStatus = 'FH';
     } else if (type == 'S') {
       effectiveStatus = 'SH';
+    } else if (user.leave.id != null) {
+      effectiveStatus = 'A';
     } else {
       effectiveStatus = currentStatus;
     }
@@ -559,6 +587,7 @@ Widget _buildAttendanceToggle({
                                apiStatus == 'HUL');
 
   final LayerLink pButtonLink = LayerLink();
+  final LayerLink aButtonLink = LayerLink();
 
   return Row(
     children: [
@@ -571,14 +600,53 @@ Widget _buildAttendanceToggle({
               "P",
               effectiveStatus.toUpperCase() == "P",
               Colors.green,
-              isFutureDate 
-                  ? null 
-                  : () {
-                      if (isHalfDayLeave) {
+              isFutureDate
+                  ? null
+                  : () async {
+                      if (apiStatus == "WO") {
+                        final bool? confirm = await _showConfirmActionDialog(
+                          context: context,
+                          title: "Confirm Action",
+                          body: RichText(
+                            text: TextSpan(
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: Colors.white70,
+                                fontSize: 14,
+                              ),
+                              children: [
+                                const TextSpan(text: "This day is marked as "),
+                                TextSpan(
+                                  text: "Weekly Off",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const TextSpan(
+                                    text: ". Are you sure you want to mark it as "),
+                                TextSpan(
+                                  text: "Present",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const TextSpan(text: "?"),
+                              ],
+                            ),
+                          ),
+                        );
+                        if (confirm == true) {
+                          onStatusChanged("P");
+                        }
+                        return;
+                      }
+
+                      if (user.leave.id != null) {
                         profileController.toggleTooltip(
                           context: context,
-                          value: "Cannot mark present when leave is applied",
-                          maxWidth: 100,
+                          value: "You cannot mark present when leave is applied.",
+                          maxWidth: 200,
                           layerLink: pButtonLink,
                         );
                         return;
@@ -590,18 +658,79 @@ Widget _buildAttendanceToggle({
         },
       ),
       3.width,
-      _statusButton(
-        "A",
-        effectiveStatus.toUpperCase() == "A",
-        Colors.red,
-        isFutureDate ? null : () => onStatusChanged("A"),
+      GetBuilder<ProfileController>(
+        id: profileController.topTooltip,
+        builder: (_) {
+          return CompositedTransformTarget(
+            link: aButtonLink,
+            child: _statusButton(
+              "A",
+              effectiveStatus.toUpperCase() == "A",
+              Colors.red,
+              (isFutureDate || (user.leave.id != null && !isHalfDayLeave))
+                  ? null
+                  : () async {
+                      final String currentUpperStatus =
+                          effectiveStatus.toUpperCase();
+                      final bool isHalfLeave =
+                          currentUpperStatus == "FH" || currentUpperStatus == "SH";
+
+                      if (apiStatus == "WO" || isHalfLeave) {
+                        final String statusName = isHalfLeave
+                            ? (currentUpperStatus == "FH"
+                                ? "First Half Leave"
+                                : "Second Half Leave")
+                            : "Weekly Off";
+
+                        final bool? confirm = await _showConfirmActionDialog(
+                          context: context,
+                          title: "Confirm Action",
+                          body: RichText(
+                            text: TextSpan(
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: Colors.white70,
+                                fontSize: 14,
+                              ),
+                              children: [
+                                const TextSpan(text: "This day has "),
+                                TextSpan(
+                                  text: statusName,
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const TextSpan(
+                                    text: " applied. Are you sure you want to mark it as "),
+                                TextSpan(
+                                  text: "Absent",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const TextSpan(text: "?"),
+                              ],
+                            ),
+                          ),
+                        );
+                        if (confirm == true) {
+                          onStatusChanged("A");
+                        }
+                        return;
+                      }
+                      onStatusChanged("A");
+                    },
+            ),
+          );
+        },
       ),
       if (isApiFH || effectiveStatus.toUpperCase() == 'FH') ...[
         3.width,
         _statusButton(
           "FH",
           effectiveStatus.toUpperCase() == 'FH',
-          Colors.orange,
+         const Color(0xffffc107),
           isFutureDate ? null : () => onStatusChanged("FH"),
         ),
       ],
@@ -610,11 +739,87 @@ Widget _buildAttendanceToggle({
         _statusButton(
           "SH",
           effectiveStatus.toUpperCase() == 'SH',
-          Colors.blue,
+          const Color(0xffffc107),
           isFutureDate ? null : () => onStatusChanged("SH"),
         ),
       ],
     ],
+  );
+}
+
+Future<bool?> _showConfirmActionDialog({
+  required BuildContext context,
+  required String title,
+  required Widget body,
+}) {
+  return showDialog<bool>(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        backgroundColor: const Color(0xFF2C2C3E), 
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        title: Text(
+          title,
+          style: AppTextStyle.hintStyle.copyWith(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: body,
+        actionsPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: _dialogButton(
+                  label: "Cancel",
+                  onTap: () => Navigator.pop(context, false),
+                  color: const Color(0xFF3E3E53), 
+                ),
+              ),
+              const SizedBox(width: 15),
+              Expanded(
+                child: _dialogButton(
+                  label: "Confirm",
+                  onTap: () => Navigator.pop(context, true),
+                  color: const Color(0xFF3E3E53), 
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    },
+  );
+}
+
+Widget _dialogButton({
+  required String label,
+  required VoidCallback onTap,
+  required Color color,
+}) {
+  return InkWell(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Center(
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    ),
   );
 }
 
@@ -623,7 +828,7 @@ Widget _buildAttendanceToggle({
     return InkWell(
       onTap: onTap,
       child: Opacity(
-        opacity: onTap == null ? 0.3 : 1.0,
+        opacity: (onTap == null && !isSelected) ? 0.3 : 1.0,
         child: Container(
           width: 32,
           height: 32,

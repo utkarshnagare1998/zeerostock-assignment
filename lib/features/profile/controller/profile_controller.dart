@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -78,16 +79,18 @@ class ProfileController extends GetxController {
   int currentPage = 1;
   int totalPages = 1;
   final ScrollController scrollController = ScrollController();
+  int _searchRequestCount = 0;
 
   DateTime selectedAttendanceMonth = DateTime.now();
-  Map<String, String> currentUserAttendance = {}; 
+  Map<String, String> currentUserAttendance = {};
   userModel.Datum? selectedUserForAttendance;
   bool isSavingAttendance = false;
-  Map<String, String> userMonthlyAttendance = {}; 
+  Map<String, String> userMonthlyAttendance = {};
   bool isFetchingAttendance = false;
   DateTime selectedAttendanceDate = DateTime.now();
   Map<String, Map<String, String>> bulkAttendance = {};
   bool isSavingBulkAttendance = false;
+  Timer? _searchDebounce;
 
   @override
   void onInit() {
@@ -98,7 +101,7 @@ class ProfileController extends GetxController {
     // emailController.addListener(validProfile);
     // addressController.addListener(validProfile);
     validProfile();
-        scrollController.addListener(_scrollListener);
+    scrollController.addListener(_scrollListener);
   }
 
   void _scrollListener() {
@@ -123,6 +126,7 @@ class ProfileController extends GetxController {
     addressController.dispose();
     searchController.dispose();
     scrollController.dispose();
+    _searchDebounce?.cancel();
     super.onClose();
   }
 
@@ -411,7 +415,9 @@ class ProfileController extends GetxController {
           CompositedTransformFollower(
             link: layerLink,
             showWhenUnlinked: false,
-            offset: const Offset(0, 24),
+            followerAnchor: Alignment.topCenter,
+            targetAnchor: Alignment.bottomCenter,
+            offset: const Offset(0, 5),
             child: Material(
               color: AppColors.transparent,
               child: Container(
@@ -423,6 +429,7 @@ class ProfileController extends GetxController {
                 ),
                 child: Text(
                   value,
+                  textAlign: TextAlign.center,
                   style: AppTextStyle.mediumHeader
                       .copyWith(color: AppColors.white, fontSize: 13),
                 ),
@@ -542,6 +549,7 @@ class ProfileController extends GetxController {
   }
 
   Future<void> getAllUsers(int page, int limit) async {
+    final int currentRequest = ++_searchRequestCount;
     try {
       isUsersLoading = true;
       update([allUsersWidgetKey]);
@@ -573,6 +581,8 @@ class ProfileController extends GetxController {
         data: queryParams,
       );
 
+      if (currentRequest != _searchRequestCount) return;
+
       if (response != null) {
         if (page == 1) {
           allUsers = response.data;
@@ -586,6 +596,7 @@ class ProfileController extends GetxController {
       isUsersLoading = false;
       update([allUsersWidgetKey]);
     } catch (e) {
+      if (currentRequest != _searchRequestCount) return;
       isUsersLoading = false;
       update([allUsersWidgetKey]);
     }
@@ -599,139 +610,140 @@ class ProfileController extends GetxController {
   }
 
  void markUserBulkAttendance(String userId, String status, userModel.Datum user) {
-  final String originalStatus = user.status ?? "";
-  final String originalStatusUpper = originalStatus.trim().toUpperCase();
-  
+    final String originalStatus = user.status ?? "";
+    final String originalStatusUpper = originalStatus.trim().toUpperCase();
+
   String? originalHalfDayType = user.leave.startHalfDayType?.trim().toUpperCase();
-  
-  String originalEffectiveStatus;
-  if (originalHalfDayType == 'F') {
-    originalEffectiveStatus = 'FH';
-  } else if (originalHalfDayType == 'S') {
-    originalEffectiveStatus = 'SH';
-  } else {
-    originalEffectiveStatus = originalStatusUpper;
-  }
-  
-  final currentRecord = bulkAttendance[userId];
-  
-  if (status == "FH" || status == "SH") {
+
+    String originalEffectiveStatus;
+    if (originalHalfDayType == 'F') {
+      originalEffectiveStatus = 'FH';
+    } else if (originalHalfDayType == 'S') {
+      originalEffectiveStatus = 'SH';
+    } else {
+      originalEffectiveStatus = originalStatusUpper;
+    }
+
+    final currentRecord = bulkAttendance[userId];
+
+    if (status == "FH" || status == "SH") {
+      if (status == originalEffectiveStatus) {
+        bulkAttendance.remove(userId);
+        update([allUsersWidgetKey]);
+        return;
+      }
+
+      bulkAttendance[userId] = {
+        "status": "HUL",
+        "leave_half": status,
+      };
+      update([allUsersWidgetKey]);
+      return;
+    }
+
     if (status == originalEffectiveStatus) {
       bulkAttendance.remove(userId);
       update([allUsersWidgetKey]);
       return;
     }
-    
-    bulkAttendance[userId] = {
-      "status": "HUL",
-      "leave_half": status,
-    };
-    update([allUsersWidgetKey]);
-    return;
-  }
-  
-  if (status == originalEffectiveStatus) {
-    bulkAttendance.remove(userId);
-    update([allUsersWidgetKey]);
-    return;
-  }
     if (currentRecord != null && currentRecord["status"] == status) {
-    bulkAttendance.remove(userId);
-    update([allUsersWidgetKey]);
-    return;
-  }
-    bulkAttendance[userId] = {
-    "status": status,
-  };
-  update([allUsersWidgetKey]);
-}
-
-Future<void> saveBulkAttendance() async {
-  if (bulkAttendance.isEmpty) {
-    ToastServices.info("Info", "No attendance changes to save");
-    return;
-  }
-
-  try {
-    isSavingBulkAttendance = true;
-    update([allUsersWidgetKey]);
-
-    final String clientId =
-        GetStorage().read(LocalStorageKeyStrings.clientId).toString();
-    final String dateKey =
-        "${selectedAttendanceDate.year}-${selectedAttendanceDate.month.toString().padLeft(2, '0')}-${selectedAttendanceDate.day.toString().padLeft(2, '0')}";
-
-    final List<Map<String, dynamic>> attendanceData = [];
-    bulkAttendance.forEach((userId, record) {
-      final Map<String, dynamic> recordData = {
-        "date": dateKey,
-        "status": record["status"]!,
-      };
-      
-      if (record.containsKey("leave_half")) {
-        recordData["leave_half"] = record["leave_half"];
-      }
-      
-      attendanceData.add({
-        "user_id": userId,
-        "records": [recordData],
-      });
-    });
-
-    final Map<String, dynamic> payload = {
-      "attendance": attendanceData,
-    };
-
-    bool success = false;
-    String? errorMessage;
-    
-    try {
-      success = await _profileRepo.updateUserAttendance(payload, clientId);
-    } catch (e) {
-      errorMessage = e.toString();
-      success = false;
-    }
-    
-    isSavingBulkAttendance = false;
-    update([allUsersWidgetKey]);
-    
-    if (success) {
-      bulkAttendance.clear();
-      searchController.clear();
-      searchQuery = "";
+      bulkAttendance.remove(userId);
       update([allUsersWidgetKey]);
-      
-      ToastServices.success("Success", "Attendance saved successfully");
-      
-      try {
-        if (Get.isRegistered<import_calendar.CalendarController>()) {
-          Get.find<import_calendar.CalendarController>().getAttendanceData();
+      return;
+    }
+    bulkAttendance[userId] = {
+      "status": status,
+    };
+    update([allUsersWidgetKey]);
+  }
+
+  Future<void> saveBulkAttendance() async {
+    if (bulkAttendance.isEmpty) {
+      ToastServices.info("Info", "No attendance changes to save");
+      return;
+    }
+
+    try {
+      isSavingBulkAttendance = true;
+      update([allUsersWidgetKey]);
+
+      final String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+      final String dateKey =
+          "${selectedAttendanceDate.year}-${selectedAttendanceDate.month.toString().padLeft(2, '0')}-${selectedAttendanceDate.day.toString().padLeft(2, '0')}";
+
+      final List<Map<String, dynamic>> attendanceData = [];
+      bulkAttendance.forEach((userId, record) {
+        final Map<String, dynamic> recordData = {
+          "date": dateKey,
+          "status": record["status"]!,
+        };
+
+        if (record.containsKey("leave_half")) {
+          recordData["leave_half"] = record["leave_half"];
         }
-      } catch (_) {}
+
+        attendanceData.add({
+          "user_id": userId,
+          "records": [recordData],
+        });
+      });
+
+      final Map<String, dynamic> payload = {
+        "attendance": attendanceData,
+      };
+
+      bool success = false;
+      String? errorMessage;
+
+      try {
+        success = await _profileRepo.updateUserAttendance(payload, clientId);
+        await getAllUsers(1, userPageSize);
+      } catch (e) {
+        errorMessage = e.toString();
+        success = false;
+      }
+
+      isSavingBulkAttendance = false;
+      update([allUsersWidgetKey]);
+
+      if (success) {
+        bulkAttendance.clear();
+        searchController.clear();
+        searchQuery = "";
+        update([allUsersWidgetKey]);
+
+        ToastServices.success("Success", "Attendance saved successfully");
+
+        try {
+          if (Get.isRegistered<import_calendar.CalendarController>()) {
+            Get.find<import_calendar.CalendarController>().getAttendanceData();
+          }
+        } catch (_) {}
 
       await refreshUsers();
-    } else {
+      } else {
       ToastServices.error("Error", errorMessage ?? "Failed to save attendance");
+      }
+    } catch (e) {
+      LoggerService.log("Error saving bulk attendance: $e");
+      isSavingBulkAttendance = false;
+      update([allUsersWidgetKey]);
+      ToastServices.error("Error", "Something went wrong");
     }
-  } catch (e) {
-    LoggerService.log("Error saving bulk attendance: $e");
-    isSavingBulkAttendance = false;
-    update([allUsersWidgetKey]);
-    ToastServices.error("Error", "Something went wrong");
   }
-}
-void resetMarkAttendanceState() {
-  isMarkAttendanceInitialized = false;
-  bulkAttendance.clear();
-  selectedAttendanceDate = DateTime.now();
-  searchController.clear();
-  searchQuery = "";
-  currentPage = 1;
-  allUsers.clear();
-  totalUsers = 0;
-  isUsersLoading = false;
-  update([allUsersWidgetKey]);
-}
+  void resetMarkAttendanceState() {
+    isMarkAttendanceInitialized = false;
+    bulkAttendance.clear();
+    selectedAttendanceDate = DateTime.now();
+    searchController.clear();
+    searchQuery = "";
+    currentPage = 1;
+    allUsers.clear();
+    totalUsers = 0;
+    isUsersLoading = false;
+    update([allUsersWidgetKey]);
+  }
 
   Future<void> refreshUsers() async {
     currentPage = 1;
@@ -740,11 +752,24 @@ void resetMarkAttendanceState() {
   }
 
   void searchUsers(String query) {
+    if (_searchDebounce?.isActive ?? false) _searchDebounce?.cancel();
+
     searchQuery = query;
     currentPage = 1;
-    isUsersLoading = true;
-    update([allUsersWidgetKey]);
-    getAllUsers(1, userPageSize);
+
+    if (query.isEmpty) {
+      isUsersLoading = true;
+      allUsers.clear(); 
+      update([allUsersWidgetKey]);
+      getAllUsers(1, userPageSize);
+    } else {
+      isUsersLoading = true;
+      update([allUsersWidgetKey]);
+
+      _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+        getAllUsers(1, userPageSize);
+      });
+    }
   }
 
   void initializeMarkAttendanceScreen() {
@@ -757,23 +782,25 @@ void resetMarkAttendanceState() {
     currentPage = 1;
     isUsersLoading = true;
     update([allUsersWidgetKey]);
-    
+
     getAllUsers(1, userPageSize);
   }
 
   void clearSearch() {
     searchController.clear();
     searchQuery = "";
-    getAllUsers(1, userPageSize);
-    update([allUsersWidgetKey]);
   }
 
   void resetMarkAttendanceFlag() {
     isMarkAttendanceInitialized = false;
+    _searchDebounce?.cancel();
     bulkAttendance.clear();
-    clearSearch();
-    resetMarkAttendanceState();
+    searchQuery = "";
+    searchController.clear();
+    allUsers.clear();
+    currentPage = 1;
     selectedAttendanceDate = DateTime.now();
+    update([allUsersWidgetKey]);
   }
 
   Future<void> selectUserForAttendance(userModel.Datum user) async {
@@ -922,23 +949,23 @@ void resetMarkAttendanceState() {
         : '?';
   }
 
-Color getAvailabilityColor(int? availability) {
-  if (availability == null) {
-    return Colors.grey; 
-  }
+  Color getAvailabilityColor(int? availability) {
+    if (availability == null) {
+      return Colors.grey;
+    }
 
-  switch (availability) {
-    case 1:
-      return Colors.green;
-    case 2: 
-      return Colors.orange;
-    case 3: 
-      return Colors.red;
+    switch (availability) {
+      case 1:
+        return Colors.green;
+      case 2:
+        return Colors.orange;
+      case 3:
+        return Colors.red;
       case 4:
-       return Colors.grey; 
-    default:
-      return Colors.grey; 
+        return Colors.grey;
+      default:
+        return Colors.grey;
+    }
   }
-}
 
 }

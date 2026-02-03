@@ -109,13 +109,6 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                   GetBuilder<ProfileController>(
                                     id: ProfileController.allUsersWidgetKey,
                                     builder: (profileController) {
-                                      final userNames = profileController.allUsers
-                                          .map((user) =>
-                                              '${user.user.firstName ?? ''} ${user.user.middleName ?? ''} ${user.user.lastName ?? ''}'
-                                                  .trim())
-                                          .where((name) => name.isNotEmpty)
-                                          .toList();
-
                                       return Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
@@ -180,7 +173,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                         ),
                                                       ),
                                                     )
-                                                  : userNames.isEmpty
+                                                  : profileController.allUsers.isEmpty
                                                       ? const Center(
                                                           child: Padding(
                                                             padding: EdgeInsets.all(16.0),
@@ -193,12 +186,13 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                       : ListView.builder(
                                                           shrinkWrap: true,
                                                           padding: EdgeInsets.zero,
-                                                          itemCount: userNames.length,
+                                                          itemCount: profileController.allUsers.length,
                                                           itemBuilder: (context, index) {
-                                                            final name = userNames[index];
+                                                            final user = profileController.allUsers[index];
+                                                            final name = '${user.user.firstName ?? ''} ${user.user.middleName ?? ''} ${user.user.lastName ?? ''}'.trim();
                                                             return InkWell(
                                                               onTap: () => dashboardController
-                                                                  .onUserSelected(name),
+                                                                  .onUserSelected(name, userId: user.user.id),
                                                               child: Padding(
                                                                 padding: const EdgeInsets.symmetric(
                                                                     horizontal: 16, vertical: 12),

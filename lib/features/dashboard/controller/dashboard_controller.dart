@@ -163,6 +163,7 @@ class DashboardController extends GetxController {
     leaveController.selectedTargetUser = null;
     leaveController.selectedTargetUserId = null;
     leaveController.targetUserError = '';
+    leaveController.clearFormData();
     userSearchController.clear();
     _searchDebounce?.cancel();
     userFocusNode.removeListener(_userFocusListener);
@@ -174,11 +175,11 @@ class DashboardController extends GetxController {
 
     if (_searchDebounce?.isActive ?? false) _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 500), () {
-      Get.find<ProfileController>().searchUsers(val);
+    Get.find<ProfileController>().searchUsers(val);
     });
   }
 
-  void onUserSelected(String? userName) {
+  void onUserSelected(String? userName, {String? userId}) {
     if (userName == null) return;
     
     final profileController = Get.find<ProfileController>();
@@ -186,15 +187,20 @@ class DashboardController extends GetxController {
 
     if (profileController.allUsers.isEmpty) return;
 
-    final selectedUser = profileController.allUsers.firstWhere(
-      (user) => '${user.user.firstName ?? ''} ${user.user.lastName ?? ''}'.trim() == userName,
-      orElse: () => profileController.allUsers.first,
-    );
+    String finalUserId = userId ?? '';
+    
+    if (finalUserId.isEmpty) {
+      final selectedUser = profileController.allUsers.firstWhere(
+        (user) => '${user.user.firstName ?? ''} ${user.user.middleName ?? ''} ${user.user.lastName ?? ''}'.trim() == userName,
+        orElse: () => profileController.allUsers.first,
+      );
+      finalUserId = selectedUser.user.id ?? '';
+    }
 
     userSearchController.text = userName;
     isUserListVisible = false;
     userFocusNode.unfocus();
-    leaveController.selectTargetUser(userName, selectedUser.user.id ?? '');
+    leaveController.selectTargetUser(userName, finalUserId);
     update([dashboardUiChangeKey]);
   }
 
@@ -223,34 +229,46 @@ class DashboardController extends GetxController {
       showLoadingDialog();
       final String clientId = storage.read(LocalStorageKeyStrings.clientId).toString();
 
+      final List<String> allFileKeys = leaveController.uploadedFiles
+          .where((file) => file.key.isNotEmpty)
+          .map((file) => file.key)
+          .toList();
+
       final Map<String, dynamic> payload = {
         "leave_type": leaveController.selectedLeaveTypeKey,
         "leave_type_id": leaveController.selectedLeaveTypeId,
-        "leave_from": DateTimeConversion.formatDate(leaveController.startDate!),
-        "leave_till": DateTimeConversion.formatDate(leaveController.endDate!),
+        "leave_from": DateFormat('yyyy-MM-dd').format(leaveController.startDate!),
+        "leave_till": DateFormat('yyyy-MM-dd').format(leaveController.endDate!),
         "leave_reason": leaveController.reasonController.text,
         "client_id": clientId,
         "user_id": leaveController.selectedTargetUserId,
         "no_of_days": leaveController.getCalculatedDays(),
+        "leave_attachment": allFileKeys.isNotEmpty ? allFileKeys : null,
       };
 
       if (leaveController.halfSelectionMode == 1) {
         payload['start_half_day_type'] = leaveController.startHalfDayType;
+        final bool sameDay = leaveController.startDate != null &&
+            leaveController.endDate != null &&
+            DateUtils.isSameDay(leaveController.startDate, leaveController.endDate);
+        if (!sameDay) {
+          payload['end_half_day_type'] = leaveController.endHalfDayType;
+        }
       }
 
       final response = await dashboardRepo.applyMarkAttendaceLeave(clientId, payload);
 
-      hideLoadingDialog();
-
       if (response['success'] == true) {
+        hideLoadingDialog();
+        LocalStorageKeyStrings.appNavKey.currentContext!.pop();
         ToastServices.success("Success", response['message'] ?? "Leave applied successfully");
         profileController.selectedAttendanceDate = DateTime.now();
         profileController.searchController.clear();
         profileController.searchQuery = "";
         
         profileController.refreshUsers(); 
-        LocalStorageKeyStrings.appNavKey.currentContext!.pop();
       } else {
+        hideLoadingDialog();
         ToastServices.error("Error", response['message'] ?? "Failed to apply leave");
       }
     } catch (e) {
