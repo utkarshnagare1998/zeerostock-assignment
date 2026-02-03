@@ -138,6 +138,15 @@ class GatepassRequestController extends GetxController {
     getAllGatepassRequest(page: 1, pageSize: pageSize);
   }
 
+  void updateInOutSearchQuery(String query) {
+    searchQuery = query;
+    fetchAllInOutGatepassRequests(page: 1, reset: true);
+  }
+
+  void clearSearch() {
+    searchQuery = '';
+  }
+
   /// Private method to fetch gatepass requests from API
  Future<void> _fetchGatepassRequests({required int page, required int pageSize}) async {
   String clientId = GetStorage().read(LocalStorageKeyStrings.clientId).toString();
@@ -284,6 +293,10 @@ class GatepassRequestController extends GetxController {
         'limit': pageSize.toString(),
       };
 
+      if (searchQuery.isNotEmpty) {
+        queryParams['k'] = searchQuery;
+      }
+
       if (_inOutSelectedStatus.toLowerCase() != 'all' && 
           _inOutSelectedStatus.toLowerCase() != 'fine_cancelled') {
         queryParams['status'] = _inOutSelectedStatus;
@@ -312,6 +325,12 @@ class GatepassRequestController extends GetxController {
         if (_inOutSelectedStatus.toLowerCase() == 'fine_cancelled') {
           allInOutGatepassRequests = _allFetchedInOutRequests
               .where((gatepass) => isFineCancelled(gatepass))
+              .toList();
+          inOutTotalRecords = allInOutGatepassRequests.length;
+        } else if (_inOutSelectedStatus.toLowerCase() != 'all') {
+          allInOutGatepassRequests = _allFetchedInOutRequests
+              .where((gatepass) => 
+                  gatepass.status.toLowerCase() == _inOutSelectedStatus.toLowerCase())
               .toList();
           inOutTotalRecords = allInOutGatepassRequests.length;
         } else {

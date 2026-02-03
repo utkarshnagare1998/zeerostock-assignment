@@ -142,7 +142,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                       8.width,
                       IconButton(
                         onPressed: onOut,
-                        icon: const Icon(Icons.edit, color: AppColors.parentBgColor, size: 20),
+                        icon: const Icon(Icons.exit_to_app_outlined, color: AppColors.parentBgColor, size: 20),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                       ),

@@ -32,26 +32,52 @@ class GatePassRequestScreen extends StatefulWidget {
   State<GatePassRequestScreen> createState() => _GatePassRequestScreenState();
 }
 
-class _GatePassRequestScreenState extends State<GatePassRequestScreen> with SingleTickerProviderStateMixin {
+class _GatePassRequestScreenState extends State<GatePassRequestScreen>
+    with SingleTickerProviderStateMixin {
   late final GatepassRequestController gatepassRequestController;
   late final BottomNavBarController bottomNavController;
   late TabController _tabController;
   final pageSize = 10;
   final TextEditingController searchController = TextEditingController();
   Timer? _debounce;
+  bool hasHGA = false;
+  bool hasVAGA = false;
 
   @override
   void initState() {
     super.initState();
     gatepassRequestController = Get.find<GatepassRequestController>();
     bottomNavController = Get.find<BottomNavBarController>();
-    _tabController = TabController(length: 2, vsync: this);
+
+    hasHGA = bottomNavController.hasPermissionAction('HGA', 'read');
+    hasVAGA = bottomNavController.hasPermissionAction('VAGA', 'read');
+
+    int tabLength = (hasHGA && hasVAGA) ? 2 : 1;
+    _tabController = TabController(length: tabLength, vsync: this);
+
+    if (hasHGA && hasVAGA) {
+      _tabController.addListener(() {
+        if (!_tabController.indexIsChanging) {
+          searchController.clear();
+          gatepassRequestController.clearSearch();
+          
+          if (_tabController.index == 1) {
+            gatepassRequestController.fetchAllInOutGatepassRequests();
+          } else {
+            gatepassRequestController.getAllGatepassRequest(page: 1, pageSize: pageSize);
+          }
+        }
+      });
+    }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       gatepassRequestController.resetFilterToDefault();
-      gatepassRequestController.getAllGatepassRequest(
-          page: 1, pageSize: pageSize);
-      gatepassRequestController.fetchAllInOutGatepassRequests();
+      if (hasHGA) {
+        gatepassRequestController.getAllGatepassRequest(
+            page: 1, pageSize: pageSize);
+      } else if (hasVAGA) {
+        gatepassRequestController.fetchAllInOutGatepassRequests();
+      }
     });
 
     if (!Get.isRegistered<GatepassDraggableFabController>()) {
@@ -65,6 +91,20 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> with Sing
     searchController.dispose();
     _tabController.dispose();
     super.dispose();
+  }
+
+  void _handleSearch(String value) {
+    if (hasHGA && hasVAGA) {
+      if (_tabController.index == 0) {
+        gatepassRequestController.updateSearchQuery(value);
+      } else {
+        gatepassRequestController.updateInOutSearchQuery(value);
+      }
+    } else if (hasVAGA) {
+      gatepassRequestController.updateInOutSearchQuery(value);
+    } else if (hasHGA) {
+      gatepassRequestController.updateSearchQuery(value);
+    }
   }
 
   @override
@@ -101,7 +141,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> with Sing
                     onChanged: (value) {
                       if (_debounce?.isActive ?? false) _debounce!.cancel();
                       _debounce = Timer(const Duration(milliseconds: 500), () {
-                        gatepassRequestController.updateSearchQuery(value);
+                        _handleSearch(value);
                       });
                     },
                     decoration: InputDecoration(
@@ -120,83 +160,88 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> with Sing
                       ),
                     ),
                     onFieldSubmitted: (value) {
-                      gatepassRequestController.updateSearchQuery(value);
+                      _handleSearch(value);
                     },
                   ),
                 ),
               ),
               20.height,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: TabBar(
-                  controller: _tabController,
+              if (hasHGA && hasVAGA)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: TabBar(
+                    controller: _tabController,
                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                  labelPadding: const EdgeInsets.symmetric(horizontal: 1),
-                  isScrollable: false,
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  indicator: BoxDecoration(
-                    color: AppColors.parentBgColor,
-                    borderRadius: BorderRadius.circular(22),
-                  ),
-                  indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
-                  labelColor: AppColors.white,
-                  unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 1),
+                    isScrollable: false,
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    indicator: BoxDecoration(
+                      color: AppColors.parentBgColor,
+                      borderRadius: BorderRadius.circular(22),
+                    ),
+                    indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
+                    labelColor: AppColors.white,
+                    unselectedLabelColor: AppColors.white.withOpacity(0.75),
                   labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                   unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                  dividerColor: Colors.transparent,
+                    dividerColor: Colors.transparent,
                   overlayColor: MaterialStatePropertyAll(Colors.transparent),
-                  tabs: [
-                    Tab(
-                      child: AnimatedBuilder(
-                        animation: _tabController.animation!,
-                        builder: (context, child) {
-                          final isSelected = _tabController.index == 0;
-                          return Container(
-                            padding: const EdgeInsets.symmetric(vertical: 2),
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(
-                                width: 1.5,
+                    tabs: [
+                      Tab(
+                        child: AnimatedBuilder(
+                          animation: _tabController.animation!,
+                          builder: (context, child) {
+                            final isSelected = _tabController.index == 0;
+                            return Container(
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(22),
+                                border: Border.all(
+                                  width: 1.5,
                                 color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                ),
                               ),
-                            ),
                             child: const Center(child: Text('Gatepass Request')),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                    Tab(
-                      child: AnimatedBuilder(
-                        animation: _tabController.animation!,
-                        builder: (context, child) {
-                          final isSelected = _tabController.index == 1;
-                          return Container(
-                            padding: const EdgeInsets.symmetric(vertical: 2),
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(22),
-                              border: Border.all(
-                                width: 1.5,
+                      Tab(
+                        child: AnimatedBuilder(
+                          animation: _tabController.animation!,
+                          builder: (context, child) {
+                            final isSelected = _tabController.index == 1;
+                            return Container(
+                              padding: const EdgeInsets.symmetric(vertical: 2),
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(22),
+                                border: Border.all(
+                                  width: 1.5,
                                 color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                ),
                               ),
-                            ),
                             child: const Center(child: Text('In/Out Requests')),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
               Expanded(
-                child: TabBarView(
-                  controller: _tabController,
-                  children: [
-                    _buildRequestsTab(bottomPadding),
-                    _buildInOutTab(bottomPadding),
-                  ],
-                ),
+                child: (hasHGA && hasVAGA)
+                    ? TabBarView(
+                        controller: _tabController,
+                        children: [
+                          _buildRequestsTab(bottomPadding),
+                          _buildInOutTab(bottomPadding),
+                        ],
+                      )
+                    : hasVAGA
+                        ? _buildInOutTab(bottomPadding)
+                        : _buildRequestsTab(bottomPadding),
               ),
             ],
           ),
@@ -209,17 +254,29 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> with Sing
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  HcNormalAppbarWidget(title: 'Gatepass Requests'),
+                  HcNormalAppbarWidget(
+                    title: (hasHGA && hasVAGA)
+                        ? 'Gatepass Requests'
+                        : hasVAGA
+                            ? 'In / Out Gatepass Request'
+                            : 'Gatepass Request',
+                  ),
                 ],
               ),
             ),
           ),
           GatepassDraggableFilterFab(
             onTap: () {
-              if (_tabController.index == 0) {
-                _openFilterBottomSheet(context);
-              } else {
+              if (hasHGA && hasVAGA) {
+                if (_tabController.index == 0) {
+                  _openFilterBottomSheet(context);
+                } else {
+                  _openInOutFilterBottomSheet(context);
+                }
+              } else if (hasVAGA) {
                 _openInOutFilterBottomSheet(context);
+              } else {
+                _openFilterBottomSheet(context);
               }
             },
           ),
@@ -336,6 +393,8 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> with Sing
                     (canApprove || canReject) &&
                     isDateValid;
 
+                final bool canCheckInOut = bottomNavController.hasPermissionAction('VAGA', 'check_in_out');
+
                 return GatepassRequestContainerWidget(
                   onTap: () {
                     if (request.gatepassId != null) {
@@ -390,13 +449,13 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> with Sing
                   //         );
                   //       }
                   //     : () {},
-                  canShowOut: isApproved &&
+                  canShowOut: canCheckInOut && isApproved &&
                       (request.fineAmount == null || request.fineAmount == 0) &&
                       request.startDate != null &&
                       request.startDate!.year == DateTime.now().year &&
                       request.startDate!.month == DateTime.now().month &&
                       request.startDate!.day == DateTime.now().day,
-                  canShowIn: request.status?.toLowerCase() == "out",
+                  canShowIn: canCheckInOut && request.status?.toLowerCase() == "out",
                   isReturnedLate: isReturnedLate,
                   onOut: () => _showStatusUpdateDialog(
                       context, request.gatepassId.toString(), "out",
@@ -466,7 +525,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> with Sing
             final gatepassRequests = controller.allInOutGatepassRequests;
 
             if (gatepassRequests.isEmpty) {
-              return const Center(child: DataNotFoundButtonWidget(title: 'No In/Out Gatepass Available', des: ''));
+              return  Center(child: SingleChildScrollView(child: DataNotFoundButtonWidget(title: 'No In/Out Gatepass Available', des: '')));
             }
 
             final totalRecords = controller.inOutTotalRecords;
@@ -519,6 +578,8 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> with Sing
                 final bool isFineCancelled = gatepassRequestController.isFineCancelled(request);
                 final String displayStatus = isFineCancelled ? "Fine Cancelled" : request.status;
 
+                final bool canCheckInOut = bottomNavController.hasPermissionAction('VAGA', 'check_in_out');
+
                 return GatepassRequestContainerWidget(
                   onTap: () {
                     if (!Get.isRegistered<GatepassController>()) {
@@ -551,12 +612,12 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> with Sing
                   isRejected: isRejected,
                   onApprove: () {},
                   onReject: () {},
-                  canShowOut: isApproved &&
+                  canShowOut: canCheckInOut && isApproved &&
                       (request.fineAmount == 0) &&
                       request.startDate.year == DateTime.now().year &&
                       request.startDate.month == DateTime.now().month &&
                       request.startDate.day == DateTime.now().day,
-                  canShowIn: request.status.toLowerCase() == "out",
+                  canShowIn: canCheckInOut && request.status.toLowerCase() == "out",
                   isReturnedLate: isReturnedLate,
                   onOut: () => _showStatusUpdateDialog(
                       context, request.gatepassId.toString(), "out",
