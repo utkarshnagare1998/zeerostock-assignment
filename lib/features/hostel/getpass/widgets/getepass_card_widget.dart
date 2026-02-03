@@ -26,6 +26,7 @@ class GatepassCardWidget extends StatelessWidget {
   final VoidCallback? onDelete;
   final VoidCallback? onTap;
   final String? gatepassId;
+  final String? fineCancelReason;
 
   const GatepassCardWidget({
     super.key,
@@ -45,12 +46,14 @@ class GatepassCardWidget extends StatelessWidget {
     this.onDelete,
     this.onTap,
     this.gatepassId,
+    this.fineCancelReason,
   });
 
   @override
   Widget build(BuildContext context) {
     final GatepassController controller = Get.find<GatepassController>();
-    final statusText = getStatusText().toUpperCase();
+    final isFineCancelled = fineCancelReason != null && fineCancelReason!.toString().isNotEmpty;
+    final statusText = isFineCancelled ? "FINE CANCELLED" : getStatusText().toUpperCase();
     final hasReturned = returnedDate != null;
     final hasFine = fineAmount != null && fineAmount! > 0;
     final isOverdue = _isOverdue();
@@ -322,68 +325,68 @@ class GatepassCardWidget extends StatelessWidget {
                                           ),
                                         ),
 
-                                        8.width,
-                                        GestureDetector(
-                                          onTap: () async {
-                                            final gatepassId = _getGatepassId();
-            final GatepassController controller =
-                                                Get.find<GatepassController>();
+            //                             8.width,
+            //                             GestureDetector(
+            //                               onTap: () async {
+            //                                 final gatepassId = _getGatepassId();
+            // final GatepassController controller =
+            //                                     Get.find<GatepassController>();
 
-            if (gatepassId != null && gatepassId.isNotEmpty) {
-                                              showDialog(
-                                                context: context,
-                                                barrierDismissible: false,
-                                                builder: (_) => const Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.parentBgColor,
-                                                  ),
-                                                ),
-                                              );
+            // if (gatepassId != null && gatepassId.isNotEmpty) {
+            //                                   showDialog(
+            //                                     context: context,
+            //                                     barrierDismissible: false,
+            //                                     builder: (_) => const Center(
+            //       child: CircularProgressIndicator(
+            //         color: AppColors.parentBgColor,
+            //                                       ),
+            //                                     ),
+            //                                   );
 
-                                              try {
-                final approvalsList = await controller
-                    .getGatepassApprovals(gatepassId, forceRefresh: true);
+            //                                   try {
+            //     final approvalsList = await controller
+            //         .getGatepassApprovals(gatepassId, forceRefresh: true);
 
-                if (context.mounted) Navigator.of(context).pop();
+            //     if (context.mounted) Navigator.of(context).pop();
 
-                                                if (context.mounted) {
-                  if (approvalsList != null && approvalsList.isNotEmpty) {
-                    _showApproversBottomSheet(context, approvalsList);
-                                                  } else {
-                                                    ToastServices.error(
-                                                      'Error',
-                                                      'No approvers found for this gatepass.',
-                                                    );
-                                                  }
-                                                }
-                                              } catch (e) {
-                if (context.mounted) Navigator.of(context).pop();
+            //                                     if (context.mounted) {
+            //       if (approvalsList != null && approvalsList.isNotEmpty) {
+            //         _showApproversBottomSheet(context, approvalsList);
+            //                                       } else {
+            //                                         ToastServices.error(
+            //                                           'Error',
+            //                                           'No approvers found for this gatepass.',
+            //                                         );
+            //                                       }
+            //                                     }
+            //                                   } catch (e) {
+            //     if (context.mounted) Navigator.of(context).pop();
 
-                                                if (context.mounted) {
-                                                  ToastServices.error(
-                                                    'Error',
-                                                    'Failed to load approvers.',
-                                                  );
-                                                }
-                                              }
-                                            }
-                                          },
-                                          child: Container(
-                                            padding: const EdgeInsets.all(5),
-                                            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-                                              border: Border.all(
-                                                color: AppColors.parentBgColor,
-                                                width: 1,
-                                              ),
-                                            ),
-                                            child: const Icon(
-                                              Icons.groups_2_rounded,
-                                              color: AppColors.parentBgColor,
-                                              size: 16,
-                                            ),
-                                          ),
-                                        ),
+            //                                     if (context.mounted) {
+            //                                       ToastServices.error(
+            //                                         'Error',
+            //                                         'Failed to load approvers.',
+            //                                       );
+            //                                     }
+            //                                   }
+            //                                 }
+            //                               },
+            //                               child: Container(
+            //                                 padding: const EdgeInsets.all(5),
+            //                                 decoration: BoxDecoration(
+            //   borderRadius: BorderRadius.circular(8),
+            //                                   border: Border.all(
+            //                                     color: AppColors.parentBgColor,
+            //                                     width: 1,
+            //                                   ),
+            //                                 ),
+            //                                 child: const Icon(
+            //                                   Icons.groups_2_rounded,
+            //                                   color: AppColors.parentBgColor,
+            //                                   size: 16,
+            //                                 ),
+            //                               ),
+            //                             ),
                                       ],
                                     ),
                                   ),
@@ -519,7 +522,7 @@ class GatepassCardWidget extends StatelessWidget {
                         ),
                       ],
                       16.height,
-                      if (hasFine)
+                      if (hasFine && !isFineCancelled)
                         SizedBox(
                           width: double.infinity,
                           child: paidStatus!.toLowerCase() == 'paid'
@@ -588,77 +591,77 @@ class GatepassCardWidget extends StatelessWidget {
         ? Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              GestureDetector(
-                onTap: () async {
-                  final gatepassId = _getGatepassId();
+              // GestureDetector(
+              //   onTap: () async {
+              //     final gatepassId = _getGatepassId();
 
-                  if (gatepassId != null && gatepassId.isNotEmpty) {
-                    showDialog(
-                      context: context,
-                      barrierDismissible: false,
-                      builder: (BuildContext dialogContext) {
-                        return const Center(
-                          child:  CircularProgressIndicator(
-                            color: AppColors.parentBgColor,
-                          ),
-                        );
-                      },
-                    );
+              //     if (gatepassId != null && gatepassId.isNotEmpty) {
+              //       showDialog(
+              //         context: context,
+              //         barrierDismissible: false,
+              //         builder: (BuildContext dialogContext) {
+              //           return const Center(
+              //             child:  CircularProgressIndicator(
+              //               color: AppColors.parentBgColor,
+              //             ),
+              //           );
+              //         },
+              //       );
 
-                    try {
-                      final approvalsList = await controller
-                          .getGatepassApprovals(gatepassId, forceRefresh: true);
+              //       try {
+              //         final approvalsList = await controller
+              //             .getGatepassApprovals(gatepassId, forceRefresh: true);
 
-                      if (context.mounted) {
-                        Navigator.of(context).pop();
-                      }
+              //         if (context.mounted) {
+              //           Navigator.of(context).pop();
+              //         }
 
-                      if (context.mounted) {
-                        if (approvalsList != null && approvalsList.isNotEmpty) {
-                          _showApproversBottomSheet(context, approvalsList);
-                        } else {
-                          ToastServices.error(
-                            'Error',
-                            'No approvers found for this gatepass.',
-                          );
-                        }
-                      }
-                    } catch (e) {
-                      if (context.mounted) {
-                        Navigator.of(context).pop();
-                      }
+              //         if (context.mounted) {
+              //           if (approvalsList != null && approvalsList.isNotEmpty) {
+              //             _showApproversBottomSheet(context, approvalsList);
+              //           } else {
+              //             ToastServices.error(
+              //               'Error',
+              //               'No approvers found for this gatepass.',
+              //             );
+              //           }
+              //         }
+              //       } catch (e) {
+              //         if (context.mounted) {
+              //           Navigator.of(context).pop();
+              //         }
 
-                      if (context.mounted) {
-                        ToastServices.error(
-                          'Error',
-                          'Failed to load approvers. Please try again.',
-                        );
-                      }
-                    }
-                  } else {
-                    ToastServices.error(
-                      'Error',
-                      'Invalid gatepass ID.',
-                    );
-                  }
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: AppColors.parentBgColor,
-                      width: 1,
-                    ),
-                  ),
-                  child: const Icon(
-                    Icons.groups_2_rounded,
-                    color: AppColors.parentBgColor,
-                    size: 16,
-                  ),
-                ),
-              ),
-              12.width,
+              //         if (context.mounted) {
+              //           ToastServices.error(
+              //             'Error',
+              //             'Failed to load approvers. Please try again.',
+              //           );
+              //         }
+              //       }
+              //     } else {
+              //       ToastServices.error(
+              //         'Error',
+              //         'Invalid gatepass ID.',
+              //       );
+              //     }
+              //   },
+              //   child: Container(
+              //     padding: const EdgeInsets.all(5),
+              //     decoration: BoxDecoration(
+              //       borderRadius: BorderRadius.circular(8),
+              //       border: Border.all(
+              //         color: AppColors.parentBgColor,
+              //         width: 1,
+              //       ),
+              //     ),
+              //     child: const Icon(
+              //       Icons.groups_2_rounded,
+              //       color: AppColors.parentBgColor,
+              //       size: 16,
+              //     ),
+              //   ),
+              // ),
+              // 12.width,
               if (onEdit != null || onDelete != null) ...[
                 if (onEdit != null)
                   GestureDetector(
@@ -1132,6 +1135,8 @@ class GatepassCardWidget extends StatelessWidget {
         return const Color(0xffea580c);
       case 'in':
         return  Colors.green;
+      case 'fine cancelled':
+        return AppColors.orange;
       default:
         return Colors.grey;
     }

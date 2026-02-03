@@ -364,31 +364,32 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> with Sing
                   startDate: startDate,
                   returnDate: returnDate,
                   outDate: outDate,
+                  fineCancelReason: request.fineCancelReason?.toString(),
                   returnedDate: returnedDate,
                   fineAmount: request.fineAmount ?? 0,
                   showApprovalButtons: shouldShowButtons,
                   isApproved: isApproved,
                   isRejected: isRejected,
-                  onApprove: canApprove && !hasUserActed
-                      ? () => controller.approveGatepass(
-                          request.gatepassApprovalId.toString(),
-                          "approved")
-                      : () {},
-                  onReject: canReject && !hasUserActed
-                      ? () {
-                          AddReasonSheet.showCommentSheet(
-                            addCallBack: (value) async {
-                              if (value != null && value.isNotEmpty) {
-                                controller.approveGatepass(
-                                    request.gatepassApprovalId
-                                        .toString(),
-                                    "rejected",
-                                    reason: value);
-                              }
-                            },
-                          );
-                        }
-                      : () {},
+                  // onApprove: canApprove && !hasUserActed
+                  //     ? () => controller.approveGatepass(
+                  //         request.gatepassApprovalId.toString(),
+                  //         "approved")
+                  //     : () {},
+                  // onReject: canReject && !hasUserActed
+                  //     ? () {
+                  //         AddReasonSheet.showCommentSheet(
+                  //           addCallBack: (value) async {
+                  //             if (value != null && value.isNotEmpty) {
+                  //               controller.approveGatepass(
+                  //                   request.gatepassApprovalId
+                  //                       .toString(),
+                  //                   "rejected",
+                  //                   reason: value);
+                  //             }
+                  //           },
+                  //         );
+                  //       }
+                  //     : () {},
                   canShowOut: isApproved &&
                       (request.fineAmount == null || request.fineAmount == 0) &&
                       request.startDate != null &&
@@ -542,6 +543,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen> with Sing
                   startDate: startDate,
                   returnDate: returnDate,
                   outDate: outDate,
+                  fineCancelReason: request.fineCancelReason?.toString(),
                   returnedDate: returnedDate,
                   fineAmount: request.fineAmount,
                   showApprovalButtons: shouldShowButtons,
