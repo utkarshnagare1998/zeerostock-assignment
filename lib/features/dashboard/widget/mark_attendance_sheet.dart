@@ -12,8 +12,8 @@ import '../../../utils/widgets/custom_calendar_widget.dart';
 import '../../profile/controller/profile_controller.dart';
 import 'package:intl/intl.dart';
 import '../controller/calendar_controller.dart' as import_calendar;
-import 'mark_attendance_apply_leave_screen.dart';
 import '../../profile/model/get_all_users_response_model.dart' as userModel;
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 
 class MarkAttendanceSheet extends StatefulWidget {
   const MarkAttendanceSheet({super.key});
@@ -381,6 +381,12 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                     ],
                                   ),
                                 ),
+                                8.width,
+                                _buildUserShiftSelector(
+                                  controller: controller,
+                                  user: user,
+                                ),
+                                6.width,
                                 _buildAttendanceToggle(
                                   user: user,
                                   context: context,
@@ -427,6 +433,8 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
               GetBuilder<ProfileController>(
                 id: ProfileController.allUsersWidgetKey,
                 builder: (controller) {
+                  final BottomNavBarController bottomNavController =
+                      Get.find<BottomNavBarController>();
                   final bool hasMarkedAttendance =
                       controller.bulkAttendance.isNotEmpty;
 
@@ -497,32 +505,39 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                             ),
                           ),
                         ],
-                        10.width,
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: () async {
-                                final ProfileController profileController = Get.find<ProfileController>();
-                               profileController.searchController.clear();
-                               profileController.searchUsers("");
-                              LocalStorageKeyStrings.appNavKey.currentContext!
-                                  .push(AppRoutes.markAttendanceLeaveScreen);
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.parentBgColor,
-                              padding: const EdgeInsets.symmetric(vertical: 15),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                        if (bottomNavController.hasPermissionAction(
+                                'HMA', 'apply_leave') ||
+                            bottomNavController.hasPermissionAction(
+                                'HMA', 'AL')) ...[
+                          10.width,
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () async {
+                                final ProfileController profileController =
+                                    Get.find<ProfileController>();
+                                profileController.searchController.clear();
+                                profileController.searchUsers("");
+                                LocalStorageKeyStrings.appNavKey.currentContext!
+                                    .push(AppRoutes.markAttendanceLeaveScreen);
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.parentBgColor,
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 15),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                               ),
-                            ),
-                            child: Text(
-                              "Apply Leave",
-                              style: AppTextStyle.mediumHeader.copyWith(
-                                color: Colors.white,
-                                fontSize: 14,
+                              child: Text(
+                                "Apply Leave",
+                                style: AppTextStyle.mediumHeader.copyWith(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   );
@@ -745,6 +760,92 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
           ),
         ],
       ],
+    );
+  }
+
+  Widget _buildUserShiftSelector({
+    required ProfileController controller,
+    required userModel.Datum user,
+  }) {
+    final shifts = user.user.shifts ?? [];
+    if (shifts.isEmpty) return const SizedBox.shrink();
+
+    final String userId = user.user.id;
+    final String? selectedId = controller.userShiftSelection[userId];
+
+    if (shifts.length == 1) {
+      final shift = shifts.first;
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: AppColors.bottomBarBackColor,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: Colors.white.withOpacity(0.1),
+          ),
+        ),
+        child: Text(
+          shift.shiftType,
+          style: AppTextStyle.smallNormalText.copyWith(
+            color: Colors.white70,
+            fontSize: 11,
+          ),
+        ),
+      );
+    }
+
+
+    final String effectiveSelectedId = selectedId != null && shifts.any((s) => s.id == selectedId)
+        ? selectedId
+        : shifts.first.id;
+
+    return Container(
+      height: 28,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(
+        color: AppColors.bottomBarBackColor,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.1),
+        ),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: effectiveSelectedId,
+          icon: const Icon(
+            Icons.arrow_drop_down,
+            color: AppColors.textGreyColor,
+            size: 18,
+          ),
+          isDense: true,
+          dropdownColor: AppColors.bottomBarBackColor,
+          borderRadius: BorderRadius.circular(8),
+          style: AppTextStyle.smallNormalText.copyWith(
+            color: Colors.white70,
+            fontSize: 11,
+          ),
+          items: shifts
+              .map(
+                (shift) => DropdownMenuItem<String>(
+                  value: shift.id,
+                  child: Text(
+                    shift.shiftType,
+                    style: AppTextStyle.smallNormalText.copyWith(
+                      color: Colors.white70,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
+          onChanged: (value) {
+            if (value != null) {
+              controller.userShiftSelection[userId] = value;
+              controller.update([ProfileController.allUsersWidgetKey]);
+            }
+          },
+        ),
+      ),
     );
   }
 

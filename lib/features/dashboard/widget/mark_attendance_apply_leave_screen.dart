@@ -496,22 +496,18 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                     builder: (c) {
                                       return Row(
                                         children: [
-                                          Expanded(
-                                            child: _HalfModeTab(
-                                              label: 'Full Day',
-                                              selected: c.halfSelectionMode == 0,
-                                              onTap: () => c.setHalfMode(0),
-                                              disabled: false,
-                                            ),
+                                          _HalfModeTab(
+                                            label: 'Full Day',
+                                            selected: c.halfSelectionMode == 0,
+                                            onTap: () => c.setHalfMode(0),
+                                            disabled: false,
                                           ),
                                           const SizedBox(width: 10),
-                                          Expanded(
-                                            child: _HalfModeTab(
-                                              label: 'Custom',
-                                              selected: c.halfSelectionMode == 1,
-                                              onTap: () => c.setHalfMode(1),
-                                              disabled: false,
-                                            ),
+                                          _HalfModeTab(
+                                            label: 'Custom',
+                                            selected: c.halfSelectionMode == 1,
+                                            onTap: () => c.setHalfMode(1),
+                                            disabled: false,
                                           ),
                                         ],
                                       );
