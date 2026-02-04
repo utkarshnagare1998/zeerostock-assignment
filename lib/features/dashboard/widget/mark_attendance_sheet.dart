@@ -382,10 +382,10 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                   ),
                                 ),
                                 8.width,
-                                _buildUserShiftSelector(
-                                  controller: controller,
-                                  user: user,
-                                ),
+                                // _buildUserShiftSelector(
+                                //   controller: controller,
+                                //   user: user,
+                                // ),
                                 6.width,
                                 _buildAttendanceToggle(
                                   user: user,
