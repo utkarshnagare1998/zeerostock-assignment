@@ -43,6 +43,27 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
     super.dispose();
   }
 
+  String? _getEffectiveHalfDayType(userModel.Datum user) {
+    if (user.leave.id == null) return null;
+    final date = user.dateInIsoFormat;
+    final from = user.leave.leaveFrom;
+    final till = user.leave.leaveTill;
+
+    if (from != null &&
+        date.year == from.year &&
+        date.month == from.month &&
+        date.day == from.day) {
+      return user.leave.startHalfDayType;
+    }
+    if (till != null &&
+        date.year == till.year &&
+        date.month == till.month &&
+        date.day == till.day) {
+      return user.leave.endHalfDayType?.toString();
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final ProfileController profileController = Get.find<ProfileController>();
@@ -308,8 +329,18 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                       Builder(builder: (context) {
                                         final String rawStatus =
                                             user.status ?? "";
-                                        final String apiStatus =
+                                        String apiStatus =
                                             rawStatus.trim().toUpperCase();
+
+                                        final String? effectiveHalf =
+                                            _getEffectiveHalfDayType(user);
+                                        if (apiStatus == 'A' || apiStatus == '') {
+                                          if (effectiveHalf?.toUpperCase() == 'F') {
+                                            apiStatus = 'FH';
+                                          } else if (effectiveHalf?.toUpperCase() == 'S') {
+                                            apiStatus = 'SH';
+                                          }
+                                        }
 
                                         final bulkRecord = controller
                                             .bulkAttendance[user.user.id];
@@ -391,32 +422,10 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                   user: user,
                                   context: context,
                                   currentStatus: user.status ?? '',
-                                  startHalfDayType: user.leave.startHalfDayType,
+                                  startHalfDayType: _getEffectiveHalfDayType(user),
                                   bulkStatus:
                                       controller.bulkAttendance[user.user.id],
                                   onStatusChanged: (status) {
-                                    final String rawStatus = user.status ?? "";
-                                    final String apiStatus =
-                                        rawStatus.trim().toUpperCase();
-
-                                    final bool isHalfDayLeave = (user
-                                                .leave.startHalfDayType
-                                                ?.trim()
-                                                .toUpperCase() ==
-                                            'F' ||
-                                        user.leave.startHalfDayType
-                                                ?.trim()
-                                                .toUpperCase() ==
-                                            'S' ||
-                                        apiStatus == 'FH' ||
-                                        apiStatus == 'SH' );
-
-                                    if (status == "P" && isHalfDayLeave) {
-                                      ToastServices.error("Error",
-                                          "You cannot mark present when leave is applied");
-                                      return;
-                                    }
-
                                     controller.markUserBulkAttendance(
                                         user.user.id, status, user);
                                   },
@@ -559,6 +568,8 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
     required BuildContext context,
   }) {
     String effectiveStatus;
+    final String apiStatusUpper = currentStatus.trim().toUpperCase();
+
     if (bulkStatus != null) {
       if (bulkStatus["status"] == "HUL" &&
           bulkStatus.containsKey("leave_half")) {
@@ -566,11 +577,13 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
       } else {
         effectiveStatus = bulkStatus["status"]!;
       }
+    } else if (apiStatusUpper == "P" || apiStatusUpper == "RR" || apiStatusUpper == "PRESENT") {
+        effectiveStatus = "P";
     } else {
       final String? type = startHalfDayType?.trim().toUpperCase();
-      if (type == 'F') {
+      if (type == 'F' || type == 'FH') {
         effectiveStatus = 'FH';
-      } else if (type == 'S') {
+      } else if (type == 'S' || type == 'SH') {
         effectiveStatus = 'SH';
       } else if (user.leave.id != null) {
         effectiveStatus = 'A';
@@ -592,11 +605,10 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
 
     final String apiStatus = currentStatus.trim().toUpperCase();
 
-    final bool isApiFH = startHalfDayType?.trim().toUpperCase() == 'F';
-    final bool isApiSH = startHalfDayType?.trim().toUpperCase() == 'S';
+    final bool isApiFH = startHalfDayType?.trim().toUpperCase() == 'F' || startHalfDayType?.trim().toUpperCase() == 'FH';
+    final bool isApiSH = startHalfDayType?.trim().toUpperCase() == 'S' || startHalfDayType?.trim().toUpperCase() == 'SH';
 
-  final bool isHalfDayLeave = (user.leave.startHalfDayType?.trim().toUpperCase() == 'F' ||
-            user.leave.startHalfDayType?.trim().toUpperCase() == 'S' ||
+  final bool isHalfDayLeave = (isApiFH || isApiSH ||
             apiStatus == 'FH' ||
             apiStatus == 'SH' ||
             apiStatus == 'HFD' ||
@@ -619,8 +631,56 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                 isFutureDate
                     ? null
                     : () async {
-                        if (apiStatus == "WO") {
-                          final bool? confirm = await _showConfirmActionDialog(
+                        final String? effectiveHalf =
+                            _getEffectiveHalfDayType(user);
+                        String currentApiStatus = apiStatus;
+                        
+                        final String? effH = effectiveHalf?.trim().toUpperCase();
+                        if (effH == 'F' || effH == 'FH') {
+                           currentApiStatus = 'FH';
+                        } else if (effH == 'S' || effH == 'SH') {
+                           currentApiStatus = 'SH';
+                        }
+
+                        final List<String> confirmationStatuses = [
+                          "WO",
+                          "RR",
+                          "UL",
+                          "CO",
+                          "REGULARIZE_PENDING",
+                          "COMP_OFF_PENDING",
+                          "FH",
+                          "SH",
+                          "H"
+                        ];
+
+                        final bool isFullDayLeave =
+                            user.leave.id != null && !isHalfDayLeave;
+
+                        if (confirmationStatuses.contains(currentApiStatus) ||
+                            isFullDayLeave) {
+                          String statusName = currentApiStatus;
+                          if (isFullDayLeave &&
+                              (statusName == 'A' || statusName == '')) {
+                            statusName = 'L';
+                          }
+                          if (Get.isRegistered<
+                              import_calendar.CalendarController>()) {
+                            final calendarController = Get.find<
+                                import_calendar.CalendarController>();
+                            statusName = calendarController
+                                .getReadableStatus(statusName);
+                          }
+
+                          String targetStatusName = "Present";
+                          if (currentApiStatus == "SH") {
+                            targetStatusName = "First Half";
+                          } else if (currentApiStatus == "FH") {
+                            targetStatusName = "Second Half";
+                          }
+
+                          final bool? confirm =
+                              await _showConfirmActionDialog(
                             context: context,
                             title: "Confirm Action",
                             body: RichText(
@@ -630,19 +690,22 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                   fontSize: 14,
                                 ),
                                 children: [
-                                const TextSpan(text: "This day is marked as "),
+                                  const TextSpan(text: "This day is marked as "),
                                   TextSpan(
-                                    text: "Weekly Off",
-                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    text: statusName,
+                                    style: AppTextStyle.mediumNormalText
+                                        .copyWith(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                   const TextSpan(
-                                    text: ". Are you sure you want to mark it as "),
+                                      text:
+                                          ". Are you sure you want to mark it as "),
                                   TextSpan(
-                                    text: "Present",
-                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    text: targetStatusName,
+                                    style: AppTextStyle.mediumNormalText
+                                        .copyWith(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -658,15 +721,6 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                           return;
                         }
 
-                        if (user.leave.id != null) {
-                          profileController.toggleTooltip(
-                            context: context,
-                          value: "You cannot mark present when leave is applied.",
-                            maxWidth: 200,
-                            layerLink: pButtonLink,
-                          );
-                          return;
-                        }
                         onStatusChanged("P");
                       },
               ),
@@ -683,20 +737,49 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                 "A",
                 effectiveStatus.toUpperCase() == "A",
                 Colors.red,
-                (isFutureDate || (user.leave.id != null && !isHalfDayLeave))
+                isFutureDate
                     ? null
                     : () async {
-                        final String currentUpperStatus =
-                            effectiveStatus.toUpperCase();
-                      final bool isHalfLeave =
-                          currentUpperStatus == "FH" || currentUpperStatus == "SH";
+                        final String? effectiveHalf =
+                            _getEffectiveHalfDayType(user);
+                        String currentApiStatus = apiStatus;
 
-                        if (apiStatus == "WO" || isHalfLeave) {
-                          final String statusName = isHalfLeave
-                              ? (currentUpperStatus == "FH"
-                                  ? "First Half Leave"
-                                  : "Second Half Leave")
-                              : "Weekly Off";
+                        final String? effH = effectiveHalf?.trim().toUpperCase();
+                        if (effH == 'F' || effH == 'FH') {
+                          currentApiStatus = 'FH';
+                        } else if (effH == 'S' || effH == 'SH') {
+                          currentApiStatus = 'SH';
+                        }
+
+                        final List<String> confirmationStatuses = [
+                          "WO",
+                          "RR",
+                          "UL",
+                          "CO",
+                          "REGULARIZE_PENDING",
+                          "COMP_OFF_PENDING",
+                          "FH",
+                          "SH",
+                          "H"
+                        ];
+
+                        final bool isFullDayLeave =
+                            user.leave.id != null && !isHalfDayLeave;
+
+                        if (confirmationStatuses.contains(currentApiStatus) ||
+                            isFullDayLeave) {
+                          String statusName = currentApiStatus;
+                          if (isFullDayLeave &&
+                              (statusName == 'A' || statusName == '')) {
+                            statusName = 'L';
+                          }
+                          if (Get.isRegistered<
+                              import_calendar.CalendarController>()) {
+                            final calendarController = Get.find<
+                                import_calendar.CalendarController>();
+                            statusName = calendarController
+                                .getReadableStatus(statusName);
+                          }
 
                           final bool? confirm = await _showConfirmActionDialog(
                             context: context,
@@ -708,19 +791,22 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                   fontSize: 14,
                                 ),
                                 children: [
-                                  const TextSpan(text: "This day has "),
+                                  const TextSpan(text: "This day is marked as "),
                                   TextSpan(
                                     text: statusName,
-                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    style:
+                                        AppTextStyle.mediumNormalText.copyWith(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
                                   const TextSpan(
-                                    text: " applied. Are you sure you want to mark it as "),
+                                      text:
+                                          ". Are you sure you want to mark it as "),
                                   TextSpan(
                                     text: "Absent",
-                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    style:
+                                        AppTextStyle.mediumNormalText.copyWith(
                                       color: Colors.white,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -858,7 +944,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF2C2C3E),
+          backgroundColor: AppColors.backgroundColor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
@@ -879,7 +965,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                   child: _dialogButton(
                     label: "Cancel",
                     onTap: () => Navigator.pop(context, false),
-                    color: const Color(0xFF3E3E53),
+                    color: AppColors.cardBackgroundColor,
                   ),
                 ),
                 const SizedBox(width: 15),
@@ -887,7 +973,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                   child: _dialogButton(
                     label: "Confirm",
                     onTap: () => Navigator.pop(context, true),
-                    color: const Color(0xFF3E3E53),
+                    color: AppColors.cardBackgroundColor,
                   ),
                 ),
               ],

@@ -1691,7 +1691,8 @@ void _showCancelFineBottomSheet(
       builder: (context, setModalState) {
         return Container(
           padding: EdgeInsets.only(
-            bottom: MediaQuery.of(context).viewInsets.bottom,
+            bottom: MediaQuery.of(context).padding.bottom,
+             top: MediaQuery.of(context).padding.top,
           ),
           decoration: BoxDecoration(
             color: AppColors.cardBackgroundColor,

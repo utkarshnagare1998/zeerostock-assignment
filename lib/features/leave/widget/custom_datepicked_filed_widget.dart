@@ -95,8 +95,13 @@ class DatePickerField extends StatelessWidget {
                       final DateTime firstSelectableDate =
                           joiningDate ?? DateTime(2020);
 
+                      final DateTime today = DateTime.now();
+                      final DateTime lastSelectableDate = DateTime(today.year, today.month, today.day);
+
                       DateTime initialDate = date ?? DateTime.now();
-                      DateTime effectiveLastDate = DateTime(2030);
+                      if (initialDate.isAfter(lastSelectableDate)) {
+                        initialDate = lastSelectableDate;
+                      }
 
                       final DateTime? startDate = controller.startDate;
                       final bool isEndDatePicker = id == 'endDate';
@@ -105,26 +110,31 @@ class DatePickerField extends StatelessWidget {
                         context: context,
                         initialDate: initialDate,
                         firstDate: firstSelectableDate,
-                        lastDate: effectiveLastDate,
+                        lastDate: lastSelectableDate,
                         selectableDayPredicate: (day) {
-  if (joiningDate != null) {
-    final j = DateTime(joiningDate.year, joiningDate.month, joiningDate.day);
+                          if (joiningDate != null) {
+                            final j = DateTime(
+                                joiningDate.year, joiningDate.month, joiningDate.day);
 
-    if (day.isBefore(j)) {
-      return false;
-    }
-  }
+                            if (day.isBefore(j)) {
+                              return false;
+                            }
+                          }
 
-  if (isEndDatePicker && startDate != null) {
-    final startDateOnly =
-        DateTime(startDate.year, startDate.month, startDate.day);
-    if (day.isBefore(startDateOnly)) {
-      return false;
-    }
-  }
+                          if (isEndDatePicker && startDate != null) {
+                            final startDateOnly =
+                                DateTime(startDate.year, startDate.month, startDate.day);
+                            if (day.isBefore(startDateOnly)) {
+                              return false;
+                            }
+                          }
 
-  return true;
-},
+                          if (day.isAfter(lastSelectableDate)) {
+                            return false;
+                          }
+
+                          return true;
+                        },
                         builder: (BuildContext context, Widget? child) {
                           return Theme(
                             data: ThemeData.dark().copyWith(

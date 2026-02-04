@@ -632,12 +632,29 @@ class ProfileController extends GetxController {
     final String originalStatus = user.status ?? "";
     final String originalStatusUpper = originalStatus.trim().toUpperCase();
 
-  String? originalHalfDayType = user.leave.startHalfDayType?.trim().toUpperCase();
+    String? originalHalfDayType;
+    if (user.leave.id != null) {
+      final date = user.dateInIsoFormat;
+      final from = user.leave.leaveFrom;
+      final till = user.leave.leaveTill;
+
+      if (from != null &&
+          date.year == from.year &&
+          date.month == from.month &&
+          date.day == from.day) {
+        originalHalfDayType = user.leave.startHalfDayType;
+      } else if (till != null &&
+          date.year == till.year &&
+          date.month == till.month &&
+          date.day == till.day) {
+        originalHalfDayType = user.leave.endHalfDayType?.toString();
+      }
+    }
 
     String originalEffectiveStatus;
-    if (originalHalfDayType == 'F') {
+    if (originalHalfDayType?.trim().toUpperCase() == 'F') {
       originalEffectiveStatus = 'FH';
-    } else if (originalHalfDayType == 'S') {
+    } else if (originalHalfDayType?.trim().toUpperCase() == 'S') {
       originalEffectiveStatus = 'SH';
     } else {
       originalEffectiveStatus = originalStatusUpper;
