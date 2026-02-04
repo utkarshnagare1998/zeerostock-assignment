@@ -599,7 +599,9 @@ final bool isManager =
                         //       _navigateAndPop(context, AppRoutes.leaveRequest);
                         //     },
                         //   ),
-                        if (isManager && _hasModule(logic, 'My HRMS'))
+                        
+                        //if (isManager && _hasModule(logic, 'My HRMS'))
+                        if (_hasModule(logic,'My HRMS'))
                           EnhancedDrawerItem(
                             permissionCode: 'RR',
                             title: "Team Requests",

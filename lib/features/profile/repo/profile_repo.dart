@@ -551,7 +551,7 @@ class ProfileRepo implements IProfileRepo {
   Future<bool> updateUserAttendance(
       Map<String, dynamic> data, String clientId) async {
     try {
-      await _service.postRequest("/auth/api/attendance/client/$clientId",
+      await _service.postRequest("/auth/api/attendance/client/$clientId/mark-attendance",
           body: data);
       return true;
     } on DioException catch (e) {

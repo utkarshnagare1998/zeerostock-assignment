@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
@@ -17,6 +18,7 @@ import '../../../utils/date_conversion.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../leave/controller/leave_controller.dart';
 import '../repo/dashboard_repo.dart';
 import '../model/shift_response_model.dart';
 import 'calendar_controller.dart';
@@ -28,6 +30,13 @@ class DashboardController extends GetxController {
     final ShiftController shiftController = Get.find<ShiftController>();
 
   bool isPunchInLoading = false;
+
+  final TextEditingController userSearchController = TextEditingController();
+  final FocusNode userFocusNode = FocusNode();
+  bool isUserListVisible = false;
+  Timer? _searchDebounce;
+  bool isBulkApply = false;
+
   // Widget rebuild keys
   final String dashboardUiChangeKey = "leaveUi";
   final String calendarShimmerKey = 'calendarShimmerKey';
@@ -113,6 +122,158 @@ class DashboardController extends GetxController {
       isPunchInLoading = false;
       update([punchInKey]);
       if (Get.isDialogOpen ?? false) hideLoadingDialog();
+    }
+  }
+
+  void applyLeaveForUser() {
+    final leaveController = Get.find<LeaveController>();
+    final profileController = Get.find<ProfileController>();
+    
+    isBulkApply = true;
+    leaveController.isBulkApply = true;
+    
+    final leaveStatistics = leaveController.leaveDataResponseCount?.leaveStatistics;
+    if (leaveStatistics == null || leaveStatistics.isEmpty) {
+      leaveController.getAllLeaveCount();
+    }
+    
+    if (profileController.allUsers.isEmpty) {
+      profileController.getAllUsers(1, 10);
+    }
+
+    userFocusNode.addListener(_userFocusListener);
+  }
+
+  void _userFocusListener() {
+    if (userFocusNode.hasFocus) {
+      isUserListVisible = true;
+      update([dashboardUiChangeKey]);
+    } else {
+      Future.delayed(const Duration(milliseconds: 200), () {
+        isUserListVisible = false;
+        update([dashboardUiChangeKey]);
+      });
+    }
+  }
+
+  void disposeApplyLeaveForUser() {
+    final leaveController = Get.find<LeaveController>();
+    isBulkApply = false;
+    leaveController.isBulkApply = false;
+    leaveController.selectedTargetUser = null;
+    leaveController.selectedTargetUserId = null;
+    leaveController.targetUserError = '';
+    leaveController.clearFormData();
+    userSearchController.clear();
+    _searchDebounce?.cancel();
+    userFocusNode.removeListener(_userFocusListener);
+  }
+
+  void onUserSearchChanged(String val) {
+    isUserListVisible = true;
+    update([dashboardUiChangeKey]);
+
+    if (_searchDebounce?.isActive ?? false) _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+    Get.find<ProfileController>().searchUsers(val);
+    });
+  }
+
+  void onUserSelected(String? userName, {String? userId}) {
+    if (userName == null) return;
+    
+    final profileController = Get.find<ProfileController>();
+    final leaveController = Get.find<LeaveController>();
+
+    if (profileController.allUsers.isEmpty) return;
+
+    String finalUserId = userId ?? '';
+    
+    if (finalUserId.isEmpty) {
+      final selectedUser = profileController.allUsers.firstWhere(
+        (user) => '${user.user.firstName ?? ''} ${user.user.middleName ?? ''} ${user.user.lastName ?? ''}'.trim() == userName,
+        orElse: () => profileController.allUsers.first,
+      );
+      finalUserId = selectedUser.user.id ?? '';
+    }
+
+    userSearchController.text = userName;
+    isUserListVisible = false;
+    userFocusNode.unfocus();
+    leaveController.selectTargetUser(userName, finalUserId);
+    update([dashboardUiChangeKey]);
+  }
+
+  Future<void> submitLeaveApplication() async {
+    final leaveController = Get.find<LeaveController>();
+    final profileController = Get.find<ProfileController>();
+
+    if (leaveController.selectedTargetUserId == null) {
+      ToastServices.error("Error", "Please select a user");
+      return;
+    }
+    if (leaveController.startDate == null || leaveController.endDate == null) {
+      ToastServices.error("Error", "Please select dates");
+      return;
+    }
+    if (leaveController.selectedLeaveTypeId == null) {
+      ToastServices.error("Error", "Please select leave type");
+      return;
+    }
+    if (leaveController.reasonController.text.trim().isEmpty) {
+      ToastServices.error("Error", "Please enter a reason");
+      return;
+    }
+
+    try {
+      showLoadingDialog();
+      final String clientId = storage.read(LocalStorageKeyStrings.clientId).toString();
+
+      final List<String> allFileKeys = leaveController.uploadedFiles
+          .where((file) => file.key.isNotEmpty)
+          .map((file) => file.key)
+          .toList();
+
+      final Map<String, dynamic> payload = {
+        "leave_type": leaveController.selectedLeaveTypeKey,
+        "leave_type_id": leaveController.selectedLeaveTypeId,
+        "leave_from": DateFormat('yyyy-MM-dd').format(leaveController.startDate!),
+        "leave_till": DateFormat('yyyy-MM-dd').format(leaveController.endDate!),
+        "leave_reason": leaveController.reasonController.text,
+        "client_id": clientId,
+        "user_id": leaveController.selectedTargetUserId,
+        "no_of_days": leaveController.getCalculatedDays(),
+        "leave_attachment": allFileKeys.isNotEmpty ? allFileKeys : null,
+      };
+
+      if (leaveController.halfSelectionMode == 1) {
+        payload['start_half_day_type'] = leaveController.startHalfDayType;
+        final bool sameDay = leaveController.startDate != null &&
+            leaveController.endDate != null &&
+            DateUtils.isSameDay(leaveController.startDate, leaveController.endDate);
+        if (!sameDay) {
+          payload['end_half_day_type'] = leaveController.endHalfDayType;
+        }
+      }
+
+      final response = await dashboardRepo.applyMarkAttendaceLeave(clientId, payload);
+
+      if (response['success'] == true) {
+        hideLoadingDialog();
+        LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+        ToastServices.success("Success", response['message'] ?? "Leave applied successfully");
+        profileController.selectedAttendanceDate = DateTime.now();
+        profileController.searchController.clear();
+        profileController.searchQuery = "";
+        
+        profileController.refreshUsers(); 
+      } else {
+        hideLoadingDialog();
+        ToastServices.error("Error", response['message'] ?? "Failed to apply leave");
+      }
+    } catch (e) {
+      hideLoadingDialog();
+      ToastServices.error("Error", e.toString());
     }
   }
 

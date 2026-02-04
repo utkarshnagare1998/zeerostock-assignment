@@ -435,6 +435,11 @@ class LeaveController extends GetxController {
   String managerError = '';
   String attachmentError = '';
 
+  String? selectedTargetUser;
+  String? selectedTargetUserId;
+  String targetUserError = '';
+  bool isBulkApply = false;
+
   List<String> attachmentFileNames = [];
 
   bool get isAttachmentRequiredForSelectedType {
@@ -484,6 +489,13 @@ class LeaveController extends GetxController {
     }
     validateLeaveType();
     update(['leaveType', 'leaveAttachment', 'leaveCountWidgetKey']);
+  }
+
+  void selectTargetUser(String name, String id) {
+    selectedTargetUser = name;
+    selectedTargetUserId = id;
+    validateTargetUser();
+    update(['targetUser', 'targetUserError']);
   }
 
   Future<void> pickLeaveAttachment() async {
@@ -1212,6 +1224,17 @@ class LeaveController extends GetxController {
     return true;
   }
 
+  bool validateTargetUser() {
+    if (selectedTargetUser == null || selectedTargetUser!.isEmpty) {
+      targetUserError = 'Please select a user';
+      update(['targetUserError']);
+      return false;
+    }
+    targetUserError = '';
+    update(['targetUserError']);
+    return true;
+  }
+
   bool validateAll() {
     bool leaveTypeValid = validateLeaveType();
     bool reasonValid = validateReason();
@@ -1245,12 +1268,15 @@ class LeaveController extends GetxController {
     bool customValid = validateCustomHalves();
     bool leaveTypeValid = validateLeaveType();
     bool attachmentValid = validateAttachment();
+    bool targetUserValid = isBulkApply ? validateTargetUser() : true;
 
     if (leaveTypeValid &&
         reasonValid &&
         startDateValid &&
         endDateValid &&
-        customValid && attachmentValid) {
+        customValid &&
+        attachmentValid &&
+        targetUserValid) {
       leaveCreate();
     }
   }
@@ -1300,6 +1326,11 @@ class LeaveController extends GetxController {
        
         "leave_attachment": allFileKeys.isNotEmpty ? allFileKeys : null,
       };
+
+      // Add user_id if applying leave for another user (bulk/admin mode)
+      if (selectedTargetUserId != null && selectedTargetUserId!.isNotEmpty) {
+        data["user_id"] = selectedTargetUserId;
+      }
 
       // Include half day types ONLY when Custom is selected
       if (halfSelectionMode == 1) {

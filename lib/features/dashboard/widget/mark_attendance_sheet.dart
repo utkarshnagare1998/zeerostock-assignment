@@ -1,0 +1,860 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/navigation/app_routes.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import '../../../utils/widgets/custom_calendar_widget.dart';
+import '../../profile/controller/profile_controller.dart';
+import 'package:intl/intl.dart';
+import '../controller/calendar_controller.dart' as import_calendar;
+import 'mark_attendance_apply_leave_screen.dart';
+import '../../profile/model/get_all_users_response_model.dart' as userModel;
+
+class MarkAttendanceSheet extends StatefulWidget {
+  const MarkAttendanceSheet({super.key});
+
+  @override
+  State<MarkAttendanceSheet> createState() => _MarkAttendanceSheetState();
+}
+
+class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
+  @override
+  void initState() {
+    super.initState();
+    final ProfileController profileController = Get.find<ProfileController>();
+
+    if (!profileController.isMarkAttendanceInitialized) {
+      profileController.isMarkAttendanceInitialized = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        profileController.initializeMarkAttendanceScreen();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    final ProfileController profileController = Get.find<ProfileController>();
+    profileController.resetMarkAttendanceFlag();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ProfileController profileController = Get.find<ProfileController>();
+
+    return SizedBox(
+      height: MediaQuery.of(context).size.height * 0.85,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: AppColors.backgroundColor,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Mark Attendance',
+                          style: AppTextStyle.largeHeader.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 20,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () {
+                            Navigator.pop(context);
+                          },
+                          icon: const Icon(Icons.close, color: Colors.white),
+                        ),
+                      ],
+                    ),
+                    10.height,
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: AppColors.bottomBarBackColor,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.1),
+                        ),
+                      ),
+                      child: TextField(
+                        controller: profileController.searchController,
+                        style: const TextStyle(color: Colors.white),
+                        onChanged: (value) =>
+                            profileController.searchUsers(value),
+                        decoration: InputDecoration(
+                          icon: const Icon(Icons.search,
+                              color: AppColors.textGreyColor),
+                          hintText: "Search users...",
+                          hintStyle: AppTextStyle.smallNormalText.copyWith(
+                            color: AppColors.textGreyColor,
+                          ),
+                          border: InputBorder.none,
+                          suffixIcon: GetBuilder<ProfileController>(
+                            id: ProfileController.allUsersWidgetKey,
+                            builder: (controller) =>
+                                controller.searchController.text.isNotEmpty
+                                    ? IconButton(
+                                        icon: const Icon(Icons.clear,
+                                            color: Colors.white),
+                                        onPressed: () {
+                                          controller.searchController.clear();
+                                          controller.searchUsers("");
+                                        },
+                                      )
+                                    : const SizedBox.shrink(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    10.height,
+                    GetBuilder<ProfileController>(
+                      id: ProfileController.allUsersWidgetKey,
+                      builder: (controller) => GestureDetector(
+                        onTap: () {
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (context) => CustomCalendarWidget(
+                              initialDate: controller.selectedAttendanceDate,
+                              firstDate: DateTime(2000),
+                              lastDate: DateTime.now(),
+                              onDateSelected: (picked) {
+                                if (picked !=
+                                    controller.selectedAttendanceDate) {
+                                  controller
+                                      .updateSelectedAttendanceDate(picked);
+                                }
+                              },
+                            ),
+                          );
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: AppColors.bottomBarBackColor,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.1),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.calendar_today,
+                                  color: AppColors.textGreyColor, size: 20),
+                              10.width,
+                              Text(
+                                DateFormat('dd MMMM yyyy')
+                                    .format(controller.selectedAttendanceDate),
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              const Spacer(),
+                              const Icon(Icons.arrow_drop_down,
+                                  color: AppColors.textGreyColor),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    15.height,
+                    Text(
+                      "USERS",
+                      style: AppTextStyle.mediumHeader.copyWith(
+                        fontSize: 14,
+                        color: AppColors.textGreyColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              10.height,
+              Expanded(
+                child: GetBuilder<ProfileController>(
+                  id: ProfileController.allUsersWidgetKey,
+                  builder: (controller) {
+                    if (controller.isUsersLoading &&
+                        controller.allUsers.isEmpty) {
+                      return const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.parentBgColor,
+                        ),
+                      );
+                    }
+
+                    if (controller.allUsers.isEmpty &&
+                        !controller.isUsersLoading) {
+                      return const Center(
+                        child: SingleChildScrollView(
+                          child: DataNotFoundButtonWidget(
+                            title: "No users found",
+                            des: "",
+                          ),
+                        ),
+                      );
+                    }
+
+                    return RefreshIndicator(
+                      onRefresh: controller.refreshUsers,
+                      color: AppColors.parentBgColor,
+                      child: ListView.separated(
+                        controller: controller.scrollController,
+                        itemCount: controller.allUsers.length +
+                            (controller.isUsersLoading &&
+                                    controller.allUsers.isNotEmpty
+                                ? 1
+                                : 0),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        separatorBuilder: (context, index) => 12.height,
+                        itemBuilder: (context, index) {
+                          if (index >= controller.allUsers.length) {
+                            return const Center(
+                              child: Padding(
+                                padding: EdgeInsets.all(16.0),
+                                child: CircularProgressIndicator(
+                                  color: AppColors.parentBgColor,
+                                ),
+                              ),
+                            );
+                          }
+
+                          final user = controller.allUsers[index];
+
+                          return Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color:
+                                  AppColors.bottomBarBackColor.withOpacity(0.5),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.1),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Stack(
+                                  children: [
+                                    CircleAvatar(
+                                      backgroundColor:
+                                          AppColors.cardBackgroundColor,
+                                      child: Text(
+                                        profileController.getNanes(
+                                            user.user.firstName,
+                                            user.user.lastName),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned(
+                                      right: 0,
+                                      bottom: 0,
+                                      child: Container(
+                                        width: 11,
+                                        height: 11,
+                                        decoration: BoxDecoration(
+                                          color:
+                                              controller.getAvailabilityColor(
+                                            user.user.userAvailability,
+                                          ),
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                5.width,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        [
+                                          user.user.firstName,
+                                          user.user.middleName?.isNotEmpty ==
+                                                  true
+                                              ? user.user.middleName
+                                              : null,
+                                          user.user.lastName,
+                                        ].whereType<String>().join(' '),
+                                        style:
+                                            AppTextStyle.mediumHeader.copyWith(
+                                          color: Colors.white,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                      Builder(builder: (context) {
+                                        final String rawStatus =
+                                            user.status ?? "";
+                                        final String apiStatus =
+                                            rawStatus.trim().toUpperCase();
+
+                                        final bulkRecord = controller
+                                            .bulkAttendance[user.user.id];
+                                        String effectiveDisplayStatus =
+                                            apiStatus;
+
+                                        if (bulkRecord != null) {
+                                          if (bulkRecord["status"] == "HUL" &&
+                                              bulkRecord
+                                                  .containsKey("leave_half")) {
+                                            effectiveDisplayStatus = bulkRecord[
+                                                    "leave_half"]!
+                                                .toUpperCase();
+                                          } else {
+                                            effectiveDisplayStatus =
+                                                bulkRecord["status"]!
+                                                    .toUpperCase();
+                                          }
+                                        }
+
+                                        final bool isStandard = ["P", "A"]
+                                            .contains(effectiveDisplayStatus);
+                                        final bool isHalf =
+                                            effectiveDisplayStatus == "FH" ||
+                                                effectiveDisplayStatus ==
+                                                    "SH" ||
+                                                user.leave.startHalfDayType
+                                                        ?.trim()
+                                                        .toUpperCase() ==
+                                                    'F' ||
+                                                user.leave.startHalfDayType
+                                                        ?.trim()
+                                                        .toUpperCase() ==
+                                                    'S';
+
+                                        if (isStandard ||
+                                            isHalf ||
+                                            effectiveDisplayStatus == "HUL") {
+                                          return const SizedBox.shrink();
+                                        }
+
+                                        String fullStatusName = rawStatus;
+                                        if (Get.isRegistered<
+                                            import_calendar
+                                            .CalendarController>()) {
+                                          final calendarController = Get.find<
+                                              import_calendar
+                                              .CalendarController>();
+                                          fullStatusName = calendarController
+                                              .getReadableStatus(apiStatus);
+                                        }
+
+                                        return Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 2),
+                                          child: Text(
+                                            "Status: $fullStatusName",
+                                            style: AppTextStyle.smallNormalText
+                                                .copyWith(
+                                              color: AppColors.textGreyColor,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                        );
+                                      }),
+                                    ],
+                                  ),
+                                ),
+                                _buildAttendanceToggle(
+                                  user: user, 
+                                   context: context, 
+                                  currentStatus: user.status ?? '',
+                                  startHalfDayType: user.leave.startHalfDayType,
+                                  bulkStatus:
+                                      controller.bulkAttendance[user.user.id],
+                                  onStatusChanged: (status) {
+                                    final String rawStatus = user.status ?? "";
+                                    final String apiStatus =
+                                        rawStatus.trim().toUpperCase();
+
+                                    final bool isHalfDayLeave = (user
+                                                .leave.startHalfDayType
+                                                ?.trim()
+                                                .toUpperCase() ==
+                                            'F' ||
+                                        user.leave.startHalfDayType
+                                                ?.trim()
+                                                .toUpperCase() ==
+                                            'S' ||
+                                        apiStatus == 'FH' ||
+                                        apiStatus == 'SH' );
+
+                                    if (status == "P" && isHalfDayLeave) {
+                                      ToastServices.error("Error",
+                                          "You cannot mark present when leave is applied");
+                                      return; 
+                                    }
+
+                                    controller.markUserBulkAttendance(
+                                        user.user.id, status, user);
+                                  },
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+              GetBuilder<ProfileController>(
+                id: ProfileController.allUsersWidgetKey,
+                builder: (controller) {
+                  final bool hasMarkedAttendance =
+                      controller.bulkAttendance.isNotEmpty;
+
+                  return Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              if (controller.bulkAttendance.isEmpty) {
+                                LocalStorageKeyStrings.appNavKey.currentContext!
+                                    .pop();
+                              } else {
+                                controller.bulkAttendance.clear();
+                                controller.update(
+                                    [ProfileController.allUsersWidgetKey]);
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.backgroundColor,
+                              padding: const EdgeInsets.symmetric(vertical: 15),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                side: const BorderSide(
+                                  color: AppColors.textGreyColor,
+                                  width: 1.5,
+                                ),
+                              ),
+                            ),
+                            child: Text(
+                              "Cancel",
+                              style: AppTextStyle.mediumHeader.copyWith(
+                                color: AppColors.white,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (hasMarkedAttendance) ...[
+                          10.width,
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: controller.isSavingBulkAttendance
+                                  ? null
+                                  : () => controller.saveBulkAttendance(),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.parentBgColor,
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 15),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                disabledBackgroundColor:
+                                    AppColors.parentBgColor.withOpacity(0.6),
+                              ),
+                              child: controller.isSavingBulkAttendance
+                                  ? const SizedBox(
+                                      height: 20,
+                                      width: 20,
+                                      child: CircularProgressIndicator(
+                                        color: Colors.white,
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : Text(
+                                      "Save",
+                                      style: AppTextStyle.mediumHeader.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                        ],
+                        10.width,
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () async {
+                              LocalStorageKeyStrings.appNavKey.currentContext!
+                                  .push(AppRoutes.markAttendanceLeaveScreen);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.parentBgColor,
+                              padding: const EdgeInsets.symmetric(vertical: 15),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              "Apply Leave",
+                              style: AppTextStyle.mediumHeader.copyWith(
+                                color: Colors.white,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+Widget _buildAttendanceToggle({
+  required String currentStatus,
+  required String? startHalfDayType,
+  required Map<String, String>? bulkStatus,
+  required Function(String) onStatusChanged,
+  required userModel.Datum user,
+  required BuildContext context, 
+}) {
+  String effectiveStatus;
+  if (bulkStatus != null) {
+    if (bulkStatus["status"] == "HUL" &&
+        bulkStatus.containsKey("leave_half")) {
+      effectiveStatus = bulkStatus["leave_half"]!;
+    } else {
+      effectiveStatus = bulkStatus["status"]!;
+    }
+  } else {
+    final String? type = startHalfDayType?.trim().toUpperCase();
+    if (type == 'F') {
+      effectiveStatus = 'FH';
+    } else if (type == 'S') {
+      effectiveStatus = 'SH';
+    } else if (user.leave.id != null) {
+      effectiveStatus = 'A';
+    } else {
+      effectiveStatus = currentStatus;
+    }
+  }
+
+  final ProfileController profileController = Get.find<ProfileController>();
+
+  final now = DateTime.now();
+  final today = DateTime(now.year, now.month, now.day);
+  final selectedDate = DateTime(
+    profileController.selectedAttendanceDate.year,
+    profileController.selectedAttendanceDate.month,
+    profileController.selectedAttendanceDate.day,
+  );
+  final isFutureDate = selectedDate.isAfter(today);
+
+  final String apiStatus = currentStatus.trim().toUpperCase();
+  
+  final bool isApiFH = startHalfDayType?.trim().toUpperCase() == 'F';
+  final bool isApiSH = startHalfDayType?.trim().toUpperCase() == 'S';
+
+  final bool isHalfDayLeave = (user.leave.startHalfDayType?.trim().toUpperCase() == 'F' ||
+                               user.leave.startHalfDayType?.trim().toUpperCase() == 'S' ||
+                               apiStatus == 'FH' ||
+                               apiStatus == 'SH' ||
+                               apiStatus == 'HFD' ||
+                               apiStatus == 'HUL');
+
+  final LayerLink pButtonLink = LayerLink();
+  final LayerLink aButtonLink = LayerLink();
+
+  return Row(
+    children: [
+      GetBuilder<ProfileController>(
+        id: profileController.topTooltip,
+        builder: (_) {
+          return CompositedTransformTarget(
+            link: pButtonLink,
+            child: _statusButton(
+              "P",
+              effectiveStatus.toUpperCase() == "P",
+              Colors.green,
+              isFutureDate
+                  ? null
+                  : () async {
+                      if (apiStatus == "WO") {
+                        final bool? confirm = await _showConfirmActionDialog(
+                          context: context,
+                          title: "Confirm Action",
+                          body: RichText(
+                            text: TextSpan(
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: Colors.white70,
+                                fontSize: 14,
+                              ),
+                              children: [
+                                const TextSpan(text: "This day is marked as "),
+                                TextSpan(
+                                  text: "Weekly Off",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const TextSpan(
+                                    text: ". Are you sure you want to mark it as "),
+                                TextSpan(
+                                  text: "Present",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const TextSpan(text: "?"),
+                              ],
+                            ),
+                          ),
+                        );
+                        if (confirm == true) {
+                          onStatusChanged("P");
+                        }
+                        return;
+                      }
+
+                      if (user.leave.id != null) {
+                        profileController.toggleTooltip(
+                          context: context,
+                          value: "You cannot mark present when leave is applied.",
+                          maxWidth: 200,
+                          layerLink: pButtonLink,
+                        );
+                        return;
+                      }
+                      onStatusChanged("P");
+                    },
+            ),
+          );
+        },
+      ),
+      3.width,
+      GetBuilder<ProfileController>(
+        id: profileController.topTooltip,
+        builder: (_) {
+          return CompositedTransformTarget(
+            link: aButtonLink,
+            child: _statusButton(
+              "A",
+              effectiveStatus.toUpperCase() == "A",
+              Colors.red,
+              (isFutureDate || (user.leave.id != null && !isHalfDayLeave))
+                  ? null
+                  : () async {
+                      final String currentUpperStatus =
+                          effectiveStatus.toUpperCase();
+                      final bool isHalfLeave =
+                          currentUpperStatus == "FH" || currentUpperStatus == "SH";
+
+                      if (apiStatus == "WO" || isHalfLeave) {
+                        final String statusName = isHalfLeave
+                            ? (currentUpperStatus == "FH"
+                                ? "First Half Leave"
+                                : "Second Half Leave")
+                            : "Weekly Off";
+
+                        final bool? confirm = await _showConfirmActionDialog(
+                          context: context,
+                          title: "Confirm Action",
+                          body: RichText(
+                            text: TextSpan(
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: Colors.white70,
+                                fontSize: 14,
+                              ),
+                              children: [
+                                const TextSpan(text: "This day has "),
+                                TextSpan(
+                                  text: statusName,
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const TextSpan(
+                                    text: " applied. Are you sure you want to mark it as "),
+                                TextSpan(
+                                  text: "Absent",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const TextSpan(text: "?"),
+                              ],
+                            ),
+                          ),
+                        );
+                        if (confirm == true) {
+                          onStatusChanged("A");
+                        }
+                        return;
+                      }
+                      onStatusChanged("A");
+                    },
+            ),
+          );
+        },
+      ),
+      if (isApiFH || effectiveStatus.toUpperCase() == 'FH') ...[
+        3.width,
+        _statusButton(
+          "FH",
+          effectiveStatus.toUpperCase() == 'FH',
+         const Color(0xffffc107),
+          isFutureDate ? null : () => onStatusChanged("FH"),
+        ),
+      ],
+      if (isApiSH || effectiveStatus.toUpperCase() == 'SH') ...[
+        3.width,
+        _statusButton(
+          "SH",
+          effectiveStatus.toUpperCase() == 'SH',
+          const Color(0xffffc107),
+          isFutureDate ? null : () => onStatusChanged("SH"),
+        ),
+      ],
+    ],
+  );
+}
+
+Future<bool?> _showConfirmActionDialog({
+  required BuildContext context,
+  required String title,
+  required Widget body,
+}) {
+  return showDialog<bool>(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        backgroundColor: const Color(0xFF2C2C3E), 
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+        title: Text(
+          title,
+          style: AppTextStyle.hintStyle.copyWith(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: body,
+        actionsPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: _dialogButton(
+                  label: "Cancel",
+                  onTap: () => Navigator.pop(context, false),
+                  color: const Color(0xFF3E3E53), 
+                ),
+              ),
+              const SizedBox(width: 15),
+              Expanded(
+                child: _dialogButton(
+                  label: "Confirm",
+                  onTap: () => Navigator.pop(context, true),
+                  color: const Color(0xFF3E3E53), 
+                ),
+              ),
+            ],
+          ),
+        ],
+      );
+    },
+  );
+}
+
+Widget _dialogButton({
+  required String label,
+  required VoidCallback onTap,
+  required Color color,
+}) {
+  return InkWell(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Center(
+        child: Text(
+          label,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+  Widget _statusButton(
+      String label, bool isSelected, Color color, VoidCallback? onTap) {
+    return InkWell(
+      onTap: onTap,
+      child: Opacity(
+        opacity: (onTap == null && !isSelected) ? 0.3 : 1.0,
+        child: Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: isSelected ? color : Colors.transparent,
+            border: Border.all(
+              color: isSelected ? color : Colors.white.withOpacity(0.3),
+              width: 1.5,
+            ),
+          ),
+          child: Center(
+            child: Text(
+              label,
+              style: TextStyle(
+                color:
+                    isSelected ? Colors.white : Colors.white.withOpacity(0.6),
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+
+}
