@@ -55,6 +55,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
       height: MediaQuery.of(context).size.height * 0.7, // Use 70% of screen height
       decoration: BoxDecoration(
         gradient: LinearGradient(

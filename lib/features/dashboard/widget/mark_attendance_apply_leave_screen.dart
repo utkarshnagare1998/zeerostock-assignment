@@ -651,7 +651,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                  150.height,
+                                  20.height,
                                 ],
                               ),
                             ),

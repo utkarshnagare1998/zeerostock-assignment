@@ -143,7 +143,6 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                         ),
                       ],
                       if (onCancelFine != null) ...[
-                        8.width,
                         IconButton(
                           onPressed: onCancelFine,
                           icon: const Icon(

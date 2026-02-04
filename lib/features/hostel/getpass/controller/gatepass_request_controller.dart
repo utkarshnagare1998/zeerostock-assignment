@@ -164,11 +164,8 @@ class GatepassRequestController extends GetxController {
       queryParams["k"] = searchQuery;
     }
 
-    if (_selectedStatus.toLowerCase() == 'in' ||
-        _selectedStatus.toLowerCase() == 'out' ||
-        _selectedStatus.toLowerCase() == 'late') {
-      queryParams["status"] = [apiStatus, 'approved'];
-    } else if (apiStatus.toLowerCase() != 'all') {
+
+     else if (apiStatus.toLowerCase() != 'all') {
       queryParams["status"] = apiStatus;
     }
     final response = await _gatepassRepo.getAllGatepassesReqeust(
