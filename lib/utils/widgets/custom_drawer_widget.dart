@@ -615,16 +615,27 @@ final bool isManager =
                           ),
                         // Gatepass Request
                         if (_hasModule(logic, 'Hostel'))
-                          EnhancedDrawerItem(
-                            permissionCode: 'HGA',
-                            requiredActions: const ['read'],
-                            title: "Gatepass Request",
-                            icon: Icons.door_front_door_outlined,
-                            onTap: () {
-                              _navigateAndPop(
-                                  context, AppRoutes.gatepassRequestScreen);
-                            },
-                          ),
+                          Builder(builder: (context) {
+                            final hasHGA =
+                                logic.hasPermissionAction('HGA', 'read');
+                            final hasVAGA =
+                                logic.hasPermissionAction('VAGA', 'read');
+                            if (hasHGA || hasVAGA) {
+                              return _buildDrawerItem(
+                                title: (hasHGA && hasVAGA)
+                                    ? "Gatepass Requests"
+                                    : hasVAGA
+                                        ? "In / out Gatepass Request"
+                                        : "Gatepass Request",
+                                icon: Icons.door_front_door_outlined,
+                                onTap: () {
+                                  _navigateAndPop(
+                                      context, AppRoutes.gatepassRequestScreen);
+                                },
+                              );
+                            }
+                            return const SizedBox.shrink();
+                          }),
                         if ((logic.hasPermissionAction('ASRT', 'my_team') ||
                                 logic.hasPermissionAction('ASRT', 'all')) ||
                             (logic.hasPermissionAction('ASCH', 'my_team') ||

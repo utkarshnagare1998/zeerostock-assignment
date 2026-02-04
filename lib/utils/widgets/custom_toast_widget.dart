@@ -1,5 +1,3 @@
-// ignore_for_file: deprecated_member_use
-
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
@@ -15,7 +13,7 @@ class CustomToastWidget extends StatelessWidget {
   final String? trailingIcon;
   final Color bubbleColor;
   final Widget? customContent;
-
+  final VoidCallback? onClose;
 
   const CustomToastWidget({
     super.key,
@@ -27,6 +25,7 @@ class CustomToastWidget extends StatelessWidget {
     this.trailingIcon,
     required this.bubbleColor,
     this.customContent,
+    this.onClose,
   });
 
   @override
@@ -59,31 +58,30 @@ class CustomToastWidget extends StatelessWidget {
                   ),
                 const SizedBox(width: 12),
                 Expanded(
-                    child: customContent ??
-                        Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: AppTextStyle.largeHeader.copyWith(
-                                color: textColor,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
-                              ),
+                  child: customContent ??
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            style: AppTextStyle.largeHeader.copyWith(
+                              color: textColor,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
                             ),
-                            Text(
-                              message,
-                              style: AppTextStyle.mediumHeader.copyWith(
-                                color: textColor,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w400,
-                              ),
+                          ),
+                          Text(
+                            message,
+                            style: AppTextStyle.mediumHeader.copyWith(
+                              color: textColor,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
                             ),
-                          ],
-                        ),
-                  ),
-
+                          ),
+                        ],
+                      ),
+                ),
               ],
             ),
           ),
@@ -93,24 +91,7 @@ class CustomToastWidget extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.only(right: 12.0, top: 12),
               child: InkWell(
-                onTap: () =>
-                    ScaffoldMessenger.of(context).hideCurrentSnackBar(),
-                child: SvgPicture.asset(
-                  trailingIcon ?? AppImages.unionCancleIcon,
-                  height: 15,
-                  width: 15,
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            top: 0,
-            right: 0,
-            child: Padding(
-              padding: const EdgeInsets.only(right: 12.0, top: 12),
-              child: InkWell(
-                onTap: () =>
-                    ScaffoldMessenger.of(context).hideCurrentSnackBar(),
+                onTap: onClose,
                 child: SvgPicture.asset(
                   trailingIcon ?? AppImages.unionCancleIcon,
                   height: 15,

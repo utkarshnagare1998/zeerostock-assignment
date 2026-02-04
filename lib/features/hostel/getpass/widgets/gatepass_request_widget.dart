@@ -26,7 +26,9 @@ class GatepassRequestContainerWidget extends StatelessWidget {
   final bool? canShowIn;
   final bool isReturnedLate;
   final VoidCallback? onPay;
+  final VoidCallback? onCancelFine;
   final VoidCallback? onTap;
+  final bool isPaid;
 
   const GatepassRequestContainerWidget({
     super.key,
@@ -50,15 +52,17 @@ class GatepassRequestContainerWidget extends StatelessWidget {
     this.canShowOut = false,
     this.canShowIn = false,
     this.isReturnedLate = false,
+    this.isPaid = false,
     this.onPay,
+    this.onCancelFine,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final isFineCancelled = fineCancelReason != null && fineCancelReason!.isNotEmpty;
-    final displayStatus = isFineCancelled ? "Fine Cancelled" : (fineAmount > 0 ? "LATE" : status);
-    final statusColor = isFineCancelled ? AppColors.orange : (fineAmount > 0 ? Colors.red : _getStatusColor());
+    final displayStatus = isPaid ? "PAID" : (isFineCancelled ? "Fine Cancelled" : (fineAmount > 0 ? "LATE" : status));
+    final statusColor = isPaid ? Colors.indigo : (isFineCancelled ? AppColors.orange : (fineAmount > 0 ? Colors.red : _getStatusColor()));
 
     return InkWell(
       onTap: onTap,
@@ -112,37 +116,52 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (fineAmount > 0 && !isFineCancelled) ...[
-                      8.width,
-                      SizedBox(
-                        height: 28,
-                        child: ElevatedButton(
-                          onPressed: onPay,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.red,
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                    if (fineAmount > 0 && !isFineCancelled && !isPaid) ...[
+                      if (onPay != null) ...[
+                        8.width,
+                        SizedBox(
+                          height: 28,
+                          child: ElevatedButton(
+                            onPressed: onPay,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red,
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              minimumSize: Size.zero,
                             ),
-                            minimumSize: Size.zero, 
-                          ),
-                          child: Text(
-                            "Pay",
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                              fontSize: 12,
-                              color: Colors.white,
-                              fontWeight: FontWeight.w600,
+                            child: Text(
+                              "Pay",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 12,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
+                      if (onCancelFine != null) ...[
+                        8.width,
+                        IconButton(
+                          onPressed: onCancelFine,
+                          icon: const Icon(
+                            Icons.cancel_rounded,
+                            color: Colors.red,
+                            size: 24,
+                          ),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
+                      ],
                     ],
 
                     if (canShowOut == true) ...[
                       8.width,
                       IconButton(
                         onPressed: onOut,
-                        icon: const Icon(Icons.edit, color: AppColors.parentBgColor, size: 20),
+                        icon: const Icon(Icons.exit_to_app_outlined, color: AppColors.parentBgColor, size: 20),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                       ),
@@ -638,8 +657,12 @@ class GatepassRequestContainerWidget extends StatelessWidget {
         return Colors.red;
       case 'in':
         return Colors.green;
+      case 'late':
+        return Colors.red;
       case 'fine cancelled':
-        return Colors.yellow;
+        return AppColors.orange;
+      case 'paid':
+        return Colors.indigo;
       default:
         return AppColors.greyTextColor;
     }

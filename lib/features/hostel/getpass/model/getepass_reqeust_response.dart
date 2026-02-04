@@ -71,6 +71,7 @@ class Gatepass {
     dynamic fineCancelReason;
     DateTime? createdAt;
     GatepassUser? gatepassUser;
+    bool? paidStatus;
 
     Gatepass({
         this.gatepassApprovalId,
@@ -87,6 +88,7 @@ class Gatepass {
         this.fineCancelReason,
         this.createdAt,
         this.gatepassUser,
+        this.paidStatus,
     });
 
     factory Gatepass.fromJson(Map<String, dynamic> json) => Gatepass(
@@ -104,6 +106,7 @@ class Gatepass {
         fineCancelReason: json["fine_cancel_reason"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         gatepassUser: json["gatepass_user"] == null ? null : GatepassUser.fromJson(json["gatepass_user"]),
+        paidStatus: json["paid_status"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -121,6 +124,7 @@ class Gatepass {
         "fine_cancel_reason": fineCancelReason,
         "created_at": createdAt?.toIso8601String(),
         "gatepass_user": gatepassUser?.toJson(),
+        "paid_status": paidStatus,
     };
 }
 
