@@ -70,6 +70,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             .update([DashboardController.punchInKey]);
         await profileController.getAllProfileUserData();
         await shiftController.fetchShifts();
+        await profileController.getAllUsers(profileController.currentPage, profileController.userPageSize);
         shiftController.update([ShiftController.shiftDropdownKey]);
         
         final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);

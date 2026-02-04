@@ -12,8 +12,8 @@ import '../../../utils/widgets/custom_calendar_widget.dart';
 import '../../profile/controller/profile_controller.dart';
 import 'package:intl/intl.dart';
 import '../controller/calendar_controller.dart' as import_calendar;
-import 'mark_attendance_apply_leave_screen.dart';
 import '../../profile/model/get_all_users_response_model.dart' as userModel;
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 
 class MarkAttendanceSheet extends StatefulWidget {
   const MarkAttendanceSheet({super.key});
@@ -322,7 +322,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                                   .containsKey("leave_half")) {
                                             effectiveDisplayStatus = bulkRecord[
                                                     "leave_half"]!
-                                                .toUpperCase();
+                                                    .toUpperCase();
                                           } else {
                                             effectiveDisplayStatus =
                                                 bulkRecord["status"]!
@@ -330,28 +330,9 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                           }
                                         }
 
-                                        final bool isStandard = ["P", "A"]
-                                            .contains(effectiveDisplayStatus);
-                                        final bool isHalf =
-                                            effectiveDisplayStatus == "FH" ||
-                                                effectiveDisplayStatus ==
-                                                    "SH" ||
-                                                user.leave.startHalfDayType
-                                                        ?.trim()
-                                                        .toUpperCase() ==
-                                                    'F' ||
-                                                user.leave.startHalfDayType
-                                                        ?.trim()
-                                                        .toUpperCase() ==
-                                                    'S';
-
-                                        if (isStandard ||
-                                            isHalf ||
-                                            effectiveDisplayStatus == "HUL") {
-                                          return const SizedBox.shrink();
-                                        }
-
                                         String fullStatusName = rawStatus;
+                                        Color statusColor =
+                                            AppColors.textGreyColor;
                                         if (Get.isRegistered<
                                             import_calendar
                                             .CalendarController>()) {
@@ -360,17 +341,39 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                               .CalendarController>();
                                           fullStatusName = calendarController
                                               .getReadableStatus(apiStatus);
+                                          statusColor = calendarController
+                                              .getColorForStatus(
+                                            apiStatus,
+                                            isLate: false,
+                                          );
                                         }
 
                                         return Padding(
                                           padding:
                                               const EdgeInsets.only(top: 2),
-                                          child: Text(
-                                            "Status: $fullStatusName",
-                                            style: AppTextStyle.smallNormalText
-                                                .copyWith(
-                                              color: AppColors.textGreyColor,
-                                              fontSize: 12,
+                                          child: RichText(
+                                            text: TextSpan(
+                                              text: "Status: ",
+                                              style: AppTextStyle
+                                                  .smallNormalText
+                                                  .copyWith(
+                                                fontSize: 12,
+                                                color:AppColors.textGreyColor
+                                              ),
+                                              children: [
+                                                TextSpan(
+                                                  text: fullStatusName,
+                                                  style: AppTextStyle
+                                                      .smallNormalText
+                                                      .copyWith(
+                                                    fontSize: 12,
+                                                    color:
+                                                        statusColor, 
+                                                    fontWeight: FontWeight
+                                                        .w500, 
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
                                         );
@@ -378,9 +381,15 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                     ],
                                   ),
                                 ),
+                                8.width,
+                                _buildUserShiftSelector(
+                                  controller: controller,
+                                  user: user,
+                                ),
+                                6.width,
                                 _buildAttendanceToggle(
-                                  user: user, 
-                                   context: context, 
+                                  user: user,
+                                  context: context,
                                   currentStatus: user.status ?? '',
                                   startHalfDayType: user.leave.startHalfDayType,
                                   bulkStatus:
@@ -405,7 +414,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                     if (status == "P" && isHalfDayLeave) {
                                       ToastServices.error("Error",
                                           "You cannot mark present when leave is applied");
-                                      return; 
+                                      return;
                                     }
 
                                     controller.markUserBulkAttendance(
@@ -424,6 +433,8 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
               GetBuilder<ProfileController>(
                 id: ProfileController.allUsersWidgetKey,
                 builder: (controller) {
+                  final BottomNavBarController bottomNavController =
+                      Get.find<BottomNavBarController>();
                   final bool hasMarkedAttendance =
                       controller.bulkAttendance.isNotEmpty;
 
@@ -434,14 +445,9 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                         Expanded(
                           child: ElevatedButton(
                             onPressed: () {
-                              if (controller.bulkAttendance.isEmpty) {
-                                LocalStorageKeyStrings.appNavKey.currentContext!
-                                    .pop();
-                              } else {
                                 controller.bulkAttendance.clear();
                                 controller.update(
                                     [ProfileController.allUsersWidgetKey]);
-                              }
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.backgroundColor,
@@ -469,7 +475,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                             child: ElevatedButton(
                               onPressed: controller.isSavingBulkAttendance
                                   ? null
-                                  : () => controller.saveBulkAttendance(),
+                                  : () => controller.saveBulkAttendance(context),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.parentBgColor,
                                 padding:
@@ -499,29 +505,39 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                             ),
                           ),
                         ],
-                        10.width,
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: () async {
-                              LocalStorageKeyStrings.appNavKey.currentContext!
-                                  .push(AppRoutes.markAttendanceLeaveScreen);
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.parentBgColor,
-                              padding: const EdgeInsets.symmetric(vertical: 15),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                        if (bottomNavController.hasPermissionAction(
+                                'HMA', 'apply_leave') ||
+                            bottomNavController.hasPermissionAction(
+                                'HMA', 'AL')) ...[
+                          10.width,
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () async {
+                                final ProfileController profileController =
+                                    Get.find<ProfileController>();
+                                profileController.searchController.clear();
+                                profileController.searchUsers("");
+                                LocalStorageKeyStrings.appNavKey.currentContext!
+                                    .push(AppRoutes.markAttendanceLeaveScreen);
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.parentBgColor,
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 15),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                               ),
-                            ),
-                            child: Text(
-                              "Apply Leave",
-                              style: AppTextStyle.mediumHeader.copyWith(
-                                color: Colors.white,
-                                fontSize: 14,
+                              child: Text(
+                                "Apply Leave",
+                                style: AppTextStyle.mediumHeader.copyWith(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                ),
                               ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   );
@@ -534,294 +550,380 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
     );
   }
 
-Widget _buildAttendanceToggle({
-  required String currentStatus,
-  required String? startHalfDayType,
-  required Map<String, String>? bulkStatus,
-  required Function(String) onStatusChanged,
-  required userModel.Datum user,
-  required BuildContext context, 
-}) {
-  String effectiveStatus;
-  if (bulkStatus != null) {
-    if (bulkStatus["status"] == "HUL" &&
-        bulkStatus.containsKey("leave_half")) {
-      effectiveStatus = bulkStatus["leave_half"]!;
+  Widget _buildAttendanceToggle({
+    required String currentStatus,
+    required String? startHalfDayType,
+    required Map<String, String>? bulkStatus,
+    required Function(String) onStatusChanged,
+    required userModel.Datum user,
+    required BuildContext context,
+  }) {
+    String effectiveStatus;
+    if (bulkStatus != null) {
+      if (bulkStatus["status"] == "HUL" &&
+          bulkStatus.containsKey("leave_half")) {
+        effectiveStatus = bulkStatus["leave_half"]!;
+      } else {
+        effectiveStatus = bulkStatus["status"]!;
+      }
     } else {
-      effectiveStatus = bulkStatus["status"]!;
+      final String? type = startHalfDayType?.trim().toUpperCase();
+      if (type == 'F') {
+        effectiveStatus = 'FH';
+      } else if (type == 'S') {
+        effectiveStatus = 'SH';
+      } else if (user.leave.id != null) {
+        effectiveStatus = 'A';
+      } else {
+        effectiveStatus = currentStatus;
+      }
     }
-  } else {
-    final String? type = startHalfDayType?.trim().toUpperCase();
-    if (type == 'F') {
-      effectiveStatus = 'FH';
-    } else if (type == 'S') {
-      effectiveStatus = 'SH';
-    } else if (user.leave.id != null) {
-      effectiveStatus = 'A';
-    } else {
-      effectiveStatus = currentStatus;
-    }
-  }
 
-  final ProfileController profileController = Get.find<ProfileController>();
+    final ProfileController profileController = Get.find<ProfileController>();
 
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final selectedDate = DateTime(
-    profileController.selectedAttendanceDate.year,
-    profileController.selectedAttendanceDate.month,
-    profileController.selectedAttendanceDate.day,
-  );
-  final isFutureDate = selectedDate.isAfter(today);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final selectedDate = DateTime(
+      profileController.selectedAttendanceDate.year,
+      profileController.selectedAttendanceDate.month,
+      profileController.selectedAttendanceDate.day,
+    );
+    final isFutureDate = selectedDate.isAfter(today);
 
-  final String apiStatus = currentStatus.trim().toUpperCase();
-  
-  final bool isApiFH = startHalfDayType?.trim().toUpperCase() == 'F';
-  final bool isApiSH = startHalfDayType?.trim().toUpperCase() == 'S';
+    final String apiStatus = currentStatus.trim().toUpperCase();
+
+    final bool isApiFH = startHalfDayType?.trim().toUpperCase() == 'F';
+    final bool isApiSH = startHalfDayType?.trim().toUpperCase() == 'S';
 
   final bool isHalfDayLeave = (user.leave.startHalfDayType?.trim().toUpperCase() == 'F' ||
-                               user.leave.startHalfDayType?.trim().toUpperCase() == 'S' ||
-                               apiStatus == 'FH' ||
-                               apiStatus == 'SH' ||
-                               apiStatus == 'HFD' ||
-                               apiStatus == 'HUL');
+            user.leave.startHalfDayType?.trim().toUpperCase() == 'S' ||
+            apiStatus == 'FH' ||
+            apiStatus == 'SH' ||
+            apiStatus == 'HFD' ||
+            apiStatus == 'HUL');
 
-  final LayerLink pButtonLink = LayerLink();
-  final LayerLink aButtonLink = LayerLink();
+    final LayerLink pButtonLink = LayerLink();
+    final LayerLink aButtonLink = LayerLink();
 
-  return Row(
-    children: [
-      GetBuilder<ProfileController>(
-        id: profileController.topTooltip,
-        builder: (_) {
-          return CompositedTransformTarget(
-            link: pButtonLink,
-            child: _statusButton(
-              "P",
-              effectiveStatus.toUpperCase() == "P",
-              Colors.green,
-              isFutureDate
-                  ? null
-                  : () async {
-                      if (apiStatus == "WO") {
-                        final bool? confirm = await _showConfirmActionDialog(
-                          context: context,
-                          title: "Confirm Action",
-                          body: RichText(
-                            text: TextSpan(
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                color: Colors.white70,
-                                fontSize: 14,
-                              ),
-                              children: [
+    return Row(
+      children: [
+        GetBuilder<ProfileController>(
+          id: profileController.topTooltip,
+          builder: (_) {
+            return CompositedTransformTarget(
+              link: pButtonLink,
+              child: _statusButton(
+                "P",
+                effectiveStatus.toUpperCase() == "P",
+                Colors.green,
+                isFutureDate
+                    ? null
+                    : () async {
+                        if (apiStatus == "WO") {
+                          final bool? confirm = await _showConfirmActionDialog(
+                            context: context,
+                            title: "Confirm Action",
+                            body: RichText(
+                              text: TextSpan(
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: Colors.white70,
+                                  fontSize: 14,
+                                ),
+                                children: [
                                 const TextSpan(text: "This day is marked as "),
-                                TextSpan(
-                                  text: "Weekly Off",
+                                  TextSpan(
+                                    text: "Weekly Off",
                                   style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                                const TextSpan(
+                                  const TextSpan(
                                     text: ". Are you sure you want to mark it as "),
-                                TextSpan(
-                                  text: "Present",
+                                  TextSpan(
+                                    text: "Present",
                                   style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                                const TextSpan(text: "?"),
-                              ],
+                                  const TextSpan(text: "?"),
+                                ],
+                              ),
                             ),
-                          ),
-                        );
-                        if (confirm == true) {
-                          onStatusChanged("P");
+                          );
+                          if (confirm == true) {
+                            onStatusChanged("P");
+                          }
+                          return;
                         }
-                        return;
-                      }
 
-                      if (user.leave.id != null) {
-                        profileController.toggleTooltip(
-                          context: context,
+                        if (user.leave.id != null) {
+                          profileController.toggleTooltip(
+                            context: context,
                           value: "You cannot mark present when leave is applied.",
-                          maxWidth: 200,
-                          layerLink: pButtonLink,
-                        );
-                        return;
-                      }
-                      onStatusChanged("P");
-                    },
-            ),
-          );
-        },
-      ),
-      3.width,
-      GetBuilder<ProfileController>(
-        id: profileController.topTooltip,
-        builder: (_) {
-          return CompositedTransformTarget(
-            link: aButtonLink,
-            child: _statusButton(
-              "A",
-              effectiveStatus.toUpperCase() == "A",
-              Colors.red,
-              (isFutureDate || (user.leave.id != null && !isHalfDayLeave))
-                  ? null
-                  : () async {
-                      final String currentUpperStatus =
-                          effectiveStatus.toUpperCase();
+                            maxWidth: 200,
+                            layerLink: pButtonLink,
+                          );
+                          return;
+                        }
+                        onStatusChanged("P");
+                      },
+              ),
+            );
+          },
+        ),
+        3.width,
+        GetBuilder<ProfileController>(
+          id: profileController.topTooltip,
+          builder: (_) {
+            return CompositedTransformTarget(
+              link: aButtonLink,
+              child: _statusButton(
+                "A",
+                effectiveStatus.toUpperCase() == "A",
+                Colors.red,
+                (isFutureDate || (user.leave.id != null && !isHalfDayLeave))
+                    ? null
+                    : () async {
+                        final String currentUpperStatus =
+                            effectiveStatus.toUpperCase();
                       final bool isHalfLeave =
                           currentUpperStatus == "FH" || currentUpperStatus == "SH";
 
-                      if (apiStatus == "WO" || isHalfLeave) {
-                        final String statusName = isHalfLeave
-                            ? (currentUpperStatus == "FH"
-                                ? "First Half Leave"
-                                : "Second Half Leave")
-                            : "Weekly Off";
+                        if (apiStatus == "WO" || isHalfLeave) {
+                          final String statusName = isHalfLeave
+                              ? (currentUpperStatus == "FH"
+                                  ? "First Half Leave"
+                                  : "Second Half Leave")
+                              : "Weekly Off";
 
-                        final bool? confirm = await _showConfirmActionDialog(
-                          context: context,
-                          title: "Confirm Action",
-                          body: RichText(
-                            text: TextSpan(
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                color: Colors.white70,
-                                fontSize: 14,
-                              ),
-                              children: [
-                                const TextSpan(text: "This day has "),
-                                TextSpan(
-                                  text: statusName,
-                                  style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                          final bool? confirm = await _showConfirmActionDialog(
+                            context: context,
+                            title: "Confirm Action",
+                            body: RichText(
+                              text: TextSpan(
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: Colors.white70,
+                                  fontSize: 14,
                                 ),
-                                const TextSpan(
+                                children: [
+                                  const TextSpan(text: "This day has "),
+                                  TextSpan(
+                                    text: statusName,
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const TextSpan(
                                     text: " applied. Are you sure you want to mark it as "),
-                                TextSpan(
-                                  text: "Absent",
+                                  TextSpan(
+                                    text: "Absent",
                                   style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                ),
-                                const TextSpan(text: "?"),
-                              ],
+                                  const TextSpan(text: "?"),
+                                ],
+                              ),
                             ),
-                          ),
-                        );
-                        if (confirm == true) {
-                          onStatusChanged("A");
+                          );
+                          if (confirm == true) {
+                            onStatusChanged("A");
+                          }
+                          return;
                         }
-                        return;
-                      }
-                      onStatusChanged("A");
-                    },
-            ),
-          );
-        },
-      ),
-      if (isApiFH || effectiveStatus.toUpperCase() == 'FH') ...[
-        3.width,
-        _statusButton(
-          "FH",
-          effectiveStatus.toUpperCase() == 'FH',
-         const Color(0xffffc107),
-          isFutureDate ? null : () => onStatusChanged("FH"),
-        ),
-      ],
-      if (isApiSH || effectiveStatus.toUpperCase() == 'SH') ...[
-        3.width,
-        _statusButton(
-          "SH",
-          effectiveStatus.toUpperCase() == 'SH',
-          const Color(0xffffc107),
-          isFutureDate ? null : () => onStatusChanged("SH"),
-        ),
-      ],
-    ],
-  );
-}
-
-Future<bool?> _showConfirmActionDialog({
-  required BuildContext context,
-  required String title,
-  required Widget body,
-}) {
-  return showDialog<bool>(
-    context: context,
-    builder: (BuildContext context) {
-      return AlertDialog(
-        backgroundColor: const Color(0xFF2C2C3E), 
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        title: Text(
-          title,
-          style: AppTextStyle.hintStyle.copyWith(
-            color: Colors.white,
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        content: body,
-        actionsPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-        actions: [
-          Row(
-            children: [
-              Expanded(
-                child: _dialogButton(
-                  label: "Cancel",
-                  onTap: () => Navigator.pop(context, false),
-                  color: const Color(0xFF3E3E53), 
-                ),
+                        onStatusChanged("A");
+                      },
               ),
-              const SizedBox(width: 15),
-              Expanded(
-                child: _dialogButton(
-                  label: "Confirm",
-                  onTap: () => Navigator.pop(context, true),
-                  color: const Color(0xFF3E3E53), 
-                ),
-              ),
-            ],
+            );
+          },
+        ),
+        if (isApiFH || effectiveStatus.toUpperCase() == 'FH') ...[
+          3.width,
+          _statusButton(
+            "FH",
+            effectiveStatus.toUpperCase() == 'FH',
+            const Color(0xffffc107),
+            isFutureDate ? null : () => onStatusChanged("FH"),
           ),
         ],
-      );
-    },
-  );
-}
+        if (isApiSH || effectiveStatus.toUpperCase() == 'SH') ...[
+          3.width,
+          _statusButton(
+            "SH",
+            effectiveStatus.toUpperCase() == 'SH',
+            const Color(0xffffc107),
+            isFutureDate ? null : () => onStatusChanged("SH"),
+          ),
+        ],
+      ],
+    );
+  }
 
-Widget _dialogButton({
-  required String label,
-  required VoidCallback onTap,
-  required Color color,
-}) {
-  return InkWell(
-    onTap: onTap,
-    child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Center(
+  Widget _buildUserShiftSelector({
+    required ProfileController controller,
+    required userModel.Datum user,
+  }) {
+    final shifts = user.user.shifts ?? [];
+    if (shifts.isEmpty) return const SizedBox.shrink();
+
+    final String userId = user.user.id;
+    final String? selectedId = controller.userShiftSelection[userId];
+
+    if (shifts.length == 1) {
+      final shift = shifts.first;
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: AppColors.bottomBarBackColor,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: Colors.white.withOpacity(0.1),
+          ),
+        ),
         child: Text(
-          label,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
+          shift.shiftType,
+          style: AppTextStyle.smallNormalText.copyWith(
+            color: Colors.white70,
+            fontSize: 11,
+          ),
+        ),
+      );
+    }
+
+
+    final String effectiveSelectedId = selectedId != null && shifts.any((s) => s.id == selectedId)
+        ? selectedId
+        : shifts.first.id;
+
+    return Container(
+      height: 28,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(
+        color: AppColors.bottomBarBackColor,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.1),
+        ),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: effectiveSelectedId,
+          icon: const Icon(
+            Icons.arrow_drop_down,
+            color: AppColors.textGreyColor,
+            size: 18,
+          ),
+          isDense: true,
+          dropdownColor: AppColors.bottomBarBackColor,
+          borderRadius: BorderRadius.circular(8),
+          style: AppTextStyle.smallNormalText.copyWith(
+            color: Colors.white70,
+            fontSize: 11,
+          ),
+          items: shifts
+              .map(
+                (shift) => DropdownMenuItem<String>(
+                  value: shift.id,
+                  child: Text(
+                    shift.shiftType,
+                    style: AppTextStyle.smallNormalText.copyWith(
+                      color: Colors.white70,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
+          onChanged: (value) {
+            if (value != null) {
+              controller.userShiftSelection[userId] = value;
+              controller.update([ProfileController.allUsersWidgetKey]);
+            }
+          },
+        ),
+      ),
+    );
+  }
+
+  Future<bool?> _showConfirmActionDialog({
+    required BuildContext context,
+    required String title,
+    required Widget body,
+  }) {
+    return showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: const Color(0xFF2C2C3E),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          title: Text(
+            title,
+            style: AppTextStyle.hintStyle.copyWith(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          content: body,
+        actionsPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          actions: [
+            Row(
+              children: [
+                Expanded(
+                  child: _dialogButton(
+                    label: "Cancel",
+                    onTap: () => Navigator.pop(context, false),
+                    color: const Color(0xFF3E3E53),
+                  ),
+                ),
+                const SizedBox(width: 15),
+                Expanded(
+                  child: _dialogButton(
+                    label: "Confirm",
+                    onTap: () => Navigator.pop(context, true),
+                    color: const Color(0xFF3E3E53),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _dialogButton({
+    required String label,
+    required VoidCallback onTap,
+    required Color color,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _statusButton(
       String label, bool isSelected, Color color, VoidCallback? onTap) {

@@ -4,26 +4,53 @@ class GetAllUsersResponseModel {
     String message;
     List<Datum> data;
     Pagination pagination;
+    List<Shift>? shifts;
 
     GetAllUsersResponseModel({
         required this.success,
         required this.message,
         required this.data,
         required this.pagination,
+        this.shifts,
     });
 
-    factory GetAllUsersResponseModel.fromJson(Map<String, dynamic> json) => GetAllUsersResponseModel(
-        success: json["success"],
-        message: json["message"],
-        data: List<Datum>.from(json["data"].map((x) => Datum.fromJson(x))),
-        pagination: Pagination.fromJson(json["pagination"]),
-    );
+    factory GetAllUsersResponseModel.fromJson(Map<String, dynamic> json) =>
+        GetAllUsersResponseModel(
+          success: json["success"],
+          message: json["message"],
+          data: List<Datum>.from(
+            (json["data"] as List).map((x) => Datum.fromJson(x)),
+          ),
+          pagination: Pagination.fromJson(json["pagination"]),
+          shifts: null,
+        );
 
     Map<String, dynamic> toJson() => {
         "success": success,
         "message": message,
         "data": List<dynamic>.from(data.map((x) => x.toJson())),
         "pagination": pagination.toJson(),
+        "shifts": shifts == null ? null : List<dynamic>.from(shifts!.map((x) => x.toJson())),
+    };
+}
+
+class Shift {
+    String id;
+    String shiftType;
+
+    Shift({
+        required this.id,
+        required this.shiftType,
+    });
+
+    factory Shift.fromJson(Map<String, dynamic> json) => Shift(
+        id: json["id"],
+        shiftType: json["shift_type"] ?? "",
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "shift_type": shiftType,
     };
 }
 
@@ -129,6 +156,7 @@ class User {
     String? middleName;
     String lastName;
     int? userAvailability;
+    List<Shift>? shifts;
 
     User({
         required this.id,
@@ -136,6 +164,7 @@ class User {
         required this.middleName,
         required this.lastName,
         required this.userAvailability,
+        this.shifts,
     });
 
     factory User.fromJson(Map<String, dynamic> json) => User(
@@ -144,6 +173,12 @@ class User {
         middleName: json["middle_name"],
         lastName: json["last_name"],
         userAvailability: json["user_availability"],
+        shifts: (json["shifts"] is List)
+            ? List<Shift>.from(
+                (json["shifts"] as List)
+                    .map((x) => Shift.fromJson(x as Map<String, dynamic>)),
+              )
+            : null,
     );
 
     Map<String, dynamic> toJson() => {
@@ -152,6 +187,8 @@ class User {
         "middle_name": middleName,
         "last_name": lastName,
         "user_availability": userAvailability,
+        "shifts":
+            shifts == null ? null : List<dynamic>.from(shifts!.map((x) => x.toJson())),
     };
 }
 

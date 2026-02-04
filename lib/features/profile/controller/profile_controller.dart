@@ -90,6 +90,10 @@ class ProfileController extends GetxController {
   DateTime selectedAttendanceDate = DateTime.now();
   Map<String, Map<String, String>> bulkAttendance = {};
   bool isSavingBulkAttendance = false;
+
+
+  Map<String, String?> userShiftSelection = {};
+  Map<String, List<userModel.Shift>> userShiftsByUser = {};
   Timer? _searchDebounce;
 
   @override
@@ -584,6 +588,19 @@ class ProfileController extends GetxController {
       if (currentRequest != _searchRequestCount) return;
 
       if (response != null) {
+        for (final u in response.data) {
+          final String uid = u.user.id;
+          final List<userModel.Shift> shifts = u.user.shifts ?? [];
+          userShiftsByUser[uid] = shifts;
+
+          if (shifts.isNotEmpty && !userShiftSelection.containsKey(uid)) {
+            userShiftSelection[uid] = shifts.first.id;
+          } else if (userShiftSelection[uid] != null &&
+              !shifts.any((s) => s.id == userShiftSelection[uid])) {
+            userShiftSelection[uid] = shifts.isNotEmpty ? shifts.first.id : null;
+          }
+        }
+
         if (page == 1) {
           allUsers = response.data;
         } else {
@@ -605,6 +622,8 @@ class ProfileController extends GetxController {
   void updateSelectedAttendanceDate(DateTime date) {
     selectedAttendanceDate = date;
     bulkAttendance.clear();
+    userShiftsByUser.clear();
+    userShiftSelection.clear();
     update([allUsersWidgetKey]);
     refreshUsers();
   }
@@ -657,7 +676,7 @@ class ProfileController extends GetxController {
     update([allUsersWidgetKey]);
   }
 
-  Future<void> saveBulkAttendance() async {
+  Future<void> saveBulkAttendance(BuildContext? context) async {
     if (bulkAttendance.isEmpty) {
       ToastServices.info("Info", "No attendance changes to save");
       return;
@@ -673,6 +692,7 @@ class ProfileController extends GetxController {
           "${selectedAttendanceDate.year}-${selectedAttendanceDate.month.toString().padLeft(2, '0')}-${selectedAttendanceDate.day.toString().padLeft(2, '0')}";
 
       final List<Map<String, dynamic>> attendanceData = [];
+      bool missingShiftForUser = false;
       bulkAttendance.forEach((userId, record) {
         final Map<String, dynamic> recordData = {
           "date": dateKey,
@@ -681,6 +701,17 @@ class ProfileController extends GetxController {
 
         if (record.containsKey("leave_half")) {
           recordData["leave_half"] = record["leave_half"];
+        }
+
+        final List<userModel.Shift> shiftsForUser =
+            userShiftsByUser[userId] ?? const [];
+        final String? shiftIdForUser = userShiftSelection[userId];
+        if (shiftsForUser.isNotEmpty &&
+            (shiftIdForUser == null || shiftIdForUser.isEmpty)) {
+          missingShiftForUser = true;
+        }
+        if (shiftIdForUser != null && shiftIdForUser.isNotEmpty) {
+          recordData["shift_id"] = shiftIdForUser;
         }
 
         attendanceData.add({
@@ -693,12 +724,25 @@ class ProfileController extends GetxController {
         "attendance": attendanceData,
       };
 
+      if (missingShiftForUser) {
+        ToastServices.error(
+          "Error",
+          "Please select shift for all users who have shifts before saving attendance",
+        );
+        isSavingBulkAttendance = false;
+        update([allUsersWidgetKey]);
+        return;
+      }
+      
       bool success = false;
       String? errorMessage;
+      String? successMessage;
 
       try {
-        success = await _profileRepo.updateUserAttendance(payload, clientId);
-        await getAllUsers(1, userPageSize);
+        final response = await _profileRepo.updateUserAttendance(payload, clientId);
+        success = response['success'] ?? false;
+        successMessage = response['message'];
+        errorMessage = response['error'];
       } catch (e) {
         errorMessage = e.toString();
         success = false;
@@ -708,28 +752,31 @@ class ProfileController extends GetxController {
       update([allUsersWidgetKey]);
 
       if (success) {
+        ToastServices.success(
+          "Success", 
+          successMessage ?? "Attendance saved successfully",
+        );
+
         bulkAttendance.clear();
-        searchController.clear();
-        searchQuery = "";
-        update([allUsersWidgetKey]);
-
-        ToastServices.success("Success", "Attendance saved successfully");
-
+        
+        await getAllUsers(1, userPageSize);
+        
         try {
           if (Get.isRegistered<import_calendar.CalendarController>()) {
-            Get.find<import_calendar.CalendarController>().getAttendanceData();
+            await Get.find<import_calendar.CalendarController>().getAttendanceData();
           }
         } catch (_) {}
-
-      await refreshUsers();
       } else {
-      ToastServices.error("Error", errorMessage ?? "Failed to save attendance");
+        ToastServices.error(
+          "Error", 
+          errorMessage ?? "Failed to save attendance",
+        );
       }
     } catch (e) {
       LoggerService.log("Error saving bulk attendance: $e");
       isSavingBulkAttendance = false;
       update([allUsersWidgetKey]);
-      ToastServices.error("Error", "Something went wrong");
+      
     }
   }
   void resetMarkAttendanceState() {
@@ -742,6 +789,8 @@ class ProfileController extends GetxController {
     allUsers.clear();
     totalUsers = 0;
     isUsersLoading = false;
+    userShiftsByUser.clear();
+    userShiftSelection.clear();
     update([allUsersWidgetKey]);
   }
 
@@ -752,20 +801,23 @@ class ProfileController extends GetxController {
   }
 
   void searchUsers(String query) {
+    _searchRequestCount++; // Invalidate ongoing requests
     if (_searchDebounce?.isActive ?? false) _searchDebounce?.cancel();
 
     searchQuery = query;
     currentPage = 1;
 
+    if (scrollController.hasClients) {
+      scrollController.jumpTo(0.0);
+    }
+
+    isUsersLoading = true;
+    allUsers.clear();
+    update([allUsersWidgetKey]);
+
     if (query.isEmpty) {
-      isUsersLoading = true;
-      allUsers.clear(); 
-      update([allUsersWidgetKey]);
       getAllUsers(1, userPageSize);
     } else {
-      isUsersLoading = true;
-      update([allUsersWidgetKey]);
-
       _searchDebounce = Timer(const Duration(milliseconds: 500), () {
         getAllUsers(1, userPageSize);
       });
@@ -781,6 +833,8 @@ class ProfileController extends GetxController {
     totalUsers = 0;
     currentPage = 1;
     isUsersLoading = true;
+    userShiftsByUser.clear();
+    userShiftSelection.clear();
     update([allUsersWidgetKey]);
 
     getAllUsers(1, userPageSize);
@@ -800,6 +854,8 @@ class ProfileController extends GetxController {
     allUsers.clear();
     currentPage = 1;
     selectedAttendanceDate = DateTime.now();
+    userShiftsByUser.clear();
+    userShiftSelection.clear();
     update([allUsersWidgetKey]);
   }
 
@@ -886,13 +942,31 @@ class ProfileController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();
 
       final List<Map<String, String>> recordsList = [];
+      final String uid = selectedUserForAttendance!.userId;
+      final List<userModel.Shift> shiftsForUser =
+          userShiftsByUser[uid] ?? (selectedUserForAttendance!.user.shifts ?? []);
+      final String? shiftIdForUser = userShiftSelection[uid];
+
+      if (shiftsForUser.isNotEmpty &&
+          (shiftIdForUser == null || shiftIdForUser.isEmpty)) {
+        ToastServices.error("Error", "Please select shift before saving attendance");
+        isSavingAttendance = false;
+        update([attendanceSheetKey]);
+        return;
+      }
 
       currentUserAttendance.forEach((dateKey, status) {
         if (status.isNotEmpty) {
-          recordsList.add({
+          final record = <String, String>{
             "date": dateKey,
             "status": status,
-          });
+          };
+
+          if (shiftIdForUser != null && shiftIdForUser.isNotEmpty) {
+            record["shift_id"] = shiftIdForUser;
+          }
+
+          recordsList.add(record);
         }
       });
 
@@ -905,23 +979,29 @@ class ProfileController extends GetxController {
         ],
       };
 
-      final bool success =
-          await _profileRepo.updateUserAttendance(payload, clientId);
+      final Map<String, dynamic> response =
+    await _profileRepo.updateUserAttendance(payload, clientId);
 
-      if (success) {
-        ToastServices.success("Success", "Attendance saved successfully");
+if (response['success'] == true) {
+  ToastServices.success(
+    "Success", 
+    response['message'] ?? "Attendance saved successfully"
+  );
 
-        currentUserAttendance.clear();
-        try {
-          if (Get.isRegistered<import_calendar.CalendarController>()) {
-            Get.find<import_calendar.CalendarController>().getAttendanceData();
-          }
-        } catch (_) {}
+  currentUserAttendance.clear();
+  try {
+    if (Get.isRegistered<import_calendar.CalendarController>()) {
+      Get.find<import_calendar.CalendarController>().getAttendanceData();
+    }
+  } catch (_) {}
 
-        await fetchUserAttendanceForMonth();
-      } else {
-        ToastServices.error("Error", "Failed to save attendance");
-      }
+  await fetchUserAttendanceForMonth();
+} else {
+  ToastServices.error(
+    "Error", 
+    response['error'] ?? "Failed to save attendance"
+  );
+}
     } catch (e) {
       LoggerService.log("Error saving attendance: $e");
       ToastServices.error("Error", "Something went wrong");

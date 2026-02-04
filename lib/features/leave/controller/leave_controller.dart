@@ -488,14 +488,20 @@ class LeaveController extends GetxController {
       selectedLeaveTypeId = null;
     }
     validateLeaveType();
+    if (selectedTargetUserId != null) {
+      getAllLeaveCount(userId: selectedTargetUserId);
+    }
     update(['leaveType', 'leaveAttachment', 'leaveCountWidgetKey']);
   }
 
   void selectTargetUser(String name, String id) {
     selectedTargetUser = name;
     selectedTargetUserId = id;
+    selectedLeaveType = null;
+    selectedLeaveTypeId = null;
     validateTargetUser();
-    update(['targetUser', 'targetUserError']);
+    getAllLeaveCount(userId: id); 
+    update(['targetUser', 'targetUserError', 'leaveType']);
   }
 
   Future<void> pickLeaveAttachment() async {
@@ -1063,6 +1069,10 @@ class LeaveController extends GetxController {
     if (!DateUtils.isSameDay(startDate, endDate)) {
       payload["end_half_day_type"] = endHalfDayType;
     }
+  }
+
+  if (selectedTargetUserId != null && selectedTargetUserId!.isNotEmpty) {
+      payload["user_id"] = selectedTargetUserId;
   }
 
   LoggerService.log("Calculate days payload: $payload");
@@ -2311,16 +2321,19 @@ bool _isNonWorkingDay(DateTime d) {
     return selectedItemsMap[id] ?? [];
   }
 
-  Future getAllLeaveCount() async {
+  Future getAllLeaveCount({String? userId}) async {
     try {
       isLoaddingCount = true;
       update([leaveCountWidgetKey]);
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      String? userId =
+      String? currentUserId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
 
-      Map<String, dynamic> data = {"created_by": userId};
+      Map<String, dynamic> data = {
+        "created_by": userId ?? currentUserId,
+        "user_id": userId ?? currentUserId,
+      };
       _leaveResponseDataCount = await _leaveRepo.getLeaveRequestCount(
           data: data, clientId: clientId.toString());
       isLoaddingCount = false;

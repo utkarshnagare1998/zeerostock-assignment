@@ -67,8 +67,9 @@ abstract class IProfileRepo {
       int page = 1,
       int limit = 100,
       Map<String, dynamic>? data});
-  Future<bool> updateUserAttendance(Map<String, dynamic> data, String clientId);
-  Future<AttendenaceResponseModel?> getUserAttendance(Map<String, dynamic> data);
+Future<Map<String, dynamic>> updateUserAttendance(
+    Map<String, dynamic> data, String clientId);
+      Future<AttendenaceResponseModel?> getUserAttendance(Map<String, dynamic> data);
 }
 
 class ProfileRepo implements IProfileRepo {
@@ -548,21 +549,36 @@ class ProfileRepo implements IProfileRepo {
   }
 
   @override
-  Future<bool> updateUserAttendance(
-      Map<String, dynamic> data, String clientId) async {
-    try {
-      await _service.postRequest("/auth/api/attendance/client/$clientId/mark-attendance",
-          body: data);
-      return true;
-    } on DioException catch (e) {
-      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
-      LoggerService.error("API Error: $errorMessage");
-      throw errorMessage;
-    } catch (e) {
-      LoggerService.error("Unexpected Error: $e");
-      throw 'Failed to update Attendance';
-    }
+Future<Map<String, dynamic>> updateUserAttendance(
+    Map<String, dynamic> data, String clientId) async {
+  try {
+    final response = await _service.postRequest(
+      "/auth/api/attendance/client/$clientId/mark-attendance",
+      body: data,
+    );
+        return {
+      'success': true,
+      'message': response['message'] ?? 'Attendance saved successfully',
+      'data': response,
+    };
+  } on DioException catch (e) {
+    final errorMessage = e.response?.data['error'] ?? 
+                        e.response?.data['message'] ?? 
+                        'Something went wrong';
+    LoggerService.error("API Error: $errorMessage");
+    
+    return {
+      'success': false,
+      'error': errorMessage,
+    };
+  } catch (e) {
+    LoggerService.error("Unexpected Error: $e");
+    return {
+      'success': false,
+      'error': 'Failed to update Attendance',
+    };
   }
+}
 
   @override
   Future<AttendenaceResponseModel?> getUserAttendance(Map<String, dynamic> data) async {

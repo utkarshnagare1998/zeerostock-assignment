@@ -132,6 +132,10 @@ class DashboardController extends GetxController {
     isBulkApply = true;
     leaveController.isBulkApply = true;
     
+    profileController.searchController.clear();
+    profileController.searchQuery = "";
+    profileController.refreshUsers();
+
     final leaveStatistics = leaveController.leaveDataResponseCount?.leaveStatistics;
     if (leaveStatistics == null || leaveStatistics.isEmpty) {
       leaveController.getAllLeaveCount();
@@ -260,8 +264,17 @@ class DashboardController extends GetxController {
 
       if (response['success'] == true) {
         hideLoadingDialog();
+        
+          ToastServices.success("Success", response['message'] ?? "Leave applied successfully");
+        
+        try {
+          if (Get.isRegistered<CalendarController>()) {
+            await Get.find<CalendarController>().getAttendanceData();
+          }
+        } catch (_) {}
+
         LocalStorageKeyStrings.appNavKey.currentContext!.pop();
-        ToastServices.success("Success", response['message'] ?? "Leave applied successfully");
+        
         profileController.selectedAttendanceDate = DateTime.now();
         profileController.searchController.clear();
         profileController.searchQuery = "";
