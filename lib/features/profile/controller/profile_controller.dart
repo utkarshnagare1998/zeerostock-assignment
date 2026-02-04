@@ -657,7 +657,7 @@ class ProfileController extends GetxController {
     update([allUsersWidgetKey]);
   }
 
-  Future<void> saveBulkAttendance() async {
+  Future<void> saveBulkAttendance(BuildContext? context) async {
     if (bulkAttendance.isEmpty) {
       ToastServices.info("Info", "No attendance changes to save");
       return;
@@ -692,13 +692,16 @@ class ProfileController extends GetxController {
       final Map<String, dynamic> payload = {
         "attendance": attendanceData,
       };
-
+      
       bool success = false;
       String? errorMessage;
+      String? successMessage;
 
       try {
-        success = await _profileRepo.updateUserAttendance(payload, clientId);
-        await getAllUsers(1, userPageSize);
+        final response = await _profileRepo.updateUserAttendance(payload, clientId);
+        success = response['success'] ?? false;
+        successMessage = response['message'];
+        errorMessage = response['error'];
       } catch (e) {
         errorMessage = e.toString();
         success = false;
@@ -708,28 +711,31 @@ class ProfileController extends GetxController {
       update([allUsersWidgetKey]);
 
       if (success) {
+        ToastServices.success(
+          "Success", 
+          successMessage ?? "Attendance saved successfully",
+        );
+
         bulkAttendance.clear();
-        searchController.clear();
-        searchQuery = "";
-        update([allUsersWidgetKey]);
-
-        ToastServices.success("Success", "Attendance saved successfully");
-
+        
+        await getAllUsers(1, userPageSize);
+        
         try {
           if (Get.isRegistered<import_calendar.CalendarController>()) {
-            Get.find<import_calendar.CalendarController>().getAttendanceData();
+            await Get.find<import_calendar.CalendarController>().getAttendanceData();
           }
         } catch (_) {}
-
-      await refreshUsers();
       } else {
-      ToastServices.error("Error", errorMessage ?? "Failed to save attendance");
+        ToastServices.error(
+          "Error", 
+          errorMessage ?? "Failed to save attendance",
+        );
       }
     } catch (e) {
       LoggerService.log("Error saving bulk attendance: $e");
       isSavingBulkAttendance = false;
       update([allUsersWidgetKey]);
-      ToastServices.error("Error", "Something went wrong");
+      
     }
   }
   void resetMarkAttendanceState() {
@@ -752,20 +758,23 @@ class ProfileController extends GetxController {
   }
 
   void searchUsers(String query) {
+    _searchRequestCount++; // Invalidate ongoing requests
     if (_searchDebounce?.isActive ?? false) _searchDebounce?.cancel();
 
     searchQuery = query;
     currentPage = 1;
 
+    if (scrollController.hasClients) {
+      scrollController.jumpTo(0.0);
+    }
+
+    isUsersLoading = true;
+    allUsers.clear();
+    update([allUsersWidgetKey]);
+
     if (query.isEmpty) {
-      isUsersLoading = true;
-      allUsers.clear(); 
-      update([allUsersWidgetKey]);
       getAllUsers(1, userPageSize);
     } else {
-      isUsersLoading = true;
-      update([allUsersWidgetKey]);
-
       _searchDebounce = Timer(const Duration(milliseconds: 500), () {
         getAllUsers(1, userPageSize);
       });
@@ -905,23 +914,29 @@ class ProfileController extends GetxController {
         ],
       };
 
-      final bool success =
-          await _profileRepo.updateUserAttendance(payload, clientId);
+      final Map<String, dynamic> response =
+    await _profileRepo.updateUserAttendance(payload, clientId);
 
-      if (success) {
-        ToastServices.success("Success", "Attendance saved successfully");
+if (response['success'] == true) {
+  ToastServices.success(
+    "Success", 
+    response['message'] ?? "Attendance saved successfully"
+  );
 
-        currentUserAttendance.clear();
-        try {
-          if (Get.isRegistered<import_calendar.CalendarController>()) {
-            Get.find<import_calendar.CalendarController>().getAttendanceData();
-          }
-        } catch (_) {}
+  currentUserAttendance.clear();
+  try {
+    if (Get.isRegistered<import_calendar.CalendarController>()) {
+      Get.find<import_calendar.CalendarController>().getAttendanceData();
+    }
+  } catch (_) {}
 
-        await fetchUserAttendanceForMonth();
-      } else {
-        ToastServices.error("Error", "Failed to save attendance");
-      }
+  await fetchUserAttendanceForMonth();
+} else {
+  ToastServices.error(
+    "Error", 
+    response['error'] ?? "Failed to save attendance"
+  );
+}
     } catch (e) {
       LoggerService.log("Error saving attendance: $e");
       ToastServices.error("Error", "Something went wrong");

@@ -101,7 +101,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                           return Padding(
                             padding: const EdgeInsets.all(20.0),
                             child: SingleChildScrollView(
-                              physics: const BouncingScrollPhysics(),
+                              physics: const AlwaysScrollableScrollPhysics(),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
