@@ -1,10 +1,12 @@
 
 class GroupResponseModel {
     List<Client>? clients;
+      bool? isHierarchies;
     Pagination? pagination;
 
     GroupResponseModel({
         this.clients,
+          this.isHierarchies,
         this.pagination,
     });
 
@@ -21,6 +23,8 @@ class GroupResponseModel {
 
 class Client {
     String? id;
+       String? parentOrgnId;
+    bool membership;
     List<OrgnDetail>? orgnDetails;
     List<PrimaryInfo>? primaryInfo;
     List<PrimaryContact>? primaryContact;
@@ -34,6 +38,8 @@ class Client {
 
     Client({
         this.id,
+         required this.parentOrgnId,
+        required this.membership,
         this.orgnDetails,
         this.primaryInfo,
         this.primaryContact,
@@ -48,6 +54,8 @@ class Client {
 
     factory Client.fromJson(Map<String, dynamic> json) => Client(
         id: json["id"],
+          parentOrgnId: json["parent_orgn_id"],
+        membership: json["membership"],
         orgnDetails: json["orgn_details"] == null ? [] : List<OrgnDetail>.from(json["orgn_details"]!.map((x) => OrgnDetail.fromJson(x))),
         primaryInfo: json["primary_info"] == null ? [] : List<PrimaryInfo>.from(json["primary_info"]!.map((x) => PrimaryInfo.fromJson(x))),
         primaryContact: json["primary_contact"] == null ? [] : List<PrimaryContact>.from(json["primary_contact"]!.map((x) => PrimaryContact.fromJson(x))),
@@ -62,6 +70,8 @@ class Client {
 
     Map<String, dynamic> toJson() => {
         "id": id,
+          "parent_orgn_id": parentOrgnId,
+        "membership": membership,
         "orgn_details": orgnDetails == null ? [] : List<dynamic>.from(orgnDetails!.map((x) => x.toJson())),
         "primary_info": primaryInfo == null ? [] : List<dynamic>.from(primaryInfo!.map((x) => x.toJson())),
         "primary_contact": primaryContact == null ? [] : List<dynamic>.from(primaryContact!.map((x) => x.toJson())),
