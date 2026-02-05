@@ -46,30 +46,86 @@ class GroupController extends GetxController {
   GroupResponseModel? _groupResopnsedata;
   GroupResponseModel? _originalGroupData; // Store original data for filtering
   bool isLoading = false;
+  bool isLoadingMore = false;
+  int currentPage = 1;
+  int totalPages = 1;
+  int totalRecords = 0;
+  final int pageSize = 10;
 
   /// Getter for _groupResopnsedata
   GroupResponseModel? get groupDataResponse => _groupResopnsedata;
   String get searchQuery => _searchQuery;
 
-  Future getAllGroupData({String? orgnName}) async {
+  Future getAllGroupData({String? orgnName, bool isRefresh = false}) async {
     try {
+      if (isRefresh) {
+        currentPage = 1;
+        _groupResopnsedata = null;
+      }
       isLoading = true;
       update([groupDataWidgetKey]);
-      String? userId =
-          GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
-      // Call API with optional orgn_name filter
-      _groupResopnsedata = await groupRepo.getGroupData(userId: userId, orgnName: orgnName);
-      // Store original data only when no filter is applied
-      if (orgnName == null || orgnName.isEmpty) {
-        _originalGroupData = _groupResopnsedata;
+
+      final response = await groupRepo.getGroupData(
+        userId: GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString()),
+        orgnName: orgnName,
+        page: currentPage,
+        limit: pageSize,
+      );
+
+      if (response != null) {
+        _handlePagination(response, isRefresh: isRefresh);
+        if (orgnName == null || orgnName.isEmpty) _originalGroupData = _groupResopnsedata;
       }
       isLoading = false;
       update([groupDataWidgetKey]);
     } catch (e) {
       isLoading = false;
       update([groupDataWidgetKey]);
-      ToastServices.error(
-          "Error ", "Somethings Went's Wrong Please Try Aftersome Time !");
+      ToastServices.error("Error", "Something went wrong!");
+    }
+  }
+
+  Future<void> loadMoreGroups() async {
+    if (isLoadingMore || currentPage >= totalPages) return;
+    try {
+      isLoadingMore = true;
+      final response = await groupRepo.getGroupData(
+        userId: GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString()),
+        orgnName: _searchQuery.isNotEmpty ? _searchQuery : null,
+        page: ++currentPage,
+        limit: pageSize,
+      );
+
+      if (response != null) _handlePagination(response);
+      update([groupDataWidgetKey]);
+    } catch (e) {
+      currentPage--;
+      LoggerService.log("Error in loadMoreGroups: $e");
+    } finally {
+      isLoadingMore = false;
+    }
+  }
+
+  void _handlePagination(GroupResponseModel response, {bool isRefresh = false}) {
+    if (isRefresh || _groupResopnsedata == null || currentPage == 1) {
+      _groupResopnsedata = response;
+    } else {
+      for (var client in (response.clients ?? [])) {
+        if (!_groupResopnsedata!.clients!.any((c) => c.id == client.id)) {
+          _groupResopnsedata!.clients!.add(client);
+        }
+      }
+      _groupResopnsedata!.pagination = response.pagination;
+    }
+
+    final p = _groupResopnsedata?.pagination;
+    totalRecords = p?.totalCount ?? 0;
+    totalPages = p?.totalPages ?? 1;
+    currentPage = p?.page ?? currentPage;
+
+    if (totalRecords == 0 && (_groupResopnsedata?.clients?.isNotEmpty ?? false)) {
+      totalRecords = _groupResopnsedata!.clients!.length + ((response.clients?.length ?? 0) >= pageSize ? 1 : 0);
+      totalPages = (response.clients?.length ?? 0) >= pageSize ? currentPage + 1 : currentPage;
     }
   }
 
@@ -102,9 +158,8 @@ class GroupController extends GetxController {
   void onSearchChanged(String query) {
     _searchQuery = query;
     if (query.isEmpty) {
-      // Reset to original data when search is cleared
-      _groupResopnsedata = _originalGroupData;
-      update([groupDataWidgetKey]);
+      // Reset when search is cleared
+      getAllGroupData(isRefresh: true);
     } else {
       // Filter data locally first for immediate response
       filterGroupsLocally(query);
@@ -138,7 +193,7 @@ class GroupController extends GetxController {
   void _debounceApiCall(String query) {
     _debounceTimer?.cancel();
     _debounceTimer = Timer(const Duration(milliseconds: 500), () {
-      getAllGroupData(orgnName: query);
+      getAllGroupData(orgnName: query, isRefresh: true);
     });
   }
 
@@ -146,8 +201,7 @@ class GroupController extends GetxController {
   void clearSearch() {
     searchController.clear();
     _searchQuery = '';
-    _groupResopnsedata = _originalGroupData;
-    update([groupDataWidgetKey]);
+    getAllGroupData(isRefresh: true);
   }
 
   Future<void> saveFirebaseToken(String token) async {
