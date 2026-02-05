@@ -336,7 +336,7 @@ class LeaveRepo implements ILeaveRepo {
   Future<bool> deleteLeave({required String leaveId, required Map<String, dynamic> data,required String clientId}) async {
     try {
       await _service.deleteRequest(
-        "${EndPoint.deleteLeaveUrl}/client/$clientId/leave/$leaveId",
+        "${EndPoint.deleteLeaveUrl}client/$clientId/leave/$leaveId",
         body: data,
       );
       return true;

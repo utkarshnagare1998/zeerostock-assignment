@@ -13,6 +13,7 @@ class DatePickerField extends StatelessWidget {
   final String hint;
   final LeaveController controller;
   final bool disabled;
+  final bool allowFutureDates;
 
   const DatePickerField({
     super.key,
@@ -20,6 +21,7 @@ class DatePickerField extends StatelessWidget {
     required this.hint,
     required this.controller,
     this.disabled = false,
+    this.allowFutureDates = false,
   });
 
   @override
@@ -96,10 +98,12 @@ class DatePickerField extends StatelessWidget {
                           joiningDate ?? DateTime(2020);
 
                       final DateTime today = DateTime.now();
-                      final DateTime lastSelectableDate = DateTime(today.year, today.month, today.day);
+                      final DateTime lastSelectableDate = allowFutureDates
+                          ? DateTime(today.year + 5)
+                          : DateTime(today.year, today.month, today.day);
 
                       DateTime initialDate = date ?? DateTime.now();
-                      if (initialDate.isAfter(lastSelectableDate)) {
+                      if (!allowFutureDates && initialDate.isAfter(lastSelectableDate)) {
                         initialDate = lastSelectableDate;
                       }
 
@@ -129,7 +133,7 @@ class DatePickerField extends StatelessWidget {
                             }
                           }
 
-                          if (day.isAfter(lastSelectableDate)) {
+                          if (!allowFutureDates && day.isAfter(lastSelectableDate)) {
                             return false;
                           }
 

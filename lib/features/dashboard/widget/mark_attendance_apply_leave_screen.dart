@@ -239,12 +239,13 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                   GetBuilder<LeaveController>(
                                     id: LeaveController.uiUpdate,
                                     builder: (controller) {
-                                      return DatePickerField(
-                                        id: 'startDate',
-                                        hint: 'Leave Start Date',
-                                        controller: controller,
-                                        disabled: false,
-                                      );
+                                        return DatePickerField(
+                                          id: 'startDate',
+                                          hint: 'Leave Start Date',
+                                          controller: controller,
+                                          disabled: false,
+                                          allowFutureDates: false,
+                                        );
                                     },
                                   ),
                                   10.height,
@@ -276,12 +277,13 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                   GetBuilder<LeaveController>(
                                     id: LeaveController.uiUpdate,
                                     builder: (controller) {
-                                      return DatePickerField(
-                                        id: 'endDate',
-                                        hint: 'Leave End Date',
-                                        controller: controller,
-                                        disabled: false,
-                                      );
+                                        return DatePickerField(
+                                          id: 'endDate',
+                                          hint: 'Leave End Date',
+                                          controller: controller,
+                                          disabled: false,
+                                          allowFutureDates: false,
+                                        );
                                     },
                                   ),
                                   10.height,
