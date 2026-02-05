@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -116,42 +117,13 @@ class GroupScreen extends StatelessWidget {
                             final clients =
                                 controller.groupDataResponse?.clients;
 
-                            if (clients == null || clients.isEmpty) {
-                              return Center(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.search_off,
-                                      size: 64,
-                                      color: Colors.grey.shade400,
-                                    ),
-                                    const SizedBox(height: 16),
-                                    Text(
-                                      controller.searchQuery.isNotEmpty
-                                          ? "No organizations found for '${controller.searchQuery}'"
-                                          : "No Groups Available",
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        color: Colors.grey.shade600,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                    if (controller.searchQuery.isNotEmpty) ...[
-                                      20.height,
-                                      PrimaryElevatedButton(
-                                        onPressed: controller.clearSearch,
-                                        label: "Clear Search",
-                                        borderRadius: 16,
-                                        buttonColor: AppColors.parentBgColor,
-                                      ),
-                                    ],
-                                  ],
-                                ),
+                            if (clients == null) {
+                              return const Center(
+                                child: Text('No data available'),
                               );
                             }
 
-                            // Filter out any null or invalid clients
+// Filter out any null or invalid clients
                             final validClients = clients
                                 .where((client) =>
                                     client != null &&
@@ -159,7 +131,7 @@ class GroupScreen extends StatelessWidget {
                                     client.orgnDetails!.isNotEmpty)
                                 .toList();
 
-                            if (validClients.isEmpty) {
+                                    if (validClients.isEmpty) {
                               return Center(
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -182,137 +154,186 @@ class GroupScreen extends StatelessWidget {
                               );
                             }
 
-                            return ListView.builder(
-                              padding: EdgeInsets.zero,
-                              physics: const BouncingScrollPhysics(),
-                              shrinkWrap: true,
-                              itemCount: validClients.length,
-                              itemBuilder: (context, index) {
-                                final group = validClients[index];
-                                final orgnDetails = group.orgnDetails!.first;
 
-                                // Skip entries with empty organization name
-                                if (orgnDetails.orgnName == null ||
-                                    orgnDetails.orgnName!.isEmpty) {
-                                  return const SizedBox();
-                                }
+                            return RefreshIndicator.adaptive(
+                              color: AppColors.parentBgColor,
+                              backgroundColor: AppColors.cardBackgroundColor,
+                              onRefresh: () =>
+                                  controller.getAllGroupData(isRefresh: true),
+                              child: PaginationWidget(
+                                totalRecords: controller.totalRecords,
+                                itemCount: validClients.length,
+                                pageSize: controller.pageSize,
+                                fetchData: (page, limit) async {
+                                  await controller.loadMoreGroups();
+                                },
+                                itemBuilder: (context, index) {
+                                  final group = validClients[index];
+                                  final orgnDetails = group.orgnDetails!.first;
 
-                                return Padding(
+                                  // Skip entries with empty organization name
+                                  if (orgnDetails.orgnName == null ||
+                                      orgnDetails.orgnName!.isEmpty) {
+                                    return const SizedBox();
+                                  }
+
+                                  return Padding(
                                     padding: const EdgeInsets.only(bottom: 8.0),
-                                    child: GroupCustomWidget(
-                                        title: orgnDetails.orgnName ?? "",
-                                        subtitle: orgnDetails.address ?? "",
-                                        path: orgnDetails.logo,
-                                        isNetworkImage: true,
-                                        onTap: () async {
-                                          showLoadingDialog();
-                                          try {
-                                            final String? clientId = group.id;
-                                            final String userId = GetStorage()
-                                                .read(LocalStorageKeyStrings
-                                                    .loggedInUserId)
-                                                .toString();
-                                            final String? oldClientId =
-                                                GetStorage().read(
-                                                    LocalStorageKeyStrings
-                                                        .clientId);
+                                      child: GroupCustomWidget(
+                                          title: orgnDetails.orgnName ?? "",
+                                          subtitle: orgnDetails.address ?? "",
+                                          path: orgnDetails.logo,
+                                          isNetworkImage: true,
+                                          onTap: () async {
+                                            showLoadingDialog();
+                                            try {
+                                              final String? clientId = group.id;
+                                              final String userId = GetStorage()
+                                                  .read(LocalStorageKeyStrings
+                                                      .loggedInUserId)
+                                                  .toString();
+                                              final String? oldClientId =
+                                                  GetStorage().read(
+                                                      LocalStorageKeyStrings
+                                                          .clientId);
 
-                                            if (oldClientId != null &&
-                                                oldClientId != "null" &&
-                                                oldClientId.isNotEmpty &&
-                                                oldClientId != clientId) {
+                                              if (oldClientId != null &&
+                                                  oldClientId != "null" &&
+                                                  oldClientId.isNotEmpty &&
+                                                  oldClientId != clientId) {
                                             
 
-                                              final Map<String, dynamic>
-                                                  offlinePayload =
-                                                  await DeviceHelper()
-                                                      .generateAvailabilityPayload(
-                                                userId,
-                                                4,
-                                              );
+                                                final Map<String, dynamic>
+                                                    offlinePayload =
+                                                    await DeviceHelper()
+                                                        .generateAvailabilityPayload(
+                                                  userId,
+                                                  4,
+                                                );
 
-                                              await profileRepo
+                                                await profileRepo
                                                   .userAvailability(oldClientId,
                                                       userId, offlinePayload);
                                            
-                                            }
+                                              }
 
-                                            final bottomBarRepo =
-                                                BottomRepoImpl();
-                                            final dateFormatResult =
-                                                await bottomBarRepo
+                                              final bottomBarRepo =
+                                                  BottomRepoImpl();
+                                              final dateFormatResult =
+                                                  await bottomBarRepo
                                                 .dateformatDeviceCheck(clientId);
                                       await controller.getCheckDeviceData(clientId: clientId);
 
-                                            final response = await profileRepo
-                                                .getProfileUserData(
-                                                    clientId: clientId);
-                                            await profileRepo
-                                                .getAdmissionUserData(
-                                              clientId: clientId,
-                                              userId: userId,
-                                            );
+                                              final response = await profileRepo
+                                                  .getProfileUserData(
+                                                      clientId: clientId);
+                                              await profileRepo
+                                                  .getAdmissionUserData(
+                                                clientId: clientId,
+                                                userId: userId,
+                                              );
 
                                       String? token = await notificationService.getDeviceToken();
 
-                                            if (response != null) {
-                                              GetStorage().write(
-                                                  LocalStorageKeyStrings
-                                                      .clientId,
-                                                  clientId);
-                                              GetStorage().write(
-                                                  LocalStorageKeyStrings
-                                                      .clientName,
-                                                  orgnDetails.orgnName);
-                                              GetStorage().write(
-                                                  LocalStorageKeyStrings
-                                                      .isLogin,
-                                                  true);                                             
-
-                                              final Map<String, dynamic>
-                                                  availablePayload =
-                                                  await DeviceHelper()
-                                                      .generateAvailabilityPayload(
-                                                userId,
-                                                1, 
-                                              );
-
-                                              final bool success =
-                                                  await profileRepo
-                                                      .userAvailability(
-                                                          clientId!,
-                                                          userId,
-                                                          availablePayload);
-
-                                              if (success) {
+                                              if (response != null) {
                                                 GetStorage().write(
-                                                    'user_availability', 1);
-                                                
-                                              }
+                                                    LocalStorageKeyStrings
+                                                        .clientId,
+                                                    clientId);
+                                                GetStorage().write(
+                                                    LocalStorageKeyStrings
+                                                        .clientName,
+                                                    orgnDetails.orgnName);
+                                                GetStorage().write(
+                                                    LocalStorageKeyStrings
+                                                        .isLogin,
+                                                    true);
 
-                                              bottomNavBarController
-                                                  .handleGroupSwitch();
-                                              await bottomNavBarController
-                                                  .fetchBottomNavData(
+                                                final Map<String, dynamic>
+                                                    availablePayload =
+                                                    await DeviceHelper()
+                                                        .generateAvailabilityPayload(
+                                                  userId,
+                                                  1,
+                                                );
+
+                                                final bool success =
+                                                    await profileRepo
+                                                        .userAvailability(
+                                                            clientId!,
+                                                            userId,
+                                                            availablePayload);
+
+                                                if (success) {
+                                                  GetStorage().write(
+                                                      'user_availability', 1);
+                                                
+                                                }
+
+                                                bottomNavBarController
+                                                    .handleGroupSwitch();
+                                                await bottomNavBarController
+                                                    .fetchBottomNavData(
                                                       navigateAfterFetch: true);
-                                              await bottomNavBarController
-                                                  .refreshAllControllers();
+                                                await bottomNavBarController
+                                                    .refreshAllControllers();
 
                                         await controller.saveFirebaseToken(token ?? "");
-                                              hideLoadingDialog();
+                                                hideLoadingDialog();
 
-                                            } else {
+                                              } else {
+                                                hideLoadingDialog();
+                                                ToastServices.error("Error",
+                                                    "Something went wrong, please try again later!");
+                                              }
+                                            } catch (e) {
                                               hideLoadingDialog();
-                                        ToastServices.error("Error", "Something went wrong, please try again later!");
+                                              ToastServices.error("Error",
+                                                  "An unexpected error occurred.");
                                             }
-                                          } catch (e) {
-                                            hideLoadingDialog();
-                                      ToastServices.error("Error", "An unexpected error occurred.");
-                                          }
-                                  }
-                                  )
-                                );
-                              },
+                                          }));
+                                },
+                                shimmer: const Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.all(16.0),
+                                    child: CircularProgressIndicator(
+                                        color: AppColors.parentBgColor),
+                                  ),
+                                ),
+                                noResultFound: Center(
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.search_off,
+                                        size: 64,
+                                        color: Colors.grey.shade400,
+                                      ),
+                                      16.height,
+                                      Text(
+                                        controller.searchQuery.isNotEmpty
+                                            ? "No organizations found for '${controller.searchQuery}'"
+                                            : "No Groups Available",
+                                        style: AppTextStyle.hintStyle.copyWith(
+                                          fontSize: 16,
+                                          color: Colors.grey.shade600,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      if (controller
+                                          .searchQuery.isNotEmpty) ...[
+                                        20.height,
+                                        PrimaryElevatedButton(
+                                          onPressed: controller.clearSearch,
+                                          label: "Clear Search",
+                                          borderRadius: 16,
+                                          buttonColor: AppColors.parentBgColor,
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                ),
+                              ),
                             );
                           },
                         ),
