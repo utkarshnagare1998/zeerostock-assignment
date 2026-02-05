@@ -2171,39 +2171,51 @@ bool _isNonWorkingDay(DateTime d) {
     try {
       final clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+      final String loggedInUserId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+      final String targetUserId = selectedTargetUserId ?? loggedInUserId;
+
+      final managerResponse =
+          await _leaveRepo.getManagerId(clientId: clientId, userId: targetUserId);
+      final String? managerId = managerResponse?.user.id;
 
       Map<String, dynamic> body;
 
       if (isOnlyReasonEditMode) {
         body = {
+          "leave_type": selectedLeaveTypeKey?.toString(),
+          "leave_from": DateFormat('yyyy-MM-dd').format(startDate!),
+          "leave_till": DateFormat('yyyy-MM-dd').format(endDate!),
+          "search_approver_array": managerId != null ? [managerId] : [],
           "client_id": clientId,
-          "cancel_reason": reason,
-          "leave_request_id": editingLeaveId,
-          "no_of_days": noOfDays % 1 == 0
+           "no_of_days": noOfDays % 1 == 0
               ? noOfDays.toInt().toString()
               : noOfDays.toString(),
+          "cancel_reason": reason,
         };
 
         if (halfSelectionMode == 1) {
           body["start_half_day_type"] = startHalfDayType;
 
-          if (startDate != null && endDate != null && !DateUtils.isSameDay(startDate!, endDate!)) {
+          if (startDate != null &&
+              endDate != null &&
+              !DateUtils.isSameDay(startDate!, endDate!)) {
             body["end_half_day_type"] = endHalfDayType;
           }
         }
       } else {
         double calculatedDays = _calculateDays();
         body = {
-          "client_id": clientId,
           "leave_type": selectedLeaveTypeKey?.toString(),
           "leave_from": DateFormat('yyyy-MM-dd').format(startDate!),
           "leave_till": DateFormat('yyyy-MM-dd').format(endDate!),
-          "leave_reason": reason,
-          "no_of_days": calculatedDays % 1 == 0
+          "search_approver_array": managerId != null ? [managerId] : [],
+          "client_id": clientId,
+           "no_of_days": calculatedDays % 1 == 0
               ? calculatedDays.toInt().toString()
               : calculatedDays.toString(),
+          "leave_reason": reason,
           "is_half_day": halfSelectionMode == 1,
-          "leave_request_id": editingLeaveId,
         };
 
         if (halfSelectionMode == 1) {

@@ -8,6 +8,7 @@ import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../../asset_managment/model/get_manager_id_model.dart';
 import '../model/get_count_response_model.dart';
 import '../model/get_manager_response_model.dart';
 import '../model/leave_master_model.dart';
@@ -35,10 +36,10 @@ abstract class ILeaveRepo {
   Future<bool> cancelRegularization({required Map<String, dynamic> data});
   Future<UpdateLeaveRequestModel?> updateLeave(
       {required String leaveId, required String clientId});
-      
+
   Future<GetLeaveRequestDetailsModel?> fetchLeaveDetails(
       {required String leaveId, required String clientId});
-      
+
   Future<UpdateLeaveRequestModel?> submitUpdatedLeave({
     required String leaveId,
     required Map<String, dynamic> data,
@@ -59,6 +60,7 @@ abstract class ILeaveRepo {
     required Map<String, dynamic> data,
     required String clientId,
   });
+  Future<GetManagerIdModel?> getManagerId({String? clientId, String? userId});
 }
 
 class LeaveRepo implements ILeaveRepo {
@@ -336,7 +338,7 @@ class LeaveRepo implements ILeaveRepo {
   Future<bool> deleteLeave({required String leaveId, required Map<String, dynamic> data,required String clientId}) async {
     try {
       await _service.deleteRequest(
-        "${EndPoint.deleteLeaveUrl}/client/$clientId/leave/$leaveId",
+        "${EndPoint.deleteLeaveUrl}client/$clientId/leave/$leaveId",
         body: data,
       );
       return true;
@@ -436,7 +438,18 @@ class LeaveRepo implements ILeaveRepo {
     }
   }
 
-  
+  @override
+  Future<GetManagerIdModel?> getManagerId(
+      {String? clientId, String? userId}) async {
+    try {
+      final response = await _service.getRequest(
+        "/auth/api/users/client/$clientId/users/$userId",
+      );
+      return GetManagerIdModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
 }
 
 class DocumentUploadData {

@@ -69,15 +69,15 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
     final ProfileController profileController = Get.find<ProfileController>();
 
     return SizedBox(
-      height: MediaQuery.of(context).size.height * 0.85,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
-        child: Container(
-          decoration: const BoxDecoration(
-            color: AppColors.backgroundColor,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          child: Column(
+        height: MediaQuery.of(context).size.height * 0.85,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+          child: Container(
+            decoration: const BoxDecoration(
+              color: AppColors.backgroundColor,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: Column(
             children: [
               Padding(
                 padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
@@ -413,10 +413,10 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                   ),
                                 ),
                                 8.width,
-                                // _buildUserShiftSelector(
-                                //   controller: controller,
-                                //   user: user,
-                                // ),
+                                _buildUserShiftSelector(
+                                  controller: controller,
+                                  user: user,
+                                ),
                                 6.width,
                                 _buildAttendanceToggle(
                                   user: user,

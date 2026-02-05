@@ -202,8 +202,9 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
       (approver) => approver.status.toLowerCase() == 'rejected',
     );
 
-    final isCompleted = actualStatus.toLowerCase() == 'completed';
+    final isCompleted = actualStatus.toLowerCase() == 'completed' || actualStatus.toLowerCase() == 'approved';
     final isRejected = actualStatus.toLowerCase() == 'rejected' || hasRejectedApprover;
+    final isCancelled = actualStatus.toLowerCase() == 'cancelled';
     final isPending = actualStatus.toLowerCase() == 'pending';
     final isNotStarted = actualStatus.toLowerCase() == 'not started';
     final isExpanded = _expandedLevels.contains(levelIndex);
@@ -211,6 +212,8 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
     Color borderColor;
     if (isRejected) {
       borderColor = Colors.red;
+    } else if (isCancelled) {
+      borderColor = Colors.grey;
     } else if (isCompleted) {
       borderColor = Colors.green;
     } else if (isPending) {
@@ -221,6 +224,8 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
     Color statusColor;
     if (isRejected) {
       statusColor = const Color(0xffef4444); // Red color for rejected
+    } else if (isCancelled) {
+      statusColor = const Color(0xff9ca3af); 
     } else {
       statusColor = _getStatusColor(actualStatus);
     }
@@ -261,11 +266,13 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
                       child: Icon(
                         isRejected
                             ? Icons.cancel
-                            : isCompleted
-                                ? Icons.check_circle
-                                : isPending
-                                    ? Icons.schedule
-                                    : Icons.lock_outline,
+                            : isCancelled
+                                ? Icons.block
+                                : isCompleted
+                                    ? Icons.check_circle
+                                    : isPending
+                                        ? Icons.schedule
+                                        : Icons.lock_outline,
                         color: statusColor,
                         size: 20,
                       ),
@@ -365,10 +372,23 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
   }
 
   String _calculateLevelStatus(WorkflowLevel currentLevel, int currentIndex) {
+    final String currentStatus = currentLevel.status.toLowerCase();
+    
+    if (currentStatus == 'completed' || 
+        currentStatus == 'approved' || 
+        currentStatus == 'rejected' || 
+        currentStatus == 'cancelled') {
+      return currentLevel.status;
+    }
+
     if (currentIndex > 0) {
       for (int i = 0; i < currentIndex; i++) {
         final previousLevel = widget.levels[i];
         final previousStatus = _calculateLevelStatus(previousLevel, i);
+
+        if (previousStatus.toLowerCase() == 'cancelled') {
+          return 'cancelled';
+        }
 
         if (previousStatus.toLowerCase() != 'completed' &&
             previousStatus.toLowerCase() != 'approved') {
@@ -383,10 +403,12 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
     final hasRejected = currentLevel.approvers.any(
       (approver) => approver.status.toLowerCase() == 'rejected',
     );
+    if (hasRejected) return 'rejected';
 
-    if (hasRejected) {
-      return 'rejected';
-    }
+    final hasCancelled = currentLevel.approvers.any(
+      (approver) => approver.status.toLowerCase() == 'cancelled',
+    );
+    if (hasCancelled) return 'cancelled';
 
     final allApproversCompleted = currentLevel.approvers.isNotEmpty &&
         currentLevel.approvers.every(
@@ -397,22 +419,6 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
 
     if (allApproversCompleted) {
       return 'completed';
-    }
-
-    if (currentIndex == 0) {
-      final hasPending = currentLevel.approvers.any(
-        (approver) => approver.status.toLowerCase() == 'pending',
-      );
-      return hasPending ? 'pending' : 'not started';
-    }
-
-    for (int i = 0; i < currentIndex; i++) {
-      final previousLevel = widget.levels[i];
-      final previousStatus = _calculateLevelStatus(previousLevel, i);
-
-      if (previousStatus != 'completed') {
-        return 'not started';
-      }
     }
 
     final hasPending = currentLevel.approvers.any(
@@ -689,6 +695,8 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
         return const Color(0xff4ade80);
       case 'rejected':
         return const Color(0xffef4444);
+      case 'cancelled':
+        return const Color(0xff9ca3af);
       default:
         return AppColors.lightGrey;
     }

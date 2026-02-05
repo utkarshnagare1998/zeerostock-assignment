@@ -558,7 +558,9 @@ Future<Map<String, dynamic>> updateUserAttendance(
     );
         return {
       'success': true,
-      'message': response['message'] ?? 'Attendance saved successfully',
+      'message': (response != null && response['message'] != null)
+          ? response['message']
+          : 'Attendance saved successfully',
       'data': response,
     };
   } on DioException catch (e) {
