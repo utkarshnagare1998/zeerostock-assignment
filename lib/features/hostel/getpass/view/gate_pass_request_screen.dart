@@ -769,6 +769,18 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
         'icon': Icons.warning_rounded,
         'color': Colors.amber,
       },
+      {
+        'value': 'fine_cancelled',
+        'label': 'Fine Cancelled',
+        'icon': Icons.money_off_rounded,
+        'color': Colors.pink,
+      },
+      {
+        'value': 'paid',
+        'label': 'Paid',
+        'icon': Icons.account_balance_wallet_rounded,
+        'color': Colors.indigo,
+      },
     ];
 
     String currentStatus = controller.selectedStatus;
