@@ -18,7 +18,7 @@ abstract class IFeesRepo {
   Future<Map<String, dynamic>> initialPayment(
       {required Map<String, dynamic> data});
   Future<FeesPaymentHistoryResponse?> getFeesPaymentHistory(
-      {required Map<String, dynamic> data, required String clientId});
+      {required Map<String, dynamic> data, required String clientId, String? academicSessionId});
   Future<AcademicSessionData?> getAcademicSessions(
       {required String clientId, int page, int limit});
   Future<PaymentProviderGatewayResponse?> getPaymentProviderGateway();
@@ -81,11 +81,16 @@ class FeesRepo implements IFeesRepo {
 
   @override
   Future<FeesPaymentHistoryResponse?> getFeesPaymentHistory(
-      {required Map<String, dynamic> data, required String clientId}) async {
+      {required Map<String, dynamic> data, required String clientId, String? academicSessionId}) async {
     try {
+      final queryParams = Map<String, dynamic>.from(data);
+      if (academicSessionId != null && academicSessionId.isNotEmpty) {
+        queryParams['academic_session'] = academicSessionId;
+      }
+
       final response = await _service.getRequest(
-          "${EndPoint.getFeesPaymentHistoryUrl}/$clientId/payment/history",
-          queryParameters: data);
+          "${EndPoint.getFeesPaymentHistoryUrl}$clientId/payment/history",
+          queryParameters: queryParams);
 
       return FeesPaymentHistoryResponse.fromJson(response);
     } catch (e) {

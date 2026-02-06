@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
@@ -23,7 +24,9 @@ import '../controller/draggable_fab_controller.dart';
 import '../widget/regulation_widget.dart';
 import '../widget/draggable_filter_fab.dart';
 import '../model/regulation_request_response_model.dart';
+import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../widget/cancel_regularization_bottom_sheet.dart';
+import '../widget/break_adjustment_card_widget.dart';
 import 'leave_workflow_screen.dart';
 
 
@@ -230,7 +233,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            gradient: LinearGradient(
+            gradient: const LinearGradient(
               colors: [
                 AppColors.cardBackgroundColor,
                 AppColors.backgroundColor,
@@ -286,7 +289,6 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                       child: Text(
                         'Cancel',
@@ -299,39 +301,23 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                   ),
                   12.width,
                   Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.green.shade600,
-                            Colors.green.shade700,
-                          ],
+                    child: ElevatedButton.icon(
+                      onPressed:  () => Navigator.pop(context, true),
+                      label: Text(
+                        'Approve',
+                        style: AppTextStyle.largeHeader.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
                         ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.green.withOpacity(0.4),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
                       ),
-                      child: ElevatedButton(
-                        onPressed: () => Navigator.pop(context, true),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                        ),
-                        child: Text(
-                          'Approve',
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.parentBgColor,
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
                         ),
                       ),
                     ),
@@ -348,7 +334,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    _tabController = TabController(length: 4, vsync: this);
     _lastTabIndex = _tabController.index;
 
     // Add listener for tab changes - this fires both during and after animation
@@ -418,6 +404,8 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         controller.setSelectedType('comp-off');
       } else if (index == 2) {
         controller.setSelectedType('leaves');
+      } else if (index == 3) {
+        controller.setSelectedType('break-adjustment');
       }
       
       _lastTabIndex = index;
@@ -474,12 +462,14 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
             Padding(
               padding: const EdgeInsets.only(top: 20, right: 10, left: 10),
               child: DefaultTabController(
-                length: 3,
+                length: 4,
                 initialIndex: controller.selectedType == 'regularization'
                     ? 0
                     : controller.selectedType == 'comp-off'
                         ? 1
-                        : 2,
+                        : controller.selectedType == 'leaves'
+                            ? 2
+                            : 3,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -491,7 +481,7 @@ TabBar(
   controller: _tabController,
   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
   labelPadding: const EdgeInsets.symmetric(horizontal: 1),
-  isScrollable: false,
+  isScrollable: true,
   indicatorSize: TabBarIndicatorSize.tab,
   indicator: BoxDecoration(
     color: AppColors.parentBgColor,
@@ -511,7 +501,7 @@ TabBar(
         builder: (context, child) {
           final isSelected = _tabController.index == 0;
           return Container(
-            padding: const EdgeInsets.symmetric(vertical: 2),
+           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), 
             margin: const EdgeInsets.symmetric(horizontal: 3),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
@@ -531,7 +521,7 @@ TabBar(
         builder: (context, child) {
           final isSelected = _tabController.index == 1;
           return Container(
-            padding: const EdgeInsets.symmetric(vertical: 2),
+             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), 
             margin: const EdgeInsets.symmetric(horizontal: 3),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
@@ -551,7 +541,7 @@ TabBar(
         builder: (context, child) {
           final isSelected = _tabController.index == 2;
           return Container(
-            padding: const EdgeInsets.symmetric(vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), 
             margin: const EdgeInsets.symmetric(horizontal: 3),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(22),
@@ -561,6 +551,26 @@ TabBar(
               ),
             ),
             child: const Center(child: Text('Leaves')),
+          );
+        },
+      ),
+    ),
+    Tab(
+      child: AnimatedBuilder(
+        animation: _tabController.animation!,
+        builder: (context, child) {
+          final isSelected = _tabController.index == 3;
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), 
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                width: 1.5,
+                color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+              ),
+            ),
+            child: const Center(child: Text('Break Attachment')),
           );
         },
       ),
@@ -582,6 +592,10 @@ TabBar(
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 9),
                             child: _buildLeaveRequestsTab(controller, bottomNavController),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            child: _buildBreakAdjustmentTab(controller, bottomNavController),
                           ),
                         ],
                       ),
@@ -1315,6 +1329,10 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
       isScrollControlled: true,
       builder: (_) {
         String tempSelection = currentStatus;
+        final TextEditingController searchCtrl = TextEditingController(text: regCtrl.breakAdjustmentSearch);
+        DateTime? tempStartDate = regCtrl.breakAdjustmentStartDate;
+        DateTime? tempEndDate = regCtrl.breakAdjustmentEndDate;
+
         return StatefulBuilder(
           builder: (context, setState) {
             return Container(
@@ -1375,6 +1393,24 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                             ),
                           ),
                           const Spacer(),
+                          if (regCtrl.selectedType == 'break-adjustment' && (tempSelection != 'pending' || searchCtrl.text.isNotEmpty || tempStartDate != null || tempEndDate != null))
+                            TextButton(
+                              onPressed: () {
+                                setState(() {
+                                  tempSelection = 'pending';
+                                  searchCtrl.clear();
+                                  tempStartDate = null;
+                                  tempEndDate = null;
+                                });
+                              },
+                              child: Text(
+                                'Clear All',
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: AppColors.parentBgColor,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
                           IconButton(
                             onPressed: () => Navigator.of(context).pop(),
                             icon: Container(
@@ -1393,9 +1429,19 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                         ],
                       ),
                       20.height,
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4, bottom: 12),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            "Status",
+                            style: AppTextStyle.mediumHeader.copyWith(color: Colors.white70, fontSize: 14),
+                          ),
+                        ),
+                      ),
                       ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxHeight: MediaQuery.of(context).size.height * 0.5,
+                          maxHeight: MediaQuery.of(context).size.height * 0.4,
                         ),
                         child: ListView.builder(
                           shrinkWrap: true,
@@ -1535,6 +1581,16 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                   pageSize: regCtrl.pageSize,
                                   reset: true,
                                 );
+                              } else if (regCtrl.selectedType == 'break-adjustment') {
+                                regCtrl.breakAdjustmentSearch = searchCtrl.text;
+                                regCtrl.breakAdjustmentStartDate = tempStartDate;
+                                regCtrl.breakAdjustmentEndDate = tempEndDate;
+                                regCtrl.setSelectedStatusForCurrentTab(tempSelection);
+                                await regCtrl.getAllBreakAdjustmentRequest(
+                                  page: 1,
+                                  pageSize: regCtrl.pageSize,
+                                  reset: true,
+                                );
                               }
                               if (context.mounted) Navigator.of(context).pop();
                             },
@@ -1570,6 +1626,130 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
       },
     );
   }
+
+  Widget _buildBreakAdjustmentTab(RegulationController controller, BottomNavBarController bottomNavController) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        15.height,
+        Expanded(
+          child: GetBuilder<RegulationController>(
+            id: RegulationController.uiUpdate,
+            builder: (ctrl) {
+              if (ctrl.isLoading && ctrl.allBreakAdjustmentRequests.isEmpty) {
+                return const Center(
+                  child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                );
+              }
+
+              final allRequests = ctrl.allBreakAdjustmentRequests;
+
+              if (!ctrl.isLoading && allRequests.isEmpty) {
+                return const Center(
+                  child: DataNotFoundButtonWidget(
+                    title: "No requests available",
+                    des: "",buttonActive: false,
+                  ),
+                );
+              }
+
+              final totalRecords = ctrl.totalRequests;
+
+              return RefreshIndicator(
+                color: AppColors.parentBgColor,
+                backgroundColor: AppColors.cardBackgroundColor,
+                onRefresh: () async {
+                  await ctrl.getAllBreakAdjustmentRequest(
+                    page: 1,
+                    pageSize: ctrl.pageSize,
+                    reset: true,
+                  );
+                },
+                child: PaginationWidget(
+                  totalRecords: totalRecords,
+                  itemCount: allRequests.length,
+                  fetchData: ctrl.fetchBreakAdjustmentRequests,
+                  shimmer: ctrl.isPaginationLoading
+                      ? const Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: Center(
+                            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                  noResultFound: const DataNotFoundButtonWidget(des: ""),
+                  itemBuilder: (context, index) {
+                    final request = allRequests[index];
+                    final date = request.date != null
+                        ? DateTimeConversion.formatBackendDateWithIST(request.date.toString())
+                        : "-";
+
+                    final isPending = request.status?.toLowerCase() == "pending";
+                    final isExpanded = ctrl.isCardExpanded(index);
+
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 15.0),
+                      child: BreakAdjustmentCardWidget(
+                        index: index,
+                        isExpanded: isExpanded,
+                        onToggle: () => ctrl.toggleCardExpansion(index),
+                        employeeName:  "${request.createdByUser.firstName} ${request.createdByUser.lastName}",
+                        status: request.status,
+                        date: date,
+                        existingHours: request.existingLogs.isNotEmpty 
+                            ? request.existingLogs.first.breakPeriod.durationFormatted 
+                            : "-",
+                        breakStartTime: request.breakStartTime != null 
+                            ? DateTimeConversion.formatTimeWithIST(request.breakStartTime) 
+                            : "-",
+                        resumedTime: request.resumedTime != null 
+                            ? DateTimeConversion.formatTimeWithIST(request.resumedTime) 
+                            : "-",
+                        adjustedHours: request.adjustLog.adjustmentPeriod.durationFormatted,
+                        reason: request.reason ?? "No reason provided",
+                        rejectionReason: request.rejectedReason,
+                        proof: request.proof,
+                        onApprove: isPending 
+                            ? () async {
+                                final confirmed = await _showEnhancedApproveDialog(context, 1);
+                                if (confirmed == true) {
+                                  await ctrl.updateBreakAdjustmentRequest(request.id, "approved");
+                                }
+                              }
+                            : null,
+                        onReject: isPending
+                            ? () {
+                                AddReasonSheet.showCommentSheet(
+                                  addCallBack: (value) async {
+                                    if (value != null && value.isNotEmpty) {
+                                       await ctrl.updateBreakAdjustmentRequest(
+                                          request.id,
+                                          "rejected",
+                                          reason: value,
+                                        );
+                                    }
+                                  },
+                                );
+                              }
+                            : null,
+                        onViewProof: () {
+                          if (request.proof != null && request.proof!.isNotEmpty) {
+                             ctrl.viewProofAttachment(request.proofs.map((proof) => proof.url).toList(),  context);
+                          }
+                        },
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+
 
   String _formatNoOfDays(dynamic noOfDays) {
     if (noOfDays == null) return "0";

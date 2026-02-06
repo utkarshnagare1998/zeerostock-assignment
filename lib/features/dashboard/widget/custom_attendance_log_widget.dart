@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
@@ -10,6 +11,8 @@ import 'package:office_book_app/utils/networks/toast_services/toast_services.dar
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
@@ -23,6 +26,7 @@ import '../../comp_off/widget/comp_off_apply_sheet.dart';
 import 'custom_in_out_row_history_widget.dart';
 import 'custom_time_tracker_widget.dart';
 import '../../holiday_calendar/controller/holiday_calendar_controller.dart';
+import '../controller/break_adjustment_controller.dart';
 
 class ColorPair {
   final Color left;
@@ -62,6 +66,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
     final ShiftController shiftController = Get.put(ShiftController());
+    final breakAdjustmentController = Get.find<BreakAdjustmentController>();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,7 +156,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                               maxHeight: MediaQuery.of(context).size.height * 0.8,
                             ),
                           ).whenComplete(() {
-                regularizationController.resetForm();
+                            regularizationController.resetForm();
                           });
                         },
                         child: Text(
@@ -191,187 +196,187 @@ class CustomAttendanceLogWidget extends StatelessWidget {
             ),
             8.width,
             GetBuilder<CalendarController>(
-  id: calendarController.calendarWidgetKey,
-  builder: (_) {
-    final String rawStatus = calendarController
-        .getShiftStatus(calendarController.selectedDate);
+              id: calendarController.calendarWidgetKey,
+              builder: (_) {
+                final String rawStatus = calendarController
+                    .getShiftStatus(calendarController.selectedDate);
 
-    final attendanceData = calendarController.getAttendanceForDate(
-      DateTime.parse(calendarController.selectedDate.toString()),
-    );
-    final isLate = attendanceData?.isLate ?? false;
-    
-    String normalizedStatus = rawStatus;
+                final attendanceData = calendarController.getAttendanceForDate(
+                  DateTime.parse(calendarController.selectedDate.toString()),
+                );
+                final isLate = attendanceData?.isLate ?? false;
 
-    // Check if status is missing, empty, or invalid - default to "A" (Absent)
-    bool hasNoValidStatus = normalizedStatus.isEmpty || 
-        normalizedStatus.trim().isEmpty || 
-        normalizedStatus == "unavailable" || 
-        normalizedStatus.toLowerCase() == "null" ||
-        normalizedStatus == "N/A" ||
-        normalizedStatus == "null" ||
-        normalizedStatus.toLowerCase() == "error" ||
-        normalizedStatus.toLowerCase().contains("error") ||
-        normalizedStatus == "-" ||
-        normalizedStatus == "--" ||
+                String normalizedStatus = rawStatus;
+
+                // Check if status is missing, empty, or invalid - default to "A" (Absent)
+                bool hasNoValidStatus = normalizedStatus.isEmpty ||
+                    normalizedStatus.trim().isEmpty ||
+                    normalizedStatus == "unavailable" ||
+                    normalizedStatus.toLowerCase() == "null" ||
+                    normalizedStatus == "N/A" ||
+                    normalizedStatus == "null" ||
+                    normalizedStatus.toLowerCase() == "error" ||
+                    normalizedStatus.toLowerCase().contains("error") ||
+                    normalizedStatus == "-" ||
+                    normalizedStatus == "--" ||
         attendanceData == null;  // If API fails, attendanceData will be null
 
-    if (hasNoValidStatus) {
+                if (hasNoValidStatus) {
       normalizedStatus = "A";  // Default to Absent
-    }
+                }
 
-    // Use normalizedStatus instead of rawStatus here
-    String displayStatus =
-        calendarController.getReadableStatus(normalizedStatus);
-    
-    if (isLate &&
-        (normalizedStatus.toUpperCase() == 'P' ||
-            normalizedStatus.toUpperCase() == 'RR')) {
-      displayStatus = 'Late Mark';
-    }
-    if (normalizedStatus.toUpperCase() == 'HR') {
-      displayStatus = 'Half Regularize';
-    }
-    if (normalizedStatus == 'regularize_pending') {
-      displayStatus = 'Regularize Pending';
-    }
-    if (normalizedStatus == 'comp_off_pending') {
-      displayStatus = 'Comp Off Pending';
-    }
+                // Use normalizedStatus instead of rawStatus here
+                String displayStatus =
+                    calendarController.getReadableStatus(normalizedStatus);
 
-    final status = normalizedStatus;
+                if (isLate &&
+                    (normalizedStatus.toUpperCase() == 'P' ||
+                        normalizedStatus.toUpperCase() == 'RR')) {
+                  displayStatus = 'Late Mark';
+                }
+                if (normalizedStatus.toUpperCase() == 'HR') {
+                  displayStatus = 'Half Regularize';
+                }
+                if (normalizedStatus == 'regularize_pending') {
+                  displayStatus = 'Regularize Pending';
+                }
+                if (normalizedStatus == 'comp_off_pending') {
+                  displayStatus = 'Comp Off Pending';
+                }
+
+                final status = normalizedStatus;
     Color statusColor =
         calendarController.getColorForStatus(status, isLate: isLate);
 
-    return Align(
-      alignment: Alignment.centerRight,
-      child: Padding(
-        padding: const EdgeInsets.only(right: 4),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width * 0.6,
-          ),
-          child: Builder(builder: (_) {
-            List<_StatusHalf>? parseCombined(String code) {
-              final s = code.trim().toUpperCase();
-              const yellow = Color(0xffFFC107); // Paid Leave
+                return Align(
+                  alignment: Alignment.centerRight,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: MediaQuery.of(context).size.width * 0.6,
+                      ),
+                      child: Builder(builder: (_) {
+                        List<_StatusHalf>? parseCombined(String code) {
+                          final s = code.trim().toUpperCase();
+                          const yellow = Color(0xffFFC107); // Paid Leave
               const green = Color(0xff28A745);  // Regularize
               const red = Color(0xffDC3545);    // Unpaid Leave
-    
-              _StatusHalf? mapHalf(String half) {
-                switch (half) {
-                  case 'HPL':
-                    return _StatusHalf('Half Paid Leave', yellow);
-                  case 'HUL':
-                    return _StatusHalf('Half Unpaid Leave', red);
-                  case 'HR':
-                    return _StatusHalf('Half Regularize', green);
-                  default:
-                    return null;
-                }
-              }
-    
-              String? first;
-              String? second;
-              if (s.startsWith('HPL') || s.startsWith('HUL')) {
-                first = s.substring(0, 3);
-                second = s.substring(3);
-              } else if (s.startsWith('HR')) {
-                first = 'HR';
-                second = s.substring(2);
-              }
-              if (first == null || second == null) return null;
-              final left = mapHalf(first);
-              final right = mapHalf(second);
-              if (left == null || right == null) return null;
-              return [left, right];
-            }
-    
-            final half = parseCombined(status);
-            if (half == null) {
-              return Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
+
+                          _StatusHalf? mapHalf(String half) {
+                            switch (half) {
+                              case 'HPL':
+                                return _StatusHalf('Half Paid Leave', yellow);
+                              case 'HUL':
+                                return _StatusHalf('Half Unpaid Leave', red);
+                              case 'HR':
+                                return _StatusHalf('Half Regularize', green);
+                              default:
+                                return null;
+                            }
+                          }
+
+                          String? first;
+                          String? second;
+                          if (s.startsWith('HPL') || s.startsWith('HUL')) {
+                            first = s.substring(0, 3);
+                            second = s.substring(3);
+                          } else if (s.startsWith('HR')) {
+                            first = 'HR';
+                            second = s.substring(2);
+                          }
+                          if (first == null || second == null) return null;
+                          final left = mapHalf(first);
+                          final right = mapHalf(second);
+                          if (left == null || right == null) return null;
+                          return [left, right];
+                        }
+
+                        final half = parseCombined(status);
+                        if (half == null) {
+                          return Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: statusColor, width: 0.7),
-                ),
-                child: Text(
-                  displayStatus,
-                  textAlign: TextAlign.right,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  softWrap: true,
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: statusColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              );
-            }
-    
-            return Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: Colors.transparent,
-                  width: 0,
-                ),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.transparent,
+                            ),
+                            child: Text(
+                              displayStatus,
+                              textAlign: TextAlign.right,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              softWrap: true,
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: statusColor,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          );
+                        }
+
+                        return Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: Colors.transparent,
+                              width: 0,
+                            ),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.transparent,
                       border: Border.all(color: half[0].color, width: 0.7),
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(16),
-                        bottomLeft: Radius.circular(16),
-                      ),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 6),
-                    child: Text(
-                      half[0].label,
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        color: half[0].color,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.transparent,
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(16),
+                                    bottomLeft: Radius.circular(16),
+                                  ),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 6),
+                                child: Text(
+                                  half[0].label,
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: half[0].color,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.transparent,
                       border: Border.all(color: half[1].color, width: 0.7),
-                      borderRadius: const BorderRadius.only(
-                        topRight: Radius.circular(16),
-                        bottomRight: Radius.circular(16),
-                      ),
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 8, vertical: 6),
-                    child: Text(
-                      half[1].label,
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        color: half[1].color,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
+                                  borderRadius: const BorderRadius.only(
+                                    topRight: Radius.circular(16),
+                                    bottomRight: Radius.circular(16),
+                                  ),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 6),
+                                child: Text(
+                                  half[1].label,
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: half[1].color,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
                     ),
                   ),
-                ],
-              ),
-            );
-          }),
-        ),
-      ),
-    );
-  },
-),
+                );
+              },
+            ),
           ],
         ),
         10.height,
@@ -407,7 +412,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                     return '--';
                   try {
                     final parts = value.split(':');
-                     final isZeroTime = parts.every((p) => int.tryParse(p) == 0);
+                    final isZeroTime = parts.every((p) => int.tryParse(p) == 0);
                     if (isZeroTime) return '-';
 
                     if (parts.length >= 2) {
@@ -471,22 +476,22 @@ class CustomAttendanceLogWidget extends StatelessWidget {
               builder: (controller) {
                 final selectedDate = controller.selectedDate;
                 final status = controller.getShiftStatus(selectedDate).trim().toUpperCase();
-                
+
                 final attendanceData = controller.getAttendanceForDate(selectedDate);
-                
+
                 final bool hasUserAction = historyLogs.isNotEmpty ||
                     (attendanceData?.inTime != null) ||
                     (attendanceData?.outTime != null) ||
                     (attendanceData?.breaks != null && attendanceData!.breaks!.isNotEmpty) ||
                     (attendanceData?.workPeriods != null && attendanceData!.workPeriods!.isNotEmpty);
-                
+
                 final isSunday = selectedDate.weekday == DateTime.sunday;
                 final isCompOff = status == 'CO';
                 final isCompOffPending = status == 'COMP_OFF_PENDING';
-                
+
                 final isHolidayCurrent = status == 'H' || status == 'HOLIDAY';
                 final isWeeklyOffCurrent = status == 'WO' || status == 'WEEKLY_OFF' || status == 'WEEKLY OFF';
-                
+
                 bool isHolidayOriginal = isHolidayCurrent;
                 try {
                   if (Get.isRegistered<HolidayController>()) {
@@ -504,7 +509,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   }
                 } catch (_) {
                 }
-                
+
                 bool isWeeklyOffOriginal = isWeeklyOffCurrent;
                 if (!isWeeklyOffCurrent && hasUserAction && isSunday) {
                   isWeeklyOffOriginal = true;
@@ -515,7 +520,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                     final weekday = selectedDate.weekday;
                     int woCountForThisWeekday = 0;
                     int totalCountForThisWeekday = 0;
-                    
+
                     for (var att in monthAttendance.attendances!) {
                       if (att.dateInIsoFormat != null) {
                         try {
@@ -530,15 +535,15 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                         } catch (_) {}
                       }
                     }
-                    
+
                     if (totalCountForThisWeekday >= 2 && woCountForThisWeekday >= (totalCountForThisWeekday * 0.5)) {
                       isWeeklyOffOriginal = true;
                     }
                   }
                 }
-                
+
                 bool shouldShowButton = false;
-                
+
                 if (isSunday && hasUserAction) {
                   shouldShowButton = true;
                 }
@@ -548,58 +553,58 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 else if (isHolidayCurrent || (isHolidayOriginal && hasUserAction)) {
                   shouldShowButton = true;
                 }
-                
+
                 if (isCompOff || isCompOffPending) {
                   shouldShowButton = false;
                 }
-                
+
                 if (shouldShowButton) {
                   return InkWell(
                     onTap: () {
                       if (status == 'REGULARIZE_PENDING') {
                         ToastServices.error("Error","You have already applied regularization request");
 
-            return;
-          }
+                        return;
+                      }
 
-          if (status == 'RR') {
+                      if (status == 'RR') {
             ToastServices.error("Error","You have already applied regularization request");
 
-            return;
-          }
+                        return;
+                      }
 
-          CommonBottomSheet.show(
-            body: CompOffApplySheet(selectedDate: selectedDate),
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.of(context).size.width,
-              maxHeight: MediaQuery.of(context).size.height,
-            ),
-          );
-        },
-        child: Container(
+                      CommonBottomSheet.show(
+                        body: CompOffApplySheet(selectedDate: selectedDate),
+                        constraints: BoxConstraints(
+                          maxWidth: MediaQuery.of(context).size.width,
+                          maxHeight: MediaQuery.of(context).size.height,
+                        ),
+                      );
+                    },
+                    child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: AppColors.textGreyColor,
-              width: 0.3,
-            ),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            'Compensatory Off',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      );
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: AppColors.textGreyColor,
+                          width: 0.3,
+                        ),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        'Compensatory Off',
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  );
                 } else {
-      return const SizedBox.shrink();
-    }
-  },
-),
+                  return const SizedBox.shrink();
+                }
+              },
+            ),
           ],
         ),
         const Row(
@@ -613,13 +618,63 @@ class CustomAttendanceLogWidget extends StatelessWidget {
         historyLogs.isEmpty
             ? const DataNotFoundButtonWidget(buttonActive: false)
             : Column(
-                children: historyLogs.map((log) {
+                children: historyLogs.asMap().entries.map((entry) {
+                  final index = entry.key;
+                  final log = entry.value;
+                  final isBreakLog = log.status.toLowerCase() == 'break';
                   return CustomInOutRowHistoryWidget(
                     buttonColor: log.buttonColor,
                     buttonText: log.buttonText,
                     location: log.location,
                     onTap: log.onTap,
                     title: _formatLogTimeToHoursMinutes(log.time),
+                    showAdjustmentIcon: isBreakLog,
+                    onAdjustmentTap: () {
+                      final istBreakTime = log.rawTime != null
+                          ? TimeOfDay.fromDateTime(
+                              DateTimeConversion.convertUTCToIST(log.rawTime!))
+                          : TimeOfDay.now();
+
+                      TimeOfDay? istResumedTime;
+
+                      DateTime? nextResumeDateTime;
+                      for (int i = index + 1; i < historyLogs.length; i++) {
+                        if (historyLogs[i].status.toLowerCase() == 'resume') {
+                          nextResumeDateTime = historyLogs[i].rawTime;
+                          break;
+                        }
+                      }
+
+                      if (nextResumeDateTime != null) {
+                        istResumedTime = TimeOfDay.fromDateTime(
+                            DateTimeConversion.convertUTCToIST(
+                                nextResumeDateTime));
+                      }
+
+                      TimeOfDay? dayStart;
+                      TimeOfDay? dayEnd;
+                      if (historyLogs.isNotEmpty) {
+                        final first = historyLogs.firstWhere((e) => e.rawTime != null, orElse: () => historyLogs.first);
+                        final last = historyLogs.lastWhere((e) => e.rawTime != null, orElse: () => historyLogs.last);
+                        if (first.rawTime != null) {
+                          dayStart = TimeOfDay.fromDateTime(DateTimeConversion.convertUTCToIST(first.rawTime!));
+                        }
+                        if (last.rawTime != null) {
+                          dayEnd = TimeOfDay.fromDateTime(DateTimeConversion.convertUTCToIST(last.rawTime!));
+                        }
+                      }
+
+                      breakAdjustmentController.initializeTime(
+                        date: calendarController.selectedDate,
+                        attId: log.attendanceId,
+                        initialBreakTime: istBreakTime,
+                        initialResumeTime: istResumedTime,
+                        dayStart: dayStart,
+                        dayEnd: dayEnd,
+                      );
+
+                      LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRoutes.breakAdjustmentScreen);
+                    },
                   );
                 }).toList(),
               ),

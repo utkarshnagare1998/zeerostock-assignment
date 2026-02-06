@@ -116,22 +116,21 @@ class _FeeComponentsWidgetState extends State<FeeComponentsWidget> {
                       color: AppColors.parentBgColor,
                       backgroundColor: AppColors.cardBackgroundColor,
                       onRefresh: _refreshData,
-                      child: SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        child: SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.5,
-                          child: const Center(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                DataNotFoundButtonWidget(
-                                  title: "No fees templates found",
-                       des:""
-                    
-                                ),
-                       SizedBox(height: 16),
-                              ],
-                            ),
+                      child:const SingleChildScrollView(
+                        physics:  AlwaysScrollableScrollPhysics(),
+                        child:  Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              DataNotFoundButtonWidget(
+                                title: "No fees templates found",
+                                               des:""
+                                            
+                              ),
+                                               SizedBox(height: 16),
+                            ],
+
+                            
                           ),
                         ),
                       ),
