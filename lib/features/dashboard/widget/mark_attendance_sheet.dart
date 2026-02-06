@@ -673,11 +673,6 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                           }
 
                           String targetStatusName = "Present";
-                          if (currentApiStatus == "SH") {
-                            targetStatusName = "First Half";
-                          } else if (currentApiStatus == "FH") {
-                            targetStatusName = "Second Half";
-                          }
 
                           final bool? confirm =
                               await _showConfirmActionDialog(
@@ -827,7 +822,9 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
             );
           },
         ),
-        if (isApiFH || effectiveStatus.toUpperCase() == 'FH') ...[
+        if ((isApiFH || effectiveStatus.toUpperCase() == 'FH') &&
+            effectiveStatus.toUpperCase() != 'P' &&
+            effectiveStatus.toUpperCase() != 'A') ...[
           3.width,
           _statusButton(
             "FH",
@@ -836,7 +833,9 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
             isFutureDate ? null : () => onStatusChanged("FH"),
           ),
         ],
-        if (isApiSH || effectiveStatus.toUpperCase() == 'SH') ...[
+        if ((isApiSH || effectiveStatus.toUpperCase() == 'SH') &&
+            effectiveStatus.toUpperCase() != 'P' &&
+            effectiveStatus.toUpperCase() != 'A') ...[
           3.width,
           _statusButton(
             "SH",
@@ -853,14 +852,21 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
     required ProfileController controller,
     required userModel.Datum user,
   }) {
-    final shifts = user.user.shifts ?? [];
+    final List<userModel.Shift> shifts = List<userModel.Shift>.from(user.user.shifts ?? []);
     if (shifts.isEmpty) return const SizedBox.shrink();
+
+    shifts.sort((a, b) {
+      if (a.isCurrent && !b.isCurrent) return -1;
+      if (!a.isCurrent && b.isCurrent) return 1;
+      return 0;
+    });
 
     final String userId = user.user.id;
     final String? selectedId = controller.userShiftSelection[userId];
 
     if (shifts.length == 1) {
       final shift = shifts.first;
+      final bool isCurrent = shift.isCurrent;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
@@ -874,20 +880,20 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
           shift.shiftType,
           style: AppTextStyle.smallNormalText.copyWith(
             color: Colors.white70,
-            fontSize: 11,
+            fontSize: 10,
+            fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
           ),
         ),
       );
     }
 
-
     final String effectiveSelectedId = selectedId != null && shifts.any((s) => s.id == selectedId)
         ? selectedId
-        : shifts.first.id;
+        : (shifts.any((s) => s.isCurrent) ? shifts.firstWhere((s) => s.isCurrent).id : shifts.first.id);
 
     return Container(
       height: 28,
-      padding: const EdgeInsets.symmetric(horizontal: 6),
+      padding: const EdgeInsets.only(left: 8, right: 2),
       decoration: BoxDecoration(
         color: AppColors.bottomBarBackColor,
         borderRadius: BorderRadius.circular(8),
@@ -901,15 +907,27 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
           icon: const Icon(
             Icons.arrow_drop_down,
             color: AppColors.textGreyColor,
-            size: 18,
+            size: 16,
           ),
           isDense: true,
           dropdownColor: AppColors.bottomBarBackColor,
           borderRadius: BorderRadius.circular(8),
-          style: AppTextStyle.smallNormalText.copyWith(
-            color: Colors.white70,
-            fontSize: 11,
-          ),
+          selectedItemBuilder: (context) {
+            return shifts.map((shift) {
+              final isCurrent = shift.isCurrent;
+              return Container(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  shift.shiftType,
+                  style: AppTextStyle.smallNormalText.copyWith(
+                    color: Colors.white70,
+                    fontSize: 10,
+                    fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
+                  ),
+                ),
+              );
+            }).toList();
+          },
           items: shifts
               .map(
                 (shift) => DropdownMenuItem<String>(
@@ -917,8 +935,9 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                   child: Text(
                     shift.shiftType,
                     style: AppTextStyle.smallNormalText.copyWith(
-                      color: Colors.white70,
+                      color: Colors.white,
                       fontSize: 11,
+                      fontWeight: shift.isCurrent ? FontWeight.bold : FontWeight.normal,
                     ),
                   ),
                 ),
@@ -926,8 +945,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
               .toList(),
           onChanged: (value) {
             if (value != null) {
-              controller.userShiftSelection[userId] = value;
-              controller.update([ProfileController.allUsersWidgetKey]);
+              controller.onShiftChanged(userId, value, user);
             }
           },
         ),

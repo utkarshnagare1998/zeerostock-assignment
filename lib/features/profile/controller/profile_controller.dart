@@ -93,6 +93,7 @@ class ProfileController extends GetxController {
 
 
   Map<String, String?> userShiftSelection = {};
+  Map<String, String?> initialUserShiftSelection = {};
   Map<String, List<userModel.Shift>> userShiftsByUser = {};
   Timer? _searchDebounce;
 
@@ -594,10 +595,18 @@ class ProfileController extends GetxController {
           userShiftsByUser[uid] = shifts;
 
           if (shifts.isNotEmpty && !userShiftSelection.containsKey(uid)) {
-            userShiftSelection[uid] = shifts.first.id;
+            final currentShift = shifts.firstWhereOrNull((s) => s.isCurrent);
+            final String shiftId = currentShift?.id ?? shifts.first.id;
+            userShiftSelection[uid] = shiftId;
+            initialUserShiftSelection[uid] = shiftId;
           } else if (userShiftSelection[uid] != null &&
               !shifts.any((s) => s.id == userShiftSelection[uid])) {
-            userShiftSelection[uid] = shifts.isNotEmpty ? shifts.first.id : null;
+            final currentShift = shifts.firstWhereOrNull((s) => s.isCurrent);
+            final String? shiftId = shifts.isNotEmpty ? (currentShift?.id ?? shifts.first.id) : null;
+            userShiftSelection[uid] = shiftId;
+            initialUserShiftSelection[uid] = shiftId;
+          } else if (shifts.isNotEmpty && !initialUserShiftSelection.containsKey(uid)) {
+             initialUserShiftSelection[uid] = userShiftSelection[uid];
           }
         }
 
@@ -628,7 +637,7 @@ class ProfileController extends GetxController {
     refreshUsers();
   }
 
- void markUserBulkAttendance(String userId, String status, userModel.Datum user) {
+  String _getOriginalEffectiveStatus(userModel.Datum user) {
     final String originalStatus = user.status ?? "";
     final String originalStatusUpper = originalStatus.trim().toUpperCase();
 
@@ -651,20 +660,75 @@ class ProfileController extends GetxController {
       }
     }
 
-    String originalEffectiveStatus;
-    if (originalHalfDayType?.trim().toUpperCase() == 'F') {
-      originalEffectiveStatus = 'FH';
-    } else if (originalHalfDayType?.trim().toUpperCase() == 'S') {
-      originalEffectiveStatus = 'SH';
+    if (originalHalfDayType?.trim().toUpperCase() == 'F' ||
+        originalHalfDayType?.trim().toUpperCase() == 'FH') {
+      return 'FH';
+    } else if (originalHalfDayType?.trim().toUpperCase() == 'S' ||
+        originalHalfDayType?.trim().toUpperCase() == 'SH') {
+      return 'SH';
     } else {
-      originalEffectiveStatus = originalStatusUpper;
+      return originalStatusUpper;
     }
+  }
 
-    final currentRecord = bulkAttendance[userId];
+  void onShiftChanged(String userId, String shiftId, userModel.Datum user) {
+    final String? initialShift = initialUserShiftSelection[userId];
+    userShiftSelection[userId] = shiftId;
+
+    final String originalEff = _getOriginalEffectiveStatus(user);
+    final currentBulk = bulkAttendance[userId];
+
+    if (shiftId != initialShift) {
+      if (currentBulk == null) {
+        if (originalEff == "FH" || originalEff == "SH") {
+          bulkAttendance[userId] = {
+            "status": "HUL",
+            "leave_half": originalEff,
+          };
+        } else {
+          bulkAttendance[userId] = {
+            "status": originalEff.isEmpty ? "A" : originalEff,
+          };
+        }
+      }
+    } else {
+      if (currentBulk != null) {
+        String bulkStatus = currentBulk["status"]!;
+        String? bulkHalf = currentBulk["leave_half"];
+
+        bool statusIsOriginal = false;
+        if (originalEff == "FH" || originalEff == "SH") {
+          statusIsOriginal = (bulkStatus == "HUL" && bulkHalf == originalEff);
+        } else {
+          statusIsOriginal =
+              (bulkStatus == originalEff || (originalEff.isEmpty && bulkStatus == "A"));
+        }
+
+        if (statusIsOriginal) {
+          bulkAttendance.remove(userId);
+        }
+      }
+    }
+    update([allUsersWidgetKey]);
+  }
+
+  void markUserBulkAttendance(String userId, String status, userModel.Datum user) {
+    final String originalEffectiveStatus = _getOriginalEffectiveStatus(user);
+    final String? initialShift = initialUserShiftSelection[userId];
+    final String? currentShift = userShiftSelection[userId];
+
+    final bool shiftChanged = initialShift != currentShift;
 
     if (status == "FH" || status == "SH") {
       if (status == originalEffectiveStatus) {
-        bulkAttendance.remove(userId);
+        if (shiftChanged) {
+          bulkAttendance[userId] = {
+            "status": "HUL",
+            "leave_half": status,
+          };
+        } else {
+          bulkAttendance.remove(userId);
+        }
         update([allUsersWidgetKey]);
         return;
       }
@@ -678,14 +742,42 @@ class ProfileController extends GetxController {
     }
 
     if (status == originalEffectiveStatus) {
-      bulkAttendance.remove(userId);
+      if (shiftChanged) {
+        bulkAttendance[userId] = {
+          "status": status,
+        };
+      } else {
+        bulkAttendance.remove(userId);
+      }
       update([allUsersWidgetKey]);
       return;
     }
-    if (currentRecord != null && currentRecord["status"] == status) {
-      bulkAttendance.remove(userId);
-      update([allUsersWidgetKey]);
-      return;
+    
+    // Check if we are toggling back from a bulk change to another bulk change or back to original
+    final currentRecord = bulkAttendance[userId];
+    if (currentRecord != null && 
+        currentRecord["status"] == (status == "FH" || status == "SH" ? "HUL" : status) &&
+        (status != "FH" && status != "SH" || currentRecord["leave_half"] == status)) {
+       
+       if (shiftChanged) {
+         // Keep it in bulk but with original status? 
+         // Actually, if they click the SAME toggle button again, they likely want to undo the status change.
+         // If shift is still changed, we reset status to original.
+         if (originalEffectiveStatus == "FH" || originalEffectiveStatus == "SH") {
+            bulkAttendance[userId] = {
+              "status": "HUL",
+              "leave_half": originalEffectiveStatus,
+            };
+         } else {
+            bulkAttendance[userId] = {
+              "status": originalEffectiveStatus.isEmpty ? "A" : originalEffectiveStatus,
+            };
+         }
+       } else {
+         bulkAttendance.remove(userId);
+       }
+       update([allUsersWidgetKey]);
+       return;
     }
     bulkAttendance[userId] = {
       "status": status,
