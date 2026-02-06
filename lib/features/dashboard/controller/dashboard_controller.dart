@@ -290,6 +290,40 @@ class DashboardController extends GetxController {
     }
   }
 
+  Future<Map<String, dynamic>> uploadAdjustmentFile({
+    required String adjustmentId,
+    required String filePath,
+  }) async {
+    try {
+      showLoadingDialog();
+      
+      final String clientId = storage.read(LocalStorageKeyStrings.clientId).toString();
+
+      final response = await dashboardRepo.uploadAdjustmentFile(
+        clientId: clientId,
+        adjustmentId: adjustmentId,
+        filePath: filePath,
+      );
+
+      hideLoadingDialog();
+
+      if (response['success'] == true) {
+        ToastServices.success("Success", response['message'] ?? "File uploaded successfully");
+      } else {
+        ToastServices.error("Error", response['message'] ?? "Failed to upload file");
+      }
+
+      return response;
+    } catch (e) {
+      hideLoadingDialog();
+      ToastServices.error("Error", "Failed to upload file: ${e.toString()}");
+      return {
+        "success": false,
+        "message": "Failed to upload file: ${e.toString()}"
+      };
+    }
+  }
+
   @override
   void onInit() {
     isPunchIn = storage.read(isPunchInKey) ?? false;

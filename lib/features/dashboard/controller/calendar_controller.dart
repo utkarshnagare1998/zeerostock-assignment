@@ -134,20 +134,20 @@ class CalendarController extends GetxController {
     final String monthKey = "$year-$month";
     final String dayOnly = DateFormat('dd').format(date);
     
-    final AttendenaceResponseModel? cachedData = _attendanceDataCache[monthKey];
-    if (cachedData != null && cachedData.attendances != null) {
-      final String formattedDate = DateFormat('yyyy-MM-dd').format(date);
-      final bool hasDateData = cachedData.attendances!.any(
-        (att) => att.dateInIsoFormat == formattedDate
-      );
+    // final AttendenaceResponseModel? cachedData = _attendanceDataCache[monthKey];
+    // if (cachedData != null && cachedData.attendances != null) {
+    //   final String formattedDate = DateFormat('yyyy-MM-dd').format(date);
+    //   final bool hasDateData = cachedData.attendances!.any(
+    //     (att) => att.dateInIsoFormat == formattedDate
+    //   );
       
-      if (hasDateData) {
-        log("Using cached attendance data for selected date: $formattedDate");
-        await fetchRegularizetionConfigration();
-        update([calendarWidgetKey]);
-        return;
-      }
-    }
+    //   if (hasDateData) {
+    //     log("Using cached attendance data for selected date: $formattedDate");
+    //     await fetchRegularizetionConfigration();
+    //     update([calendarWidgetKey]);
+    //     return;
+    //   }
+    // }
     
     log("No cached data found for date $dayOnly, making API call");
     await fetchAttendanceForMonth(month, year, date: dayOnly);
@@ -456,22 +456,30 @@ class CalendarController extends GetxController {
         log("No shift_id available for attendance API request");
       }
 
+      AttendenaceResponseModel? attendanceData;
+
       if (date != null && date.isNotEmpty) {
         String dayOnly;
         final parsed = DateTime.tryParse(date);
         if (parsed != null) {
           dayOnly = DateFormat('dd').format(parsed);
         } else {
-          dayOnly = date.length == 2 ? date : date.padLeft(2, '0').substring(date.padLeft(2, '0').length - 2);
+          dayOnly = date.length == 2
+              ? date
+              : date.padLeft(2, '0').substring(date.padLeft(2, '0').length - 2);
         }
-        data['date'] = dayOnly;
+
+        attendanceData = await dashboardRepo.getAttendanceLogsByDate(
+          clientId: clientId ?? "",
+          month: month,
+          year: year,
+          date: dayOnly,
+        );
+      } else {
+        attendanceData = await dashboardRepo.getAttendanceData(
+          data: data,
+        );
       }
-
-      log("Fetching attendance data for Month: $month, Year: $year, Date: ${date ?? 'all'}, ShiftId: ${shiftId ?? 'none'}");
-      log("API request data: $data");
-
-      AttendenaceResponseModel? attendanceData =
-          await dashboardRepo.getAttendanceData(data: data,);
 
       if (attendanceData != null) {
         String cacheKey = "$year-$month";

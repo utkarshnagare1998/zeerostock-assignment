@@ -476,6 +476,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
           buttonColor: event['color'],
           onTap: () {},
           status: event['status'],
+          attendanceId: attendance.id,
+          rawTime: DateTime.tryParse(event['time'].toString()),
         ),
       );
     }

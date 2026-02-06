@@ -25,6 +25,18 @@ abstract class IDashboardRepo {
     required String userId,
   });
   Future<Map<String, dynamic>> applyMarkAttendaceLeave(String clientId, Map<String, dynamic> data);
+  Future<Map<String, dynamic>> uploadAdjustmentFile({
+    required String clientId,
+    required String adjustmentId,
+    required String filePath,
+    Function(double)? onProgress,
+  });
+  Future<AttendenaceResponseModel?> getAttendanceLogsByDate({
+    required String clientId,
+    required String month,
+    required String year,
+    required String date,
+  });
 }
 
 class DashboardRepo implements IDashboardRepo {
@@ -162,6 +174,63 @@ class DashboardRepo implements IDashboardRepo {
         "success": false,
         "message": "Failed to create leave request"
       };
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> uploadAdjustmentFile({
+    required String clientId,
+    required String adjustmentId,
+    required String filePath,
+    Function(double)? onProgress,
+  }) async {
+    try {
+      final response = await _service.postFileRequest(
+        "${EndPoint.uploadAdjustmentFileUrl}$clientId/adjustment/$adjustmentId/upload",
+        filePath: filePath,
+        onProgress: onProgress,
+      );
+      return {
+        "success": true,
+        "message": response?['message'] ?? "File uploaded successfully",
+        "data": response?['data']
+      };
+    } on DioException catch (e) {
+      final errorMessage = e.response?.data['error'] ??
+          e.response?.data['message'] ??
+          e.message ??
+          'Upload failed';
+      LoggerService.error("Upload Error: $errorMessage");
+      return {"success": false, "message": errorMessage};
+    } catch (e) {
+      LoggerService.error("Unexpected Upload Error: $e");
+      String msg = e.toString().contains("Exception:") 
+          ? e.toString().replaceAll("Exception:", "").trim() 
+          : "Failed to upload image";
+      return {"success": false, "message": msg};
+    }
+  }
+  @override
+  Future<AttendenaceResponseModel?> getAttendanceLogsByDate({
+    required String clientId,
+    required String month,
+    required String year,
+    required String date,
+  }) async {
+    try {
+      final response = await _service.getRequest(
+        EndPoint.attendanceInOut,
+        queryParameters: {
+          "client_id": clientId,
+          "month": month,
+          "year": year,
+          "date": date,
+        },
+        baseUrl: EndPoint.appBaseUrl,
+      );
+      return AttendenaceResponseModel.fromJson(response);
+    } catch (e) {
+      return null;
     }
   }
 }

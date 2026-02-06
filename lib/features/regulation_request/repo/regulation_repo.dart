@@ -4,6 +4,7 @@ import '../../../utils/networks/network_service.dart';
 import '../model/comoff_request_responce_model.dart';
 import '../model/regulation_request_response_model.dart';
 import '../model/leave_work_flow_model.dart';
+import '../model/get_break_adjustment_requests.dart';
 
 abstract class IRegulationRepo {
   Future<RegulationRequestResponseModel?> getAllRegulizationRequests({
@@ -29,6 +30,16 @@ abstract class IRegulationRepo {
   Future<Map<String, dynamic>?> getRegularizationDetails({
     required String clientId,
     required String regularizationId,
+  });
+
+  Future<GetBreakAdjustmentsRequests?> getAllBreakAdjustmentRequests({
+    required Map<String, dynamic> data,
+  });
+
+  Future<bool> updateBreakAdjustmentRequest({
+    required Map<String, dynamic> data,
+    required String clientId,
+    required String adjustmentId,
   });
 }
 
@@ -156,6 +167,41 @@ class RegulationRepo implements IRegulationRepo {
       return true;
     } catch (e) {
       print("Error updating workflow status: $e");
+      return false;
+    }
+  }
+
+  @override
+  Future<GetBreakAdjustmentsRequests?> getAllBreakAdjustmentRequests({
+    required Map<String, dynamic> data,
+  }) async {
+    try {
+      final String clientId = data.remove('client_id')?.toString() ?? '';
+      final String path = '${EndPoint.breakAdjustmentApprovalUrl}$clientId/my-approvals';
+      final response = await _service.getRequest(
+        path,
+        queryParameters: data,
+      );
+      return GetBreakAdjustmentsRequests.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> updateBreakAdjustmentRequest({
+    required Map<String, dynamic> data,
+    required String clientId,
+    required String adjustmentId,
+  }) async {
+    try {
+      final String path = '${EndPoint.breakAdjustmentApprovalUrl}$clientId/adjustment/$adjustmentId';
+      await _service.putRequest(
+        path,
+        body: data,
+      );
+      return true;
+    } catch (e) {
       return false;
     }
   }
