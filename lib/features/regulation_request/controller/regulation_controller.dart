@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -41,6 +42,17 @@ class RegulationController extends GetxController {
     'leaves': 'pending',
     'break-adjustment': 'pending',
   };
+
+  String breakAdjustmentSearch = '';
+  DateTime? breakAdjustmentStartDate;
+  DateTime? breakAdjustmentEndDate;
+
+  void clearBreakAdjustmentFilters() {
+    breakAdjustmentSearch = '';
+    breakAdjustmentStartDate = null;
+    breakAdjustmentEndDate = null;
+    update([uiUpdate]);
+  }
 
   String getSelectedStatusForTab(String tab) {
     return _selectedStatusByTab[tab] ?? 'pending';
@@ -919,6 +931,16 @@ class RegulationController extends GetxController {
         "client_id": clientId,
       };
 
+      if (breakAdjustmentSearch.isNotEmpty) {
+        queryParams["search"] = breakAdjustmentSearch;
+      }
+      if (breakAdjustmentStartDate != null) {
+        queryParams["startDate"] = DateFormat('yyyy-MM-dd').format(breakAdjustmentStartDate!);
+      }
+      if (breakAdjustmentEndDate != null) {
+        queryParams["endDate"] = DateFormat('yyyy-MM-dd').format(breakAdjustmentEndDate!);
+      }
+
       final response = await _regulationRepo.getAllBreakAdjustmentRequests(data: queryParams);
 
       if (response != null && response.data != null) {
@@ -967,18 +989,45 @@ class RegulationController extends GetxController {
         return;
       }
 
-      final success = await _regulationRepo.updateBreakAdjustmentRequest(
+      final response = await _regulationRepo.updateBreakAdjustmentRequest(
         data: data,
         clientId: clientId,
         adjustmentId: adjustmentId,
       );
 
-      if (success) {
-        await getAllBreakAdjustmentRequest(page: 1, pageSize: pageSize, reset: true);
-        ToastServices.success("Success", "Break adjustment $status successfully");
-      } else {
-        ToastServices.error("Error", "Failed to update break adjustment");
+      await getAllBreakAdjustmentRequest(page: 1, pageSize: pageSize, reset: true);
+      
+      String msg = "Break adjustment $status successfully";
+      bool isSuccess = true;
+      if (response is Map) {
+        if (response['message'] != null || response['msg'] != null) {
+          msg = (response['message'] ?? response['msg']).toString();
+        }
+        if (response['success'] == false) {
+          isSuccess = false;
+        }
       }
+
+      if (isSuccess) {
+        ToastServices.success("Success", msg);
+      } else {
+        ToastServices.error("Error", msg);
+      }
+    } on DioException catch (dioError) {
+      final data = dioError.response?.data;
+      String errorMessage = 'Failed to $status break adjustment request';
+      if (data != null) {
+        if (data['message'] != null) {
+          errorMessage = data['message'].toString();
+        } else if (data['error'] != null) {
+          errorMessage = data['error'].toString();
+        } else if (data['detail'] != null) {
+          errorMessage = data['detail'].toString();
+        }
+      } else if (dioError.message != null && dioError.message!.isNotEmpty) {
+        errorMessage = dioError.message!;
+      }
+      ToastServices.error('Error', errorMessage);
     } catch (e) {
       ToastServices.error("Error", "Something went wrong. Please try again later!");
     } finally {

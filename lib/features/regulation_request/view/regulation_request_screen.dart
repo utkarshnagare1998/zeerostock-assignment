@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
@@ -23,6 +24,7 @@ import '../controller/draggable_fab_controller.dart';
 import '../widget/regulation_widget.dart';
 import '../widget/draggable_filter_fab.dart';
 import '../model/regulation_request_response_model.dart';
+import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../widget/cancel_regularization_bottom_sheet.dart';
 import '../widget/break_adjustment_card_widget.dart';
 import 'leave_workflow_screen.dart';
@@ -1327,6 +1329,10 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
       isScrollControlled: true,
       builder: (_) {
         String tempSelection = currentStatus;
+        final TextEditingController searchCtrl = TextEditingController(text: regCtrl.breakAdjustmentSearch);
+        DateTime? tempStartDate = regCtrl.breakAdjustmentStartDate;
+        DateTime? tempEndDate = regCtrl.breakAdjustmentEndDate;
+
         return StatefulBuilder(
           builder: (context, setState) {
             return Container(
@@ -1387,6 +1393,24 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                             ),
                           ),
                           const Spacer(),
+                          if (regCtrl.selectedType == 'break-adjustment' && (tempSelection != 'pending' || searchCtrl.text.isNotEmpty || tempStartDate != null || tempEndDate != null))
+                            TextButton(
+                              onPressed: () {
+                                setState(() {
+                                  tempSelection = 'pending';
+                                  searchCtrl.clear();
+                                  tempStartDate = null;
+                                  tempEndDate = null;
+                                });
+                              },
+                              child: Text(
+                                'Clear All',
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: AppColors.parentBgColor,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
                           IconButton(
                             onPressed: () => Navigator.of(context).pop(),
                             icon: Container(
@@ -1405,9 +1429,19 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                         ],
                       ),
                       20.height,
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4, bottom: 12),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            "Status",
+                            style: AppTextStyle.mediumHeader.copyWith(color: Colors.white70, fontSize: 14),
+                          ),
+                        ),
+                      ),
                       ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxHeight: MediaQuery.of(context).size.height * 0.5,
+                          maxHeight: MediaQuery.of(context).size.height * 0.4,
                         ),
                         child: ListView.builder(
                           shrinkWrap: true,
@@ -1548,6 +1582,9 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                   reset: true,
                                 );
                               } else if (regCtrl.selectedType == 'break-adjustment') {
+                                regCtrl.breakAdjustmentSearch = searchCtrl.text;
+                                regCtrl.breakAdjustmentStartDate = tempStartDate;
+                                regCtrl.breakAdjustmentEndDate = tempEndDate;
                                 regCtrl.setSelectedStatusForCurrentTab(tempSelection);
                                 await regCtrl.getAllBreakAdjustmentRequest(
                                   page: 1,

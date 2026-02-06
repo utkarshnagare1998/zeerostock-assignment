@@ -651,11 +651,26 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                                 nextResumeDateTime));
                       }
 
+                      TimeOfDay? dayStart;
+                      TimeOfDay? dayEnd;
+                      if (historyLogs.isNotEmpty) {
+                        final first = historyLogs.firstWhere((e) => e.rawTime != null, orElse: () => historyLogs.first);
+                        final last = historyLogs.lastWhere((e) => e.rawTime != null, orElse: () => historyLogs.last);
+                        if (first.rawTime != null) {
+                          dayStart = TimeOfDay.fromDateTime(DateTimeConversion.convertUTCToIST(first.rawTime!));
+                        }
+                        if (last.rawTime != null) {
+                          dayEnd = TimeOfDay.fromDateTime(DateTimeConversion.convertUTCToIST(last.rawTime!));
+                        }
+                      }
+
                       breakAdjustmentController.initializeTime(
                         date: calendarController.selectedDate,
                         attId: log.attendanceId,
                         initialBreakTime: istBreakTime,
                         initialResumeTime: istResumedTime,
+                        dayStart: dayStart,
+                        dayEnd: dayEnd,
                       );
 
                       LocalStorageKeyStrings.appNavKey.currentContext?.push(AppRoutes.breakAdjustmentScreen);

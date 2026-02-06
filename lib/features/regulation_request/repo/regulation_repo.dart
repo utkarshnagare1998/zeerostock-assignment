@@ -36,7 +36,7 @@ abstract class IRegulationRepo {
     required Map<String, dynamic> data,
   });
 
-  Future<bool> updateBreakAdjustmentRequest({
+  Future<dynamic> updateBreakAdjustmentRequest({
     required Map<String, dynamic> data,
     required String clientId,
     required String adjustmentId,
@@ -100,7 +100,7 @@ class RegulationRepo implements IRegulationRepo {
     );
     return true;
   }
-   @override
+  @override
   Future<bool> updateComOffRequest({
     required Map<String, dynamic> data,
     required String clientId,
@@ -189,20 +189,15 @@ class RegulationRepo implements IRegulationRepo {
   }
 
   @override
-  Future<bool> updateBreakAdjustmentRequest({
+  Future<dynamic> updateBreakAdjustmentRequest({
     required Map<String, dynamic> data,
     required String clientId,
     required String adjustmentId,
   }) async {
-    try {
-      final String path = '${EndPoint.breakAdjustmentApprovalUrl}$clientId/adjustment/$adjustmentId';
-      await _service.putRequest(
-        path,
-        body: data,
-      );
-      return true;
-    } catch (e) {
-      return false;
-    }
+    final String path = '${EndPoint.breakAdjustmentApprovalUrl}$clientId/adjustment/$adjustmentId';
+    return await _service.putRequest(
+      path,
+      body: data,
+    );
   }
 }

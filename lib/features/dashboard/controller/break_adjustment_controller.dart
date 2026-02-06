@@ -18,9 +18,12 @@ import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../repo/dashboard_repo.dart';
+import '../../../utils/networks/network_service.dart';
+import '../../../utils/dependency_locator.dart';
 
 class BreakAdjustmentController extends GetxController {
   final IDashboardRepo dashboardRepo = DashboardRepo();
+  final NetworkService _networkService = getIt<NetworkService>();
   
   final TextEditingController reasonController = TextEditingController();
   final TextEditingController breakStartTimeController = TextEditingController();
@@ -30,6 +33,8 @@ class BreakAdjustmentController extends GetxController {
   DateTime? selectedDate;
   TimeOfDay? breakStartTime;
   TimeOfDay? resumedTime;
+  TimeOfDay? dayStartTime;
+  TimeOfDay? dayEndTime;
   String? breakStartTimeError;
   String? resumedTimeError;
 
@@ -50,9 +55,13 @@ class BreakAdjustmentController extends GetxController {
     required String? attId,
     TimeOfDay? initialBreakTime,
     TimeOfDay? initialResumeTime,
+    TimeOfDay? dayStart,
+    TimeOfDay? dayEnd,
   }) {
     selectedDate = date;
     attendanceId = attId;
+    dayStartTime = dayStart;
+    dayEndTime = dayEnd;
     
     originalBreakStartTime = initialBreakTime;
     originalResumedTime = initialResumeTime;
@@ -105,15 +114,40 @@ class BreakAdjustmentController extends GetxController {
     breakStartTimeError = null;
     resumedTimeError = null;
 
+    if (breakStartTime != null && originalBreakStartTime != null) {
+      if (isTimeBefore(breakStartTime!, originalBreakStartTime!)) {
+        breakStartTimeError = "Time must be after or equal to ${_formatTimeOfDay(originalBreakStartTime!)}";
+      }
+    }
+
+    if (breakStartTime != null && originalResumedTime != null) {
+      if (isTimeAfter(breakStartTime!, originalResumedTime!) || 
+          isTimeEqual(breakStartTime!, originalResumedTime!)) {
+        breakStartTimeError = "Time must be before ${_formatTimeOfDay(originalResumedTime!)}";
+      }
+    }
+
+    if (resumedTime != null && originalResumedTime != null) {
+      if (isTimeAfter(resumedTime!, originalResumedTime!)) {
+        resumedTimeError = "Time must be before or equal to ${_formatTimeOfDay(originalResumedTime!)}";
+      }
+    }
+
+    if (resumedTime != null && originalBreakStartTime != null) {
+      if (isTimeBefore(resumedTime!, originalBreakStartTime!) || 
+          isTimeEqual(resumedTime!, originalBreakStartTime!)) {
+        resumedTimeError = "Time must be after ${_formatTimeOfDay(originalBreakStartTime!)}";
+      }
+    }
+
     if (breakStartTime != null && resumedTime != null) {
       if (isTimeAfter(breakStartTime!, resumedTime!)) {
-        breakStartTimeError = "Time must be before resume time (${_formatTimeOfDay(resumedTime!)})";
+        breakStartTimeError = "Start time must be before resume time";
+        resumedTimeError = "Resume time must be after start time";
       } else if (isTimeEqual(breakStartTime!, resumedTime!)) {
-        breakStartTimeError = "Your start and resume time is same so you can't make break adjustment";
-      }
-      
-      if (isTimeBefore(resumedTime!, breakStartTime!)) {
-        resumedTimeError = "Time must be after break start time (${_formatTimeOfDay(breakStartTime!)})";
+        String msg = "Start and resume times cannot be same";
+        breakStartTimeError = msg;
+        resumedTimeError = msg;
       }
     }
 
@@ -123,7 +157,7 @@ class BreakAdjustmentController extends GetxController {
   Future<void> pickBreakStartTime(BuildContext context) async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
-      initialTime: breakStartTime ?? TimeOfDay.now(),
+      initialTime: breakStartTime ?? originalBreakStartTime ?? TimeOfDay.now(),
       builder: (context, child) {
         return Theme(
           data: ThemeData.dark().copyWith(
@@ -134,30 +168,24 @@ class BreakAdjustmentController extends GetxController {
               surface: Color(0xFF363845),
               onSurface: Colors.white,
             ),
-            timePickerTheme: TimePickerThemeData(
-              backgroundColor: const Color(0xFF363845),
-              hourMinuteTextColor: Colors.white,
-              dialHandColor: AppColors.parentBgColor,
-              dialBackgroundColor: Colors.grey[700],
-              dayPeriodTextColor: WidgetStateColor.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? Colors.white
-                    : AppColors.textGreyColor,
-              ),
-              dayPeriodColor: WidgetStateColor.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? AppColors.parentBgColor
-                    : AppColors.bottomBarBackColor,
-              ),
-              dayPeriodBorderSide: const BorderSide(color: Colors.transparent),
+          timePickerTheme: TimePickerThemeData(
+            backgroundColor: const Color(0xFF363845),
+            hourMinuteTextColor: AppColors.backgroundColor,
+            dialHandColor: AppColors.parentBgColor,
+            dialBackgroundColor: Colors.grey[700],
+            dayPeriodColor: WidgetStateColor.resolveWith(
+              (states) => states.contains(WidgetState.selected)
+                  ? AppColors.parentBgColor
+                  : AppColors.bottomBarBackColor,
             ),
+          ),
           ),
           child: child!,
         );
       },
     );
     
-    if (picked != null && picked != breakStartTime) {
+    if (picked != null) {
       breakStartTime = picked;
       breakStartTimeController.text = _formatTimeOfDay(picked);
       _validateTimes();
@@ -167,7 +195,7 @@ class BreakAdjustmentController extends GetxController {
   Future<void> pickResumedTime(BuildContext context) async {
     final TimeOfDay? picked = await showTimePicker(
       context: context,
-      initialTime: resumedTime ?? TimeOfDay.now(),
+      initialTime: resumedTime ?? originalResumedTime ?? TimeOfDay.now(),
       builder: (context, child) {
         return Theme(
           data: ThemeData.dark().copyWith(
@@ -178,30 +206,24 @@ class BreakAdjustmentController extends GetxController {
               surface: Colors.grey[800]!,
               onSurface: Colors.white,
             ),
-            timePickerTheme: TimePickerThemeData(
-              backgroundColor: const Color(0xFF363845),
-              hourMinuteTextColor: Colors.white,
-              dialHandColor: AppColors.parentBgColor,
-              dialBackgroundColor: Colors.grey[700],
-              dayPeriodTextColor: WidgetStateColor.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? Colors.white
-                    : AppColors.textGreyColor,
-              ),
-              dayPeriodColor: WidgetStateColor.resolveWith(
-                (states) => states.contains(WidgetState.selected)
-                    ? AppColors.parentBgColor
-                    : AppColors.bottomBarBackColor,
-              ),
-              dayPeriodBorderSide: const BorderSide(color: Colors.transparent),
+          timePickerTheme: TimePickerThemeData(
+            backgroundColor: const Color(0xFF363845),
+            hourMinuteTextColor: AppColors.backgroundColor,
+            dialHandColor: AppColors.parentBgColor,
+            dialBackgroundColor: Colors.grey[700],
+            dayPeriodColor: WidgetStateColor.resolveWith(
+              (states) => states.contains(WidgetState.selected)
+                  ? AppColors.parentBgColor
+                  : AppColors.bottomBarBackColor,
             ),
+          ),
           ),
           child: child!,
         );
       },
     );
     
-    if (picked != null && picked != resumedTime) {
+    if (picked != null) {
       resumedTime = picked;
       resumedTimeController.text = _formatTimeOfDay(picked);
       _validateTimes();
@@ -568,27 +590,32 @@ class BreakAdjustmentController extends GetxController {
         "proof": proofPaths,
       };
 
-      dio.Dio applyDio = dio.Dio();
-      final response = await applyDio.post(
+      final response = await _networkService.postRequest(
         applyUrl,
-        data: payload,
-        options: dio.Options(
-          headers: {
-            'Authorization': 'Bearer ${GetStorage().read(LocalStorageKeyStrings.accessToken)}',
-          },
-        ),
+        body: payload,
       );
 
-
-      if (response.statusCode == 200 || response.statusCode == 201) {
-        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-        ToastServices.success("Success", "Break adjustment applied successfully");
-      } else {
-        ToastServices.error("Error", "Failed to apply adjustment");
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+      ToastServices.success("Success", "Break adjustment applied successfully");
+    } on dio.DioException catch (e) {
+      log("Apply adjustment error: $e");
+      final data = e.response?.data;
+      String errorMessage = 'Failed to apply break adjustment';
+      if (data != null) {
+        if (data['message'] != null) {
+          errorMessage = data['message'].toString();
+        } else if (data['error'] != null) {
+          errorMessage = data['error'].toString();
+        } else if (data['detail'] != null) {
+          errorMessage = data['detail'].toString();
+        }
+      } else if (e.message != null && e.message!.isNotEmpty) {
+        errorMessage = e.message!;
       }
+      ToastServices.error("Error", errorMessage);
     } catch (e) {
       log("Apply adjustment error: $e");
-      ToastServices.error("Error", "Submission failed: $e");
+      ToastServices.error("Error", "Something went wrong. Please try again later!");
     } finally {
       hideLoadingDialog();
     }

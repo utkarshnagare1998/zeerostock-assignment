@@ -11,6 +11,7 @@ import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
 import 'package:office_book_app/utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
+import 'package:office_book_app/utils/constants/app_strings.dart';
 import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
 import 'package:office_book_app/utils/widgets/footer_widget.dart';
 import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
@@ -74,8 +75,7 @@ class BreakAdjustmentWidget extends StatelessWidget {
                                       _buildTimePickerField(
                                         context: context,
                                         label: "",
-                                        value: controller.breakStartTimeController.text,
-                                        icon: Icons.access_time,
+                                        time: controller.breakStartTime,
                                         onTap: () => controller.pickBreakStartTime(context),
                                         errorMessage: controller.breakStartTimeError,
                                       ),
@@ -92,8 +92,7 @@ class BreakAdjustmentWidget extends StatelessWidget {
                                       _buildTimePickerField(
                                         context: context,
                                         label: "",
-                                        value: controller.resumedTimeController.text,
-                                        icon: Icons.access_time_filled,
+                                        time: controller.resumedTime,
                                         onTap: () => controller.pickResumedTime(context),
                                         errorMessage: controller.resumedTimeError,
                                       ),
@@ -279,15 +278,14 @@ class BreakAdjustmentWidget extends StatelessWidget {
   Widget _buildTimePickerField({
     required BuildContext context,
     required String label,
-    required String value,
-    required IconData icon,
+    required TimeOfDay? time,
     required VoidCallback onTap,
     String? errorMessage,
   }) {
     final hasError = errorMessage != null && errorMessage.isNotEmpty;
 
-    return Stack(
-      clipBehavior: Clip.none,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         InkWell(
           onTap: onTap,
@@ -306,9 +304,9 @@ class BreakAdjustmentWidget extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    value.isEmpty ? "--" : value,
+                    time != null ? time.format(context).split(" ")[0] : "--:--",
                     style: AppTextStyle.mediumNormalText.copyWith(
-                      color: value.isEmpty
+                      color: time == null
                           ? AppColors.textGreyColor
                           : AppColors.white,
                       fontWeight: FontWeight.bold,
@@ -316,24 +314,49 @@ class BreakAdjustmentWidget extends StatelessWidget {
                     ),
                   ),
                 ),
-                Icon(icon, color: AppColors.textGreyColor, size: 18),
+                Row(
+                  children: [
+                    Text(
+                      AppStrings.amText,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: time != null && time.period == DayPeriod.am
+                            ? AppColors.parentBgColor
+                            : Colors.grey,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 4.0),
+                      child: Text("|", style: TextStyle(color: Colors.grey)),
+                    ),
+                    Text(
+                      AppStrings.pmText,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: time != null && time.period == DayPeriod.pm
+                            ? AppColors.parentBgColor
+                            : Colors.grey,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
         ),
-        if (hasError)
-          Positioned(
-            top: 45, 
-            left: 4,
-            right: 0,
-            child: Text(
-              errorMessage,
-              style: AppTextStyle.smallNormalText.copyWith(
-                color: Colors.red[300],
-                fontSize: 10,
-              ),
+        if (hasError) ...[
+          4.height,
+          Text(
+            errorMessage,
+            style: AppTextStyle.smallNormalText.copyWith(
+              color: Colors.red[300],
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
             ),
           ),
+        ],
       ],
     );
   }
