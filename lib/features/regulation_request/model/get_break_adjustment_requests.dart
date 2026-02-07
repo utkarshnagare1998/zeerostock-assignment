@@ -34,7 +34,7 @@ class Datum {
     DateTime resumedTime;
     DateTime date;
     String reason;
-    List<String> proof;
+    List<dynamic> proof;
     String status;
     dynamic rejectedReason;
     String clientId;
@@ -47,9 +47,10 @@ class Datum {
     DateTime createdAt;
     DateTime updatedAt;
     CreatedByUser createdByUser;
-    List<Proof> proofs;
+    List<dynamic> proofs;
     List<ExistingLog> existingLogs;
     AdjustLog adjustLog;
+    HoursSummary hoursSummary;
 
     Datum({
         required this.id,
@@ -74,6 +75,7 @@ class Datum {
         required this.proofs,
         required this.existingLogs,
         required this.adjustLog,
+        required this.hoursSummary,
     });
 
     factory Datum.fromJson(Map<String, dynamic> json) => Datum(
@@ -83,7 +85,7 @@ class Datum {
         resumedTime: DateTime.parse(json["resumed_time"]),
         date: DateTime.parse(json["date"]),
         reason: json["reason"],
-        proof: List<String>.from(json["proof"].map((x) => x)),
+        proof: List<dynamic>.from(json["proof"].map((x) => x)),
         status: json["status"],
         rejectedReason: json["rejected_reason"],
         clientId: json["client_id"],
@@ -96,9 +98,10 @@ class Datum {
         createdAt: DateTime.parse(json["createdAt"]),
         updatedAt: DateTime.parse(json["updatedAt"]),
         createdByUser: CreatedByUser.fromJson(json["createdByUser"]),
-        proofs: List<Proof>.from(json["proofs"].map((x) => Proof.fromJson(x))),
+        proofs: List<dynamic>.from(json["proofs"].map((x) => x)),
         existingLogs: List<ExistingLog>.from(json["existing_logs"].map((x) => ExistingLog.fromJson(x))),
         adjustLog: AdjustLog.fromJson(json["adjust_log"]),
+        hoursSummary: HoursSummary.fromJson(json["hours_summary"]),
     );
 
     Map<String, dynamic> toJson() => {
@@ -121,9 +124,10 @@ class Datum {
         "createdAt": createdAt.toIso8601String(),
         "updatedAt": updatedAt.toIso8601String(),
         "createdByUser": createdByUser.toJson(),
-        "proofs": List<dynamic>.from(proofs.map((x) => x.toJson())),
+        "proofs": List<dynamic>.from(proofs.map((x) => x)),
         "existing_logs": List<dynamic>.from(existingLogs.map((x) => x.toJson())),
         "adjust_log": adjustLog.toJson(),
+        "hours_summary": hoursSummary.toJson(),
     };
 }
 
@@ -236,14 +240,14 @@ class ExistingLog {
     Log resumedLog;
     Period breakPeriod;
     bool willBeArchived;
-    String auditAction;
+    String source;
 
     ExistingLog({
         required this.breakLog,
         required this.resumedLog,
         required this.breakPeriod,
         required this.willBeArchived,
-        required this.auditAction,
+        required this.source,
     });
 
     factory ExistingLog.fromJson(Map<String, dynamic> json) => ExistingLog(
@@ -251,7 +255,7 @@ class ExistingLog {
         resumedLog: Log.fromJson(json["resumed_log"]),
         breakPeriod: Period.fromJson(json["break_period"]),
         willBeArchived: json["will_be_archived"],
-        auditAction: json["audit_action"],
+        source: json["source"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -259,16 +263,16 @@ class ExistingLog {
         "resumed_log": resumedLog.toJson(),
         "break_period": breakPeriod.toJson(),
         "will_be_archived": willBeArchived,
-        "audit_action": auditAction,
+        "source": source,
     };
 }
 
 class Log {
     String id;
-    Action action;
+    String action;
     DateTime punchInTime;
-    Status status;
-    CurrentStatus currentStatus;
+    String status;
+    String currentStatus;
 
     Log({
         required this.id,
@@ -280,66 +284,70 @@ class Log {
 
     factory Log.fromJson(Map<String, dynamic> json) => Log(
         id: json["id"],
-        action: actionValues.map[json["action"]]!,
+        action: json["action"],
         punchInTime: DateTime.parse(json["punch_in_time"]),
-        status: statusValues.map[json["status"]]!,
-        currentStatus: currentStatusValues.map[json["current_status"]]!,
+        status: json["status"],
+        currentStatus: json["current_status"],
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "action": actionValues.reverse[action],
+        "action": action,
         "punch_in_time": punchInTime.toIso8601String(),
-        "status": statusValues.reverse[status],
-        "current_status": currentStatusValues.reverse[currentStatus],
+        "status": status,
+        "current_status": currentStatus,
     };
 }
 
-enum Action {
-    BREAK,
-    RESUMED
-}
+class HoursSummary {
+    AdjustedHours existingHours;
+    AdjustedHours adjustedHours;
+    AdjustedHours difference;
 
-final actionValues = EnumValues({
-    "break": Action.BREAK,
-    "resumed": Action.RESUMED
-});
-
-enum CurrentStatus {
-    ARCHIVED
-}
-
-final currentStatusValues = EnumValues({
-    "archived": CurrentStatus.ARCHIVED
-});
-
-enum Status {
-    OB,
-    W
-}
-
-final statusValues = EnumValues({
-    "OB": Status.OB,
-    "W": Status.W
-});
-
-class Proof {
-    String key;
-    String url;
-
-    Proof({
-        required this.key,
-        required this.url,
+    HoursSummary({
+        required this.existingHours,
+        required this.adjustedHours,
+        required this.difference,
     });
 
-    factory Proof.fromJson(Map<String, dynamic> json) => Proof(
-        key: json["key"],
-        url: json["url"],
+    factory HoursSummary.fromJson(Map<String, dynamic> json) => HoursSummary(
+        existingHours: AdjustedHours.fromJson(json["existing_hours"]),
+        adjustedHours: AdjustedHours.fromJson(json["adjusted_hours"]),
+        difference: AdjustedHours.fromJson(json["difference"]),
     );
 
     Map<String, dynamic> toJson() => {
-        "key": key,
-        "url": url,
+        "existing_hours": existingHours.toJson(),
+        "adjusted_hours": adjustedHours.toJson(),
+        "difference": difference.toJson(),
+    };
+}
+
+class AdjustedHours {
+    int totalMs;
+    double totalHours;
+    String formatted;
+    String description;
+
+    AdjustedHours({
+        required this.totalMs,
+        required this.totalHours,
+        required this.formatted,
+        required this.description,
+    });
+
+    factory AdjustedHours.fromJson(Map<String, dynamic> json) => AdjustedHours(
+        totalMs: json["total_ms"],
+        totalHours: json["total_hours"]?.toDouble(),
+        formatted: json["formatted"],
+        description: json["description"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "total_ms": totalMs,
+        "total_hours": totalHours,
+        "formatted": formatted,
+        "description": description,
     };
 }
 
@@ -369,16 +377,4 @@ class Pagination {
         "limit": limit,
         "totalPages": totalPages,
     };
-}
-
-class EnumValues<T> {
-    Map<String, T> map;
-    late Map<T, String> reverseMap;
-
-    EnumValues(this.map);
-
-    Map<T, String> get reverse {
-            reverseMap = map.map((k, v) => MapEntry(v, k));
-            return reverseMap;
-    }
 }

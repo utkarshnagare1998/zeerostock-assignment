@@ -1680,68 +1680,71 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                         )
                       : const SizedBox.shrink(),
                   noResultFound: const DataNotFoundButtonWidget(des: ""),
-                  itemBuilder: (context, index) {
-                    final request = allRequests[index];
-                    final date = request.date != null
-                        ? DateTimeConversion.formatBackendDateWithIST(request.date.toString())
-                        : "-";
+                 itemBuilder: (context, index) {
+  final request = allRequests[index];
+  final date = request.date != null
+      ? DateTimeConversion.formatBackendDateWithIST(request.date.toString())
+      : "-";
 
-                    final isPending = request.status?.toLowerCase() == "pending";
-                    final isExpanded = ctrl.isCardExpanded(index);
+  final isPending = request.status?.toLowerCase() == "pending";
+  final isExpanded = ctrl.isCardExpanded(index);
 
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 15.0),
-                      child: BreakAdjustmentCardWidget(
-                        index: index,
-                        isExpanded: isExpanded,
-                        onToggle: () => ctrl.toggleCardExpansion(index),
-                        employeeName:  "${request.createdByUser.firstName} ${request.createdByUser.lastName}",
-                        status: request.status,
-                        date: date,
-                        existingHours: request.existingLogs.isNotEmpty 
-                            ? request.existingLogs.first.breakPeriod.durationFormatted 
-                            : "-",
-                        breakStartTime: request.breakStartTime != null 
-                            ? DateTimeConversion.formatTimeWithIST(request.breakStartTime) 
-                            : "-",
-                        resumedTime: request.resumedTime != null 
-                            ? DateTimeConversion.formatTimeWithIST(request.resumedTime) 
-                            : "-",
-                        adjustedHours: request.adjustLog.adjustmentPeriod.durationFormatted,
-                        reason: request.reason ?? "No reason provided",
-                        rejectionReason: request.rejectedReason,
-                        proof: request.proof,
-                        onApprove: isPending 
-                            ? () async {
-                                final confirmed = await _showEnhancedApproveDialog(context, 1);
-                                if (confirmed == true) {
-                                  await ctrl.updateBreakAdjustmentRequest(request.id, "approved");
-                                }
-                              }
-                            : null,
-                        onReject: isPending
-                            ? () {
-                                AddReasonSheet.showCommentSheet(
-                                  addCallBack: (value) async {
-                                    if (value != null && value.isNotEmpty) {
-                                       await ctrl.updateBreakAdjustmentRequest(
-                                          request.id,
-                                          "rejected",
-                                          reason: value,
-                                        );
-                                    }
-                                  },
-                                );
-                              }
-                            : null,
-                        onViewProof: () {
-                          if (request.proof != null && request.proof!.isNotEmpty) {
-                             ctrl.viewProofAttachment(request.proofs.map((proof) => proof.url).toList(),  context);
-                          }
-                        },
-                      ),
-                    );
-                  },
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 15.0),
+    child: BreakAdjustmentCardWidget(
+      index: index,
+      isExpanded: isExpanded,
+      onToggle: () => ctrl.toggleCardExpansion(index),
+      employeeName: "${request.createdByUser.firstName} ${request.createdByUser.lastName}",
+      status: request.status,
+      date: date,
+      existingHours: request.existingLogs.isNotEmpty 
+          ? request.existingLogs.first.breakPeriod.durationFormatted 
+          : "-",
+      breakStartTime: request.breakStartTime != null 
+          ? DateTimeConversion.formatTimeWithIST(request.breakStartTime) 
+          : "-",
+      resumedTime: request.resumedTime != null 
+          ? DateTimeConversion.formatTimeWithIST(request.resumedTime) 
+          : "-",
+      adjustedHours: request.adjustLog.adjustmentPeriod.durationFormatted,
+      reason: request.reason ?? "No reason provided",
+      rejectionReason: request.rejectedReason,
+      proof: request.proofs.map((proof) => proof.url as String).toList(), // ✅ Fixed
+      onApprove: isPending 
+          ? () async {
+              final confirmed = await _showEnhancedApproveDialog(context, 1);
+              if (confirmed == true) {
+                await ctrl.updateBreakAdjustmentRequest(request.id, "approved");
+              }
+            }
+          : null,
+      onReject: isPending
+          ? () {
+              AddReasonSheet.showCommentSheet(
+                addCallBack: (value) async {
+                  if (value != null && value.isNotEmpty) {
+                     await ctrl.updateBreakAdjustmentRequest(
+                        request.id,
+                        "rejected",
+                        reason: value,
+                      );
+                  }
+                },
+              );
+            }
+          : null,
+      onViewProof: () {
+        if (request.proofs.isNotEmpty) {
+          ctrl.viewProofAttachment(
+            request.proofs.map((proof) => proof.url as String).toList(), // ✅ Fixed
+            context
+          );
+        }
+      },
+    ),
+  );
+},
                 ),
               );
             },

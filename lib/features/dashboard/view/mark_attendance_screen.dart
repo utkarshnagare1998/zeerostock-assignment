@@ -13,18 +13,7 @@ class MarkAttendanceScreen extends StatelessWidget {
       backgroundColor: AppColors.backgroundColor,
       body: Stack(
         children: [
-          Column(
-            children: [
-              BackgroundImageWidget(
-                mobileHeightFactor: 0.25,
-                webHeight: 0.2,
-                imagePath: AppImages.dashboardScreenBgImage,
-              ),
-            ],
-          ),
-          SafeArea(
-            child: MarkAttendanceSheet(),
-          ),
+          MarkAttendanceSheet(),
         ],
       ),
     );

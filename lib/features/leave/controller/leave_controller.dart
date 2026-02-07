@@ -1079,9 +1079,23 @@ class LeaveController extends GetxController {
   
   String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
   if (clientId != null && clientId.isNotEmpty) {
-    final days = await _leaveRepo.calculateLeaveDays(data: payload, clientId: clientId);
-    if (days != null) {
-      noOfDays = days;
+    final result = await _leaveRepo.calculateLeaveDays(data: payload, clientId: clientId);
+    if (result != null) {
+      final daysVal = result['no_of_days'];
+      if (daysVal is num) {
+        noOfDays = daysVal.toDouble();
+      } else if (daysVal is String) {
+        noOfDays = double.tryParse(daysVal) ?? 0.0;
+      }
+      
+      if (result['sandwich_warning'] != null && result['sandwich_warning'] is Map) {
+        final warning = result['sandwich_warning'] as Map;
+        final warningMessage = warning['message'];
+        if (warningMessage != null && warningMessage.toString().isNotEmpty) {
+          ToastServices.warning("Sandwich Leave", warningMessage.toString());
+        }
+      }
+
       LoggerService.log("Calculated days from API: $noOfDays");
       update([LeaveController.uiUpdate, LeaveController.leaveCountWidgetKey]);
     }
@@ -2245,19 +2259,31 @@ bool _isNonWorkingDay(DateTime d) {
       final response = await _leaveRepo.submitUpdatedLeave(
           leaveId: editingLeaveId!, data: body, clientId: clientId);
 
-      if (response != null && response.success == true) {
-      ToastServices.success("Success", response.message ?? "Leave request updated successfully");
+      if (response != null && (response.success == true)) {
+        String msg = "Leave request updated successfully";
+        if (response.message != null && response.message!.toString().isNotEmpty) {
+          msg = response.message!.toString();
+        }
+        
+        ToastServices.success("Success", msg);
 
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
-        currentPage = 1;
-        lastFetchedPage = 0;
-        paginatedLeaveRequests.clear();
-        totalItems = 0;
-        isFetchingMore = false;
-        getAllLeaveRequest(isInitial: true);
-        clearFormData();
+        // Give a tiny delay for toast to register before navigation
+        Future.delayed(const Duration(milliseconds: 300), () {
+           LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
+           currentPage = 1;
+           lastFetchedPage = 0;
+           paginatedLeaveRequests.clear();
+           totalItems = 0;
+           isFetchingMore = false;
+           getAllLeaveRequest(isInitial: true);
+           clearFormData();
+        });
       } else {
-      ToastServices.error("Error", response?.message ?? "Failed to update leave request");
+        String errMsg = "Failed to update leave request";
+        if (response?.message != null && response!.message!.toString().isNotEmpty) {
+          errMsg = response.message!.toString();
+        }
+        ToastServices.error("Error", errMsg);
       }
     } catch (e) {
       ToastServices.error("Error", e.toString());

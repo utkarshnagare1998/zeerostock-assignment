@@ -74,7 +74,7 @@ class EndPoint {
   static const String libraryPaymentProcessUrl = "/auth/api/book-allotment/upi/process-response";
   static const String getAppVersionCheckUrl = '/auth/api/app/version';
   static const String shiftGetUrl = 'auth/api/shifts/client/';
-  static const String updateLeave = 'auth/api/leave-management/';
+  static const String updateLeave = '/auth/api/leave-management/';
   static const String breakAttachmentUrl='/auth/api/attendance-adjustment/client/';
   // hostel urls
   static const String getAllGatepassesUrl = '/auth/api/hostel/gatepass/client/';

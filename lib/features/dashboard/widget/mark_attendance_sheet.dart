@@ -13,6 +13,9 @@ import '../../profile/controller/profile_controller.dart';
 import 'package:intl/intl.dart';
 import '../controller/calendar_controller.dart' as import_calendar;
 import '../../profile/model/get_all_users_response_model.dart' as userModel;
+import 'package:office_book_app/utils/constants/app_images.dart';
+import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
+import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 
 class MarkAttendanceSheet extends StatefulWidget {
@@ -68,42 +71,28 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
   Widget build(BuildContext context) {
     final ProfileController profileController = Get.find<ProfileController>();
 
-    return SizedBox(
-        height: MediaQuery.of(context).size.height * 0.85,
-        child: Padding(
-          padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
-          child: Container(
-            decoration: const BoxDecoration(
-              color: AppColors.backgroundColor,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-            ),
+    return Scaffold(
+      backgroundColor: AppColors.backgroundColor,
+      body: Stack(
+        children: [
+          Padding(
+            padding:  EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
             child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Mark Attendance',
-                          style: AppTextStyle.largeHeader.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 20,
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: () {
-                            Navigator.pop(context);
-                          },
-                          icon: const Icon(Icons.close, color: Colors.white),
-                        ),
-                      ],
-                    ),
-                    10.height,
+              children: [
+                const BackgroundImageWidget(
+                  mobileHeightFactor: 0.25,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
+                ),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding:
+                            const EdgeInsets.only(top: 20, left: 20, right: 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       decoration: BoxDecoration(
@@ -221,7 +210,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                         ),
                       );
                     }
-
+                
                     if (controller.allUsers.isEmpty &&
                         !controller.isUsersLoading) {
                       return const Center(
@@ -233,7 +222,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                         ),
                       );
                     }
-
+                
                     return RefreshIndicator(
                       onRefresh: controller.refreshUsers,
                       color: AppColors.parentBgColor,
@@ -258,9 +247,9 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                               ),
                             );
                           }
-
+                
                           final user = controller.allUsers[index];
-
+                
                           return Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
@@ -288,21 +277,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                         ),
                                       ),
                                     ),
-                                    Positioned(
-                                      right: 0,
-                                      bottom: 0,
-                                      child: Container(
-                                        width: 11,
-                                        height: 11,
-                                        decoration: BoxDecoration(
-                                          color:
-                                              controller.getAvailabilityColor(
-                                            user.user.userAvailability,
-                                          ),
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                    ),
+                                   
                                   ],
                                 ),
                                 5.width,
@@ -331,7 +306,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                             user.status ?? "";
                                         String apiStatus =
                                             rawStatus.trim().toUpperCase();
-
+                
                                         final String? effectiveHalf =
                                             _getEffectiveHalfDayType(user);
                                         if (apiStatus == 'A' || apiStatus == '') {
@@ -341,12 +316,12 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                             apiStatus = 'SH';
                                           }
                                         }
-
+                
                                         final bulkRecord = controller
                                             .bulkAttendance[user.user.id];
                                         String effectiveDisplayStatus =
                                             apiStatus;
-
+                
                                         if (bulkRecord != null) {
                                           if (bulkRecord["status"] == "HUL" &&
                                               bulkRecord
@@ -360,7 +335,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                                     .toUpperCase();
                                           }
                                         }
-
+                
                                         String fullStatusName = rawStatus;
                                         Color statusColor =
                                             AppColors.textGreyColor;
@@ -378,7 +353,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                             isLate: false,
                                           );
                                         }
-
+                
                                         return Padding(
                                           padding:
                                               const EdgeInsets.only(top: 2),
@@ -446,7 +421,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                       Get.find<BottomNavBarController>();
                   final bool hasMarkedAttendance =
                       controller.bulkAttendance.isNotEmpty;
-
+                
                   return Padding(
                     padding: const EdgeInsets.all(20),
                     child: Row(
@@ -552,9 +527,21 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                   );
                 },
               ),
-            ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+          Positioned(
+            top: 20,
+            left: 20,
+            right: 20,
+            child: HcNormalAppbarWidget(
+              title: 'Mark Attendance',
+            ),
+          ),
+        ],
       ),
     );
   }
