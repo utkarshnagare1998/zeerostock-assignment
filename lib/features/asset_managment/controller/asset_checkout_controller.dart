@@ -274,8 +274,8 @@ class AssetCheckoutController extends GetxController {
 
       final response = await checkoutRepo.getAllCheckoutRequest(
         clientId: clientId,
-        page: currentPage,
-        limit: pageSize,
+        page: 1,
+        limit: 100000,
         data: data,
       );
 
@@ -346,8 +346,8 @@ class AssetCheckoutController extends GetxController {
 
       final response = await checkoutRepo.getAllCheckoutRequest(
         clientId: clientId,
-        page: nextPage,
-        limit: pageSize,
+        page: 1,
+        limit: 10000,
         data: requestData.isEmpty ? null : requestData,
       );
 
@@ -818,7 +818,7 @@ class AssetCheckoutController extends GetxController {
       final response = await checkoutRepo.getAllCheckoutRequest(
         clientId: clientId,
         page: 1, // Reset to page 1 when applying filters
-        limit: pageSize,
+        limit: 100000, // Fetch all matching records for accurate pagination
         data: requestData.isEmpty ? null : requestData,
       );
 
@@ -911,5 +911,4 @@ class AssetCheckoutController extends GetxController {
       LoggerService.log("Error in fetchFilterDropdownData: $e");
     }
   }
-
 }
