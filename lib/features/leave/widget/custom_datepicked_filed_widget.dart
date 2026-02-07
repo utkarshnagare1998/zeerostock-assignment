@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
@@ -14,6 +15,7 @@ class DatePickerField extends StatelessWidget {
   final LeaveController controller;
   final bool disabled;
   final bool allowFutureDates;
+  final String? displayFormat;
 
   const DatePickerField({
     super.key,
@@ -22,6 +24,7 @@ class DatePickerField extends StatelessWidget {
     required this.controller,
     this.disabled = false,
     this.allowFutureDates = false,
+    this.displayFormat,
   });
 
   @override
@@ -39,6 +42,13 @@ class DatePickerField extends StatelessWidget {
                 ? controller.startDateError
                 : controller.endDateError;
 
+            String getFormattedDate(DateTime date) {
+              if (displayFormat != null) {
+                return DateFormat(displayFormat!).format(date);
+              }
+              return DateTimeConversion.formatDateTime(date);
+            }
+
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
               decoration: BoxDecoration(
@@ -54,9 +64,7 @@ class DatePickerField extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    date != null
-                        ? DateTimeConversion.formatDateTime(date)
-                        : hint,
+                    date != null ? getFormattedDate(date) : hint,
                     style: date == null
                         ? AppTextStyle.hintStyle.copyWith(
                             color: disabled 

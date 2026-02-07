@@ -37,20 +37,24 @@ class GetAllUsersResponseModel {
 class Shift {
     String id;
     String shiftType;
+     bool isCurrent;
 
     Shift({
         required this.id,
         required this.shiftType,
+         required this.isCurrent,
     });
 
     factory Shift.fromJson(Map<String, dynamic> json) => Shift(
         id: json["id"],
         shiftType: json["shift_type"] ?? "",
+        isCurrent: json["is_current"],
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
         "shift_type": shiftType,
+         "is_current": isCurrent,
     };
 }
 

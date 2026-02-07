@@ -924,12 +924,16 @@ class RegulationController extends GetxController {
 
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
+      final status = getSelectedStatusForTab('break-adjustment');
       Map<String, dynamic> queryParams = {
         "page": page.toString(),
         "limit": pageSize.toString(),
-        "status": getSelectedStatusForTab('break-adjustment'),
         "client_id": clientId,
       };
+
+      if (status != 'all') {
+        queryParams["status"] = status;
+      }
 
       if (breakAdjustmentSearch.isNotEmpty) {
         queryParams["search"] = breakAdjustmentSearch;
@@ -945,7 +949,7 @@ class RegulationController extends GetxController {
 
       if (response != null && response.data != null) {
         allBreakAdjustmentRequests.addAll(response.data!);
-        totalRequests = response.data.length ?? allBreakAdjustmentRequests.length;
+        totalRequests = response.pagination.total;
         hasMoreData = allBreakAdjustmentRequests.length < totalRequests;
         currentPage = page;
       }

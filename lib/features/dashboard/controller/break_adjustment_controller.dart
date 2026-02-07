@@ -110,64 +110,108 @@ class BreakAdjustmentController extends GetxController {
     return time1.hour == time2.hour && time1.minute == time2.minute;
   }
 
-  void _validateTimes() {
-    breakStartTimeError = null;
-    resumedTimeError = null;
+ void _validateTimes() {
+  breakStartTimeError = null;
+  resumedTimeError = null;
 
-    if (breakStartTime != null && originalBreakStartTime != null) {
-      if (isTimeBefore(breakStartTime!, originalBreakStartTime!)) {
-        breakStartTimeError = "Time must be after or equal to ${_formatTimeOfDay(originalBreakStartTime!)}";
-      }
+  if (breakStartTime != null && originalBreakStartTime != null) {
+    if (isTimeBefore(breakStartTime!, originalBreakStartTime!)) {
+      breakStartTimeError = "Time must be after or equal to ${_formatTimeOfDay(originalBreakStartTime!)}";
     }
+  }
 
-    if (breakStartTime != null && originalResumedTime != null) {
-      if (isTimeAfter(breakStartTime!, originalResumedTime!) || 
-          isTimeEqual(breakStartTime!, originalResumedTime!)) {
-        breakStartTimeError = "Time must be before ${_formatTimeOfDay(originalResumedTime!)}";
-      }
+  if (breakStartTime != null && originalResumedTime != null) {
+    if (isTimeAfter(breakStartTime!, originalResumedTime!) || 
+        isTimeEqual(breakStartTime!, originalResumedTime!)) {
+      breakStartTimeError = "Time must be before ${_formatTimeOfDay(originalResumedTime!)}";
     }
+  }
 
-    if (resumedTime != null && originalResumedTime != null) {
-      if (isTimeAfter(resumedTime!, originalResumedTime!)) {
-        resumedTimeError = "Time must be before or equal to ${_formatTimeOfDay(originalResumedTime!)}";
-      }
+  if (resumedTime != null && originalResumedTime != null) {
+    if (isTimeAfter(resumedTime!, originalResumedTime!)) {
+      resumedTimeError = "Time must be before or equal to ${_formatTimeOfDay(originalResumedTime!)}";
     }
+  }
 
-    if (resumedTime != null && originalBreakStartTime != null) {
-      if (isTimeBefore(resumedTime!, originalBreakStartTime!) || 
-          isTimeEqual(resumedTime!, originalBreakStartTime!)) {
-        resumedTimeError = "Time must be after ${_formatTimeOfDay(originalBreakStartTime!)}";
-      }
+  if (resumedTime != null && originalBreakStartTime != null) {
+    if (isTimeBefore(resumedTime!, originalBreakStartTime!) || 
+        isTimeEqual(resumedTime!, originalBreakStartTime!)) {
+      resumedTimeError = "Time must be after ${_formatTimeOfDay(originalBreakStartTime!)}";
     }
+  }
 
-    if (breakStartTime != null && resumedTime != null) {
-      if (isTimeAfter(breakStartTime!, resumedTime!)) {
-        breakStartTimeError = "Start time must be before resume time";
-        resumedTimeError = "Resume time must be after start time";
-      } else if (isTimeEqual(breakStartTime!, resumedTime!)) {
-        String msg = "Start and resume times cannot be same";
-        breakStartTimeError = msg;
-        resumedTimeError = msg;
-      }
+  if (breakStartTime != null && resumedTime != null) {
+    if (isTimeAfter(breakStartTime!, resumedTime!)) {
+      breakStartTimeError = "Start time (${_formatTimeOfDay(breakStartTime!)}) must be before resume time (${_formatTimeOfDay(resumedTime!)})";
+      resumedTimeError = "Resume time (${_formatTimeOfDay(resumedTime!)}) must be after start time (${_formatTimeOfDay(breakStartTime!)})";
+    } else if (isTimeEqual(breakStartTime!, resumedTime!)) {
+      String msg = "Start and resume times cannot be the same (${_formatTimeOfDay(breakStartTime!)})";
+      breakStartTimeError = msg;
+      resumedTimeError = msg;
     }
+  }
 
+  update();
+}
+
+Future<void> pickBreakStartTime(BuildContext context) async {
+  final TimeOfDay? timeBeforePicker = breakStartTime;
+  
+  final TimeOfDay? picked = await showTimePicker(
+    context: context,
+    initialTime: breakStartTime ?? originalBreakStartTime ?? TimeOfDay.now(),
+    builder: (context, child) {
+      return Theme(
+        data: ThemeData.dark().copyWith(
+          primaryColor: AppColors.parentBgColor,
+          colorScheme: const ColorScheme.dark(
+            primary: AppColors.parentBgColor,
+            onPrimary: Colors.white,
+            surface: Color(0xFF363845),
+            onSurface: Colors.white,
+          ),
+          timePickerTheme: TimePickerThemeData(
+            backgroundColor: const Color(0xFF363845),
+            hourMinuteTextColor: AppColors.backgroundColor,
+            dialHandColor: AppColors.parentBgColor,
+            dialBackgroundColor: Colors.grey[700],
+            dayPeriodColor: WidgetStateColor.resolveWith(
+              (states) => states.contains(WidgetState.selected)
+                  ? AppColors.parentBgColor
+                  : AppColors.bottomBarBackColor,
+            ),
+          ),
+        ),
+        child: child!,
+      );
+    },
+  );
+  
+  if (picked != null && picked != timeBeforePicker) {
+    breakStartTime = picked;
+    breakStartTimeController.text = _formatTimeOfDay(picked);
+    _validateTimes();
+  } else {
     update();
   }
+}
 
-  Future<void> pickBreakStartTime(BuildContext context) async {
-    final TimeOfDay? picked = await showTimePicker(
-      context: context,
-      initialTime: breakStartTime ?? originalBreakStartTime ?? TimeOfDay.now(),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.dark().copyWith(
-            primaryColor: AppColors.parentBgColor,
-            colorScheme: const ColorScheme.dark(
-              primary: AppColors.parentBgColor,
-              onPrimary: Colors.white,
-              surface: Color(0xFF363845),
-              onSurface: Colors.white,
-            ),
+Future<void> pickResumedTime(BuildContext context) async {
+  final TimeOfDay? timeBeforePicker = resumedTime;
+  
+  final TimeOfDay? picked = await showTimePicker(
+    context: context,
+    initialTime: resumedTime ?? originalResumedTime ?? TimeOfDay.now(),
+    builder: (context, child) {
+      return Theme(
+        data: ThemeData.dark().copyWith(
+          primaryColor: AppColors.parentBgColor,
+          colorScheme: ColorScheme.dark(
+            primary: AppColors.parentBgColor,
+            onPrimary: Colors.white,
+            surface: Colors.grey[800]!,
+            onSurface: Colors.white,
+          ),
           timePickerTheme: TimePickerThemeData(
             backgroundColor: const Color(0xFF363845),
             hourMinuteTextColor: AppColors.backgroundColor,
@@ -179,56 +223,20 @@ class BreakAdjustmentController extends GetxController {
                   : AppColors.bottomBarBackColor,
             ),
           ),
-          ),
-          child: child!,
-        );
-      },
-    );
-    
-    if (picked != null) {
-      breakStartTime = picked;
-      breakStartTimeController.text = _formatTimeOfDay(picked);
-      _validateTimes();
-    }
+        ),
+        child: child!,
+      );
+    },
+  );
+  
+  if (picked != null && picked != timeBeforePicker) {
+    resumedTime = picked;
+    resumedTimeController.text = _formatTimeOfDay(picked);
+    _validateTimes();
+  } else {
+    update();
   }
-
-  Future<void> pickResumedTime(BuildContext context) async {
-    final TimeOfDay? picked = await showTimePicker(
-      context: context,
-      initialTime: resumedTime ?? originalResumedTime ?? TimeOfDay.now(),
-      builder: (context, child) {
-        return Theme(
-          data: ThemeData.dark().copyWith(
-            primaryColor: AppColors.parentBgColor,
-            colorScheme: ColorScheme.dark(
-              primary: AppColors.parentBgColor,
-              onPrimary: Colors.white,
-              surface: Colors.grey[800]!,
-              onSurface: Colors.white,
-            ),
-          timePickerTheme: TimePickerThemeData(
-            backgroundColor: const Color(0xFF363845),
-            hourMinuteTextColor: AppColors.backgroundColor,
-            dialHandColor: AppColors.parentBgColor,
-            dialBackgroundColor: Colors.grey[700],
-            dayPeriodColor: WidgetStateColor.resolveWith(
-              (states) => states.contains(WidgetState.selected)
-                  ? AppColors.parentBgColor
-                  : AppColors.bottomBarBackColor,
-            ),
-          ),
-          ),
-          child: child!,
-        );
-      },
-    );
-    
-    if (picked != null) {
-      resumedTime = picked;
-      resumedTimeController.text = _formatTimeOfDay(picked);
-      _validateTimes();
-    }
-  }
+}
 
 
   Future<void> pickAttachment() async {

@@ -477,106 +477,107 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       title: 'Team Requests',
                     ),
                     SizedBox(height: headerHeight - 20),
-TabBar(
-  controller: _tabController,
-  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-  labelPadding: const EdgeInsets.symmetric(horizontal: 1),
-  isScrollable: true,
-  indicatorSize: TabBarIndicatorSize.tab,
-  indicator: BoxDecoration(
-    color: AppColors.parentBgColor,
-    borderRadius: BorderRadius.circular(22),
-  ),
-  indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
-  labelColor: AppColors.white,
-  unselectedLabelColor: AppColors.white.withOpacity(0.75),
-  labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-  unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-  dividerColor: Colors.transparent,
-  overlayColor: MaterialStatePropertyAll(Colors.transparent),
-  tabs: [
-    Tab(
-      child: AnimatedBuilder(
-        animation: _tabController.animation!,
-        builder: (context, child) {
-          final isSelected = _tabController.index == 0;
-          return Container(
-           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), 
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                width: 1.5,
-                color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-              ),
-            ),
-            child: const Center(child: Text('Regularization')),
-          );
-        },
-      ),
-    ),
-    Tab(
-      child: AnimatedBuilder(
-        animation: _tabController.animation!,
-        builder: (context, child) {
-          final isSelected = _tabController.index == 1;
-          return Container(
-             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), 
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                width: 1.5,
-                color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-              ),
-            ),
-            child: const Center(child: Text('Compensatory Off')),
-          );
-        },
-      ),
-    ),
-    Tab(
-      child: AnimatedBuilder(
-        animation: _tabController.animation!,
-        builder: (context, child) {
-          final isSelected = _tabController.index == 2;
-          return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), 
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                width: 1.5,
-                color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-              ),
-            ),
-            child: const Center(child: Text('Leaves')),
-          );
-        },
-      ),
-    ),
-    Tab(
-      child: AnimatedBuilder(
-        animation: _tabController.animation!,
-        builder: (context, child) {
-          final isSelected = _tabController.index == 3;
-          return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), 
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                width: 1.5,
-                color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-              ),
-            ),
-            child: const Center(child: Text('Break Attachment')),
-          );
-        },
-      ),
-    ),
-  ],
-),
+                    TabBar(
+                      controller: _tabController,
+                      padding: const EdgeInsets.only(left: 0, right: 10, top: 3, bottom: 3),
+                      labelPadding: const EdgeInsets.symmetric(horizontal: 5),
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      indicator: BoxDecoration(
+                        color: AppColors.parentBgColor,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
+                      labelColor: AppColors.white,
+                      unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                      labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                      unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                      dividerColor: Colors.transparent,
+                      overlayColor: MaterialStatePropertyAll(Colors.transparent),
+                      tabs: [
+                        Tab(
+                          child: AnimatedBuilder(
+                            animation: _tabController.animation!,
+                            builder: (context, child) {
+                              final isSelected = _tabController.index == 0;
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(22),
+                                  border: Border.all(
+                                    width: 1.5,
+                                    color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                  ),
+                                ),
+                                child: const Center(child: Text('Regularization')),
+                              );
+                            },
+                          ),
+                        ),
+                        Tab(
+                          child: AnimatedBuilder(
+                            animation: _tabController.animation!,
+                            builder: (context, child) {
+                              final isSelected = _tabController.index == 1;
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(22),
+                                  border: Border.all(
+                                    width: 1.5,
+                                    color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                  ),
+                                ),
+                                child: const Center(child: Text('Compensatory Off')),
+                              );
+                            },
+                          ),
+                        ),
+                        Tab(
+                          child: AnimatedBuilder(
+                            animation: _tabController.animation!,
+                            builder: (context, child) {
+                              final isSelected = _tabController.index == 2;
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(22),
+                                  border: Border.all(
+                                    width: 1.5,
+                                    color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                  ),
+                                ),
+                                child: const Center(child: Text('Leaves')),
+                              );
+                            },
+                          ),
+                        ),
+                        Tab(
+                          child: AnimatedBuilder(
+                            animation: _tabController.animation!,
+                            builder: (context, child) {
+                              final isSelected = _tabController.index == 3;
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(22),
+                                  border: Border.all(
+                                    width: 1.5,
+                                    color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                  ),
+                                ),
+                                child: const Center(child: Text('Break Attachment')),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
                     Expanded(
                       child: TabBarView(
                         controller: _tabController,
@@ -1666,6 +1667,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                   );
                 },
                 child: PaginationWidget(
+                  key: ValueKey('${ctrl.breakAdjustmentSearch}_${ctrl.currentSelectedStatus}'),
                   totalRecords: totalRecords,
                   itemCount: allRequests.length,
                   fetchData: ctrl.fetchBreakAdjustmentRequests,

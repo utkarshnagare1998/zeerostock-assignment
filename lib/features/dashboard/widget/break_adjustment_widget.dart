@@ -52,16 +52,24 @@ class BreakAdjustmentWidget extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            
+                              Text(
+                            "Attendance Adjustment",
+                              style: AppTextStyle.largeHeader.copyWith(
+                                color: AppColors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            5.height,
                             Text(
                               controller.dateController.text,
                               style: AppTextStyle.largeHeader.copyWith(
                                 color: AppColors.textGreyColor,
                                 fontSize: 18,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w400,
                               ),
                             ),
-                            15.height,
+                            20.height,
 
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,7 +78,7 @@ class BreakAdjustmentWidget extends StatelessWidget {
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      _buildLabel("BREAK START TIME"),
+                                      _buildLabel("BREAK TIME"),
                                       5.height,
                                       _buildTimePickerField(
                                         context: context,
@@ -105,7 +113,7 @@ class BreakAdjustmentWidget extends StatelessWidget {
 
                             CustomTextField(
                               hintText: "Enter reason...",
-                              labelText: "REASON FOR BREAK ADJUSTMENT",
+                              labelText: "Reason for break adjustment",
                               controller: controller.reasonController,
                               maxLines: 3,
                               border: true,
@@ -116,7 +124,7 @@ class BreakAdjustmentWidget extends StatelessWidget {
 
                             Row(
                               children: [
-                                _buildLabel("UPLOAD DOCUMENTS (OPTIONAL)"),
+                                _buildLabel("Upload documents (Optional)"),
                               ],
                             ),
                             5.height,
@@ -198,7 +206,7 @@ class BreakAdjustmentWidget extends StatelessWidget {
 
                             15.height,
 
-                            _buildLabel("MANAGER"),
+                            _buildLabel("Manager"),
                             5.height,
                             _buildReadOnlyField(
                                 managerDisplayText),
@@ -244,7 +252,7 @@ class BreakAdjustmentWidget extends StatelessWidget {
       text,
       style: AppTextStyle.smallNormalText.copyWith(
         color: AppColors.textGreyColor,
-        fontSize: 12,
+        fontSize: 15,
       ),
     );
   }
