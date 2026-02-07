@@ -113,9 +113,9 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                       child: DataNotFoundButtonWidget(
                                         title: "No Hostel Student Found",
                                         buttonActive: false,
-                                          
+                                      ),
+                                    ),
                                   ),
-                    ),),
                                 ),
                               ),
                             ],
