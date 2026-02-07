@@ -8,14 +8,12 @@ import '../../../utils/constants/app_images.dart';
 import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
-import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/data_not_found_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
-import '../../shimmer/attendance_shimmmer_loadder.dart';
 import '../controller/hostel_attendance_controller.dart';
 import '../widget/hostel_attendance_card.dart';
 import '../widget/hostel_attendance_shimmer_loader.dart';
@@ -113,9 +111,9 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                       child: DataNotFoundButtonWidget(
                                         title: "No Hostel Student Found",
                                         buttonActive: false,
-                                          
+                                      ),
+                                    ),
                                   ),
-                    ),),
                                 ),
                               ),
                             ],

@@ -54,8 +54,8 @@ class BreakAdjustmentWidget extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                              Text(
-                            "Attendance Adjustment",
+                            Text(
+                              "Attendance Adjustment",
                               style: AppTextStyle.largeHeader.copyWith(
                                 color: AppColors.white,
                                 fontSize: 18,
@@ -68,11 +68,13 @@ class BreakAdjustmentWidget extends StatelessWidget {
 
                               style: AppTextStyle.largeHeader.copyWith(
                                 color: AppColors.textGreyColor,
+
                                 fontSize: 18,
                                 fontWeight: FontWeight.w400,
                               ),
                             ),
-                            20.height,
+
+                            19.height,
 
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
