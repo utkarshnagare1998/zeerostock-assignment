@@ -622,13 +622,16 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   final index = entry.key;
                   final log = entry.value;
                   final isBreakLog = log.status.toLowerCase() == 'break';
+                  final remainsLogs = historyLogs.sublist(index + 1);
+                  final hasResumeAfter = remainsLogs.any((l) => l.status.toLowerCase() == 'resume');
+
                   return CustomInOutRowHistoryWidget(
                     buttonColor: log.buttonColor,
                     buttonText: log.buttonText,
                     location: log.location,
                     onTap: log.onTap,
                     title: _formatLogTimeToHoursMinutes(log.time),
-                    showAdjustmentIcon: isBreakLog,
+                    showAdjustmentIcon: isBreakLog && hasResumeAfter,
                     onAdjustmentTap: () {
                       final istBreakTime = log.rawTime != null
                           ? TimeOfDay.fromDateTime(
