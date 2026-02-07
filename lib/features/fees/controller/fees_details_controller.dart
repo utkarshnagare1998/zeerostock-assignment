@@ -230,7 +230,7 @@ class FeesDetailsController extends GetxController {
           admissionId.isEmpty) {
         return null;
       }
-          _feesDetailsTotalResponceModel = await acadamicFeesRepo.getFeesTotalDetails(clientId: clientId,addmitionId: admissionId);
+          _feesDetailsTotalResponceModel = await acadamicFeesRepo.getFeesTotalDetails(clientId: clientId,addmitionId: admissionId, academicSessionId: academicSessionIdValue ?? "");
       return _feesDetailsTotalResponceModel;
     } catch (e) {
       rethrow;
