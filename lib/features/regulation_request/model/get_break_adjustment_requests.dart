@@ -34,7 +34,7 @@ class Datum {
     DateTime resumedTime;
     DateTime date;
     String reason;
-    List<dynamic> proof;
+    List<String> proof;
     String status;
     dynamic rejectedReason;
     String clientId;
@@ -47,7 +47,7 @@ class Datum {
     DateTime createdAt;
     DateTime updatedAt;
     CreatedByUser createdByUser;
-    List<dynamic> proofs;
+    List<Proof> proofs;
     List<ExistingLog> existingLogs;
     AdjustLog adjustLog;
     HoursSummary hoursSummary;
@@ -85,7 +85,7 @@ class Datum {
         resumedTime: DateTime.parse(json["resumed_time"]),
         date: DateTime.parse(json["date"]),
         reason: json["reason"],
-        proof: List<dynamic>.from(json["proof"].map((x) => x)),
+        proof: List<String>.from(json["proof"].map((x) => x)),
         status: json["status"],
         rejectedReason: json["rejected_reason"],
         clientId: json["client_id"],
@@ -98,7 +98,7 @@ class Datum {
         createdAt: DateTime.parse(json["createdAt"]),
         updatedAt: DateTime.parse(json["updatedAt"]),
         createdByUser: CreatedByUser.fromJson(json["createdByUser"]),
-        proofs: List<dynamic>.from(json["proofs"].map((x) => x)),
+        proofs: List<Proof>.from(json["proofs"].map((x) => Proof.fromJson(x))),
         existingLogs: List<ExistingLog>.from(json["existing_logs"].map((x) => ExistingLog.fromJson(x))),
         adjustLog: AdjustLog.fromJson(json["adjust_log"]),
         hoursSummary: HoursSummary.fromJson(json["hours_summary"]),
@@ -124,7 +124,7 @@ class Datum {
         "createdAt": createdAt.toIso8601String(),
         "updatedAt": updatedAt.toIso8601String(),
         "createdByUser": createdByUser.toJson(),
-        "proofs": List<dynamic>.from(proofs.map((x) => x)),
+        "proofs": List<dynamic>.from(proofs.map((x) => x.toJson())),
         "existing_logs": List<dynamic>.from(existingLogs.map((x) => x.toJson())),
         "adjust_log": adjustLog.toJson(),
         "hours_summary": hoursSummary.toJson(),
@@ -348,6 +348,26 @@ class AdjustedHours {
         "total_hours": totalHours,
         "formatted": formatted,
         "description": description,
+    };
+}
+
+class Proof {
+    String key;
+    String url;
+
+    Proof({
+        required this.key,
+        required this.url,
+    });
+
+    factory Proof.fromJson(Map<String, dynamic> json) => Proof(
+        key: json["key"],
+        url: json["url"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "key": key,
+        "url": url,
     };
 }
 

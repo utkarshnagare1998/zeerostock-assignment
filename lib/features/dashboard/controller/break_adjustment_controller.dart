@@ -121,9 +121,8 @@ class BreakAdjustmentController extends GetxController {
   }
 
   if (breakStartTime != null && originalResumedTime != null) {
-    if (isTimeAfter(breakStartTime!, originalResumedTime!) || 
-        isTimeEqual(breakStartTime!, originalResumedTime!)) {
-      breakStartTimeError = "Time must be before ${_formatTimeOfDay(originalResumedTime!)}";
+    if (isTimeAfter(breakStartTime!, originalResumedTime!)) {
+      breakStartTimeError = "Time must be before or equal to ${_formatTimeOfDay(originalResumedTime!)}";
     }
   }
 
@@ -134,20 +133,15 @@ class BreakAdjustmentController extends GetxController {
   }
 
   if (resumedTime != null && originalBreakStartTime != null) {
-    if (isTimeBefore(resumedTime!, originalBreakStartTime!) || 
-        isTimeEqual(resumedTime!, originalBreakStartTime!)) {
-      resumedTimeError = "Time must be after ${_formatTimeOfDay(originalBreakStartTime!)}";
+    if (isTimeBefore(resumedTime!, originalBreakStartTime!)) {
+      resumedTimeError = "Time must be after or equal to ${_formatTimeOfDay(originalBreakStartTime!)}";
     }
   }
 
   if (breakStartTime != null && resumedTime != null) {
     if (isTimeAfter(breakStartTime!, resumedTime!)) {
-      breakStartTimeError = "Start time (${_formatTimeOfDay(breakStartTime!)}) must be before resume time (${_formatTimeOfDay(resumedTime!)})";
-      resumedTimeError = "Resume time (${_formatTimeOfDay(resumedTime!)}) must be after start time (${_formatTimeOfDay(breakStartTime!)})";
-    } else if (isTimeEqual(breakStartTime!, resumedTime!)) {
-      String msg = "Start and resume times cannot be the same (${_formatTimeOfDay(breakStartTime!)})";
-      breakStartTimeError = msg;
-      resumedTimeError = msg;
+      breakStartTimeError = "Start time (${_formatTimeOfDay(breakStartTime!)}) must be before or equal to resume time (${_formatTimeOfDay(resumedTime!)})";
+      resumedTimeError = "Resume time (${_formatTimeOfDay(resumedTime!)}) must be after or equal to start time (${_formatTimeOfDay(breakStartTime!)})";
     }
   }
 
@@ -240,84 +234,102 @@ Future<void> pickResumedTime(BuildContext context) async {
 
 
   Future<void> pickAttachment() async {
-    try {
-      if (isUploading) {
-        ToastServices.error("Wait", "A file is already uploading...");
-        return;
-      }
+  try {
+    if (isUploading) {
+      ToastServices.error("Wait", "A file is already uploading...");
+      return;
+    }
 
-      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      if (clientId == null || clientId.isEmpty) {
-        ToastServices.error("Error", "Client ID not found");
-        return;
-      }
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+    if (clientId == null || clientId.isEmpty) {
+      ToastServices.error("Error", "Client ID not found");
+      return;
+    }
 
-      if (attendanceId == null) {
-        ToastServices.error("Error", "Attendance ID missing");
-        return;
-      }
+    if (attendanceId == null) {
+      ToastServices.error("Error", "Attendance ID missing");
+      return;
+    }
 
-      final typeMap = {
-        'jpg': 'image/jpeg',
-        'jpeg': 'image/jpeg',
-        'png': 'image/png',
-        'svg': 'image/svg',
-        'pdf': 'application/pdf',
-      };
+    final typeMap = {
+      'jpg': 'image/jpeg',
+      'jpeg': 'image/jpeg',
+      'png': 'image/png',
+      'svg': 'image/svg',
+      'pdf': 'application/pdf',
+    };
+    
+    final allowedExtensions = typeMap.keys.toList();
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: allowedExtensions,
+      withData: kIsWeb,
+      allowMultiple: true,
+    );
+
+    if (result == null || result.files.isEmpty) {
+      return;
+    }
+
+    for (final pickedFile in result.files) {
+      final fileName = pickedFile.name.toLowerCase();
+      final fileExtension = fileName.split('.').last;
       
-      final allowedExtensions = typeMap.keys.toList();
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: allowedExtensions,
-        withData: kIsWeb,
-        allowMultiple: true,
-      );
-
-      if (result == null || result.files.isEmpty) {
-        return;
+      if (!allowedExtensions.contains(fileExtension)) {
+        ToastServices.error(
+          "Invalid File Type", 
+          "Only JPG, JPEG, PNG, SVG, and PDF files are allowed.\n\n'${pickedFile.name}' is not supported."
+        );
+        continue;
       }
 
-      for (final pickedFile in result.files) {
-        const int maxFileSize = 10 * 1024 * 1024; 
-        if (pickedFile.size > maxFileSize) {
-          ToastServices.error("Error", 'File "${pickedFile.name}" is too large.');
+      const int maxFileSize = 10 * 1024 * 1024; 
+      if (pickedFile.size > maxFileSize) {
+        ToastServices.error("Error", 'File "${pickedFile.name}" is too large. Maximum size is 10MB.');
+        continue;
+      }
+
+      if (kIsWeb) {
+        if (pickedFile.bytes == null) {
+          ToastServices.error("Error", "Could not access file data for ${pickedFile.name}");
           continue;
         }
 
-        if (kIsWeb) {
-          if (pickedFile.bytes == null) {
-            ToastServices.error("Error", "Could not access file data for ${pickedFile.name}");
-            continue;
-          }
-
-          await _uploadFileBytes(
-            bytes: pickedFile.bytes!,
-            fileName: pickedFile.name,
-            fileSize: pickedFile.size,
-            clientId: clientId,
-          );
-        } else {
-          if (pickedFile.path == null) {
-            ToastServices.error("Error", "Could not access file path for ${pickedFile.name}");
-            continue;
-          }
-          final file = File(pickedFile.path!);
-          if (!await file.exists()) {
-            ToastServices.error("Error", "File does not exist: ${pickedFile.name}");
-            continue;
-          }
-
-          await _uploadFile(
-            file: file,
-            fileName: pickedFile.name,
-            fileSize: pickedFile.size,
-          );
+        await _uploadFileBytes(
+          bytes: pickedFile.bytes!,
+          fileName: pickedFile.name,
+          fileSize: pickedFile.size,
+          clientId: clientId,
+        );
+      } else {
+        if (pickedFile.path == null) {
+          ToastServices.error("Error", "Could not access file path for ${pickedFile.name}");
+          continue;
         }
+        final file = File(pickedFile.path!);
+        if (!await file.exists()) {
+          ToastServices.error("Error", "File does not exist: ${pickedFile.name}");
+          continue;
+        }
+
+        await _uploadFile(
+          file: file,
+          fileName: pickedFile.name,
+          fileSize: pickedFile.size,
+        );
       }
-    } catch (e) {
+    }
+  } catch (e) {
+    if (e.toString().contains('file_picker')) {
+      ToastServices.error(
+        "File Selection Error", 
+        "Please select only JPG, JPEG, PNG, SVG, or PDF files."
+      );
+    } else {
       ToastServices.error("Error", "Failed to pick file: $e");
     }
   }
+}
 
   Future<void> _uploadFile({
     required File file,
@@ -602,6 +614,12 @@ Future<void> pickResumedTime(BuildContext context) async {
         applyUrl,
         body: payload,
       );
+
+      if (response != null && response is Map && response['success'] == false) {
+        String errorMessage = response['message'] ?? response['error'] ?? 'Failed to apply break adjustment';
+        ToastServices.error("Error", errorMessage);
+        return;
+      }
 
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       ToastServices.success("Success", "Break adjustment applied successfully");

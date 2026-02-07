@@ -36,7 +36,7 @@ class GatepassRequestController extends GetxController {
   String _selectedStatus = 'pending';
   String get selectedStatus => _selectedStatus;
 
-  String _inOutSelectedStatus = 'pending';
+  String _inOutSelectedStatus = 'all';
   String get inOutSelectedStatus => _inOutSelectedStatus;
 
   void setSelectedStatus(String status) {
@@ -51,7 +51,7 @@ class GatepassRequestController extends GetxController {
 
   void resetFilterToDefault() {
     searchQuery = '';
-    _inOutSelectedStatus = 'pending';
+    _inOutSelectedStatus = 'all';
     if (_selectedStatus != 'pending') {
       _selectedStatus = 'pending';
       getAllGatepassRequest(page: 1, pageSize: pageSize);

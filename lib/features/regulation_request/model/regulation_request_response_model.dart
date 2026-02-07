@@ -52,7 +52,8 @@ class RegularizationRequest {
     DateTime? updatedAt;
     String? userId;
     Shift? shift;
-    User? user;
+    User? user; 
+    Attendance? attendance;
 
     RegularizationRequest({
         this.id,
@@ -73,6 +74,7 @@ class RegularizationRequest {
         this.userId,
         this.shift, 
         this.user,
+         required this.attendance,
     });
 
     factory RegularizationRequest.fromJson(Map<String, dynamic> json) => RegularizationRequest(
@@ -94,7 +96,7 @@ class RegularizationRequest {
         userId: json["user_id"],
         shift: json["shift"] == null ? null : Shift.fromJson(json["shift"]),
         user: json["user"] == null ? null : User.fromJson(json["user"]),
-    );
+ attendance: json["attendance"] == null ? null : Attendance.fromJson(json["attendance"]),    );
 
     Map<String, dynamic> toJson() => {
         "id": id,
@@ -115,6 +117,34 @@ class RegularizationRequest {
         "user_id": userId,
         "shift": shift?.toJson(),
         "user": user?.toJson(),
+         "attendance": attendance?.toJson(),
+    };
+}
+class Attendance {
+    dynamic attendanceInTime;
+    dynamic attendanceOutTime;
+    String? attendanceTotalHours;
+    String attendanceStatus;
+
+    Attendance({
+        required this.attendanceInTime,
+        required this.attendanceOutTime,
+        required this.attendanceTotalHours,
+        required this.attendanceStatus,
+    });
+
+    factory Attendance.fromJson(Map<String, dynamic> json) => Attendance(
+        attendanceInTime: json["attendance_in_time"],
+        attendanceOutTime: json["attendance_out_time"],
+        attendanceTotalHours: json["attendance_total_hours"],
+        attendanceStatus: json["attendance_status"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "attendance_in_time": attendanceInTime,
+        "attendance_out_time": attendanceOutTime,
+        "attendance_total_hours": attendanceTotalHours,
+        "attendance_status": attendanceStatus,
     };
 }
 class Shift {

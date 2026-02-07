@@ -752,6 +752,12 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
         'color': Colors.red,
       },
       {
+        'value': 'cancelled',
+        'label': 'Cancelled',
+        'icon': Icons.block_rounded,
+        'color': Colors.grey,
+      },
+      {
         'value': 'in',
         'label': 'In',
         'icon': Icons.login_rounded,

@@ -683,6 +683,8 @@ class AppRouter {
         path: AppRoutes.hostelAttendanceScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<HostelAttendanceScreenController>(() => HostelAttendanceScreenController());
+                    Get.lazyPut<BottomNavBarController>(() => BottomNavBarController());
+
           return hcCustomTransitionPage( const HostelAttendanceScreen());
         },
       ),

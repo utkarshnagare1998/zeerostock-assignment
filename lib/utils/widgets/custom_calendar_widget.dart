@@ -296,8 +296,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
     final actualRows = (totalCells / 7).ceil();
  
     return GridView.builder(
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
+      physics:const AlwaysScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 7,
         childAspectRatio: 1.0,

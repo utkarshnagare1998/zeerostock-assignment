@@ -906,6 +906,10 @@ class ProfileController extends GetxController {
   Future<void> refreshUsers() async {
     currentPage = 1;
     allUsers.clear();
+    bulkAttendance.clear();
+    userShiftsByUser.clear();
+    userShiftSelection.clear();
+    update([allUsersWidgetKey]);
     await getAllUsers(1, userPageSize);
   }
 

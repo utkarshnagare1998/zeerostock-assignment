@@ -64,15 +64,17 @@ class BreakAdjustmentWidget extends StatelessWidget {
                             ),
                             5.height,
                             Text(
-                              DateTimeConversion.formatBackendDateWithIST(
-                                  controller.dateController.text),
+                             DateTimeConversion.formatBackendDateWithIST(controller.dateController.text),
+
                               style: AppTextStyle.largeHeader.copyWith(
                                 color: AppColors.textGreyColor,
+
                                 fontSize: 18,
                                 fontWeight: FontWeight.w400,
                               ),
                             ),
-                            20.height,
+
+                            19.height,
 
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
