@@ -38,36 +38,39 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                buttonText,
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  color: buttonColor,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              5.width,
-              if (showAdjustmentIcon) ...[
-                InkWell(
-                  onTap: onAdjustmentTap,
-                  child: Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      color: AppColors.parentBgColor,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.add,
-                      color: AppColors.white,
-                      size: 20,
-                    ),
+          SizedBox(
+            width: 75,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  buttonText,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: buttonColor,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
+                5.width,
+                if (showAdjustmentIcon) ...[
+                  InkWell(
+                    onTap: onAdjustmentTap,
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: AppColors.parentBgColor,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.add,
+                        color: AppColors.white,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ],
       ),

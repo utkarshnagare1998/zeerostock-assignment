@@ -16,6 +16,8 @@ import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
 import 'package:office_book_app/utils/widgets/footer_widget.dart';
 import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
 
+import '../../../utils/date_conversion.dart';
+
 class BreakAdjustmentWidget extends StatelessWidget {
   const BreakAdjustmentWidget({super.key});
 
@@ -52,8 +54,8 @@ class BreakAdjustmentWidget extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                              Text(
-                            "Attendance Adjustment",
+                            Text(
+                              "Attendance Adjustment",
                               style: AppTextStyle.largeHeader.copyWith(
                                 color: AppColors.white,
                                 fontSize: 18,
@@ -62,7 +64,8 @@ class BreakAdjustmentWidget extends StatelessWidget {
                             ),
                             5.height,
                             Text(
-                              controller.dateController.text,
+                              DateTimeConversion.formatBackendDateWithIST(
+                                  controller.dateController.text),
                               style: AppTextStyle.largeHeader.copyWith(
                                 color: AppColors.textGreyColor,
                                 fontSize: 18,

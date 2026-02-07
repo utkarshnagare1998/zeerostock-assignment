@@ -392,7 +392,11 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                                   scrollDirection: Axis.horizontal,
                                                   child: Row(
                                                     children: [
-                                                      if (controller.academicSessions.first.isCurrent == true)
+                                                      if (controller
+                                                              .academicSessions
+                                                              .first
+                                                              .isCurrent ==
+                                                          true)
                                                         Container(
                                                           width: 3,
                                                           height: 8,
@@ -482,7 +486,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
       returnUrl: "",
       installment: installment,
       template: template,
-      type: 'academic', 
+      type: 'academic',
     ).then((_) {
       controller.refreshData();
     });
@@ -538,18 +542,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                 AppStrings.paidText,
                 "₹${controller.feesDetailsTotalResponceModel?.summary?.totalPaidAmount ?? 0}",
                 AppColors.parentBgColor,
-                flex: 1,
-              ),
-              Container(
-                height: 40,
-                width: 1,
-                color: AppColors.white,
-                margin: const EdgeInsets.symmetric(horizontal: 16),
-              ),
-              _buildSummaryItem(
-                "Discount",
-                "₹${controller.feesDetailsTotalResponceModel?.summary?.totalDiscountAmount ?? 0}",
-                AppColors.parentBgColor,
+                align: CrossAxisAlignment.end,
                 flex: 1,
               ),
             ],
@@ -560,11 +553,11 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
   }
 
   Widget _buildSummaryItem(String label, String amount, Color color,
-      {int flex = 1}) {
+      {int flex = 1, CrossAxisAlignment align = CrossAxisAlignment.start}) {
     return Expanded(
       flex: flex,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: align,
         children: [
           Text(
             label,
@@ -572,6 +565,9 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
               fontSize: 13,
               color: AppColors.white,
             ),
+            textAlign: align == CrossAxisAlignment.end
+                ? TextAlign.end
+                : TextAlign.start,
           ),
           6.height,
           Text(
@@ -581,6 +577,9 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
               fontWeight: FontWeight.w600,
               color: color,
             ),
+            textAlign: align == CrossAxisAlignment.end
+                ? TextAlign.end
+                : TextAlign.start,
           ),
         ],
       ),
@@ -688,13 +687,6 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
-                              Expanded(
-                                child: _buildTemplateDetailItem(
-                                  "Discount",
-                                  "₹${template.totalDiscount ?? "0"}", // <-- Use totalDiscount here
-                                  AppColors.parentBgColor,
-                                ),
-                              ),
                               const Icon(
                                 Icons.list_alt,
                                 color: AppColors.parentBgColor,
