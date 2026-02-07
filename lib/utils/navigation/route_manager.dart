@@ -17,6 +17,7 @@ import 'package:office_book_app/features/asset_managment/view/assets_requiest_sc
 import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
 import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
+import 'package:office_book_app/features/dashboard/view/mark_attendance_screen.dart';
 import 'package:office_book_app/features/document/controller/document_controller.dart';
 import 'package:office_book_app/features/document/view/document_screen.dart';
 import 'package:office_book_app/features/exam/controller/exam_controller.dart';
@@ -232,6 +233,18 @@ class AppRouter {
           Get.lazyPut<BreakAdjustmentController>(
               () => BreakAdjustmentController());
           return hcCustomTransitionPage(const DashboardScreen());
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.markAttendanceScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<ProfileController>(
+            () => ProfileController(),
+          );
+            Get.lazyPut<DashboardController>(
+            () => DashboardController(),
+          );
+          return hcCustomTransitionPage(const MarkAttendanceScreen());
         },
       ),
       GoRoute(

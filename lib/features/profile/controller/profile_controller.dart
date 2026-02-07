@@ -861,9 +861,6 @@ class ProfileController extends GetxController {
       update([allUsersWidgetKey]);
 
       if (success) {
-        if (context != null && LocalStorageKeyStrings.appNavKey.currentContext!.canPop()) {
-          LocalStorageKeyStrings.appNavKey.currentContext!.pop();
-        }
         ToastServices.success(
           "Success",
           successMessage ?? "Attendance saved successfully",

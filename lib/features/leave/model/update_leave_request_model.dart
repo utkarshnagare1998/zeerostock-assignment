@@ -10,11 +10,22 @@ class UpdateLeaveRequestModel {
         this.leaveRequest,
     });
 
-    factory UpdateLeaveRequestModel.fromJson(Map<String, dynamic> json) => UpdateLeaveRequestModel(
-        success: json["success"],
-        message: json["message"],
-        leaveRequest: json["leaveRequest"] == null ? null : LeaveRequest.fromJson(json["leaveRequest"]),
-    );
+    factory UpdateLeaveRequestModel.fromJson(Map<String, dynamic> json) {
+        bool? successValue;
+        if (json["success"] is bool) {
+            successValue = json["success"];
+        } else if (json["success"] is int) {
+            successValue = json["success"] == 1;
+        } else if (json["success"] is String) {
+            successValue = json["success"].toLowerCase() == 'true' || json["success"] == '1';
+        }
+
+        return UpdateLeaveRequestModel(
+            success: successValue,
+            message: json["message"] ?? json["msg"] ?? json["error"],
+            leaveRequest: json["leaveRequest"] == null ? null : LeaveRequest.fromJson(json["leaveRequest"]),
+        );
+    }
 
     Map<String, dynamic> toJson() => {
         "success": success,

@@ -277,6 +277,8 @@ class CalendarController extends GetxController {
     "HRHUL": "Regularization + Unpaid Leave",
     "HULHPL": "Unpaid Leave + Paid Leave",
     "HPLHUL": "Paid Leave + Unpaid Leave",
+    "FH": "First Half Leave",
+    "SH": "Second Half Leave",
   };
 
   String getShiftStatus(DateTime date) {
@@ -727,6 +729,8 @@ Color getColorForStatus(String status, {bool isLate = false}) {
     case 'comp_off_pending':
       return const Color(0xff6dffde); // Pending
     case 'hfd':
+    case 'fh':
+    case 'sh':
       return Color(0xffff8c00);   // Half Day
        case 'ul':
       return const Color(0xffFFC107);

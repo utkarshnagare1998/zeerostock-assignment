@@ -61,4 +61,5 @@ class AppRoutes {
   static const String resultScreen = '/result-screen';
   static const String markAttendanceLeaveScreen = '/mark-attendance-leave-screen';
   static const String breakAdjustmentScreen = '/break-adjustment-screen';
+  static const String markAttendanceScreen = '/mark-attendance-screen';
 }
