@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -22,6 +23,7 @@ class HostelAttendanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.find<HostelAttendanceController>();
     final hostelAddmissionId = student.hostelAddmissionId ?? '';
+    final BottomNavBarController bottomNavBarController = Get.find<BottomNavBarController>();
 
     return GetBuilder<HostelAttendanceController>(
       id: 'attendance_$hostelAddmissionId',
@@ -190,12 +192,15 @@ class HostelAttendanceCard extends StatelessWidget {
                       ),
 
                       14.height,
-                      _buildDynamicAttendanceButtons(
-                        hostelAddmissionId,
-                        attendanceStatus,
-                        controller,
-                        student,
-                      ),
+
+                      bottomNavBarController.hasPermissionAction('HLA', 'update')
+                          ? _buildDynamicAttendanceButtons(
+                              hostelAddmissionId,
+                              attendanceStatus,
+                              controller,
+                                student,
+                      )
+                      : const SizedBox.shrink()
                     ],
                   ),
                 ),

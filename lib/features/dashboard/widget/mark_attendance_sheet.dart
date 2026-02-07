@@ -89,7 +89,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                     children: [
                       Padding(
                         padding:
-                            const EdgeInsets.only(top: 20, left: 20, right: 20),
+                            const EdgeInsets.only(top: 20, left: 18, right: 18),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
