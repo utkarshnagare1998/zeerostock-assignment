@@ -218,7 +218,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     );
   }
 
-  Future<bool?> _showRegularizationActionDialog({
+   Future<bool?> _showRegularizationActionDialog({
     required BuildContext context,
     required RegularizationRequest request,
     required bool isApprove,
@@ -230,13 +230,13 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     final Duration istOffset = const Duration(hours: 5, minutes: 30);
 
     String formatTime(DateTime? utc) {
-      if (utc == null) return "-";
+      if (utc == null) return "00:00";
       return DateFormat('hh:mm a')
           .format((utc.isUtc ? utc : utc.toUtc()).add(istOffset));
     }
 
     String formatAttendance(dynamic att) {
-      if (att == null || att.toString().trim().isEmpty) return "-";
+      if (att == null || att.toString().trim().isEmpty || att.toString() == 'null') return "00:00";
       try {
         String s = att.toString();
         if (s.contains('T') || (s.contains('-') && s.length > 10)) {
@@ -245,14 +245,14 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         }
         return s;
       } catch (e) {
-        return att.toString();
+        return "00:00";
       }
     }
 
     final reqIn = formatTime(request.inTime);
     final reqOut = formatTime(request.outTime);
-    final attIn = formatAttendance(request.attendance?.attendanceInTime);
-    final attOut = formatAttendance(request.attendance?.attendanceOutTime);
+    final prevIn = formatAttendance(request.attendance?.attendanceInTime);
+    final prevOut = formatAttendance(request.attendance?.attendanceOutTime);
 
     return await showDialog<bool>(
       context: context,
@@ -262,117 +262,258 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         backgroundColor: AppColors.cardBackgroundColor,
         child: SingleChildScrollView(
           child: Container(
+            width: double.infinity,
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              gradient: const LinearGradient(
-                colors: [
-                  AppColors.cardBackgroundColor,
-                  AppColors.backgroundColor
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: const Color(0xFF2C2C3E),
+              borderRadius: BorderRadius.circular(16),
             ),
             child: Form(
               key: formKey,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: (isApprove ? Colors.green : Colors.red)
-                          .withOpacity(0.2),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      isApprove
-                          ? Icons.check_circle_outline_rounded
-                          : Icons.report_problem_outlined,
-                      color: isApprove ? Colors.green : Colors.red,
-                      size: 40,
-                    ),
-                  ),
-                  16.height,
-                  Text(
-                    isApprove ? 'Confirm Approval' : 'Confirm Rejection',
-                    style: AppTextStyle.largeHeader.copyWith(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  24.height,
-                  RichText(
-                    textAlign: TextAlign.center,
-                    text: TextSpan(
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        color: Colors.white.withOpacity(0.9),
-                        fontSize: 15,
-                        height: 1.5,
+                  Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                        child: Text(
+                          isApprove ? 'Confirm Approve' : 'Confirm Reject',
+                          style: AppTextStyle.largeHeader.copyWith(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
                       ),
-                      children: [
-                        const TextSpan(text: "Note: The current "),
-                        const TextSpan(
-                          text: "regularization request time",
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const TextSpan(text: " is "),
-                        TextSpan(
-                          text: "$reqIn - $reqOut",
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const TextSpan(text: " and the "),
-                        const TextSpan(
-                          text: "attendance logs time",
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const TextSpan(text: " are "),
-                        TextSpan(
-                          text: "$attIn - $attOut",
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        TextSpan(
-                          text:
-                              ".\nAre you sure you want to ${isApprove ? 'approve' : 'reject'} this request?",
-                        ),
-                      ],
+                      
+                    ],
+                  ),
+                  20.height,
+                  Text(
+                    'Are you sure you want to ${isApprove ? 'approve' : 'reject'} this regularization request?',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: Colors.white.withOpacity(0.7),
+                      fontSize: 14,
                     ),
                   ),
                   24.height,
+                  Column(
+                    children: [
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.1),
+                            width: 1,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              "Previous Time :",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: Colors.white.withOpacity(0.7),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            16.height,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: [
+                                Column(
+                                  children: [
+                                    Text(
+                                      "Previous In",
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: Colors.white.withOpacity(0.4),
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                    6.height,
+                                    Text(
+                                      prevIn,
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Column(
+                                  children: [
+                                    Text(
+                                      "Previous Out",
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: Colors.white.withOpacity(0.4),
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                    6.height,
+                                    Text(
+                                      prevOut,
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      12.height,
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.1),
+                            width: 1,
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Column(
+                          children: [
+                            Text(
+                              "Regularization Time :",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: Colors.white.withOpacity(0.7),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            16.height,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                              children: [
+                                Column(
+                                  children: [
+                                    Text(
+                                      "In Time",
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: Colors.white.withOpacity(0.4),
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                    6.height,
+                                    Text(
+                                      reqIn,
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Column(
+                                  children: [
+                                    Text(
+                                      "Out Time",
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: Colors.white.withOpacity(0.4),
+                                        fontSize: 10,
+                                      ),
+                                    ),
+                                    6.height,
+                                    Text(
+                                      reqOut,
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                   if (!isApprove) ...[
-                    CustomTextField(
-                      controller: reasonController,
-                      labelText: "Reason for rejection",
-                      hintText: "Enter rejection reason...",
-                      maxLines: 3,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Please enter a reason';
-                        }
-                        return null;
-                      },
+                    20.height,
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: RichText(
+                        text: TextSpan(
+                          text: 'Reason for Rejection ',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: Colors.white.withOpacity(0.7),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: '*',
+                              style: TextStyle(color: Colors.red),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                    24.height,
+                    8.height,
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.05),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.1),
+                        ),
+                      ),
+                      child: TextFormField(
+                        controller: reasonController,
+                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                        maxLines: 4,
+                        decoration: InputDecoration(
+                          hintText: "Enter reason for rejection...",
+                          hintStyle: TextStyle(
+                            color: Colors.white.withOpacity(0.3),
+                            fontSize: 13,
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.all(16),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Please enter a reason';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
                   ],
+                  24.height,
                   Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => Navigator.pop(context, false),
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(context, false),
+                            style: OutlinedButton.styleFrom(
+                              side: BorderSide(
                                 color: Colors.white.withOpacity(0.3),
                                 width: 1.5),
-                            shape: RoundedRectangleBorder(
+                              shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12)),
                             padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          child: Text(
-                            'Cancel',
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                              color: Colors.white.withOpacity(0.9),
+                            ),
+                            child: Text(
+                              'Cancel',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: Colors.white.withOpacity(0.9),
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -380,30 +521,30 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       ),
                       12.width,
                       Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {
-                            if (!isApprove) {
-                              if (formKey.currentState?.validate() ?? false) {
-                                onConfirm(reasonController.text.trim());
+                          child: ElevatedButton(
+                            onPressed: () {
+                              if (!isApprove) {
+                                if (formKey.currentState?.validate() ?? false) {
+                                  onConfirm(reasonController.text.trim());
+                                  Navigator.pop(context, true);
+                                }
+                              } else {
+                                onConfirm("");
                                 Navigator.pop(context, true);
                               }
-                            } else {
-                              onConfirm("");
-                              Navigator.pop(context, true);
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
+                            },
+                            style: ElevatedButton.styleFrom(
                             backgroundColor:
                                 isApprove ? Colors.green : Colors.red,
-                            shape: RoundedRectangleBorder(
+                              shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12)),
                             padding: const EdgeInsets.symmetric(vertical: 12),
-                          ),
-                          child: Text(
-                            isApprove ? 'Approve' : 'Reject',
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
+                            ),
+                            child: Text(
+                              isApprove ? 'Approve' : 'Reject',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
                             ),
                           ),
                         ),
