@@ -44,8 +44,8 @@ class AssetRequestRepo implements IAssetRequestRepo {
        "${ EndPoint.assetRequestUrl}$clientId/requests",
         body: {
           ...data!,
-          'page': page,
-          'limit': limit,
+          'page': 1,
+          'limit': 10000,
         },
       );
 
