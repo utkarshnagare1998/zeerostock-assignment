@@ -30,6 +30,7 @@ class CustomTextField extends StatelessWidget {
   final bool? enabled; // NEW LINE
   final bool border;
   final String? labelText;
+   final VoidCallback? onFieldTap;
 
 
   const CustomTextField({
@@ -55,7 +56,7 @@ class CustomTextField extends StatelessWidget {
       this.suffixIconHeight,
       this.errorText,
       this.enabled,
-      this.border = false, this.labelText});
+      this.border = false, this.labelText,this.onFieldTap,});
 
   @override
   Widget build(BuildContext context) {
@@ -106,6 +107,7 @@ class CustomTextField extends StatelessWidget {
             fontSize: 18,
           ),
           focusNode: focusNode,
+          onTap: onFieldTap,
           onChanged: onChanged,
           maxLines: isPassword ? 1 : maxLines,
           expands: expands,

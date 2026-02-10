@@ -9,7 +9,9 @@ import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import '../controller/getpass_controller.dart';
 import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/widgets/backgourn_image_widget.dart';
+import 'package:collection/collection.dart';
 import '../../../../utils/widgets/hc_normal_appbar_widget.dart';
+import '../model/getpass_response_model.dart';
 
 class GatepassWorkflowScreen extends StatelessWidget {
   final String gatepassId;
@@ -85,6 +87,23 @@ class GatepassWorkflowScreen extends StatelessWidget {
                       );
                     }
 
+                    final gatepass = controller.gatepassList.firstWhereOrNull(
+                      (element) => element.gatepassId == gatepassId,
+                    );
+                    bool isExpired = false;
+
+                    if (gatepass != null && gatepass.returnDate != null) {
+                      final now = DateTime.now();
+                      final today = DateTime(now.year, now.month, now.day);
+                      final returnDate = gatepass.returnDate!;
+                      final returnDay = DateTime(
+                          returnDate.year, returnDate.month, returnDate.day);
+
+                      if (today.isAfter(returnDay)) {
+                        isExpired = true;
+                      }
+                    }
+
                     final workflowLevels = controller.levels.map((level) {
                       return WorkflowLevel(
                         id: level.id,
@@ -99,7 +118,7 @@ class GatepassWorkflowScreen extends StatelessWidget {
                             lastName:
                                 approver.levelApprover.approverUser.lastName,
                             status: approver.status,
-                            canApprove: isEditable && approver.canApprove,
+                            canApprove: isEditable && !isExpired && approver.canApprove,
                             reason: approver.reason?.toString(),
                             updatedAt: approver.updatedAt,
                             approvedByFirstName: approver.approvedBy.firstName,
@@ -107,6 +126,9 @@ class GatepassWorkflowScreen extends StatelessWidget {
                             currentUserId: currentUserId,
                             userId: approver.userId,
                             recipientType: level.recipientType.name,
+                            inactiveMessage: isExpired && isEditable && approver.canApprove
+                                ? "Gatepass end date is Expired"
+                                : null,
                           );
                         }).toList(),
                       );
@@ -127,13 +149,13 @@ class GatepassWorkflowScreen extends StatelessWidget {
                             physics: const NeverScrollableScrollPhysics(),
                             onRefresh: () =>
                                 controller.fetchWorkflowDetails(gatepassId),
-                            onApprove: isEditable
+                            onApprove: isEditable && !isExpired
                                 ? (id) async {
                                     await controller.approveWorkflow(
                                         id, 'approved', '');
                                   }
                                 : null,
-                            onReject: isEditable
+                            onReject: isEditable && !isExpired
                                 ? (id, reason) async {
                                     await controller.approveWorkflow(
                                         id, 'rejected', reason);

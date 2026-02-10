@@ -43,6 +43,7 @@ class GatepassWorkflowWidget extends StatelessWidget {
             approvedByLastName: approver.approvedByLastName,
             currentUserId: approver.currentUserId,
             userId: approver.userId,
+            inactiveMessage: approver.inactiveMessage,
           );
         }).toList(),
       );

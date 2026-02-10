@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 
 class WorkflowLevel {
   final String id;
@@ -34,6 +35,7 @@ class WorkflowApprover {
   final String? approvedByLastName;
   final String currentUserId;
   final String? userId;
+  final String? inactiveMessage;
 
   WorkflowApprover({
     required this.id,
@@ -48,6 +50,7 @@ class WorkflowApprover {
     this.approvedByLastName,
     required this.currentUserId,
     this.userId,
+    this.inactiveMessage,
   });
 
   String get fullName {
@@ -353,6 +356,7 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
                       approver,
                       showButtons,
                       level.roleName,
+                      actualStatus,
                     );
                   }).toList(),
                 ],
@@ -456,6 +460,7 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
     WorkflowApprover approver,
     bool showActionButtons,
     String? levelApprover,
+    String levelStatus,
   ) {
     final isApproved = approver.status.toLowerCase() == 'approved' ||
         approver.status.toLowerCase() == 'completed';
@@ -571,6 +576,18 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
                   ),
                 ),
               ],
+            ),
+          ] else if (approver.inactiveMessage != null && 
+                     isPending && 
+                     levelStatus.toLowerCase() == 'pending') ...[
+            10.height,
+            Text(
+              approver.inactiveMessage!,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: const Color(0xffef4444),
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ],
           if (!isPending && (isApproved || isRejected)) ...[
@@ -704,7 +721,7 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
 
   String _formatWorkflowDate(DateTime date) {
     try {
-      return DateFormat('yyyy/MM/dd, hh:mm a').format(date.toLocal());
+      return DateTimeConversion.formatBackendDateTimeWithIST(date.toIso8601String());
     } catch (e) {
       return 'Invalid Date';
     }
