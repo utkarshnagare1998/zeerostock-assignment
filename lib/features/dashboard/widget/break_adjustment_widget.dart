@@ -130,6 +130,14 @@ class BreakAdjustmentWidget extends StatelessWidget {
                             Row(
                               children: [
                                 _buildLabel("Upload documents (Optional)"),
+                                4.width,
+                                Text(
+                                  "(PDF, Excel, Images)",
+                                  style: AppTextStyle.smallNormalText.copyWith(
+                                    color: AppColors.textGreyColor.withOpacity(0.5),
+                                    fontSize: 12,
+                                  ),
+                                ),
                               ],
                             ),
                             5.height,

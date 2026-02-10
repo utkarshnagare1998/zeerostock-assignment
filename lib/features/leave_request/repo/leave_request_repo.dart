@@ -40,6 +40,10 @@ class LeaveRequestRepo implements ILeaveRequestRepo {
       if (status != null && status.isNotEmpty) {
         queryParams['status'] = status;
       }
+      final _searchQuery = data['k'] ?? '';
+        if (_searchQuery.isNotEmpty) {
+    queryParams["k"] = _searchQuery;
+  }
       
       final response = await _service.getRequest(
         "${EndPoint.leaveApproveRejectRequestsUrl}$clientId/my-approvals",

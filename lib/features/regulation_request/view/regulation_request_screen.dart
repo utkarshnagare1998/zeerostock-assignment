@@ -36,7 +36,7 @@ class RegulationRequestScreen extends StatefulWidget {
   State<RegulationRequestScreen> createState() => _RegulationRequestScreenState();
 }
 
-class _RegulationRequestScreenState extends State<RegulationRequestScreen> with SingleTickerProviderStateMixin {
+class _RegulationRequestScreenState extends State<RegulationRequestScreen> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late TabController _tabController;
   int _lastTabIndex = -1;
 
@@ -675,36 +675,49 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    
     final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
     final bool hasBreakAdjustmentPermission = bottomNavController.hasPermissionAction('BA', 'read');
     final int tabLength = hasBreakAdjustmentPermission ? 4 : 3;
-    _tabController = TabController(length: tabLength, vsync: this);
+    final RegulationController controller = Get.find<RegulationController>();
+    final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
+
+    int initialIndex = 0;
+    if (controller.selectedType == 'comp-off') {
+      initialIndex = 1;
+    } else if (controller.selectedType == 'leaves') {
+      initialIndex = 2;
+    } else if (controller.selectedType == 'break-adjustment' && hasBreakAdjustmentPermission) {
+      initialIndex = 3;
+    }
+    
+    _tabController = TabController(length: tabLength, vsync: this, initialIndex: initialIndex);
     _lastTabIndex = _tabController.index;
 
     // Add listener for tab changes - this fires both during and after animation
     _tabController.addListener(_handleTabChange);
 
-    final RegulationController controller = Get.find<RegulationController>();
-    final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
-
     controller.clearSelectionsForCurrentTab();
-    controller.selectedType = 'regularization';
-    controller.clearSelectionsForCurrentTab();
-
-    controller.resetAllStatusesToPending();
-    controller.allregularizationrequests.clear();
-    controller.allcompensatoryOffRequests.clear();
-    controller.totalRequests = 0;
-    controller.hasMoreData = true;
-
-    leaveController.resetToPendingDefault();
-    leaveController.clearSelections();
-
-    controller.getAllRegulizationRequest(page: 1, pageSize: controller.pageSize, reset: true);
+    
+    if (initialIndex == 0) {
+      controller.getAllRegulizationRequest(page: 1, pageSize: controller.pageSize, reset: true);
+    } else if (initialIndex == 1) {
+      controller.getAllComOffRequest(page: 1, pageSize: controller.pageSize, reset: true);
+    } else if (initialIndex == 2) {
+      leaveController.getAllLeaveRequest(searchQuery: controller.searchQuery);
+    } else if (initialIndex == 3) {
+      controller.getAllBreakAdjustmentRequest(page: 1, pageSize: controller.pageSize, reset: true);
+    }
 
     if (!Get.isRegistered<DraggableFabController>()) {
       Get.put(DraggableFabController());
     }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
   }
 
   void _handleTabChange() {
@@ -762,6 +775,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _tabController.removeListener(_handleTabChange);
     _tabController.dispose();
 
@@ -930,8 +944,67 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                 );
                               },
                             ),
+                    ),],
+                    ),
+                    GetBuilder<RegulationController>(
+                      id: RegulationController.uiUpdate,
+                      builder: (c) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 12),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.cardBackgroundColor,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: AppColors.white.withOpacity(0.1),
+                                width: 1,
+                              ),
+                            ),
+                            child: TextField(
+                              controller: c.searchController,
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.white,
+                                fontSize: 14,
+                              ),
+                              decoration: InputDecoration(
+                                hintText: c.getSearchHintForCurrentTab(),
+                                hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                                  color: AppColors.white.withOpacity(0.5),
+                                  fontSize: 14,
+                                ),
+                                prefixIcon: Icon(
+                                  Icons.search,
+                                  color: AppColors.white.withOpacity(0.5),
+                                  size: 20,
+                                ),
+                                suffixIcon: c.searchQuery.isNotEmpty
+                                    ? IconButton(
+                                        icon: Icon(
+                                          Icons.clear,
+                                          color: AppColors.white.withOpacity(0.5),
+                                          size: 20,
+                                        ),
+                                        onPressed: () {
+                                          c.clearSearch();
+                                          c.setSearchQuery('');
+                                        },
+                                      )
+                                    : null,
+                                border: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                              ),
+                              onChanged: (value) {
+                                  if (c.searchController.text == value) {
+                                    c.setSearchQuery(value);
+                                  }
+                              },
+                            ),
                           ),
-                      ],
+                        );
+                      },
                     ),
                     Expanded(
                       child: TabBarView(
@@ -2086,12 +2159,18 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                         .where((url) => url.isNotEmpty)
                         .toList();
                         
-                    final canApprove = bottomNavController.hasPermissionAction('BA', 'approve');
-                    final canReject = bottomNavController.hasPermissionAction('BA', 'reject');
+
 
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 15.0),
                       child: BreakAdjustmentCardWidget(
+                        breakTime: request.existingLogs.isNotEmpty
+                            ? DateTimeConversion.formatTimeWithIST(request.existingLogs.first.breakLog.punchInTime)
+                            : "-",
+                        resumeTime: request.existingLogs.isNotEmpty
+                            ? DateTimeConversion.formatTimeWithIST(request.existingLogs.first.resumedLog.punchInTime)
+                            : "-",
+                            
                         index: index,
                         isExpanded: isExpanded,
                         onToggle: () => ctrl.toggleCardExpansion(index),
@@ -2111,7 +2190,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                         reason: request.reason ?? "No reason provided",
                         rejectionReason: request.rejectedReason,
                         proof: proofUrls, 
-                        onApprove: (isPending && canApprove)
+                        onApprove: isPending
                             ? () async {
                                 final confirmed =
                                     await _showEnhancedApproveDialog(
@@ -2122,7 +2201,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                 }
                               }
                             : null,
-                        onReject: (isPending && canReject)
+                        onReject: isPending
                             ? () {
                                 AddReasonSheet.showCommentSheet(
                                   addCallBack: (value) async {

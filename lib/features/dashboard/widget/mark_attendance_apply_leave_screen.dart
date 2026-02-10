@@ -246,7 +246,6 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                           controller: controller,
                                           disabled: false,
                                           allowFutureDates: false,
-                                          displayFormat: 'yyyy/MM/dd',
                                         );
                                     },
                                   ),
@@ -285,7 +284,6 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                           controller: controller,
                                           disabled: false,
                                           allowFutureDates: false,
-                                          displayFormat: 'yyyy/MM/dd',
                                         );
                                     },
                                   ),
@@ -543,7 +541,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                   Expanded(
                                                     child: _HalfDropdown(
                                                       label:
-                                                          'On (${DateFormat('yyyy/MM/dd').format(DateTime.parse(fromDate.toString()))})',
+                                                          'On (${DateTimeConversion.formatBackendDateWithIST(fromDate.toString())})',
                                                       value: c.startHalfDayType ==
                                                               'F'
                                                           ? 'First Half'
@@ -562,7 +560,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                 Expanded(
                                                   child: _HalfDropdown(
                                                     label:
-                                                        'From ${DateFormat('yyyy/MM/dd').format(DateTime.parse(fromDate.toString()))}',
+                                                        'From ${DateTimeConversion.formatBackendDateWithIST(fromDate.toString())}',
                                                     value: c.startHalfDayType ==
                                                             'F'
                                                         ? 'First Half'
@@ -577,7 +575,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                 Expanded(
                                                   child: _HalfDropdown(
                                                     label:
-                                                        'To ${DateFormat('yyyy/MM/dd').format(DateTime.parse(toDate.toString()))}',
+                                                        'To ${DateTimeConversion.formatBackendDateWithIST(toDate.toString())}',
                                                     value: c.endHalfDayType ==
                                                             'F'
                                                         ? 'First Half'

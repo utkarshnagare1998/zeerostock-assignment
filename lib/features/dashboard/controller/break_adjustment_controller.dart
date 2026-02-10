@@ -257,6 +257,7 @@ Future<void> pickResumedTime(BuildContext context) async {
       'png': 'image/png',
       'svg': 'image/svg',
       'pdf': 'application/pdf',
+      'xls': 'application/vnd.ms-excel',
     };
     
     final allowedExtensions = typeMap.keys.toList();
@@ -278,14 +279,14 @@ Future<void> pickResumedTime(BuildContext context) async {
       if (!allowedExtensions.contains(fileExtension)) {
         ToastServices.error(
           "Invalid File Type", 
-          "Only JPG, JPEG, PNG, SVG, and PDF files are allowed.\n\n'${pickedFile.name}' is not supported."
+          "Only JPG, JPEG, PNG, SVG, PDF and Excel files are allowed.\n\n'${pickedFile.name}' is not supported."
         );
         continue;
       }
 
-      const int maxFileSize = 10 * 1024 * 1024; 
+      const int maxFileSize = 5 * 1024 * 1024; 
       if (pickedFile.size > maxFileSize) {
-        ToastServices.error("Error", 'File "${pickedFile.name}" is too large. Maximum size is 10MB.');
+        ToastServices.error("Error", 'File "${pickedFile.name}" is too large. Maximum size is 5MB.');
         continue;
       }
 
@@ -323,7 +324,7 @@ Future<void> pickResumedTime(BuildContext context) async {
     if (e.toString().contains('file_picker')) {
       ToastServices.error(
         "File Selection Error", 
-        "Please select only JPG, JPEG, PNG, SVG, or PDF files."
+        "Please select valid files (Images, PDF, Excel)."
       );
     } else {
       ToastServices.error("Error", "Failed to pick file: $e");
@@ -483,39 +484,46 @@ Future<void> pickResumedTime(BuildContext context) async {
     }
   }
 
-  void _handleUploadResponse(Map<String, dynamic> response, String fileName, String localPath) {
-    if (response['success'] == true || response['data'] != null) {
-      String? storedPath;
-      final data = response['data'];
-      
-      if (data is Map) {
-        storedPath = data['path'] ?? 
-                     data['key'] ?? 
-                     data['file_path'] ?? 
-                     data['url'];
-      } else if (data is String) {
-        storedPath = data;
-      }
-      
-      if (storedPath == null && response['path'] != null) {
-        storedPath = response['path'];
-      }
-      
-      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-
-      if (storedPath == null || storedPath.isEmpty) {
-         storedPath = "client/$clientId/break-adjustment/$attendanceId/proof/$fileName";
-      }
-
-      proofPaths.add(storedPath);
-      attachmentFileNames.add(fileName);
-      localAttachmentPaths.add(localPath);
-      
-      ToastServices.success("Success", "File uploaded successfully");
-    } else {
-      throw Exception(response['message'] ?? "Upload failed");
+void _handleUploadResponse(Map<String, dynamic> response, String fileName, String localPath) {
+  if (response['success'] == true || response['data'] != null) {
+    String? storedPath;
+    final data = response['data'];
+    
+    if (data is Map) {
+      storedPath = data['path'] ?? 
+                   data['key'] ?? 
+                   data['file_path'] ?? 
+                   data['url'];
+    } else if (data is String) {
+      storedPath = data;
     }
+    
+    if (storedPath == null && response['path'] != null) {
+      storedPath = response['path'];
+    }
+    
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+    if (storedPath == null || storedPath.isEmpty) {
+       storedPath = "client/$clientId/break-adjustment/$attendanceId/proof/$fileName";
+    }
+
+    proofPaths.add(storedPath);
+    attachmentFileNames.add(fileName);
+    localAttachmentPaths.add(localPath);
+    
+    String successMessage = "File uploaded successfully";
+    if (response['message'] != null && response['message'].toString().isNotEmpty) {
+      successMessage = response['message'].toString();
+    } else if (data is Map && data['message'] != null) {
+      successMessage = data['message'].toString();
+    }
+    
+    ToastServices.success("Success", successMessage);
+  } else {
+    throw Exception(response['message'] ?? "Upload failed");
   }
+}
 
   void _handleUploadError(dio.DioException e) {
     String errorMessage = "Failed to upload file";
@@ -558,6 +566,8 @@ Future<void> pickResumedTime(BuildContext context) async {
       return 'application/pdf';
     } else if (fileName.toLowerCase().endsWith('.svg')) {
       return 'image/svg+xml';
+    } else if (fileName.toLowerCase().endsWith('.xls')) {
+      return 'application/vnd.ms-excel';
     }
     return 'application/octet-stream';
   }
@@ -574,76 +584,87 @@ Future<void> pickResumedTime(BuildContext context) async {
   }
 
   Future<void> submitAdjustment() async {
-    if (breakStartTime == null || resumedTime == null) {
-      ToastServices.error("Error", "Please select break and resume times");
-      return;
-    }
-
-    _validateTimes();
-    if (breakStartTimeError != null || resumedTimeError != null) {
-      ToastServices.error("Error", "Please fix the time validation errors");
-      return;
-    }
-
-    if (reasonController.text.isEmpty) {
-      ToastServices.error("Error", "Please enter a reason");
-      return;
-    }
-
-    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-    if (clientId == null) return;
-
-    showLoadingDialog();
-    try {
-      String applyUrl = "${EndPoint.breakAttachmentUrl}$clientId";
-      
-      String formatToISO(TimeOfDay time) {
-        final dt = DateTime(selectedDate!.year, selectedDate!.month, selectedDate!.day, time.hour, time.minute);
-        return dt.toUtc().toIso8601String();
-      }
-
-      Map<String, dynamic> payload = {
-        "break_start_time": formatToISO(breakStartTime!),
-        "resumed_time": formatToISO(resumedTime!),
-        "date": DateFormat('yyyy-MM-dd').format(selectedDate!),
-        "reason": reasonController.text,
-        "proof": proofPaths,
-      };
-
-      final response = await _networkService.postRequest(
-        applyUrl,
-        body: payload,
-      );
-
-      if (response != null && response is Map && response['success'] == false) {
-        String errorMessage = response['message'] ?? response['error'] ?? 'Failed to apply break adjustment';
-        ToastServices.error("Error", errorMessage);
-        return;
-      }
-
-      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      ToastServices.success("Success", "Break adjustment applied successfully");
-    } on dio.DioException catch (e) {
-      log("Apply adjustment error: $e");
-      final data = e.response?.data;
-      String errorMessage = 'Failed to apply break adjustment';
-      if (data != null) {
-        if (data['message'] != null) {
-          errorMessage = data['message'].toString();
-        } else if (data['error'] != null) {
-          errorMessage = data['error'].toString();
-        } else if (data['detail'] != null) {
-          errorMessage = data['detail'].toString();
-        }
-      } else if (e.message != null && e.message!.isNotEmpty) {
-        errorMessage = e.message!;
-      }
-      ToastServices.error("Error", errorMessage);
-    } catch (e) {
-      log("Apply adjustment error: $e");
-      ToastServices.error("Error", "Something went wrong. Please try again later!");
-    } finally {
-      hideLoadingDialog();
-    }
+  if (breakStartTime == null || resumedTime == null) {
+    ToastServices.error("Error", "Please select break and resume times");
+    return;
   }
+
+  _validateTimes();
+  if (breakStartTimeError != null || resumedTimeError != null) {
+    ToastServices.error("Error", "Please fix the time validation errors");
+    return;
+  }
+
+  if (reasonController.text.isEmpty) {
+    ToastServices.error("Error", "Please enter a reason");
+    return;
+  }
+
+  final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+  if (clientId == null) return;
+
+  showLoadingDialog();
+  try {
+    String applyUrl = "${EndPoint.breakAttachmentUrl}$clientId";
+    
+    String formatToISO(TimeOfDay time) {
+      final dt = DateTime(selectedDate!.year, selectedDate!.month, selectedDate!.day, time.hour, time.minute);
+      return dt.toUtc().toIso8601String();
+    }
+
+    Map<String, dynamic> payload = {
+      "break_start_time": formatToISO(breakStartTime!),
+      "resumed_time": formatToISO(resumedTime!),
+      "date": DateFormat('yyyy-MM-dd').format(selectedDate!),
+      "reason": reasonController.text,
+      "proof": proofPaths,
+    };
+
+    final response = await _networkService.postRequest(
+      applyUrl,
+      body: payload,
+    );
+
+    if (response != null && response is Map && response['success'] == false) {
+      String errorMessage = response['message'] ?? response['error'] ?? 'Failed to apply break adjustment';
+      ToastServices.error("Error", errorMessage);
+      return;
+    }
+
+    String successMessage = "Break adjustment applied successfully"; 
+    if (response != null && response is Map) {
+      if (response['message'] != null && response['message'].toString().isNotEmpty) {
+        successMessage = response['message'].toString();
+      } else if (response['data'] != null && response['data'] is Map) {
+        if (response['data']['message'] != null) {
+          successMessage = response['data']['message'].toString();
+        }
+      }
+    }
+
+    LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+    ToastServices.success("Success", successMessage); 
+  } on dio.DioException catch (e) {
+    log("Apply adjustment error: $e");
+    final data = e.response?.data;
+    String errorMessage = 'Failed to apply break adjustment';
+    if (data != null) {
+      if (data['message'] != null) {
+        errorMessage = data['message'].toString();
+      } else if (data['error'] != null) {
+        errorMessage = data['error'].toString();
+      } else if (data['detail'] != null) {
+        errorMessage = data['detail'].toString();
+      }
+    } else if (e.message != null && e.message!.isNotEmpty) {
+      errorMessage = e.message!;
+    }
+    ToastServices.error("Error", errorMessage);
+  } catch (e) {
+    log("Apply adjustment error: $e");
+    ToastServices.error("Error", "Something went wrong. Please try again later!");
+  } finally {
+    hideLoadingDialog();
+  }
+}
 }

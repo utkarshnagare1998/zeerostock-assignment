@@ -117,7 +117,7 @@ class LeaveRequestController extends GetxController {
   }
 
   /// Initial load of leave requests (first page)
-  Future<void> getAllLeaveRequest() async {
+  Future<void> getAllLeaveRequest({String? searchQuery}) async {
     if (_isFetching) return;
     _isFetching = true;
     try {
@@ -127,7 +127,7 @@ class LeaveRequestController extends GetxController {
         _allLeaveRequests.clear();
       }, [leaveRequestWidgetKey]);
 
-      await _fetchLeaveRequests(page: 1, pageSize: _pageSize);
+      await _fetchLeaveRequests(page: 1, pageSize: _pageSize, searchQuery: searchQuery);
 
       _safeUpdate(() {
         isLoading = false;
@@ -164,7 +164,7 @@ class LeaveRequestController extends GetxController {
   }
 
   /// Private method to fetch leave requests
-  Future<void> _fetchLeaveRequests({required int page, required int pageSize}) async {
+  Future<void> _fetchLeaveRequests({required int page, required int pageSize, String? searchQuery}) async {
     
     String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
@@ -181,6 +181,10 @@ class LeaveRequestController extends GetxController {
     };
     if (_selectedStatus.isNotEmpty && _selectedStatus.toLowerCase() != 'all') {
       data["status"] = _selectedStatus;
+    }
+    
+    if (searchQuery != null && searchQuery.isNotEmpty) {
+      data["k"] = searchQuery;
     }
 
     try {

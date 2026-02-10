@@ -47,6 +47,52 @@ class RegulationController extends GetxController {
   DateTime? breakAdjustmentStartDate;
   DateTime? breakAdjustmentEndDate;
 
+  final TextEditingController searchController = TextEditingController();
+  String searchQuery = '';
+
+  void setSearchQuery(String query) {
+    searchQuery = query;
+    currentPage = 1;
+    hasMoreData = true;
+    
+    if (selectedType == 'regularization') {
+      allregularizationrequests.clear();
+      getAllRegulizationRequest(page: 1, pageSize: pageSize, reset: true);
+    } else if (selectedType == 'comp-off') {
+      allcompensatoryOffRequests.clear();
+      getAllComOffRequest(page: 1, pageSize: pageSize, reset: true);
+    } else if (selectedType == 'leaves') {
+      final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
+      leaveCtrl.getAllLeaveRequest(searchQuery: searchQuery);
+    } else if (selectedType == 'break-adjustment') {
+      allBreakAdjustmentRequests.clear();
+      getAllBreakAdjustmentRequest(page: 1, pageSize: pageSize, reset: true);
+    }
+    
+    update([uiUpdate]);
+  }
+
+  void clearSearch() {
+    searchController.clear();
+    searchQuery = '';
+    update([uiUpdate]);
+  }
+
+  String getSearchHintForCurrentTab() {
+    switch (selectedType) {
+      case 'regularization':
+        return 'Search regularization requests...';
+      case 'comp-off':
+        return 'Search compensatory off requests...';
+      case 'leaves':
+        return 'Search leave requests...';
+      case 'break-adjustment':
+        return 'Search break adjustment requests...';
+      default:
+        return 'Search...';
+    }
+  }
+
   void clearBreakAdjustmentFilters() {
     breakAdjustmentSearch = '';
     breakAdjustmentStartDate = null;
@@ -446,6 +492,9 @@ class RegulationController extends GetxController {
         "status": getSelectedStatusForTab('regularization'),
         "client_id": clientId,
       };
+      if (searchQuery.isNotEmpty) {
+        queryParams["k"] = searchQuery;
+      }
 
       final response =
           await _regulationRepo.getAllRegulizationRequests(data: queryParams);
@@ -499,6 +548,9 @@ class RegulationController extends GetxController {
         "status": getSelectedStatusForTab('comp-off'),
         "client_id": clientId,
       };
+      if (searchQuery.isNotEmpty) {
+        queryParams["k"] = searchQuery;
+      }
 
       final response =
           await _regulationRepo.getAllComOffRequests(data: queryParams);
@@ -542,6 +594,8 @@ class RegulationController extends GetxController {
   }
 
   void setSelectedType(String type) {
+    clearSearch();
+    
     _selectedRegularizationIds.clear();
     _masterRegularizationChecked = false;
     _regularizationSelectionMode = false;
@@ -935,8 +989,8 @@ class RegulationController extends GetxController {
         queryParams["status"] = status;
       }
 
-      if (breakAdjustmentSearch.isNotEmpty) {
-        queryParams["search"] = breakAdjustmentSearch;
+      if (searchQuery.isNotEmpty) {
+        queryParams["k"] = searchQuery;
       }
       if (breakAdjustmentStartDate != null) {
         queryParams["startDate"] = DateFormat('yyyy-MM-dd').format(breakAdjustmentStartDate!);
