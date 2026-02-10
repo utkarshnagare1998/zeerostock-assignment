@@ -1352,79 +1352,55 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       isScrollControlled: true,
       builder: (_) {
         // Show different filter widget based on the current tab
-  //       if (_tabController.index == 0) { // Asset Requests tab
-  //         filterController.syncFiltersFromAssetsController(controller);
-  //         return AssetFilterWidget(
-  //           onApplyFilters: (filters) async {
-  //             controller.setAdvancedFilters(
-  //               user: filters['user'],
-  //               userName: filters['userName'],
-  //               priority: filters['priority'],
-  //               requestType: filters['requestType'],
-  //               status: filters['status'],
-  //             );
-  //             await controller.getAssetFilteredRequests();
-  //           }, onClose: () {
-  //             filterController.userSearchController.clear();
-  //             filterController.isUserListVisible = false;
-  //             filterController.update(['user_dropdown_update']);
-  //            }, onClearAll: () {
-  //              // Logic handled by Apply Filters
-  //            },
+        bool isAssetActive = false;
+        if (assetPermissions && checkoutPermissions) {
+          isAssetActive = _tabController.index == 0;
+        } else if (assetPermissions) {
+          isAssetActive = true;
+        } else {
+          isAssetActive = false;
+        }
 
-  //         );
-  //       } else { // Checkout Requests tab
-  //         checkoutController.initTempFilters(); // Initialize staging variables
-  //         checkoutController.fetchFilterDropdownData(); // Fetch categories and statuses on open
-  //         return GetBuilder<AssetFilterController>(
-  //           builder: (filterCtrl) {
-  //             // Ensure users are loaded when checkout filter is opened
-  //             if (filterCtrl.users.isEmpty && !filterCtrl.isLoadingUsers) {
-  //               filterCtrl.loadUsers();
-  //             }
-  //             return GetBuilder<AssetCheckoutController>(
-  //               id: 'checkout_filter_update',
-  //               builder: (checkoutCtrl) {
-  //                 return CheckoutFilterWidget(
-  //                   onApplyFilters: (filters) async {
-  //                     await checkoutCtrl.applyCheckoutFilters(filters: filters);
-  //                   },
-  //                 );
-  //               },
-  //             );
-  //           },
-  //         );
-  //       }
-  //     },
-  //   ).then((_) {
-  //     // Clear user search when bottom sheet is dismissed (clicks outside, etc.)
-  //     filterController.userSearchController.clear();
-  //     filterController.isUserListVisible = false;
-  //     filterController.update(['user_dropdown_update']);
-  //   });
-  // }
-
-
-  // Always Asset Requests filter
-filterController.syncFiltersFromAssetsController(controller);
-return AssetFilterWidget(
-  onApplyFilters: (filters) async {
-    controller.setAdvancedFilters(
-      user: filters['user'],
-      userName: filters['userName'],
-      priority: filters['priority'],
-      requestType: filters['requestType'],
-      status: filters['status'],
-    );
-    await controller.getAssetFilteredRequests();
-  },
-  onClose: () {
-    filterController.userSearchController.clear();
-    filterController.isUserListVisible = false;
-    filterController.update(['user_dropdown_update']);
-  },
-  onClearAll: () {},
-);
+        if (isAssetActive) {
+          filterController.syncFiltersFromAssetsController(controller);
+          return AssetFilterWidget(
+            onApplyFilters: (filters) async {
+              await controller.applyAdvancedFilters(
+                user: filters['user'],
+                userName: filters['userName'],
+                priority: filters['priority'],
+                requestType: filters['requestType'],
+                status: filters['status'],
+              );
+            },
+            onClose: () {
+              filterController.userSearchController.clear();
+              filterController.isUserListVisible = false;
+              filterController.update(['user_dropdown_update']);
+            },
+            onClearAll: () {},
+          );
+        } else {
+          checkoutController.initTempFilters();
+          checkoutController.fetchFilterDropdownData();
+          return GetBuilder<AssetFilterController>(
+            builder: (filterCtrl) {
+              if (filterCtrl.users.isEmpty && !filterCtrl.isLoadingUsers) {
+                filterCtrl.loadUsers();
+              }
+              return GetBuilder<AssetCheckoutController>(
+                id: 'checkout_filter_update',
+                builder: (checkoutCtrl) {
+                  return CheckoutFilterWidget(
+                    onApplyFilters: (filters) async {
+                      await checkoutCtrl.applyCheckoutFilters(filters: filters);
+                    },
+                  );
+                },
+              );
+            },
+          );
+        }
       },
     ).then((_) {
       // Clear user search when bottom sheet is dismissed (clicks outside, etc.)
