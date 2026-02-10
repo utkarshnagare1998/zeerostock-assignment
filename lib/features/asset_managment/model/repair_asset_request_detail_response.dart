@@ -22,16 +22,16 @@ class RepairAssetRequestDetailResponse {
 class Detail {
     String id;
     String assetRequestId;
-    dynamic description;
-    dynamic warrantyStatus;
-    dynamic partsRequired;
-    dynamic estimateTime;
+    String description;
+    String warrantyStatus;
+    List<String> partsRequired;
+    DateTime estimateTime;
     dynamic assignedTo;
     String assetId;
-    dynamic estimateCost;
+    String estimateCost;
     String condition;
     String status;
-    String reason;
+    dynamic reason;
     String createdBy;
     String updatedBy;
     DateTime createdAt;
@@ -67,8 +67,8 @@ class Detail {
         assetRequestId: json["asset_request_id"],
         description: json["description"],
         warrantyStatus: json["warranty_status"],
-        partsRequired: json["parts_required"],
-        estimateTime: json["estimate_time"],
+        partsRequired: List<String>.from(json["parts_required"].map((x) => x)),
+        estimateTime: DateTime.parse(json["estimate_time"]),
         assignedTo: json["assigned_to"],
         assetId: json["asset_id"],
         estimateCost: json["estimate_cost"],
@@ -89,8 +89,8 @@ class Detail {
         "asset_request_id": assetRequestId,
         "description": description,
         "warranty_status": warrantyStatus,
-        "parts_required": partsRequired,
-        "estimate_time": estimateTime,
+        "parts_required": List<dynamic>.from(partsRequired.map((x) => x)),
+        "estimate_time": estimateTime.toIso8601String(),
         "assigned_to": assignedTo,
         "asset_id": assetId,
         "estimate_cost": estimateCost,
@@ -112,7 +112,7 @@ class Asset {
     dynamic serialNumber;
     String uniqueIdentifier;
     String categoryName;
-    dynamic categorySubType;
+    String categorySubType;
     List<dynamic> media;
 
     Asset({
@@ -146,7 +146,7 @@ class Asset {
 class AssetRequest {
     String assetRequestId;
     String requestType;
-    String description;
+    dynamic description;
     String status;
     dynamic totalEstimatedCost;
 
