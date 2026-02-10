@@ -126,48 +126,6 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                 imagePath: AppImages.dashboardScreenBgImage,
               ),
               20.height,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBackgroundColor,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.white.withOpacity(0.2),
-                    ),
-                  ),
-                  child: TextFormField(
-                    controller: searchController,
-                    style: const TextStyle(color: Colors.white),
-                    textInputAction: TextInputAction.search,
-                    onChanged: (value) {
-                      if (_debounce?.isActive ?? false) _debounce!.cancel();
-                      _debounce = Timer(const Duration(milliseconds: 500), () {
-                        _handleSearch(value);
-                      });
-                    },
-                    decoration: InputDecoration(
-                      hintText: 'Search gatepass',
-                      hintStyle: TextStyle(
-                        color: AppColors.white.withOpacity(0.5),
-                      ),
-                      prefixIcon: Icon(
-                        Icons.search,
-                        color: AppColors.white.withOpacity(0.5),
-                      ),
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                    ),
-                    onFieldSubmitted: (value) {
-                      _handleSearch(value);
-                    },
-                  ),
-                ),
-              ),
-              20.height,
               if (hasHGA && hasVAGA)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -232,6 +190,48 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                     ],
                   ),
                 ),
+              20.height,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBackgroundColor,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.white.withOpacity(0.2),
+                    ),
+                  ),
+                  child: TextFormField(
+                    controller: searchController,
+                    style: const TextStyle(color: Colors.white),
+                    textInputAction: TextInputAction.search,
+                    onChanged: (value) {
+                      if (_debounce?.isActive ?? false) _debounce!.cancel();
+                      _debounce = Timer(const Duration(milliseconds: 500), () {
+                        _handleSearch(value);
+                      });
+                    },
+                    decoration: InputDecoration(
+                      hintText: 'Search gatepass',
+                      hintStyle: TextStyle(
+                        color: AppColors.white.withOpacity(0.5),
+                      ),
+                      prefixIcon: Icon(
+                        Icons.search,
+                        color: AppColors.white.withOpacity(0.5),
+                      ),
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 14,
+                      ),
+                    ),
+                    onFieldSubmitted: (value) {
+                      _handleSearch(value);
+                    },
+                  ),
+                ),
+              ),
               Expanded(
                 child: (hasHGA && hasVAGA)
                     ? TabBarView(

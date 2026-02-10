@@ -39,6 +39,7 @@ class CompensatoryOffData {
   String? userId;
   DateTime? createdAt;
   DateTime? updatedAt;
+   List<ValidityMapping>? validityMapping;
 
   CompensatoryOffData({
     this.id,
@@ -51,6 +52,7 @@ class CompensatoryOffData {
     this.userId,
     this.createdAt,
     this.updatedAt,
+    this.validityMapping,
   });
 
   factory CompensatoryOffData.fromJson(Map<String, dynamic> json) {
@@ -71,6 +73,36 @@ class CompensatoryOffData {
       updatedAt: json['updated_at'] != null 
           ? DateTime.parse(json['updated_at']) 
           : null,
+      validityMapping: json['validity_mapping'] != null
+          ? List<ValidityMapping>.from(
+              json['validity_mapping'].map((x) => ValidityMapping.fromJson(x)))
+          : null,
     );
   }
+
+
+}
+
+class ValidityMapping {
+    String id;
+    DateTime workedOnDate;
+    DateTime earnedOnDate;
+    DateTime validTill;
+
+    ValidityMapping({
+        required this.id,
+        required this.workedOnDate,
+        required this.earnedOnDate,
+        required this.validTill,
+    });
+
+    factory ValidityMapping.fromJson(Map<String, dynamic> json) {
+        return ValidityMapping(
+            id: json['id'],
+            workedOnDate: DateTime.parse(json['worked_on_date']),
+            earnedOnDate: DateTime.parse(json['earned_on_date']),
+            validTill: DateTime.parse(json['valid_till']),
+        );
+    }
+
 }

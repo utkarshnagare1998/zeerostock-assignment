@@ -46,7 +46,7 @@ class DatePickerField extends StatelessWidget {
               if (displayFormat != null) {
                 return DateFormat(displayFormat!).format(date);
               }
-              return DateTimeConversion.formatDateTime(date);
+              return DateTimeConversion.formatBackendDateWithIST(date.toString());
             }
 
             return Container(

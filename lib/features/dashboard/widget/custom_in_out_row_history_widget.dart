@@ -39,7 +39,7 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: 75,
+            width: 85,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
