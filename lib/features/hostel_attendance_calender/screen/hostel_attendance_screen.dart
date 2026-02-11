@@ -8,6 +8,7 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
 import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
+import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import 'package:office_book_app/utils/widgets/footer_widget.dart';
 import 'package:office_book_app/utils/widgets/user_header_widget.dart';
 
@@ -59,12 +60,10 @@ class HostelAttendanceDetailsScreen extends StatelessWidget {
                             if (controller.errorMessage != null &&
                                 controller.errorMessage!.isNotEmpty) {
                               return Center(
-                                child: Text(
-                                  controller.errorMessage!,
-                                  style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: AppColors.white,
-                                    fontSize: 16,
-                                  ),
+                                child: DataNotFoundButtonWidget(
+                                  title: controller.errorMessage!,
+                                  des: '',
+                                  buttonActive: false,
                                 ),
                               );
                             }

@@ -50,6 +50,14 @@ class NewAssetManagerActionController extends GetxController {
   bool isLoadingAllocation = false;
 
   AssetCategory? allocationId;
+  String _normalizeNotes(String? value) {
+    if (value == null) return '';
+    final text = value.trim();
+    if (text.isEmpty) return '';
+    final lower = text.toLowerCase();
+    if (lower == 'n/a' || lower == 'na') return '';
+    return text;
+  }
 
   @override
   void onInit() {
@@ -126,7 +134,8 @@ class NewAssetManagerActionController extends GetxController {
       if (requestDetails.resolutionNotes != null &&
           requestDetails.resolutionNotes.toString().trim().isNotEmpty &&
           notesController.text.isEmpty) {
-        notesController.text = requestDetails.resolutionNotes.toString().trim();
+        notesController.text =
+            _normalizeNotes(requestDetails.resolutionNotes.toString());
       }
 
       final allocationAssetIds = allocations
@@ -309,11 +318,11 @@ class NewAssetManagerActionController extends GetxController {
     return true;
   }
 
-void setAssignedDate(DateTime date) {
-  selectedAssignedDate = date; 
+  void setAssignedDate(DateTime date) {
+    selectedAssignedDate = date;
     assignedDateController.text = DateTimeConversion.formatDateTime(date);
-  update([managerActionKey]); 
-}
+    update([managerActionKey]);
+  }
 
   void addAssetDropdown(int quantity) {
     if (selectedAssets.length < quantity) {
