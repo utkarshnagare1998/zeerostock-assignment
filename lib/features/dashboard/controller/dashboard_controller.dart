@@ -45,7 +45,7 @@ class DashboardController extends GetxController {
   List<WorkPeriod>? workPeriods;
   bool isActive = false;
   bool isLoading = true;
-
+  
   Map<String, String> attendanceStatus = {
     "2023-03-02": "present",
     "2023-03-05": "absent",
@@ -327,17 +327,29 @@ class DashboardController extends GetxController {
     }
   }
 
-  @override
-  void onInit() {
-    isPunchIn = storage.read(isPunchInKey) ?? false;
-    isOnBreak = storage.read(isOnBreakKey) ?? false;
-    super.onInit();
+ @override
+void onInit() {
+  super.onInit();
+  
+  userFocusNode.addListener(() {
+    if (!userFocusNode.hasFocus && isUserListVisible) {
+      Future.delayed(const Duration(milliseconds: 250), () {
+        if (isUserListVisible) {
+          isUserListVisible = false;
+          update([dashboardUiChangeKey]);
+        }
+      });
+    }
+  });
+  
+  isPunchIn = storage.read(isPunchInKey) ?? false;
+  isOnBreak = storage.read(isOnBreakKey) ?? false;
     update([BottomNavBarController().bottomBarWidgetKey]);
-    Timer(const Duration(seconds: 2), () {
-      isLoading = false;
-      update([dashboardUiChangeKey]);
-    });
-  }
+  Timer(const Duration(seconds: 2), () {
+    isLoading = false;
+    update([dashboardUiChangeKey]);
+  });
+}
 
   Future<void> enforceLocationPermission() async {
     while (true) {

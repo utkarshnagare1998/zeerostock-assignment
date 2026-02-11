@@ -893,7 +893,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                           4.height,
                                           Text(
                                             DateTimeConversion
-                                                .formatDateStringsWithIST(
+                                                .formatBackendDateWithIST(
                                                     installment.dueDate),
                                             style: TextStyle(
                                               fontSize: 14,

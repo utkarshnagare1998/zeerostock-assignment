@@ -44,8 +44,8 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
   bool assetPermissions = false;
   bool checkoutPermissions = false;
-    late TabController _tabController;
- int? _previousTabIndex;
+  late TabController _tabController;
+  int? _previousTabIndex;
 
   @override
   void initState() {
@@ -248,7 +248,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                     padding: const EdgeInsets.symmetric(
                         horizontal: 20, vertical: 15),
                     child: Align(
-                    alignment: Alignment.centerLeft,
+                      alignment: Alignment.centerLeft,
                       child: Text(
                         assetPermissions ? "Asset Requests" : "Checkout Requests",
                         style: AppTextStyle.mediumHeader.copyWith(
@@ -311,24 +311,24 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
         children: [
           12.width,
           canManageAssets
-         ? PrimaryElevatedButton(
-            label: "Raise Request",
+              ? PrimaryElevatedButton(
+                  label: "Raise Request",
             onPressed: 
             () async {
-              LocalStorageKeyStrings.appNavKey.currentContext
-                  ?.push(AppRoutes.assignAssetScreen);
-              controller.getAssetsNames(
-                  controller.currentPage, controller.pageAssetSize,
-                  isRefresh: true);
-            },
+                    LocalStorageKeyStrings.appNavKey.currentContext
+                        ?.push(AppRoutes.assignAssetScreen);
+                    controller.getAssetsNames(
+                        controller.currentPage, controller.pageAssetSize,
+                        isRefresh: true);
+                  },
             
-            buttonColor: AppColors.parentBgColor,
-            fontSize: 14,
-            borderRadius: 12,
-            iconPath: AppImages.coreArrowRight,
-            showIcon: true,
-          )
-          : const SizedBox.shrink(),
+                  buttonColor: AppColors.parentBgColor,
+                  fontSize: 14,
+                  borderRadius: 12,
+                  iconPath: AppImages.coreArrowRight,
+                  showIcon: true,
+                )
+              : const SizedBox.shrink(),
           10.height,
           Expanded(
             child: RefreshIndicator.adaptive(
@@ -427,23 +427,23 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           canManageAssets
-          ? PrimaryElevatedButton(
-            label: "Add Checkout",
+              ? PrimaryElevatedButton(
+                  label: "Add Checkout",
             onPressed: 
             () async {
-              checkoutController.clearData();
-              await LocalStorageKeyStrings.appNavKey.currentContext
-                  ?.push(AppRoutes.addCheckoutScreen);
-              checkoutController.getAllAssetCheckoutRequest();
-            },
+                    checkoutController.clearData();
+                    await LocalStorageKeyStrings.appNavKey.currentContext
+                        ?.push(AppRoutes.addCheckoutScreen);
+                    checkoutController.getAllAssetCheckoutRequest();
+                  },
            
-            buttonColor: AppColors.parentBgColor,
-            fontSize: 14,
-            borderRadius: 12,
-            iconPath: AppImages.coreArrowRight,
-            showIcon: true,
-          )
-          : const SizedBox.shrink(),
+                  buttonColor: AppColors.parentBgColor,
+                  fontSize: 14,
+                  borderRadius: 12,
+                  iconPath: AppImages.coreArrowRight,
+                  showIcon: true,
+                )
+              : const SizedBox.shrink(),
           10.height,
           Expanded(
             child: RefreshIndicator.adaptive(

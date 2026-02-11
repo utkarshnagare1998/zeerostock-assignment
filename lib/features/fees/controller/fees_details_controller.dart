@@ -249,13 +249,13 @@ void _convertApiDataToTemplates() {
 
         for (var installment in feesDetail.installments!) {
           // Format the date
-          String formattedDueDate = _formatDate(installment.dueDate);
+          String formattedDueDate = installment.dueDate?.toIso8601String() ?? "";
           String paymentDate = "";
           String status = _mapStatusString(installment.status);
 
           // If paid, get the payment date
           if (status == "Paid" && installment.updatedAt != null) {
-            paymentDate = _formatDate(installment.updatedAt);
+            paymentDate = installment.updatedAt!.toIso8601String();
           }
 
           // Check if any installment is not paid
