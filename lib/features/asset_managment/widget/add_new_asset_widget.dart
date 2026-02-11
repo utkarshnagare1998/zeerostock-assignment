@@ -153,8 +153,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                             final query = assetSearchController.text.toLowerCase();
                             final filteredItems = dropdownItems.where((item) {
                               final name = item['name'].toString().toLowerCase();
-                                    return name.contains(query);
-                                  }).toList();
+                              return name.contains(query);
+                            }).toList();
 
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,6 +250,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                   hintText: "Select priority",
                                   border: true,
                                   focusNode: priorityFocusNode,
+                                     readOnly: true,
+
                                   onChanged: (val) {
                                     setState(() => isPriorityListVisible = true);
                                   },
@@ -341,6 +343,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                   hintText: "Select request type",
                                   border: true,
                                   focusNode: requestTypeFocusNode,
+                                   readOnly: true,
+
                                   onChanged: (val) {
                                     setState(() => isRequestTypeListVisible = true);
                                   },
@@ -470,17 +474,42 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     isDence: true,
                                     textStyle: AppTextStyle.largeNormalText
                                         .copyWith(color: AppColors.white),
-                                    items: controller.retiredAssetDropdownItems,
-                                    selectedValue:
-                                        controller.selectedRetiredAssetId,
+                                    items: controller
+                                            .retiredAssetDropdownItems.isEmpty
+                                        ? [
+                                            {
+                                              "id": "",
+                                              "name": "No data available",
+                                              "enable": false,
+                                            }
+                                          ]
+                                        : controller.retiredAssetDropdownItems,
+                                    selectedValue: controller
+                                                .retiredAssetDropdownItems
+                                                .isEmpty ||
+                                            controller.selectedRetiredAssetId ==
+                                                null ||
+                                            !controller
+                                                .retiredAssetDropdownItems
+                                                .any((item) =>
+                                                    item['id']?.toString() ==
+                                                    controller
+                                                        .selectedRetiredAssetId
+                                                        .toString())
+                                        ? null
+                                        : controller.selectedRetiredAssetId,
                                     onChanged: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return;
+                                      }
                                       controller.selectedRetiredAssetId =
                                           value.toString();
                                       controller.update([controller.listKey]);
                                     },
                                     isTitleRequired: true,
                                     hintTextColor: AppColors.white,
-                                    isSearchable: true,
+                                    isSearchable: controller
+                                        .retiredAssetDropdownItems.isNotEmpty,
                                     hintText: "Search and select asset",
                                     validator: (value) {
                                       if (value == null) {
@@ -529,6 +558,12 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     fillColor:
                                         AppColors.white.withOpacity(0.06),
                                     enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide(
+                                        color: Colors.grey.withOpacity(0.4),
+                                      ),
+                                    ),
+                                    disabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(8),
                                       borderSide: BorderSide(
                                         color: Colors.grey.withOpacity(0.4),
