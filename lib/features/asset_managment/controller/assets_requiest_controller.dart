@@ -381,13 +381,13 @@ class AssetsController extends GetxController {
     }
   }
 
-  void setAdvancedFilters({
+  Future<void> applyAdvancedFilters({
     String? user,
     String? userName,
     String? priority,
     String? requestType,
     String? status,
-  }) {
+  }) async {
     selectedUser = user;
     selectedUserName = userName;
     selectedPriority = priority;
@@ -397,7 +397,7 @@ class AssetsController extends GetxController {
     } else {
       selectedStatus = 'all';
     }
-    update([assetsKey]);
+    await getFilteredAssetRequests();
   }
 
   void clearAllFilters() {
@@ -1163,14 +1163,12 @@ void applyFiltersFromWidget(Map<String, dynamic> filters) {
   String? priority = filters['priority']?.toString();
   String? requestType = filters['requestType']?.toString();
   String? status = filters['status']?.toString();
-    setAdvancedFilters(
+  applyAdvancedFilters(
     user: user,
     priority: priority,
     requestType: requestType,
     status: status,
   );
-  
-  getFilteredAssetRequests();
 }
 
 void clearAllFiltersFromWidget() {
