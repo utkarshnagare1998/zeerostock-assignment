@@ -421,6 +421,21 @@ static String formatBackendDateWithIST(String? dateStr) {
   }
 }
 
+static String formatBackendDateTimeWithIST(String? dateStr) {
+  if (dateStr == null || dateStr.isEmpty) return '--';
+  
+  try {
+    final utcDate = DateTime.parse(dateStr);
+    final istDate = convertUTCToIST(utcDate);
+    final datePart = DateFormat(_dateFormat).format(istDate);
+    final timePart = DateFormat('hh:mm a').format(istDate);
+    return "$datePart $timePart";
+  } catch (e) {
+    LoggerService.log('Error formatting backend date time with IST: $e');
+    return '--';
+  }
+}
+
 
 static String formatDateDynamic(String? dateStr, {String? outputFormat}) {
   if (dateStr == null || dateStr.isEmpty) return '--';

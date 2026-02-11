@@ -130,6 +130,7 @@ class DashboardController extends GetxController {
     final profileController = Get.find<ProfileController>();
     
     isBulkApply = true;
+    isUserListVisible = false;
     leaveController.isBulkApply = true;
     
     profileController.searchController.clear();
@@ -146,6 +147,7 @@ class DashboardController extends GetxController {
     }
 
     userFocusNode.addListener(_userFocusListener);
+    update([dashboardUiChangeKey]);
   }
 
   void _userFocusListener() {
@@ -163,6 +165,7 @@ class DashboardController extends GetxController {
   void disposeApplyLeaveForUser() {
     final leaveController = Get.find<LeaveController>();
     isBulkApply = false;
+    isUserListVisible = false;
     leaveController.isBulkApply = false;
     leaveController.selectedTargetUser = null;
     leaveController.selectedTargetUserId = null;

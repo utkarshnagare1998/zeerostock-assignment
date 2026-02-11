@@ -193,14 +193,13 @@ class HostelAttendanceCard extends StatelessWidget {
 
                       14.height,
 
-                      bottomNavBarController.hasPermissionAction('HLA', 'update')
-                          ? _buildDynamicAttendanceButtons(
+
+                           _buildDynamicAttendanceButtons(
                               hostelAddmissionId,
                               attendanceStatus,
                               controller,
                                 student,
                       )
-                      : const SizedBox.shrink()
                     ],
                   ),
                 ),

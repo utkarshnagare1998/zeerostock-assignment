@@ -115,6 +115,13 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                             CrossAxisAlignment.start,
                                         children: [
                                           CustomTextField(
+                                            onFieldTap: () { 
+                                             dashboardController.isUserListVisible =
+                                                !dashboardController.isUserListVisible;
+                                             dashboardController.update([
+                                               dashboardController.dashboardUiChangeKey
+                                             ]);
+                                          },
                                             labelText: "Select User",
                                             controller: dashboardController
                                                 .userSearchController,
@@ -125,6 +132,16 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                             onChanged: (val) =>
                                                 dashboardController
                                                     .onUserSearchChanged(val),
+                                            ontap: () {
+                                              dashboardController
+                                                      .isUserListVisible =
+                                                  !dashboardController
+                                                      .isUserListVisible;
+                                              dashboardController.update([
+                                                dashboardController
+                                                    .dashboardUiChangeKey
+                                              ]);
+                                            },
                                             suffixIcon: GestureDetector(
                                               onTap: () {
                                                 dashboardController
