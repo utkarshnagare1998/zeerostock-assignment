@@ -256,8 +256,8 @@ Future<void> pickResumedTime(BuildContext context) async {
       'jpeg': 'image/jpeg',
       'png': 'image/png',
       'svg': 'image/svg',
+      'gif': 'image/gif',
       'pdf': 'application/pdf',
-      'xls': 'application/vnd.ms-excel',
     };
     
     final allowedExtensions = typeMap.keys.toList();
@@ -279,7 +279,7 @@ Future<void> pickResumedTime(BuildContext context) async {
       if (!allowedExtensions.contains(fileExtension)) {
         ToastServices.error(
           "Invalid File Type", 
-          "Only JPG, JPEG, PNG, SVG, PDF and Excel files are allowed.\n\n'${pickedFile.name}' is not supported."
+          "Only JPG, JPEG, PNG, SVG, GIF and PDF files are allowed.\n\n'${pickedFile.name}' is not supported."
         );
         continue;
       }
@@ -324,7 +324,7 @@ Future<void> pickResumedTime(BuildContext context) async {
     if (e.toString().contains('file_picker')) {
       ToastServices.error(
         "File Selection Error", 
-        "Please select valid files (Images, PDF, Excel)."
+        "Please select valid files (Images, PDF, GIF)."
       );
     } else {
       ToastServices.error("Error", "Failed to pick file: $e");
@@ -566,8 +566,8 @@ void _handleUploadResponse(Map<String, dynamic> response, String fileName, Strin
       return 'application/pdf';
     } else if (fileName.toLowerCase().endsWith('.svg')) {
       return 'image/svg+xml';
-    } else if (fileName.toLowerCase().endsWith('.xls')) {
-      return 'application/vnd.ms-excel';
+    } else if (fileName.toLowerCase().endsWith('.gif')) {
+      return 'image/gif';
     }
     return 'application/octet-stream';
   }
