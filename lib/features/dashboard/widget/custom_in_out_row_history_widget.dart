@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 
@@ -8,6 +9,9 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
   final String buttonText;
   final Color buttonColor;
   final Function() onTap;
+  final bool showAdjustmentIcon;
+  final VoidCallback? onAdjustmentTap;
+
   const CustomInOutRowHistoryWidget({
     super.key,
     required this.title,
@@ -15,6 +19,8 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
     required this.buttonText,
     required this.buttonColor,
     required this.onTap,
+    this.showAdjustmentIcon = false,
+    this.onAdjustmentTap,
   });
 
   @override
@@ -33,14 +39,37 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: 90,
-            child: Text(
-              buttonText,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: buttonColor,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+            width: 85,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Text(
+                  buttonText,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: buttonColor,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                5.width,
+                if (showAdjustmentIcon) ...[
+                  InkWell(
+                    onTap: onAdjustmentTap,
+                    child: Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: AppColors.parentBgColor,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.add,
+                        color: AppColors.white,
+                        size: 20,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ],

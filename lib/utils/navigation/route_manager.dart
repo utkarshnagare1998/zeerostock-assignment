@@ -17,8 +17,12 @@ import 'package:office_book_app/features/asset_managment/view/assets_requiest_sc
 import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
 import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
+import 'package:office_book_app/features/dashboard/view/mark_attendance_screen.dart';
 import 'package:office_book_app/features/document/controller/document_controller.dart';
 import 'package:office_book_app/features/document/view/document_screen.dart';
+import 'package:office_book_app/features/exam/controller/exam_controller.dart';
+import 'package:office_book_app/features/exam/view/exam_screen.dart';
+import 'package:office_book_app/features/exam/view/report_card_screen.dart';
 import 'package:office_book_app/features/holiday_calendar/controller/holiday_calendar_controller.dart';
 import 'package:office_book_app/features/holiday_calendar/view/holiday_screen.dart';
 import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
@@ -57,11 +61,16 @@ import '../../features/configuration/controller/configuration_controller.dart';
 import '../../features/dashboard/controller/attendance_regularization_controller.dart';
 import '../../features/dashboard/controller/calendar_controller.dart';
 import '../../features/dashboard/controller/dashboard_controller.dart';
+import '../../features/dashboard/controller/dashboard_controller.dart';
+import '../../features/dashboard/controller/break_adjustment_controller.dart';
 import '../../features/dashboard/view/dashboard_screen.dart';
+import '../../features/dashboard/widget/break_adjustment_widget.dart';
+import '../../features/dashboard/widget/mark_attendance_apply_leave_screen.dart';
 import '../../features/fees/controller/fees_details_controller.dart';
 import '../../features/fees/controller/fees_payment_history_controller.dart';
 import '../../features/fees/view/fees_components_screen.dart';
 import '../../features/fees/view/fees_details_screen.dart';
+import '../../features/fees/view/pending_fees_screen.dart';
 import '../../features/fees/view/fees_payment_history_screen.dart';
 import '../../features/fees/widgets/fees_components_screen.dart';
 import '../../features/first/view/first_screen.dart';
@@ -123,37 +132,8 @@ class AppRouter {
         builder: (context, state) {
           Get.put<BottomNavBarController>(BottomNavBarController(),
               permanent: true);
-          ///If logged in and not onboarded
-          bool isLogin =
-              GetStorage().read(LocalStorageKeyStrings.isLogin) ?? false;
-          if (isLogin) {
-            Get.put<BottomNavBarController>(BottomNavBarController(),
-                permanent: true);
-            // Get.put<ImageUploadController>(ImageUploadController(),
-            //     permanent: true);
-            Get.lazyPut<DashboardController>(
-              () => DashboardController(),
-            );
-            Get.lazyPut<AttendanceRegularizationController>(
-              () => AttendanceRegularizationController(),
-            );
-            Get.lazyPut<CalendarController>(
-              () => CalendarController(),
-            );
-            Get.lazyPut<ProfileController>(
-              () => ProfileController(),
-            );
-             Get.lazyPut<ShiftController>(
-              () => ShiftController(),
-            );
-            Get.lazyPut<ConfigurationController>(() => ConfigurationController());
-            return const DashboardScreen();
-          } else {
-            Get.lazyPut<SplashController>(
-              () => SplashController(),
-            );
-            return const SplashScreen();
-          }
+          Get.lazyPut<SplashController>(() => SplashController());
+          return const SplashScreen();
         },
       ),
       GoRoute(
@@ -247,11 +227,25 @@ class AppRouter {
           Get.lazyPut<ProfileController>(
             () => ProfileController(),
           );
-           Get.lazyPut<ShiftController>(
+          Get.lazyPut<ShiftController>(
             () => ShiftController(),
           );
           Get.lazyPut<ImageUploadController>(() => ImageUploadController());
+          Get.lazyPut<BreakAdjustmentController>(
+              () => BreakAdjustmentController());
           return hcCustomTransitionPage(const DashboardScreen());
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.markAttendanceScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<ProfileController>(
+            () => ProfileController(),
+          );
+            Get.lazyPut<DashboardController>(
+            () => DashboardController(),
+          );
+          return hcCustomTransitionPage(const MarkAttendanceScreen());
         },
       ),
       GoRoute(
@@ -261,6 +255,15 @@ class AppRouter {
             () => LeaveController(),
           );
           return hcCustomTransitionPage(const LeaveScreen());
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.markAttendanceLeaveScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<LeaveController>(
+            () => LeaveController(),
+          );
+          return hcCustomTransitionPage(const MarkAttendanceApplyLeaveScreen());
         },
       ),
       GoRoute(
@@ -310,14 +313,14 @@ class AppRouter {
           Get.lazyPut<ImageUploadController>(
             () => ImageUploadController(),
           );
-           Get.lazyPut<ResignationController>(
+          Get.lazyPut<ResignationController>(
             () => ResignationController(),
           );
-            Get.lazyPut<BottomNavBarController>(
+          Get.lazyPut<BottomNavBarController>(
             () => BottomNavBarController(),
           );
           Get.lazyPut<DashboardController>(() => DashboardController());
-            Get.lazyPut<MyAssetsController>(() => MyAssetsController());
+          Get.lazyPut<MyAssetsController>(() => MyAssetsController());
           return hcCustomTransitionPage(const ProfileScreen());
         },
       ),
@@ -327,22 +330,22 @@ class AppRouter {
           Get.lazyPut<LeaveController>(
             () => LeaveController(),
           );
-           Get.lazyPut<CalendarController>(
+          Get.lazyPut<CalendarController>(
             () => CalendarController(),
           );
-           Get.lazyPut<HolidayController>(
+          Get.lazyPut<HolidayController>(
             () => HolidayController(),
           );
           return hcCustomTransitionPage(const ApplyLeaveWidget());
         },
       ),
-       GoRoute(
+      GoRoute(
         path: AppRoutes.resignationSheet,
         pageBuilder: (context, state) {
           Get.lazyPut<ResignationController>(
             () => ResignationController(),
           );
-          
+
           return hcCustomTransitionPage(const CreateResignationRequestScreen());
         },
       ),
@@ -440,7 +443,7 @@ class AppRouter {
         path: AppRoutes.regularizationRequestScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<RegulationController>(() => RegulationController());
-           Get.lazyPut<LeaveRequestController>(() => LeaveRequestController());
+          Get.lazyPut<LeaveRequestController>(() => LeaveRequestController());
           return hcCustomTransitionPage(
             const RegulationRequestScreen(),
           );
@@ -504,67 +507,67 @@ class AppRouter {
                 () => AddAllocationController());
                    Get.lazyPut<BottomNavBarController>(
                 () => BottomNavBarController());
-                 Get.lazyPut<AssetDraggableFabController>(
+            Get.lazyPut<AssetDraggableFabController>(
                 () => AssetDraggableFabController());
                   Get.lazyPut<AssetFilterController>(
                 () => AssetFilterController());
             return hcCustomTransitionPage(const AssetRequestScreen());
           }),
-         GoRoute(
-  path: '/checkout-details-screen',
-  builder: (context, state) {
-    final extra = state.extra as Map<String, dynamic>;
-    
-    String rawEmployeeName = extra['employeeName'] as String;
-    String cleanedName = rawEmployeeName
-        .replaceAll('FirstName.', '')
-        .replaceAll('LastName.', '')
-        .trim();
-    
-    return CheckoutDetailsScreen(
-      assetName: extra['assetName'] as String,
-      assetCategory: extra['assetCategory'] as String,
-      status: extra['status'] as String,
-      employeeName: cleanedName,
-    email: extra['email']?.toString() ?? '',
-phone: extra['phone']?.toString() ?? '',
-      serialNumber: extra['serialNumber'] as String,
-      uniqueIdentifier: extra['uniqueIdentifier'] as String,
-      assetCode: extra['assetCode'] as String,
-      createdDate: extra['createdDate'] as DateTime,
-      validFrom: extra['validFrom'] as DateTime,
-      validTill: extra['validTill'] as DateTime?,
-      description: extra['description'] as String?,
-    );
-  },
-),
-GoRoute(
-  path: AppRoutes.assetRequestDetailsScreen,
-  builder: (context, state) {
-    final data = state.extra as Map<String, dynamic>;
-    return AssetRequestDetailsScreen(data: data);
-  },
-),  
-    GoRoute(
-  path: AppRoutes.assetRequestDetailWithTabsScreen,
-  builder: (context, state) {
-    final extra = state.extra as Map<String, dynamic>?;
-    Get.lazyPut<NewAssetsController>(() => NewAssetsController());
-    Get.lazyPut<AssetsController>(() => AssetsController());
+      GoRoute(
+        path: '/checkout-details-screen',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+
+          String rawEmployeeName = extra['employeeName'] as String;
+          String cleanedName = rawEmployeeName
+              .replaceAll('FirstName.', '')
+              .replaceAll('LastName.', '')
+              .trim();
+
+          return CheckoutDetailsScreen(
+            assetName: extra['assetName'] as String,
+            assetCategory: extra['assetCategory'] as String,
+            status: extra['status'] as String,
+            employeeName: cleanedName,
+            email: extra['email']?.toString() ?? '',
+            phone: extra['phone']?.toString() ?? '',
+            serialNumber: extra['serialNumber'] as String,
+            uniqueIdentifier: extra['uniqueIdentifier'] as String,
+            assetCode: extra['assetCode'] as String,
+            createdDate: extra['createdDate'] as DateTime,
+            validFrom: extra['validFrom'] as DateTime,
+            validTill: extra['validTill'] as DateTime?,
+            description: extra['description'] as String?,
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.assetRequestDetailsScreen,
+        builder: (context, state) {
+          final data = state.extra as Map<String, dynamic>;
+          return AssetRequestDetailsScreen(data: data);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.assetRequestDetailWithTabsScreen,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          Get.lazyPut<NewAssetsController>(() => NewAssetsController());
+          Get.lazyPut<AssetsController>(() => AssetsController());
         Get.lazyPut<NewAssetManagerActionController>(() => NewAssetManagerActionController());
         Get.lazyPut<RepairManagerActionController>(() => RepairManagerActionController());
         Get.lazyPut<ReturnManagerActionController>(() => ReturnManagerActionController());
         Get.lazyPut<ReplacementManagerActionController>(() => ReplacementManagerActionController());
         Get.lazyPut<RetiredManagerActionController>(() => RetiredManagerActionController());
-    Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
+          Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
 
-    return AssetRequestDetailWithTabsScreen(
-      requestId: extra?['requestId'] as String? ?? '',
-      request: extra?['request'] as String?,
-      isCheckout: extra?['isCheckout'] as bool? ?? false,
-    );
-  },
-),
+          return AssetRequestDetailWithTabsScreen(
+            requestId: extra?['requestId'] as String? ?? '',
+            request: extra?['request'] as String?,
+            isCheckout: extra?['isCheckout'] as bool? ?? false,
+          );
+        },
+      ),
 
 
       GoRoute(
@@ -649,7 +652,7 @@ GoRoute(
         },
       ),
 
-        GoRoute(
+      GoRoute(
         path: AppRoutes.leaveTypeScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<LeaveController>(() => LeaveController());
@@ -657,8 +660,8 @@ GoRoute(
         },
       ),
 
-        // PayRollScreen
-          GoRoute(
+      // PayRollScreen
+      GoRoute(
         path: AppRoutes.payrollScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<PayrollController>(() => PayrollController());
@@ -668,7 +671,7 @@ GoRoute(
 
 
       // Trip Details Screen
-        GoRoute(
+      GoRoute(
         path: AppRoutes.tripDetailsScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<TripDetailsController>(() => TripDetailsController());
@@ -676,17 +679,19 @@ GoRoute(
         },
       ),
 
-     // Hostel Attendance Screen 
-       GoRoute(
+      // Hostel Attendance Screen
+      GoRoute(
         path: AppRoutes.hostelAttendanceScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<HostelAttendanceScreenController>(() => HostelAttendanceScreenController());
+                    Get.lazyPut<BottomNavBarController>(() => BottomNavBarController());
+
           return hcCustomTransitionPage( const HostelAttendanceScreen());
         },
       ),
-    
-    // Hostel Attendance detail Screen
-        GoRoute(
+
+      // Hostel Attendance detail Screen
+      GoRoute(
         path: AppRoutes.hostelAttendanceDetailScreen,
         pageBuilder: (context, state) {
         Get.lazyPut<HostelAttendanceDataController>(() => HostelAttendanceDataController());
@@ -722,7 +727,7 @@ GoRoute(
           return hcCustomTransitionPage(const AddCheckoutScreen());
         },
       ),
-       GoRoute(
+      GoRoute(
         path: AppRoutes.holidayCalendarScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<HolidayController>(() => HolidayController());
@@ -737,6 +742,43 @@ GoRoute(
             triggerId: triggerId,
             title: 'Leave Approval Workflow',
           );
+        },
+      ),
+
+      GoRoute(
+          path: AppRoutes.examScreen,
+          pageBuilder: (context, state) {
+            Get.lazyPut<ExamController>(
+                () => ExamController());
+            return hcCustomTransitionPage(const ExamScreen());
+          }),
+      GoRoute(
+          path: AppRoutes.resultScreen,
+          pageBuilder: (context, state) {
+            Get.lazyPut<ExamController>(
+                () => ExamController());
+            return hcCustomTransitionPage(const ReportCardScreen());
+          }),
+      GoRoute(
+        path: AppRoutes.breakAdjustmentScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<BreakAdjustmentController>(
+            () => BreakAdjustmentController(),
+          );
+          return hcCustomTransitionPage(const BreakAdjustmentWidget());
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.pendingFeesScreen,
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final sessionId = extra?['sessionId'];
+          final sessionName = extra?['sessionName'];
+
+          return hcCustomTransitionPage(PendingFeesScreen(
+            sessionId: sessionId,
+            sessionName: sessionName,
+          ));
         },
       ),
     ],

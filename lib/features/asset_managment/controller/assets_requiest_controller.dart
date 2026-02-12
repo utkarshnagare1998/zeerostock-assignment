@@ -244,6 +244,40 @@ class AssetsController extends GetxController {
     getFilteredAssetRequests();
   }
 
+  void onSearchChanged(String query) {
+    searchQuery = query.trim().toLowerCase();
+    pendingPage = 1;
+    approvedPage = 1;
+    allPage = 1;
+    hasMorePending = true;
+    hasMoreApproved = true;
+    hasMoreAll = true;
+    allPendingRequests.clear();
+    approvedRequests.clear();
+    allRequests.clear();
+    pendingRequests.clear();
+    allocatedAssets.clear();
+    getFilteredAssetRequests();
+  }
+
+  void clearSearch() {
+    searchController.clear();
+    searchQuery = '';
+    pendingPage = 1;
+    approvedPage = 1;
+    allPage = 1;
+    hasMorePending = true;
+    hasMoreApproved = true;
+    hasMoreAll = true;
+    // Clear existing data
+    allPendingRequests.clear();
+    approvedRequests.clear();
+    allRequests.clear();
+    pendingRequests.clear();
+    allocatedAssets.clear();
+    getFilteredAssetRequests();
+  }
+
   Future<void> getFilteredAssetRequests() async {
     isLoading = true;
     update([assetsKey]);
@@ -347,13 +381,13 @@ class AssetsController extends GetxController {
     }
   }
 
-  void setAdvancedFilters({
+  Future<void> applyAdvancedFilters({
     String? user,
     String? userName,
     String? priority,
     String? requestType,
     String? status,
-  }) {
+  }) async {
     selectedUser = user;
     selectedUserName = userName;
     selectedPriority = priority;
@@ -363,7 +397,7 @@ class AssetsController extends GetxController {
     } else {
       selectedStatus = 'all';
     }
-    update([assetsKey]);
+    await getFilteredAssetRequests();
   }
 
   void clearAllFilters() {
@@ -459,7 +493,7 @@ class AssetsController extends GetxController {
       _assetsPendingRequiersResponseModel =
           await _assetsRepo.assetsRequiestPending(
         data: data,
-        page: pendingPage,
+        page: 1,
         limit: pageSize,
       );
 
@@ -524,8 +558,8 @@ class AssetsController extends GetxController {
           "status": "pending",
         },
         
-        page: page,
-        limit: pageSize,
+        page: 1,
+        limit: 100000,
       );
 
       if (_assetsPendingRequiersResponseModel != null &&
@@ -611,8 +645,8 @@ class AssetsController extends GetxController {
       _assetsApprovedRequiersResponseModel =
           await _assetsRepo.assetsRequiestApproved(
         data: data,
-        page: approvedPage,
-        limit: pageSize,
+        page: 1,
+        limit: 10000,
       );
 
       // Populate full list
@@ -691,7 +725,6 @@ class AssetsController extends GetxController {
       _assetsApprovedRequiersResponseModel =
           await _assetsRepo.assetsRequiestApproved(data: {
         "exclude_request_type": "purchase",
-
         "type": "approver",
         "status": "approved",
       }, page: page, limit: pageSize);
@@ -758,8 +791,8 @@ class AssetsController extends GetxController {
     Map<String, dynamic> data = {
       "exclude_request_type": "purchase",
       "type": "approver",
-      "page": allPage,
-      "limit": pageSize,
+      "page": 1,
+      "limit": 10000,
     };
 
     if (searchQuery.isNotEmpty) {
@@ -921,8 +954,8 @@ class AssetsController extends GetxController {
 
       _getAllRequiersResponseModel = await _assetsRepo.getAllRequiest(
         data: data,
-        page: allPage,
-        limit: pageSize,
+        page: 1,
+        limit: 10000,
       );
 
       final rawRequests = _getAllRequiersResponseModel?.requests ?? [];
@@ -1130,14 +1163,12 @@ void applyFiltersFromWidget(Map<String, dynamic> filters) {
   String? priority = filters['priority']?.toString();
   String? requestType = filters['requestType']?.toString();
   String? status = filters['status']?.toString();
-    setAdvancedFilters(
+  applyAdvancedFilters(
     user: user,
     priority: priority,
     requestType: requestType,
     status: status,
   );
-  
-  getFilteredAssetRequests();
 }
 
 void clearAllFiltersFromWidget() {
@@ -1234,7 +1265,7 @@ void clearAllFiltersFromWidget() {
         expandedLevels.clear();
 
         update([assetsKey]);
-
+        
         await getWorkflowTriggerData(
           clientId: clientId,
           triggerId: requestId,
@@ -1423,20 +1454,20 @@ void clearAllFiltersFromWidget() {
     );
   }
 
-  void onSearchChanged(String query) {
-    searchQuery = query.toLowerCase();
-    _applySearchFilter();
-  }
+  // void onSearchChanged(String query) {
+  //   searchQuery = query.toLowerCase();
+  //   _applySearchFilter();
+  // }
 
   void _applySearchFilter() {
     getFilteredAssetRequests();
   }
 
-  void clearSearch() {
-    searchController.clear();
-    searchQuery = '';
-    getFilteredAssetRequests();
-  }
+  // void clearSearch() {
+  //   searchController.clear();
+  //   searchQuery = '';
+  //   getFilteredAssetRequests();
+  // }
 
   @override
   void dispose() {

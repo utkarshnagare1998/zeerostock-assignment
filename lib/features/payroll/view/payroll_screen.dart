@@ -104,9 +104,11 @@ class PayRollScreen extends StatelessWidget with BackNavigationHandler {
                   )
                 : controller.payslips.isEmpty
                     ? const Center(
-                        child: DataNotFoundButtonWidget(
-                          title: 'No payslips found',
-                          buttonActive: false,
+                        child: SingleChildScrollView(
+                          child: DataNotFoundButtonWidget(
+                            title: 'No payslips found',
+                            buttonActive: false,
+                          ),
                         ),
                       )
                     : RefreshIndicator.adaptive(
@@ -143,9 +145,9 @@ class PayRollScreen extends StatelessWidget with BackNavigationHandler {
                                   value: payslip.payslipNumber ?? '-',
                                 ),
                                 PayrollDetailItem(
-                                  title: 'Payment Date',
-                                  value: DateTimeConversion.formatDateString(payslip.paymentDate.toString())
-                                ),
+                                    title: 'Payment Date',
+                                    value: DateTimeConversion.formatDateString(
+                                        payslip.paymentDate.toString())),
                                 PayrollDetailItem(
                                   title: 'Gross Pay',
                                   value: controller

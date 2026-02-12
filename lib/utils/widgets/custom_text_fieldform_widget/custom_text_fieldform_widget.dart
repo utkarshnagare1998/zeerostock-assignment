@@ -30,6 +30,7 @@ class CustomTextField extends StatelessWidget {
   final bool? enabled; // NEW LINE
   final bool border;
   final String? labelText;
+   final VoidCallback? onFieldTap;
 
 
   const CustomTextField({
@@ -55,7 +56,7 @@ class CustomTextField extends StatelessWidget {
       this.suffixIconHeight,
       this.errorText,
       this.enabled,
-      this.border = false, this.labelText});
+      this.border = false, this.labelText,this.onFieldTap,});
 
   @override
   Widget build(BuildContext context) {
@@ -64,30 +65,30 @@ class CustomTextField extends StatelessWidget {
       children: [
      
         if (labelText != null && labelText!.isNotEmpty) ...[
-  RichText(
-    text: TextSpan(
-      children: [
-        TextSpan(
-          text: labelText,
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.textGreyColor,
-            fontWeight: FontWeight.w500,
-            fontSize: 16,
+          RichText(
+            text: TextSpan(
+              children: [
+                TextSpan(
+                  text: labelText,
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.textGreyColor,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 16,
+                  ),
+                ),
+                TextSpan(
+                  text: " *",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.redColorDark,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-        TextSpan(
-          text: " *",
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.redColorDark,
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
-        ),
-      ],
-    ),
-  ),
-  5.height,
-],
+          5.height,
+        ],
 
         TextFormField(
           readOnly: readOnly ?? false,
@@ -101,11 +102,13 @@ class CustomTextField extends StatelessWidget {
           keyboardType: keyboardType,
           enabled: enabled ?? true,
           style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white,
+            color:
+                (readOnly ?? false) ? AppColors.textGreyColor : AppColors.white,
             fontWeight: FontWeight.bold,
             fontSize: 18,
           ),
           focusNode: focusNode,
+          onTap: onFieldTap,
           onChanged: onChanged,
           maxLines: isPassword ? 1 : maxLines,
           expands: expands,
@@ -119,7 +122,7 @@ class CustomTextField extends StatelessWidget {
                 : const UnderlineInputBorder(
                     borderSide: BorderSide(color: AppColors.greyTextColor),
                   ),
-              focusedBorder: border
+            focusedBorder: border
                 ? OutlineInputBorder(
                     borderSide: const BorderSide(
                         color: AppColors.greyTextColor, width: 1.5),

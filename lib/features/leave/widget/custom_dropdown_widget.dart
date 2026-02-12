@@ -164,7 +164,9 @@ final bool showCount = widget.controller.isDropdownOpen;
   Widget build(BuildContext context) {
     String currentValue = widget.id == 'leaveType'
         ? widget.controller.selectedLeaveType ?? ''
-        : widget.controller.selectedManager ?? '';
+        : widget.id == 'targetUser'
+            ? widget.controller.selectedTargetUser ?? ''
+            : widget.controller.selectedManager ?? '';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,6 +204,8 @@ final bool showCount = widget.controller.isDropdownOpen;
       hasError = widget.controller.leaveTypeError.isNotEmpty;
     } else if (widget.id == 'manager') {
       hasError = widget.controller.managerError.isNotEmpty;
+    } else if (widget.id == 'targetUser') {
+      hasError = widget.controller.targetUserError.isNotEmpty;
     }
 
     return CompositedTransformTarget(
@@ -237,7 +241,9 @@ final bool showCount = widget.controller.isDropdownOpen;
             builder: (context) {
               String currentValue = widget.id == 'leaveType'
                   ? widget.controller.selectedLeaveType ?? ''
-                  : widget.controller.selectedManager ?? '';
+                  : widget.id == 'targetUser'
+                      ? widget.controller.selectedTargetUser ?? ''
+                      : widget.controller.selectedManager ?? '';
 
               if (currentValue.isEmpty) {
                 return Padding(
@@ -313,6 +319,8 @@ final bool showCount = widget.controller.isDropdownOpen;
               errorText = widget.controller.leaveTypeError;
             } else if (widget.id == 'manager') {
               errorText = widget.controller.managerError;
+            } else if (widget.id == 'targetUser') {
+              errorText = widget.controller.targetUserError;
             }
 
             return errorText.isNotEmpty

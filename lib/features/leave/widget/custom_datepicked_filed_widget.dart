@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
@@ -13,6 +14,8 @@ class DatePickerField extends StatelessWidget {
   final String hint;
   final LeaveController controller;
   final bool disabled;
+  final bool allowFutureDates;
+  final String? displayFormat;
 
   const DatePickerField({
     super.key,
@@ -20,6 +23,8 @@ class DatePickerField extends StatelessWidget {
     required this.hint,
     required this.controller,
     this.disabled = false,
+    this.allowFutureDates = false,
+    this.displayFormat,
   });
 
   @override
@@ -37,6 +42,13 @@ class DatePickerField extends StatelessWidget {
                 ? controller.startDateError
                 : controller.endDateError;
 
+            String getFormattedDate(DateTime date) {
+              if (displayFormat != null) {
+                return DateFormat(displayFormat!).format(date);
+              }
+              return DateTimeConversion.formatBackendDateWithIST(date.toString());
+            }
+
             return Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
               decoration: BoxDecoration(
@@ -52,9 +64,7 @@ class DatePickerField extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    date != null
-                        ? DateTimeConversion.formatDateTime(date)
-                        : hint,
+                    date != null ? getFormattedDate(date) : hint,
                     style: date == null
                         ? AppTextStyle.hintStyle.copyWith(
                             color: disabled 
@@ -95,8 +105,15 @@ class DatePickerField extends StatelessWidget {
                       final DateTime firstSelectableDate =
                           joiningDate ?? DateTime(2020);
 
+                      final DateTime today = DateTime.now();
+                      final DateTime lastSelectableDate = allowFutureDates
+                          ? DateTime(today.year + 5)
+                          : DateTime(today.year, today.month, today.day);
+
                       DateTime initialDate = date ?? DateTime.now();
-                      DateTime effectiveLastDate = DateTime(2030);
+                      if (!allowFutureDates && initialDate.isAfter(lastSelectableDate)) {
+                        initialDate = lastSelectableDate;
+                      }
 
                       final DateTime? startDate = controller.startDate;
                       final bool isEndDatePicker = id == 'endDate';
@@ -105,26 +122,31 @@ class DatePickerField extends StatelessWidget {
                         context: context,
                         initialDate: initialDate,
                         firstDate: firstSelectableDate,
-                        lastDate: effectiveLastDate,
+                        lastDate: lastSelectableDate,
                         selectableDayPredicate: (day) {
-  if (joiningDate != null) {
-    final j = DateTime(joiningDate.year, joiningDate.month, joiningDate.day);
+                          if (joiningDate != null) {
+                            final j = DateTime(
+                                joiningDate.year, joiningDate.month, joiningDate.day);
 
-    if (day.isBefore(j)) {
-      return false;
-    }
-  }
+                            if (day.isBefore(j)) {
+                              return false;
+                            }
+                          }
 
-  if (isEndDatePicker && startDate != null) {
-    final startDateOnly =
-        DateTime(startDate.year, startDate.month, startDate.day);
-    if (day.isBefore(startDateOnly)) {
-      return false;
-    }
-  }
+                          if (isEndDatePicker && startDate != null) {
+                            final startDateOnly =
+                                DateTime(startDate.year, startDate.month, startDate.day);
+                            if (day.isBefore(startDateOnly)) {
+                              return false;
+                            }
+                          }
 
-  return true;
-},
+                          if (!allowFutureDates && day.isAfter(lastSelectableDate)) {
+                            return false;
+                          }
+
+                          return true;
+                        },
                         builder: (BuildContext context, Widget? child) {
                           return Theme(
                             data: ThemeData.dark().copyWith(

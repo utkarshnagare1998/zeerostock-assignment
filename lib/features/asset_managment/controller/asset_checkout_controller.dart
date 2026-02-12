@@ -269,14 +269,33 @@ class AssetCheckoutController extends GetxController {
       update([assetCheckoutKey]);
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      final Map<String, dynamic>? data =
-          (search != null && search.isNotEmpty) ? {'k': search} : null;
+      Map<String, dynamic> activeFilters = getCheckoutFilters();
+      Map<String, dynamic> requestData = {};
+      String searchQuery = search ?? searchController.text;
+      if (searchQuery.isNotEmpty) {
+        requestData['k'] = searchQuery;
+      }
+      if (activeFilters['user_id_filter'] != null) {
+        requestData['user_id_filter'] = activeFilters['user_id_filter'];
+      }
+      if (activeFilters['asset_category_id'] != null) {
+        requestData['asset_category_id'] = activeFilters['asset_category_id'];
+      }
+      if (activeFilters['status'] != null) {
+        requestData['status'] = activeFilters['status'];
+      }
+      if (activeFilters['validFrom'] != null) {
+        requestData['valid_from'] = activeFilters['validFrom'];
+      }
+      if (activeFilters['validTill'] != null) {
+        requestData['valid_till'] = activeFilters['validTill'];
+      }
 
       final response = await checkoutRepo.getAllCheckoutRequest(
         clientId: clientId,
-        page: currentPage,
-        limit: pageSize,
-        data: data,
+        page: 1,
+        limit: 100000,
+        data: requestData.isEmpty ? null : requestData,
       );
 
       if (response != null) {
@@ -346,8 +365,8 @@ class AssetCheckoutController extends GetxController {
 
       final response = await checkoutRepo.getAllCheckoutRequest(
         clientId: clientId,
-        page: nextPage,
-        limit: pageSize,
+        page: 1,
+        limit: 10000,
         data: requestData.isEmpty ? null : requestData,
       );
 
@@ -818,7 +837,7 @@ class AssetCheckoutController extends GetxController {
       final response = await checkoutRepo.getAllCheckoutRequest(
         clientId: clientId,
         page: 1, // Reset to page 1 when applying filters
-        limit: pageSize,
+        limit: 100000, // Fetch all matching records for accurate pagination
         data: requestData.isEmpty ? null : requestData,
       );
 
@@ -911,5 +930,4 @@ class AssetCheckoutController extends GetxController {
       LoggerService.log("Error in fetchFilterDropdownData: $e");
     }
   }
-
 }

@@ -11,9 +11,9 @@ class WorkflowTriggerModel {
     });
 
     factory WorkflowTriggerModel.fromJson(Map<String, dynamic> json) => WorkflowTriggerModel(
-        success: json["success"],
-        message: json["message"],
-        data: List<Datum>.from(json["data"].map((x) => Datum.fromJson(x))),
+        success: json["success"] ?? false,
+        message: json["message"] ?? "",
+        data: json["data"] == null ? [] : List<Datum>.from(json["data"]!.map((x) => Datum.fromJson(x))),
     );
 
     Map<String, dynamic> toJson() => {
@@ -47,15 +47,15 @@ class Datum {
     });
 
     factory Datum.fromJson(Map<String, dynamic> json) => Datum(
-        workflowTriggerId: json["workflow_trigger_id"],
-        workflowId: json["workflow_id"],
-        moduleId: json["module_id"],
-        clientId: json["client_id"],
-        status: json["status"],
-        referenceId: json["reference_id"],
-        referenceTable: json["reference_table"],
-        workflow: Workflow.fromJson(json["workflow"]),
-        levels: List<Level>.from(json["levels"].map((x) => Level.fromJson(x))),
+        workflowTriggerId: json["workflow_trigger_id"] ?? "",
+        workflowId: json["workflow_id"] ?? "",
+        moduleId: json["module_id"] ?? "",
+        clientId: json["client_id"] ?? "",
+        status: json["status"] ?? "",
+        referenceId: json["reference_id"] ?? "",
+        referenceTable: json["reference_table"] ?? "",
+        workflow: json["workflow"] == null ? Workflow(workflowId: "", workflowTitle: "") : Workflow.fromJson(json["workflow"]),
+        levels: json["levels"] == null ? [] : List<Level>.from(json["levels"]!.map((x) => Level.fromJson(x))),
     );
 
     Map<String, dynamic> toJson() => {
@@ -76,6 +76,7 @@ class Level {
     String levelId;
     String status;
     int placementOrder;
+    String approvalCompletionRule;
     RecipientType recipientType;
     Role? role;
     List<Approver> approvers;
@@ -85,19 +86,21 @@ class Level {
         required this.levelId,
         required this.status,
         required this.placementOrder,
+        required this.approvalCompletionRule,
         required this.recipientType,
-        required this.role,
+        this.role,
         required this.approvers,
     });
 
     factory Level.fromJson(Map<String, dynamic> json) => Level(
-        id: json["id"],
-        levelId: json["level_id"],
-        status: json["status"],
-        placementOrder: json["placement_order"],
-        recipientType: RecipientType.fromJson(json["recipient_type"]),
+        id: json["id"] ?? "",
+        levelId: json["level_id"] ?? "",
+        status: json["status"] ?? "",
+        placementOrder: json["placement_order"] ?? 0,
+        approvalCompletionRule: json["approval_completion_rule"] ?? "",
+        recipientType: json["recipient_type"] == null ? RecipientType(id: "", name: "", eventId: "", moduleId: "", methodId: "") : RecipientType.fromJson(json["recipient_type"]),
         role: json["role"] == null ? null : Role.fromJson(json["role"]),
-        approvers: List<Approver>.from(json["approvers"].map((x) => Approver.fromJson(x))),
+        approvers: json["approvers"] == null ? [] : List<Approver>.from(json["approvers"]!.map((x) => Approver.fromJson(x))),
     );
 
     Map<String, dynamic> toJson() => {
@@ -105,6 +108,7 @@ class Level {
         "level_id": levelId,
         "status": status,
         "placement_order": placementOrder,
+        "approval_completion_rule": approvalCompletionRule,
         "recipient_type": recipientType.toJson(),
         "role": role?.toJson(),
         "approvers": List<dynamic>.from(approvers.map((x) => x.toJson())),
@@ -128,7 +132,7 @@ class Approver {
         required this.levelId,
         required this.status,
         required this.userId,
-        required this.reason,
+        this.reason,
         required this.createdAt,
         required this.updatedAt,
         required this.levelApprover,
@@ -137,16 +141,16 @@ class Approver {
     });
 
     factory Approver.fromJson(Map<String, dynamic> json) => Approver(
-        id: json["id"],
-        levelId: json["level_id"],
-        status: json["status"],
-        userId: json["user_id"],
+        id: json["id"] ?? "",
+        levelId: json["level_id"] ?? "",
+        status: json["status"] ?? "",
+        userId: json["user_id"] ?? "",
         reason: json["reason"],
-        createdAt: DateTime.parse(json["created_at"]),
-        updatedAt: DateTime.parse(json["updated_at"]),
-        levelApprover: LevelApprover.fromJson(json["level_approver"]),
-        approvedBy: Approve.fromJson(json["approved_by"]),
-        canApprove: json["can_approve"],
+        createdAt: json["created_at"] == null ? DateTime.now() : DateTime.parse(json["created_at"]),
+        updatedAt: json["updated_at"] == null ? DateTime.now() : DateTime.parse(json["updated_at"]),
+        levelApprover: json["level_approver"] == null ? LevelApprover(id: "", levelId: "", approverType: "", value: "", isDeleted: false, approverUser: Approve(id: "", firstName: "", lastName: "", phone: "", profileImage: null)) : LevelApprover.fromJson(json["level_approver"]),
+        approvedBy: json["approved_by"] == null ? Approve(id: "", firstName: "", lastName: "", phone: "", profileImage: null) : Approve.fromJson(json["approved_by"]),
+        canApprove: json["can_approve"] ?? false,
     );
 
     Map<String, dynamic> toJson() => {
@@ -175,14 +179,14 @@ class Approve {
         required this.firstName,
         required this.lastName,
         required this.phone,
-        required this.profileImage,
+        this.profileImage,
     });
 
     factory Approve.fromJson(Map<String, dynamic> json) => Approve(
-        id: json["id"],
-        firstName: json["first_name"],
-        lastName: json["last_name"],
-        phone: json["phone"],
+        id: json["id"] ?? "",
+        firstName: json["first_name"] ?? "",
+        lastName: json["last_name"] ?? "",
+        phone: json["phone"] ?? "",
         profileImage: json["profile_image"],
     );
 
@@ -199,7 +203,7 @@ class LevelApprover {
     String id;
     String levelId;
     String approverType;
-    dynamic value;
+    String value;
     bool isDeleted;
     Approve approverUser;
 
@@ -213,12 +217,12 @@ class LevelApprover {
     });
 
     factory LevelApprover.fromJson(Map<String, dynamic> json) => LevelApprover(
-        id: json["id"],
-        levelId: json["level_id"],
-        approverType: json["approver_type"],
-        value: json["value"],
-        isDeleted: json["is_deleted"],
-        approverUser: Approve.fromJson(json["approver_user"]),
+        id: json["id"] ?? "",
+        levelId: json["level_id"] ?? "",
+        approverType: json["approver_type"] ?? "",
+        value: json["value"]?.toString() ?? "",
+        isDeleted: json["is_deleted"] ?? false,
+        approverUser: json["approver_user"] == null ? Approve(id: "", firstName: "", lastName: "", phone: "", profileImage: null) : Approve.fromJson(json["approver_user"]),
     );
 
     Map<String, dynamic> toJson() => {
@@ -247,11 +251,11 @@ class RecipientType {
     });
 
     factory RecipientType.fromJson(Map<String, dynamic> json) => RecipientType(
-        id: json["id"],
-        name: json["name"],
-        eventId: json["event_id"],
-        moduleId: json["module_id"],
-        methodId: json["method_id"],
+        id: json["id"] ?? "",
+        name: json["name"] ?? "",
+        eventId: json["event_id"] ?? "",
+        moduleId: json["module_id"] ?? "",
+        methodId: json["method_id"] ?? "",
     );
 
     Map<String, dynamic> toJson() => {
@@ -273,8 +277,8 @@ class Role {
     });
 
     factory Role.fromJson(Map<String, dynamic> json) => Role(
-        id: json["id"],
-        name: json["name"],
+        id: json["id"] ?? "",
+        name: json["name"] ?? "",
     );
 
     Map<String, dynamic> toJson() => {
@@ -293,8 +297,8 @@ class Workflow {
     });
 
     factory Workflow.fromJson(Map<String, dynamic> json) => Workflow(
-        workflowId: json["workflow_id"],
-        workflowTitle: json["workflow_title"],
+        workflowId: json["workflow_id"] ?? "",
+        workflowTitle: json["workflow_title"] ?? "",
     );
 
     Map<String, dynamic> toJson() => {

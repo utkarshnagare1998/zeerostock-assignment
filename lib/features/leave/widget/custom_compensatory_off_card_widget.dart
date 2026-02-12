@@ -130,10 +130,43 @@ final VoidCallback onToggle;
                       ),
                     ),
                   ),
-                  12.height,
                 ],
               ),
 
+              
+            if (compensatoryOffData.status?.toLowerCase() == 'approved' &&
+                compensatoryOffData.validityMapping != null &&
+                compensatoryOffData.validityMapping!.isNotEmpty)
+              
+  Row(
+    children: [
+      Text(
+        "Valid Till: ",
+        style: AppTextStyle.smallNormalText.copyWith(
+          color: AppColors.white.withOpacity(0.7),
+          fontSize: 12,
+        ),
+      ),
+      Text(
+        compensatoryOffData.validityMapping!.isNotEmpty &&
+                compensatoryOffData
+                        .validityMapping!
+                        .first
+                        .validTill !=
+                    null
+            ? DateTimeConversion.formatBackendDateWithIST(
+                compensatoryOffData.validityMapping!.first.validTill.toString(),
+              )
+            : '--',
+        style: AppTextStyle.mediumNormalText.copyWith(
+          color: AppColors.white,
+          fontSize: 14,
+        ),
+      ),
+    ],
+  ),
+
+        10.height,
           // Reason
           if (compensatoryOffData.reason != null && compensatoryOffData.reason!.isNotEmpty)
               Column(

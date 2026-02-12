@@ -281,6 +281,14 @@ class InformationContainerWidget extends StatelessWidget {
 
     final bool canReadResignationRequests =
         bottomNavController.hasPermissionAction('MA', 'read');
+
+        
+  final bool markAttendancePermission =
+    bottomNavController.hasPermissionAction('HMA', 'all') ||
+    bottomNavController.hasPermissionAction('HMA', 'my_hierarchy') ||
+    bottomNavController.hasPermissionAction('HMA', 'my_team');
+
+
     return SafeArea(
       bottom: true,
       top: false,
@@ -417,6 +425,8 @@ class InformationContainerWidget extends StatelessWidget {
                     body:const MyAssetRequestList(),
                   );
                 }),
+
+               
 
                 5.height,
 

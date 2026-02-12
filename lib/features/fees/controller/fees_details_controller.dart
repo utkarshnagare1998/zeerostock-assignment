@@ -5,10 +5,12 @@ import 'package:office_book_app/features/fees/repo/fees_total_repo.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../model/admission_pending_fees_model.dart';
 import '../model/admission_seation_model.dart';
 import '../model/fees_details_model.dart';
 import '../model/fees_details_reponse_components_model.dart';
 import '../repo/fees_repo.dart';
+import '../model/fees_payment_history_model.dart';
 
 class InstallmentModel {
   final String id;
@@ -19,7 +21,7 @@ class InstallmentModel {
   final String paymentDate;
   final String totalAmount;
   final String feesDetailsId;
-  
+
   InstallmentModel({
     required this.id,
     required this.installmentNumber,
@@ -43,7 +45,7 @@ class FeeTemplateModel {
   final List<InstallmentModel> installments;
   final bool hasPendingPayments;
   final String? discountAmount;
-  final String? totalDiscount; 
+  final String? totalDiscount;
 
   FeeTemplateModel({
     required this.id,
@@ -56,7 +58,7 @@ class FeeTemplateModel {
     required this.installments,
     required this.hasPendingPayments,
     required this.discountAmount,
-     this.totalDiscount,
+    this.totalDiscount,
   });
 }
 
@@ -66,6 +68,7 @@ class FeesDetailsController extends GetxController {
   static const String templateExpansionId = 'template_expansion_id';
   static const String feesDetailsComponentsId = "feesDetailsComponentsId";
   static const String academicSessionId = "academic_session_id";
+  static const String pendingFeesId = "pending_fees_id";
 
   // Properties
   final List<FeeTemplateModel> feesTemplates = <FeeTemplateModel>[];
@@ -73,14 +76,18 @@ class FeesDetailsController extends GetxController {
   bool isLoading = true;
   bool hasLoadedData = false;
   bool _isFetchingAll = false;
+  bool isLoadingPendingFees = false;
+  bool _isOnlyAdmissionIdMode = false;
+  int _feesFetchId = 0;
+  int _summaryFetchId = 0;
 
   // Repository instance
-  final IFeesRepo feesRepo = FeesRepo(); 
+  final IFeesRepo feesRepo = FeesRepo();
   final AcadamicFeesRepo acadamicFeesRepo = AcadamicFeesRepo();
   FeesDetailsModelResponse? _feesDetailsModelResponse;
   FeesDetailsModelResponseComponents? _feesDetailsModelResponseComponents;
   FeesDetailsTotalResponceModel? _feesDetailsTotalResponceModel;
- 
+
   // Academic Session properties
   bool isLoadingFees = true;
   bool isLoadingAcademicSessions = true;
@@ -94,27 +101,28 @@ class FeesDetailsController extends GetxController {
       _feesDetailsModelResponse;
   FeesDetailsModelResponseComponents? get feesDetailsModelResponseComponents =>
       _feesDetailsModelResponseComponents;
-  FeesDetailsTotalResponceModel? get feesDetailsTotalResponceModel => _feesDetailsTotalResponceModel;
+  FeesDetailsTotalResponceModel? get feesDetailsTotalResponceModel =>
+      _feesDetailsTotalResponceModel;
+  AdmissionPendingFeesModel? admissionPendingFeesModel;
 
   @override
   void onInit() {
     super.onInit();
     _initApis();
   }
-  
+
   Future<void> _initApis() async {
     if (hasLoadedData) return;
     hasLoadedData = true;
     await fetchAcademicSessions();
     await fetchFeesTotalDetails();
     await fetchFeesDetails();
+    await fetchPendingFees();
   }
 
   void refreshData() {
-    // Add slight delay to ensure external process is complete
-    Future.delayed(const Duration(milliseconds: 500), () {
-      _refreshAllData();
-    });
+    _isOnlyAdmissionIdMode = false;
+    _refreshAllData();
   }
 
   // Method to refresh all data
@@ -127,10 +135,11 @@ class FeesDetailsController extends GetxController {
       update([feeDetailsId, academicSessionId]);
 
       // Refresh all data in parallel for better performance
+      await fetchAcademicSessions();
       await Future.wait([
-         Future(() => fetchAcademicSessions()),
-         Future(() => fetchFeesTotalDetails()),
-         Future(() => fetchFeesDetails()),     
+        Future(() => fetchFeesTotalDetails()),
+        Future(() => fetchFeesDetails()),
+        Future(() => fetchPendingFees()),
       ]);
 
       LoggerService.log("All data refreshed successfully");
@@ -152,14 +161,27 @@ class FeesDetailsController extends GetxController {
     }
   }
 
+  void resetExpansionState() {
+    for (int i = 0; i < expandedTemplates.length; i++) {
+        expandedTemplates[i] = false;
+    }
+    update([feeDetailsId]); 
+  }
+
   // Fetch fees details from API
-  Future<void> fetchFeesDetails() async {
+  Future<void> fetchFeesDetails({bool? onlyAdmissionId}) async {
+    final currentFetchId = ++_feesFetchId;
+    if (onlyAdmissionId != null) {
+      _isOnlyAdmissionIdMode = onlyAdmissionId;
+    }
     try {
       isLoading = true;
       isLoadingFees = true;
       update([feeDetailsId]);
 
-      await getFeesDetailsFromApi();
+      await getFeesDetailsFromApi(
+          onlyAdmissionId: onlyAdmissionId ?? _isOnlyAdmissionIdMode);
+      if (currentFetchId != _feesFetchId) return;
 
       // Convert API data to template model
       _convertApiDataToTemplates();
@@ -175,27 +197,39 @@ class FeesDetailsController extends GetxController {
       isLoadingFees = false;
       update([feeDetailsId]);
     } catch (e) {
+      if (currentFetchId != _feesFetchId) return;
       isLoading = false;
       isLoadingFees = false;
-      // Get.snackbar('Error', 'Failed to load fees details: ${e.toString()}');
       update([feeDetailsId]);
     }
   }
- Future<void>  fetchFeesTotalDetails() async {
+
+  Future<void> fetchFeesTotalDetails() async {
+    if (_isOnlyAdmissionIdMode) {
+      await fetchPendingFeesSummary();
+      return;
+    }
+    final currentSummaryId = ++_summaryFetchId;
     try {
-      await getFeesDetailsTotalFromApi();
+      await getFeesDetailsTotalFromApi(onlyAdmissionId: _isOnlyAdmissionIdMode);
+
+      if (currentSummaryId != _summaryFetchId) return;
+      update([feeDetailsId]);
     } catch (e) {
-       ToastServices.error("Error", "Failed to refresh data");
+      if (currentSummaryId != _summaryFetchId) return;
+      ToastServices.error("Error", "Failed to refresh data");
     }
   }
 
   // Get fees details from API
-  Future getFeesDetailsFromApi() async {
+  Future getFeesDetailsFromApi({bool onlyAdmissionId = false}) async {
     try {
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       String? admissionId =
           GetStorage().read(LocalStorageKeyStrings.admissionId.toString());
+             String? userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
 
       // Validate required values
       if (clientId == null ||
@@ -205,13 +239,20 @@ class FeesDetailsController extends GetxController {
         return null;
       }
 
-      Map<String, dynamic> data = {
-        "client_id": clientId,
-        "addmission_id": admissionId,
-        "academic_session": academicSessionIdValue ?? "",
-      };
+      if (onlyAdmissionId) {
+        _feesDetailsModelResponse = await feesRepo.getFeesDetails(
+          data: {"addmission_id": userId},
+        );
+      } else {
+        Map<String, dynamic> data = {
+          "client_id": clientId,
+          "addmission_id": admissionId,
+          "academic_session": academicSessionIdValue ?? "",
+        };
 
-      _feesDetailsModelResponse = await feesRepo.getFeesDetails(data: data);
+        _feesDetailsModelResponse = await feesRepo.getFeesDetails(data: data);
+      }
+
       return _feesDetailsModelResponse;
     } catch (e) {
       // ToastServices.error(
@@ -219,108 +260,137 @@ class FeesDetailsController extends GetxController {
       rethrow;
     }
   }
- Future getFeesDetailsTotalFromApi() async {
+  Future getFeesDetailsTotalFromApi({bool onlyAdmissionId = false}) async {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      String? admissionId = GetStorage().read(LocalStorageKeyStrings.admissionId);
+      String? admissionId =
+          GetStorage().read(LocalStorageKeyStrings.admissionId);
+      String? userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
 
-         if (clientId == null ||
+      if (onlyAdmissionId) {
+        admissionId = userId;
+      }
+
+      if (clientId == null ||
           clientId.isEmpty ||
           admissionId == null ||
           admissionId.isEmpty) {
         return null;
       }
-          _feesDetailsTotalResponceModel = await acadamicFeesRepo.getFeesTotalDetails(clientId: clientId,addmitionId: admissionId);
+      _feesDetailsTotalResponceModel =
+          await acadamicFeesRepo.getFeesTotalDetails(
+              clientId: clientId,
+              addmitionId: admissionId,
+              academicSessionId:
+                  onlyAdmissionId ? "" : (academicSessionIdValue ?? ""));
       return _feesDetailsTotalResponceModel;
     } catch (e) {
       rethrow;
     }
   }
 
+  Future<void> fetchPendingFeesSummary() async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+
+      if (clientId == null || userId == null) return;
+
+      _feesDetailsTotalResponceModel = await acadamicFeesRepo.getPendingFeesSummary(
+        clientId: clientId,
+        admissionId: userId,
+      );
+      update([feeDetailsId]);
+    } catch (e) {
+      LoggerService.log("Error fetching pending fees summary: $e");
+    }
+  }
+
   // Convert API data to template models
-void _convertApiDataToTemplates() {
-  feesTemplates.clear();
+  void _convertApiDataToTemplates() {
+    feesTemplates.clear();
 
-  if (_feesDetailsModelResponse?.feesDetails != null) {
-    for (var feesDetail in _feesDetailsModelResponse!.feesDetails!) {
-      if (feesDetail.installments != null) {
-        List<InstallmentModel> installments = [];
-        bool hasPendingPayments = false;
+    if (_feesDetailsModelResponse?.feesDetails != null) {
+      for (var feesDetail in _feesDetailsModelResponse!.feesDetails!) {
+        if (feesDetail.installments != null) {
+          List<InstallmentModel> installments = [];
+          bool hasPendingPayments = false;
 
-        for (var installment in feesDetail.installments!) {
-          // Format the date
-          String formattedDueDate = _formatDate(installment.dueDate);
-          String paymentDate = "";
-          String status = _mapStatusString(installment.status);
+          for (var installment in feesDetail.installments!) {
+            // Format the date
+          String formattedDueDate = installment.dueDate?.toIso8601String() ?? "";
+            String paymentDate = "";
+            String status = _mapStatusString(installment.status);
 
-          // If paid, get the payment date
-          if (status == "Paid" && installment.updatedAt != null) {
-            paymentDate = _formatDate(installment.updatedAt);
-          }
+            // If paid, get the payment date
+            if (status == "Paid" && installment.updatedAt != null) {
+              paymentDate = installment.updatedAt!.toIso8601String();
+            }
 
-          // Check if any installment is not paid
-          if (status != "Paid") {
-            hasPendingPayments = true;
-          }
+            // Check if any installment is not paid
+            if (status != "Paid") {
+              hasPendingPayments = true;
+            }
 
-          // Add installment
-          installments.add(
-            InstallmentModel(
-              id: installment.id ?? "",
-              installmentNumber: installment.installmentNumber ?? 0,
-              amount: installment.amount ?? "0",
-              dueDate: formattedDueDate,
-              status: status,
-              paymentDate: paymentDate,
-              totalAmount: installment.totalAmount.toString(),
+            // Add installment
+            installments.add(
+              InstallmentModel(
+                id: installment.id ?? "",
+                installmentNumber: installment.installmentNumber ?? 0,
+                amount: installment.amount ?? "0",
+                dueDate: formattedDueDate,
+                status: status,
+                paymentDate: paymentDate,
+                totalAmount: installment.totalAmount.toString(),
               feesDetailsId: installment.feesDetailsId ?? feesDetail.id ?? "", // Add this line
+              ),
+            );
+          }
+
+          // Add template with all its installments
+          feesTemplates.add(
+            FeeTemplateModel(
+              id: feesDetail.id ?? "",
+              templateName: feesDetail.templateName ?? "Unknown Template",
+              totalAmount: feesDetail.templateTotal?.toString() ?? "0",
+              paidAmount: feesDetail.totalPaid?.toString() ?? "0",
+              remainingAmount: feesDetail.remainingAmount?.toString() ?? "0",
+              isFullyPaid: feesDetail.isFullyPaid,
+              installments: installments,
+              hasPendingPayments: hasPendingPayments,
+              templeteId: feesDetail.templateId.toString(),
+              discountAmount: feesDetail.installments!.isNotEmpty
+                  ? feesDetail.installments!.first.discount?.toString()
+                  : null,
+              totalDiscount: feesDetail.totalDiscount?.toString() ?? "0",
             ),
           );
         }
-
-        // Add template with all its installments
-        feesTemplates.add(
-          FeeTemplateModel(
-            id: feesDetail.id ?? "",
-            templateName: feesDetail.templateName ?? "Unknown Template",
-            totalAmount: feesDetail.templateTotal?.toString() ?? "0",
-            paidAmount: feesDetail.totalPaid?.toString() ?? "0",
-            remainingAmount: feesDetail.remainingAmount?.toString() ?? "0",
-            isFullyPaid: feesDetail.isFullyPaid,
-            installments: installments,
-            hasPendingPayments: hasPendingPayments,
-            templeteId: feesDetail.templateId.toString(),
-            discountAmount: feesDetail.installments!.isNotEmpty
-                ? feesDetail.installments!.first.discount?.toString()
-                : null,
-            totalDiscount: feesDetail.totalDiscount?.toString() ?? "0",
-          ),
-        );
       }
     }
   }
-}
   // Format date from API to UI format with IST conversion
   String _formatDate(DateTime? date) {
     if (date == null) return "";
-    
+
     // Convert UTC to IST (UTC + 5:30)
     final istDate = date.toUtc().add(const Duration(hours: 5, minutes: 30));
-    
+
     return "${istDate.day} ${_getMonthName(istDate.month)} ${istDate.year}";
   }
 
   // Format date string from backend with IST conversion
   String _formatDateString(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return "";
-    
+
     try {
       // Parse the date string (assuming it's in UTC from backend)
       final utcDate = DateTime.parse(dateStr);
-      
+
       // Convert to IST (UTC + 5:30)
       final istDate = utcDate.toUtc().add(const Duration(hours: 5, minutes: 30));
-      
+
       return "${istDate.day} ${_getMonthName(istDate.month)} ${istDate.year}";
     } catch (e) {
       LoggerService.log('Error formatting date string in fees details: $e');
@@ -451,7 +521,7 @@ void _convertApiDataToTemplates() {
             LoggerService.log("Selected session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
           }
         }
-      } 
+      }
 
       isLoadingAcademicSessions = false;
       update([academicSessionId]);
@@ -465,19 +535,83 @@ void _convertApiDataToTemplates() {
   }
 
   // Session selection method
-  void changeAcademicSession(SessionData? newSession) {
-    if (newSession != null && newSession.id != selectedAcademicSession?.id) {
+  void changeAcademicSession(SessionData? newSession,
+      {bool triggerFetch = true, bool onlyAdmissionId = false}) {
+    if (newSession != null &&
+        (newSession.id != selectedAcademicSession?.id || !triggerFetch)) {
       selectedAcademicSession = newSession;
       academicSessionIdValue = newSession.id;
+      _isOnlyAdmissionIdMode = onlyAdmissionId;
 
       // Log selected session details
-      LoggerService.log("Changed to session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
+      LoggerService.log(
+          "Changed to session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
 
       update([academicSessionId]);
 
-      // Refresh fees details with the new academic session
-      fetchFeesTotalDetails();
-      fetchFeesDetails();
+      if (triggerFetch) {
+        if (!onlyAdmissionId) {
+          feesTemplates.clear();
+          _feesDetailsTotalResponceModel = null;
+        }
+
+        // Refresh fees details with the new academic session
+        fetchFeesTotalDetails();
+        fetchFeesDetails(onlyAdmissionId: _isOnlyAdmissionIdMode);
+      }
+    }
+  }
+
+  Future<void> fetchPendingFees() async {
+    try {
+      isLoadingPendingFees = true;
+      update([pendingFeesId]);
+
+      String? admissionId =
+          GetStorage().read(LocalStorageKeyStrings.admissionId.toString());
+            String? userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+
+      if (admissionId == null || admissionId.isEmpty) {
+        isLoadingPendingFees = false;
+        update([pendingFeesId]);
+        return;
+      }
+
+      Map<String, dynamic> data = {
+       'user_id':userId
+      };
+
+      admissionPendingFeesModel =
+          await feesRepo.getPendingFees(data: data, admissionId: admissionId);
+
+      isLoadingPendingFees = false;
+      update([pendingFeesId, academicSessionId]);
+    } catch (e) {
+      isLoadingPendingFees = false;
+      update([pendingFeesId, academicSessionId]);
+      LoggerService.log("Error fetching pending fees: $e");
+    }
+  }
+
+  Future<void> fetchFeesPaymentHistoryWithUserId() async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+
+      if (clientId == null || userId == null) return;
+      final response = await feesRepo.getFeesPaymentHistory(
+        data: {"type": "receipt"},
+        clientId: clientId,
+        academicSessionId: userId,
+      );
+      
+      if (response != null && response.success == true) {
+         LoggerService.log("Fetched Payment History ${response.payments?.length} records");
+      }
+
+    } catch (e) {
+      LoggerService.log("Error fetching fees payment history: $e");
     }
   }
 }

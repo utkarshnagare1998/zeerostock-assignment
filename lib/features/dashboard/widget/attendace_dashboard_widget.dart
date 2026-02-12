@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -12,6 +13,7 @@ import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../profile/controller/profile_controller.dart';
+import 'mark_attendance_sheet.dart';
 import '../controller/dashboard_controller.dart';
 import '../controller/calendar_controller.dart';
 import '../controller/shift_controller.dart';
@@ -54,12 +56,42 @@ class AttendaceDashboardWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          AppStrings.attendanceText,
-          style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
-              fontSize: 15,
-              fontWeight: FontWeight.bold),
+Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              AppStrings.attendanceText,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold),
+            ),
+            Builder(
+              builder: (context) {
+                final bool markAttendancePermission =
+                    bottomNavController.hasPermissionAction('HMA', 'all') ||
+                        bottomNavController.hasPermissionAction('HMA', 'my_hierarchy') ||
+                        bottomNavController.hasPermissionAction('HMA', 'my_team');
+
+                if (!markAttendancePermission) return const SizedBox.shrink();
+
+                return TextButton(
+                  onPressed: () {
+
+                    LocalStorageKeyStrings.appNavKey.currentContext!.push(AppRoutes.markAttendanceScreen);
+                  },
+                  child: Text(
+                    "Mark Attendance",
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.parentBgColor,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                );
+              }
+            ),
+          ],
         ),
         10.height,
         const Row(

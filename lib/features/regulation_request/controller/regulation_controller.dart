@@ -1,15 +1,24 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:intl/intl.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
+import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/mic/office_book_webluncher.dart'; // Added
+import '../../../utils/logger_service.dart'; // Added
+import '../../leave/repo/leave_repo.dart'; // Added
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../leave_request/controller/leave_request_controller.dart';
 import '../model/comoff_request_responce_model.dart';
 import '../model/regulation_request_response_model.dart';
+import '../model/get_break_adjustment_requests.dart';
 import '../repo/regulation_repo.dart';
 
 class RegulationController extends GetxController {
@@ -31,7 +40,72 @@ class RegulationController extends GetxController {
     'regularization': 'pending',
     'comp-off': 'pending',
     'leaves': 'pending',
+    'break-adjustment': 'pending',
   };
+
+  String breakAdjustmentSearch = '';
+  DateTime? breakAdjustmentStartDate;
+  DateTime? breakAdjustmentEndDate;
+
+  final TextEditingController searchController = TextEditingController();
+  String searchQuery = '';
+
+  Timer? _searchDebounce;
+
+  void setSearchQuery(String query) {
+    searchQuery = query;
+    currentPage = 1;
+    hasMoreData = true;
+    totalRequests = 0; 
+    
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+      if (selectedType == 'regularization') {
+        allregularizationrequests.clear();
+        getAllRegulizationRequest(page: 1, pageSize: pageSize, reset: true);
+      } else if (selectedType == 'comp-off') {
+        allcompensatoryOffRequests.clear();
+        getAllComOffRequest(page: 1, pageSize: pageSize, reset: true);
+      } else if (selectedType == 'leaves') {
+        final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
+        leaveCtrl.getAllLeaveRequest(searchQuery: searchQuery);
+      } else if (selectedType == 'break-adjustment') {
+        allBreakAdjustmentRequests.clear();
+        getAllBreakAdjustmentRequest(page: 1, pageSize: pageSize, reset: true);
+      }
+      update([uiUpdate]);
+    });
+    
+    update([uiUpdate]);
+  }
+
+  void clearSearch() {
+    searchController.clear();
+    searchQuery = '';
+    update([uiUpdate]);
+  }
+
+  String getSearchHintForCurrentTab() {
+    switch (selectedType) {
+      case 'regularization':
+        return 'Search regularization requests...';
+      case 'comp-off':
+        return 'Search compensatory off requests...';
+      case 'leaves':
+        return 'Search leave requests...';
+      case 'break-adjustment':
+        return 'Search break adjustment requests...';
+      default:
+        return 'Search...';
+    }
+  }
+
+  void clearBreakAdjustmentFilters() {
+    breakAdjustmentSearch = '';
+    breakAdjustmentStartDate = null;
+    breakAdjustmentEndDate = null;
+    update([uiUpdate]);
+  }
 
   String getSelectedStatusForTab(String tab) {
     return _selectedStatusByTab[tab] ?? 'pending';
@@ -52,6 +126,7 @@ class RegulationController extends GetxController {
 
   final List<RegularizationRequest> allregularizationrequests = [];
   final List<CompensatoryOffRequest> allcompensatoryOffRequests = [];
+  final List<Datum> allBreakAdjustmentRequests = [];
 
   final Set<String> _selectedRegularizationIds = {};
   final Set<String> _selectedComOffIds = {};
@@ -353,6 +428,20 @@ class RegulationController extends GetxController {
 
   int expandedReasonIndex = -1;
   int expandedCancelIndex = -1;
+  String? expandedInfoKey;
+
+  void toggleInfoExpansion(String key) {
+    if (expandedInfoKey == key) {
+      expandedInfoKey = null;
+    } else {
+      expandedInfoKey = key;
+    }
+    update([uiUpdate]);
+  }
+
+  bool isInfoExpanded(String key) {
+    return expandedInfoKey == key;
+  }
 
   bool isCardExpanded(int index) => expandedReasonIndex == index;
 
@@ -361,6 +450,7 @@ class RegulationController extends GetxController {
       expandedReasonIndex = -1;
     } else {
       expandedReasonIndex = index;
+      expandedInfoKey = null; 
     }
     update([uiUpdate]);
   }
@@ -368,6 +458,7 @@ class RegulationController extends GetxController {
   void resetCardExpansion() {
     expandedReasonIndex = -1;
     expandedCancelIndex = -1;
+    expandedInfoKey = null;
     update([uiUpdate]);
   }
 
@@ -403,10 +494,12 @@ class RegulationController extends GetxController {
     required int pageSize,
     bool reset = false,
   }) async {
+    final originalSearchQuery = searchQuery;
     try {
       if (page == 1 || reset) {
         isLoading = true;
         allregularizationrequests.clear();
+        totalRequests = 0;
         currentPage = 1;
       } else {
         isPaginationLoading = true;
@@ -424,9 +517,16 @@ class RegulationController extends GetxController {
         "status": getSelectedStatusForTab('regularization'),
         "client_id": clientId,
       };
+      if (searchQuery.isNotEmpty) {
+        queryParams["k"] = searchQuery;
+      }
 
       final response =
           await _regulationRepo.getAllRegulizationRequests(data: queryParams);
+
+      if (searchQuery != originalSearchQuery && page == 1) {
+        return;
+      }
 
       if (response != null && response.regularizationRequest != null) {
         _requestResponseModelData = response;
@@ -443,6 +543,9 @@ class RegulationController extends GetxController {
           _masterRegularizationChecked = false;
           update([uiUpdate]);
         }
+      } else {
+        totalRequests = 0;
+        hasMoreData = false;
       }
       resetCardExpansion();
     } catch (e) {
@@ -459,10 +562,12 @@ class RegulationController extends GetxController {
     required int pageSize,
     bool reset = false,
   }) async {
+    final originalSearchQuery = searchQuery;
     try {
       if (page == 1 || reset) {
         isLoading = true;
         allcompensatoryOffRequests.clear();
+        totalRequests = 0;
       } else {
         isPaginationLoading = true;
       }
@@ -477,9 +582,16 @@ class RegulationController extends GetxController {
         "status": getSelectedStatusForTab('comp-off'),
         "client_id": clientId,
       };
+      if (searchQuery.isNotEmpty) {
+        queryParams["k"] = searchQuery;
+      }
 
       final response =
           await _regulationRepo.getAllComOffRequests(data: queryParams);
+
+      if (searchQuery != originalSearchQuery && page == 1) {
+        return;
+      }
 
       if (response != null && response.compensatoryOffRequest != null) {
         _comOffResponseModelData = response;
@@ -496,6 +608,9 @@ class RegulationController extends GetxController {
           _masterComOffChecked = false;
           update([uiUpdate]);
         }
+      } else {
+        totalRequests = 0;
+        hasMoreData = false;
       }
       resetCardExpansion();
     } catch (e) {
@@ -520,6 +635,8 @@ class RegulationController extends GetxController {
   }
 
   void setSelectedType(String type) {
+    clearSearch();
+    
     _selectedRegularizationIds.clear();
     _masterRegularizationChecked = false;
     _regularizationSelectionMode = false;
@@ -548,6 +665,8 @@ class RegulationController extends GetxController {
       leaveCtrl.setSelectedStatus('pending');
       leaveCtrl.clearSelections(); 
       leaveCtrl.getAllLeaveRequest();
+    } else if (type == 'break-adjustment') {
+      getAllBreakAdjustmentRequest(page: 1, pageSize: pageSize, reset: true);
     }
     
     Future.microtask(() {
@@ -883,4 +1002,327 @@ class RegulationController extends GetxController {
       hideLoadingDialog();
     }
   }
-}
+
+  Future<void> getAllBreakAdjustmentRequest({
+    required int page,
+    required int pageSize,
+    bool reset = false,
+  }) async {
+    final originalSearchQuery = searchQuery;
+    try {
+      if (page == 1 || reset) {
+        isLoading = true;
+        allBreakAdjustmentRequests.clear();
+        totalRequests = 0;
+      } else {
+        isPaginationLoading = true;
+      }
+      update([uiUpdate]);
+
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+
+      final status = getSelectedStatusForTab('break-adjustment');
+      Map<String, dynamic> queryParams = {
+        "page": page.toString(),
+        "limit": pageSize.toString(),
+        "client_id": clientId,
+      };
+
+      if (status != 'all') {
+        queryParams["status"] = status;
+      }
+
+      if (searchQuery.isNotEmpty) {
+        queryParams["k"] = searchQuery;
+      }
+      if (breakAdjustmentStartDate != null) {
+        queryParams["startDate"] = DateFormat('yyyy-MM-dd').format(breakAdjustmentStartDate!);
+      }
+      if (breakAdjustmentEndDate != null) {
+        queryParams["endDate"] = DateFormat('yyyy-MM-dd').format(breakAdjustmentEndDate!);
+      }
+
+      final response = await _regulationRepo.getAllBreakAdjustmentRequests(data: queryParams);
+
+      if (searchQuery != originalSearchQuery && page == 1) {
+        return;
+      }
+
+      if (response != null && response.data != null) {
+        allBreakAdjustmentRequests.addAll(response.data!);
+        totalRequests = response.pagination.total;
+        hasMoreData = allBreakAdjustmentRequests.length < totalRequests;
+        currentPage = page;
+      } else {
+        totalRequests = 0;
+        hasMoreData = false;
+      }
+      resetCardExpansion();
+    } catch (e) {
+      ToastServices.error("Error", "Something went wrong. Please try again later!");
+    } finally {
+      isLoading = false;
+      isPaginationLoading = false;
+      update([uiUpdate]);
+    }
+  }
+
+  Future<void> fetchBreakAdjustmentRequests(int page, int limit) async {
+    if (isPaginationLoading || !hasMoreData) return;
+    await getAllBreakAdjustmentRequest(page: page, pageSize: limit);
+  }
+
+  Future<void> updateBreakAdjustmentRequest(
+    String? adjustmentId,
+    String status, {
+    String? reason,
+  }) async {
+    if (adjustmentId == null) {
+      ToastServices.error("Error", "Adjustment ID is missing");
+      return;
+    }
+
+    try {
+      showLoadingDialog();
+
+      Map<String, dynamic> data = {"status": status};
+      if (status == "rejected" && reason != null) {
+        data["rejection_reason"] = reason;
+      }
+
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      if (clientId == null || clientId.isEmpty) {
+        hideLoadingDialog();
+        ToastServices.error("Error", "Client ID is missing");
+        return;
+      }
+
+      final response = await _regulationRepo.updateBreakAdjustmentRequest(
+        data: data,
+        clientId: clientId,
+        adjustmentId: adjustmentId,
+      );
+
+      await getAllBreakAdjustmentRequest(page: 1, pageSize: pageSize, reset: true);
+      
+      String msg = "Break adjustment $status successfully";
+      bool isSuccess = true;
+      if (response is Map) {
+        if (response['message'] != null || response['msg'] != null) {
+          msg = (response['message'] ?? response['msg']).toString();
+        }
+        if (response['success'] == false) {
+          isSuccess = false;
+        }
+      }
+
+      if (isSuccess) {
+        ToastServices.success("Success", msg);
+      } else {
+        ToastServices.error("Error", msg);
+      }
+    } on DioException catch (dioError) {
+      final data = dioError.response?.data;
+      String errorMessage = 'Failed to $status break adjustment request';
+      if (data != null) {
+        if (data['message'] != null) {
+          errorMessage = data['message'].toString();
+        } else if (data['error'] != null) {
+          errorMessage = data['error'].toString();
+        } else if (data['detail'] != null) {
+          errorMessage = data['detail'].toString();
+        }
+      } else if (dioError.message != null && dioError.message!.isNotEmpty) {
+        errorMessage = dioError.message!;
+      }
+      ToastServices.error('Error', errorMessage);
+    } catch (e) {
+      ToastServices.error("Error", "Something went wrong. Please try again later!");
+    } finally {
+      hideLoadingDialog();
+    }
+  }
+
+  Future<void> viewProofAttachment(List<String> proofs, BuildContext context) async {
+    try {
+      if (proofs.isEmpty) {
+        ToastServices.error("Error", "No attachments available");
+        return;
+      }
+
+      String extractFilename(String url) {
+        try {
+          final uri = Uri.parse(url);
+          final pathSegments = uri.pathSegments;
+          if (pathSegments.isNotEmpty) {
+            return Uri.decodeComponent(pathSegments.last);
+          }
+          return 'Attachment';
+        } catch (e) {
+          return 'Attachment';
+        }
+      }
+
+      Future<void> openAttachment(String urlOrKey) async {
+        try {
+          String finalUrl;
+          if (urlOrKey.startsWith('http://') || urlOrKey.startsWith('https://')) {
+            finalUrl = urlOrKey;
+          } else {
+            final leaveRepo = LeaveRepo();
+            final presignedUrl = await leaveRepo.getPresignedUrl(leaveDocumentUrl: urlOrKey);
+            
+            if (presignedUrl == null || presignedUrl.isEmpty) {
+              ToastServices.error("Error", "Unable to load attachment");
+              return;
+            }
+            finalUrl = presignedUrl;
+          }
+          
+          await launchWebUrl(finalUrl);
+        } catch (e) {
+          LoggerService.error("Error opening attachment: $e");
+          ToastServices.error("Error", "Failed to open attachment");
+        }
+      }
+      if (proofs.length == 1) {
+        await openAttachment(proofs.first);
+        return;
+      }
+
+      await showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: AppColors.backgroundColor,
+        builder: (_) {
+          return SafeArea(
+            child: Container(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.7,
+              ),
+              decoration: const BoxDecoration(
+                color: AppColors.backgroundColor,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  12.height,
+                  Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                 16.height,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        const Text(
+                          'Attachments',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.white,
+                          ),
+                        ),
+                        8.width,
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: AppColors.parentBgColor,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            '${proofs.length}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Flexible(
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                      itemCount: proofs.length,
+                      separatorBuilder: (_, __) => const SizedBox.shrink(),
+                      itemBuilder: (ctx, index) {
+                        final url = proofs[index];
+                        final fileName = extractFilename(url);
+
+                        return Container(
+                          margin: const EdgeInsets.symmetric(vertical: 6),
+                          decoration: BoxDecoration(
+                            border: Border.all(
+                              color: AppColors.textGreyColor.withOpacity(0.3),
+                              width: 1,
+                            ),
+                            borderRadius: BorderRadius.circular(10),
+                            color: AppColors.backgroundColor,
+                          ),
+                          child: ListTile(
+                            dense: false,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            leading: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: AppColors.textGreyColor.withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.attachment,
+                                size: 24,
+                                color: AppColors.white,
+                              ),
+                            ),
+                            title: Text(
+                              fileName,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.parentBgColor,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            subtitle: Text(
+                              'Attachment: ${index + 1}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.textGreyColor,
+                              ),
+                            ),
+                            onTap: () async {
+                              Navigator.of(context).pop();
+                              await openAttachment(url);
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                 16.height,
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    } catch (e) {
+      LoggerService.log("Failed to open proof: $e");
+      ToastServices.error("Error", "Failed to open attachment");
+    }
+  }
+  }
+

@@ -213,7 +213,7 @@ void onInit() {
       if (response != null && response.request != null) {
         selectedAssetDetails = response.request;
         isLoadingDetails = false;
-        update([assetDetailsKey]);
+        update([assetDetailsKey, listKey, applyButtonKey]);
         return response.request;
       } else {
         isLoadingDetails = false;
@@ -365,39 +365,39 @@ void onInit() {
       data: assetRequest,
     );
 
-    if (response["success"] == true) {
-      ToastServices.success("Success", response["message"]);
-      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-      getAllAssetCategories();
-    } else {
-      ToastServices.error("Error", response["message"]);
-    }
-  } catch (e) {
-    isCreating = false;
-    update([applyButtonKey]);
-    ToastServices.error("error", "Failed to create asset request");
-  } finally {
-    hideLoadingDialog();
-    isCreating = false;
-    update([applyButtonKey]);
-    clearData();
-    // Clear filters of AssetsController if it exists
-    try {
-      if (Get.isRegistered<AssetsController>()) {
-        Get.find<AssetsController>().clearAllFilters();
-      }
-    } catch (e) {}
+      if (response["success"] == true) {
+        ToastServices.success("Success", response["message"]);
+        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+        getAllAssetCategories();
+        clearData();
+        // Clear filters of AssetsController if it exists
+        try {
+          if (Get.isRegistered<AssetsController>()) {
+            Get.find<AssetsController>().clearAllFilters();
+          }
+        } catch (e) {}
 
-    // Clear filters after API completion
-    try {
-      if (Get.isRegistered<AssetFilterController>()) {
-        Get.find<AssetFilterController>().onClearAll();
+        // Clear filters after API completion
+        try {
+          if (Get.isRegistered<AssetFilterController>()) {
+            Get.find<AssetFilterController>().onClearAll();
+          }
+        } catch (e) {
+          LoggerService.log('Error clearing filters: $e');
+        }
+      } else {
+        ToastServices.error("Error", response["message"]);
       }
     } catch (e) {
-      LoggerService.log('Error clearing filters: $e');
+      isCreating = false;
+      update([applyButtonKey]);
+      ToastServices.error("error", "Failed to create asset request");
+    } finally {
+      hideLoadingDialog();
+      isCreating = false;
+      update([applyButtonKey]);
     }
   }
-}
 
   void clearData() {
     selectedAssetId = null;

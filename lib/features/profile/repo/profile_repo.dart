@@ -15,12 +15,14 @@ import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../../../utils/profile_data_saver_helper.dart';
 import '../model/admission_details_response_model.dart';
+import '../model/get_all_users_response_model.dart';
 import '../model/get_my_own_approval_resignation_request_model.dart';
 import '../model/get_resignation_request_model.dart';
 import '../model/profile_user_model.dart';
 import '../model/resignation_configuration_model.dart';
 import '../model/resignation_request_detail_model.dart';
 import '../model/workflow_trigger_model.dart';
+import '../../dashboard/model/attendance_response_model.dart';
 
 abstract class IProfileRepo {
   Future<ProfileUserModel?> getProfileUserData({String? clientId});
@@ -58,8 +60,16 @@ abstract class IProfileRepo {
       Map<String, dynamic>? data});
   Future<ResignationConfigurationModel?> getConfiguration(
       {int page = 1, int limit = 10});
-  
+
   Future<bool> getConfigurationValue(String subType);
+  Future<GetAllUsersResponseModel?> getHierarchyUsers(
+      {required String clientId,
+      int page = 1,
+      int limit = 100,
+      Map<String, dynamic>? data});
+Future<Map<String, dynamic>> updateUserAttendance(
+    Map<String, dynamic> data, String clientId);
+      Future<AttendenaceResponseModel?> getUserAttendance(Map<String, dynamic> data);
 }
 
 class ProfileRepo implements IProfileRepo {
@@ -227,37 +237,37 @@ class ProfileRepo implements IProfileRepo {
     }
   }
 
- @override
-Future<ResignationConfigurationModel?> getConfiguration(
-    {int page = 1, int limit = 10}) async {
-  try {
-    final clientIdValue = GetStorage().read(LocalStorageKeyStrings.clientId);
-    
-    if (clientIdValue == null) {
-      LoggerService.log(" Client ID is null - cannot fetch configuration");
+  @override
+  Future<ResignationConfigurationModel?> getConfiguration(
+      {int page = 1, int limit = 10}) async {
+    try {
+      final clientIdValue = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+      if (clientIdValue == null) {
+        LoggerService.log(" Client ID is null - cannot fetch configuration");
+        return null;
+      }
+
+      final String clientId = clientIdValue.toString();
+
+      final Map<String, dynamic> queryParams = {
+        "page": page.toString(),
+        "limit": limit.toString(),
+      };
+
+      final response = await _service.getRequest(
+        "${EndPoint.getConfigurationUrl}$clientId",
+        queryParameters: queryParams,
+      );
+
+      if (response != null) {
+        return ResignationConfigurationModel.fromJson(response);
+      }
+      return null;
+    } catch (e, stackTrace) {
       return null;
     }
-    
-    final String clientId = clientIdValue.toString();
-        
-    final Map<String, dynamic> queryParams = {
-      "page": page.toString(),
-      "limit": limit.toString(),
-    };
-    
-    final response = await _service.getRequest(
-      "${EndPoint.getConfigurationUrl}$clientId",
-      queryParameters: queryParams,
-    );
-        
-    if (response != null) {
-      return ResignationConfigurationModel.fromJson(response);
-    }
-    return null;
-  } catch (e, stackTrace) {
-    return null;
   }
-}
 
 
   @override
@@ -480,35 +490,35 @@ Future<ResignationConfigurationModel?> getConfiguration(
   Future<bool> getConfigurationValue(String subType) async {
     try {
       final clientIdValue = GetStorage().read(LocalStorageKeyStrings.clientId);
-      
+
       if (clientIdValue == null) {
         LoggerService.log(" Client ID is null - cannot fetch configuration for $subType");
         return false;
       }
-      
+
       final String clientId = clientIdValue.toString();
-            
+
       final Map<String, dynamic> queryParams = {
         "page": "1",
         "limit": "100",
       };
-      
+
       final response = await _service.getRequest(
         "${EndPoint.getConfigurationUrl}$clientId",
         queryParameters: queryParams,
       );
-      
+
       if (response != null && response['data'] != null) {
         final List<dynamic> configData = response['data'];
-        
-                try {
+
+        try {
           final config = configData.firstWhere(
             (element) => element['sub_type'] == subType,
           );
-          
+
           final String value = config['value']?.toString().toLowerCase().trim() ?? 'false';
           final bool result = value == 'true' || value == '1';
-                    return result;
+          return result;
           
         } catch (e) {
           return false;
@@ -521,4 +531,70 @@ Future<ResignationConfigurationModel?> getConfiguration(
       return false;
     }
   }
+
+  @override
+  Future<GetAllUsersResponseModel?> getHierarchyUsers(
+      {required String clientId,
+      int page = 1,
+      int limit = 20,
+      Map<String, dynamic>? data}) async {
+    try {
+      final response = await _service.getRequest(
+          "/auth/api/attendance/client/$clientId/hierarchy-attendance",
+          queryParameters: data);
+      return GetAllUsersResponseModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+Future<Map<String, dynamic>> updateUserAttendance(
+    Map<String, dynamic> data, String clientId) async {
+  try {
+    final response = await _service.postRequest(
+      "/auth/api/attendance/client/$clientId/mark-attendance",
+      body: data,
+    );
+        return {
+      'success': true,
+      'message': (response != null && response['message'] != null)
+          ? response['message']
+          : 'Attendance saved successfully',
+      'data': response,
+    };
+  } on DioException catch (e) {
+    final errorMessage = e.response?.data['error'] ?? 
+                        e.response?.data['message'] ?? 
+                        'Something went wrong';
+    LoggerService.error("API Error: $errorMessage");
+    
+    return {
+      'success': false,
+      'error': errorMessage,
+    };
+  } catch (e) {
+    LoggerService.error("Unexpected Error: $e");
+    return {
+      'success': false,
+      'error': 'Failed to update Attendance',
+    };
+  }
 }
+
+  @override
+  Future<AttendenaceResponseModel?> getUserAttendance(Map<String, dynamic> data) async {
+    try {
+      final response = await _service.getRequest(
+        EndPoint.attendanceGetUrl,
+        queryParameters: data,
+        baseUrl: EndPoint.appBaseUrl,
+      );
+      return AttendenaceResponseModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+  
+}
+

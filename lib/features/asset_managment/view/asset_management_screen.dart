@@ -183,7 +183,7 @@ class AssetManagementScreen extends StatelessWidget with BackNavigationHandler {
                         builder: (_) {
                           // Check if user has permission to manage assets
                           final bool canManageAssets = bottomNavController
-                              .hasPermissionAction('ASMD', 'create');
+                              .hasPermissionAction('MAR', 'create');
                           return PrimaryElevatedButton(
                             label: "Assign Asset",
                             onPressed: canManageAssets

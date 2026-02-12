@@ -148,7 +148,7 @@ class BottomNavBarController extends GetxController {
         moduleName: "Asset Management",
         iconIndex: 13,
         route: AppRoutes.assetManagmentScreen,
-        permissionCode: 'MAR',
+       additionalPermissionCodes: ['ASCH','MAR']
         ),
 
     NavigationItem(
@@ -181,11 +181,18 @@ class BottomNavBarController extends GetxController {
       iconIndex: 17,
       route: AppRoutes.hostelAttendanceScreen,
       permissionCode: 'HLA',
+      permissionAction: 'create'
+    ),
+     NavigationItem(
+      moduleName: 'hostel_attendance',
+      iconIndex: 18,
+      route: AppRoutes.hostelAttendanceDetailScreen,
+      permissionCode: 'HLA',
     ),
      NavigationItem(
       moduleName: 'My HRMS',
       iconIndex: 18,
-      route: AppRoutes.hostelAttendanceDetailScreen,
+      route: AppRoutes.examScreen,
       permissionCode: 'LM',
     ),
   ];
@@ -777,20 +784,36 @@ class BottomNavBarController extends GetxController {
       return false;
     }
 
-    // If no permission required, show the item
-    if (navItem.permissionCode == null) {
+    // If no permission required (primary or additional), show the item
+    if (navItem.permissionCode == null && 
+        (navItem.additionalPermissionCodes == null || navItem.additionalPermissionCodes!.isEmpty)) {
       LoggerService.log(
           "No permission required for '${navItem.moduleName}' - showing");
       return true;
     }
 
-    if (navItem.permissionCode == 'WT' && navItem.permissionAction != null) {
-      bool hasAction = hasPermissionAction(navItem.permissionCode!, navItem.permissionAction!);
-      LoggerService.log("Timetable action check: $hasAction");
-      return hasAction;
+    // Check primary permission code
+    bool hasPrimaryPermission = false;
+    if (navItem.permissionCode != null) {
+      if (navItem.permissionAction != null) {
+        hasPrimaryPermission = hasPermissionAction(navItem.permissionCode!, navItem.permissionAction!);
+        LoggerService.log("Timetable action check: $hasPrimaryPermission");
+      } else {
+        hasPrimaryPermission = _hasPermission(navItem.permissionCode!);
+      }
+    }
+    if (hasPrimaryPermission) return true;
+    if (navItem.additionalPermissionCodes != null && 
+        navItem.additionalPermissionCodes!.isNotEmpty) {
+      for (String code in navItem.additionalPermissionCodes!) {
+        if (_hasPermission(code)) {
+          LoggerService.log("Additional permission check passed: $code");
+          return true;
+        }
+      }
     }
     
-    return _hasPermission(navItem.permissionCode!);
+    return false;
   }
 
   bool _moduleExists(String moduleName) {
@@ -1158,10 +1181,13 @@ class BottomNavBarController extends GetxController {
   AppVersionModelResponse? get appVersionModelResponse =>
       _appVersionModelResponse;
   final String _dismissedVersionKey = 'dissmiss version key';
+  bool _isVersionChecked = false;
 
-  Future<void> fetchAppVersion(BuildContext context) async {
+  Future<bool> fetchAppVersion(BuildContext context) async {
+    if (_isVersionChecked) return false;
     try {
       _appVersionModelResponse = await _repo.getAppVersionCheck();
+      _isVersionChecked = true;
       final currentPlatform = Platform.isAndroid ? "android" : "ios";
 
       if (_appVersionModelResponse != null &&
@@ -1174,7 +1200,7 @@ class BottomNavBarController extends GetxController {
         );
 
         if (versionData?.latestVersion == null ||
-            versionData?.minSupportedVersion == null) return;
+            versionData?.minSupportedVersion == null) return false;
 
         final minSupported = versionData?.minSupportedVersion ?? '0.0.0';
         final latest = versionData?.latestVersion ?? '0.0.0';
@@ -1186,6 +1212,7 @@ class BottomNavBarController extends GetxController {
 
         if (_isVersionLess(currentVersion, minSupported)) {
           _showUpdateDialog(context, storeUrl, forceUpdate: true);
+          return true; // Force update required
         } else if (_isVersionLess(currentVersion, latest)) {
           if (dismissedVersion != latest) {
             _showUpdateDialog(context, storeUrl,
@@ -1196,6 +1223,7 @@ class BottomNavBarController extends GetxController {
     } catch (e) {
       LoggerService.log('Version check error: $e');
     }
+    return false;
   }
 
   bool _isVersionLess(String current, String latest) {
@@ -1304,13 +1332,15 @@ class NavigationItem {
   final int iconIndex;
   final String route;
   final String? permissionCode;
+  final List<String>? additionalPermissionCodes;
   final String? permissionAction;
 
   NavigationItem({
     required this.moduleName,
-    required this.iconIndex,  
+    required this.iconIndex,
     required this.route,
     this.permissionCode,
+    this.additionalPermissionCodes,
     this.permissionAction,
   });
 }

@@ -8,13 +8,12 @@ import '../../../utils/constants/app_images.dart';
 import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
-import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import '../../../utils/widgets/data_not_found_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
-import '../../shimmer/attendance_shimmmer_loadder.dart';
 import '../controller/hostel_attendance_controller.dart';
 import '../widget/hostel_attendance_card.dart';
 import '../widget/hostel_attendance_shimmer_loader.dart';
@@ -65,100 +64,84 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                   webHeight: 0.2,
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
-                
+
                 _buildExpandableFiltersSection(controller, context),
 
                 // 12.height,
 
-Expanded(
-  child: GetBuilder<HostelAttendanceController>(
-    id: 'students_list',
-    builder: (_) {
-      if (controller.isLoading) {
-        return const HostelAttendanceShimmerLoader();
-      }
+                Expanded(
+                  child: GetBuilder<HostelAttendanceController>(
+                    id: 'students_list',
+                    builder: (_) {
+                      if (controller.isLoading) {
+                        return const HostelAttendanceShimmerLoader();
+                      }
 
-      if (controller.errorMessage != null) {
-        return Center(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.error_outline,
-                  color: AppColors.redColorDark,
-                  size: 60,
-                ),
-                16.height,
-                Text(
-                  controller.errorMessage!,
-                  style: AppTextStyle.mediumHeader.copyWith(
-                    color: AppColors.white,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                20.height,
-                PrimaryElevatedButton(
-                  label: 'Retry',
-                  onPressed: () {
-                    controller.fetchHostelStudents(isInitialLoad: true);
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      }
+                      if (controller.errorMessage != null) {
+                        return NoDataFoundScreen(
+                          title: 'Failed to load students',
+                          message:
+                              'Please check your connection and try again.',
+                          primaryButtonText: 'Retry',
+                          secondaryButtonText: '',
+                          primaryColor: AppColors.parentBgColor,
+                          backgroundColor: AppColors.backgroundColor,
+                          textColor: AppColors.white,
+                          noDataIcon: Icons.error_outline_rounded,
+                          onPrimaryButtonPressed: () {
+                            controller.fetchHostelStudents(isInitialLoad: true);
+                          },
+                        );
+                      }
 
-      if (controller.filteredStudents.isEmpty) {
-        return RefreshIndicator.adaptive(
-          onRefresh: () => controller.refreshData(),
-          color: AppColors.parentBgColor,
-          backgroundColor: AppColors.cardBackgroundColor,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            children: [
-              SizedBox(
+                      if (controller.filteredStudents.isEmpty) {
+                        return RefreshIndicator.adaptive(
+                          onRefresh: () => controller.refreshData(),
+                          color: AppColors.parentBgColor,
+                          backgroundColor: AppColors.cardBackgroundColor,
+                          child: ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            children: [
+                              SizedBox(
                 height: MediaQuery.of(context).size.height * 0.5,
-                child: const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(20),
-                    child: SingleChildScrollView(
-                      child: DataNotFoundButtonWidget(
-                        title: "No Hostel Student Found",
-                        buttonActive: false,
-                                          
-                  ),
-                    ),),
-                ),
-              ),
-            ],
-          ),
-        );
-      }
+                                child: const Center(
+                                  child: Padding(
+                                    padding: EdgeInsets.all(20),
+                                    child: SingleChildScrollView(
+                                      child: DataNotFoundButtonWidget(
+                                        title: "No Hostel Student Found",
+                                        buttonActive: false,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }
 
-      return RefreshIndicator.adaptive(
-        onRefresh: () => controller.refreshData(),
-        color: AppColors.parentBgColor,
-        backgroundColor: AppColors.cardBackgroundColor,
-        child: ListView.builder(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: controller.filteredStudents.length,
-          itemBuilder: (context, index) {
-            final student = controller.filteredStudents[index];
-            return HostelAttendanceCard(
+                      return RefreshIndicator.adaptive(
+                        onRefresh: () => controller.refreshData(),
+                        color: AppColors.parentBgColor,
+                        backgroundColor: AppColors.cardBackgroundColor,
+                        child: ListView.builder(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          itemCount: controller.filteredStudents.length,
+                          itemBuilder: (context, index) {
+                            final student = controller.filteredStudents[index];
+                            return HostelAttendanceCard(
               key: ValueKey('student_${student.hostelAddmissionId}'),
-              student: student,
-              index: index,
-            );
-          },
-        ),
-      );
-    },
-  ),
-),
+                              student: student,
+                              index: index,
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ),
                 GetBuilder<HostelAttendanceController>(
                   id: 'filter_expansion',
                   builder: (_) {
@@ -178,7 +161,7 @@ Expanded(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               child: Column(
                 children: [
-                   UserHeaderWidget(
+                  UserHeaderWidget(
                     scaffoldKey: scaffoldKey,
                   ),
                 ],
@@ -191,259 +174,259 @@ Expanded(
   }
 
   Widget _buildExpandableFiltersSection(
-    HostelAttendanceController controller, BuildContext context) {
-  return GetBuilder<HostelAttendanceController>(
-    id: 'filter_expansion',
-    builder: (_) {
-      final isExpanded = controller.isFilterExpanded;
+      HostelAttendanceController controller, BuildContext context) {
+    return GetBuilder<HostelAttendanceController>(
+      id: 'filter_expansion',
+      builder: (_) {
+        final isExpanded = controller.isFilterExpanded;
 
-      return AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        margin: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: AppColors.cardBackgroundColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: AppColors.divideColor.withOpacity(0.2),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.1),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: AppColors.cardBackgroundColor,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppColors.divideColor.withOpacity(0.2),
             ),
-          ],
-        ),
-        child: Column(
-          children: [
-            InkWell(
-              onTap: () => controller.toggleFilterExpansion(),
-              borderRadius: BorderRadius.circular(16),
-              child: Padding(
-                padding: const EdgeInsets.all(14),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: AppColors.parentBgColor.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(8),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              InkWell(
+                onTap: () => controller.toggleFilterExpansion(),
+                borderRadius: BorderRadius.circular(16),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppColors.parentBgColor.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(
+                          Icons.hotel,
+                          color: AppColors.parentBgColor,
+                          size: 20,
+                        ),
                       ),
-                      child: const Icon(
-                        Icons.hotel,
-                        color: AppColors.parentBgColor,
-                        size: 20,
-                      ),
-                    ),
-                    12.width,
-                    Expanded(
+                      12.width,
+                      Expanded(
                         child: Text(
-                            'Hostel Attendance',
-                            style: AppTextStyle.mediumHeader.copyWith(
-                              color: AppColors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
+                          'Hostel Attendance',
+                          style: AppTextStyle.mediumHeader.copyWith(
+                            color: AppColors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                    Icon(
+                      Icon(
                         isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                      color: AppColors.parentBgColor,
-                      size: 24,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-           if (isExpanded) ...[
-  Divider(
-    height: 1,
-    color: AppColors.divideColor.withOpacity(0.2),
-  ),
-  Padding(
-    padding: const EdgeInsets.all(14),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        GetBuilder<HostelAttendanceController>(
-          id: 'date_filter',
-          builder: (_) {
-            return InkWell(
-              onTap: () async {
-                final DateTime? picked = await showDatePicker(
-                  context: context,
-                  initialDate: controller.selectedDate,
-                  firstDate: DateTime(2020),
-                  lastDate: DateTime.now(),
-                  builder: (BuildContext context, Widget? child) {
-                    return Theme(
-                      data: ThemeData.dark().copyWith(
-                        colorScheme: const ColorScheme.dark(
-                          primary: AppColors.parentBgColor,
-                          surface: AppColors.cardBackgroundColor,
-                          onSurface: Colors.white,
-                        ),
-                                      dialogBackgroundColor: AppColors.cardBackgroundColor,
+                        color: AppColors.parentBgColor,
+                        size: 24,
                       ),
-                      child: child!,
-                    );
-                  },
-                );
-
-                              if (picked != null && picked != controller.selectedDate) {
-                  controller.setAttendanceDate(picked);
-                }
-              },
-              child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(
-                  color: AppColors.backgroundColor.withOpacity(0.5),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: AppColors.parentBgColor.withOpacity(0.3),
+                    ],
                   ),
                 ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                        color: AppColors.parentBgColor.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: const Icon(
-                        Icons.calendar_today,
-                        color: AppColors.parentBgColor,
-                        size: 14,
-                      ),
-                    ),
-                    10.width,
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Attendance Date',
-                            style: AppTextStyle.smallHeader.copyWith(
-                              color: AppColors.hintTextColor,
-                              fontSize: 10,
-                            ),
-                          ),
-                          2.height,
-                          Text(
-                                          DateFormat('dd MMM yyyy').format(controller.selectedDate),
-                            style: AppTextStyle.mediumHeader.copyWith(
-                              color: AppColors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(
-                      Icons.arrow_drop_down,
-                      color: AppColors.parentBgColor,
-                      size: 20,
-                    ),
-                  ],
+              ),
+
+              if (isExpanded) ...[
+                Divider(
+                  height: 1,
+                  color: AppColors.divideColor.withOpacity(0.2),
                 ),
-              ),
-            );
-          },
-        ),
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      GetBuilder<HostelAttendanceController>(
+                        id: 'date_filter',
+                        builder: (_) {
+                          return InkWell(
+                            onTap: () async {
+                              final DateTime? picked = await showDatePicker(
+                                context: context,
+                                initialDate: controller.selectedDate,
+                                firstDate: DateTime(2020),
+                                lastDate: DateTime.now(),
+                                builder: (BuildContext context, Widget? child) {
+                                  return Theme(
+                                    data: ThemeData.dark().copyWith(
+                                      colorScheme: const ColorScheme.dark(
+                                        primary: AppColors.parentBgColor,
+                                        surface: AppColors.cardBackgroundColor,
+                                        onSurface: Colors.white,
+                                      ),
+                                      dialogBackgroundColor: AppColors.cardBackgroundColor,
+                                    ),
+                                    child: child!,
+                                  );
+                                },
+                              );
 
-        12.height,
-
-                      TextField(
-            controller: controller.searchController,
-            focusNode: controller.searchFocusNode,
-            style: AppTextStyle.mediumHeader.copyWith(
-              color: AppColors.white,
-              fontSize: 13,
-            ),
-            decoration: InputDecoration(
-              hintText: 'Search by name, building, floor, or room',
-              hintStyle: AppTextStyle.hintStyle.copyWith(
-                color: AppColors.hintTextColor,
-                fontSize: 12,
-              ),
-              prefixIcon: GetBuilder<HostelAttendanceController>(
-                id: 'search_control',
-                builder: (controller) {
-                  return SizedBox(
-                    width: 40,
-                    child: Center(
-                      child: controller.isSearching
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation(
-                                  AppColors.parentBgColor,
+                              if (picked != null && picked != controller.selectedDate) {
+                                controller.setAttendanceDate(picked);
+                              }
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                              decoration: BoxDecoration(
+                  color: AppColors.backgroundColor.withOpacity(0.5),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                    color: AppColors.parentBgColor.withOpacity(0.3),
                                 ),
                               ),
-                            )
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(5),
+                                    decoration: BoxDecoration(
+                        color: AppColors.parentBgColor.withOpacity(0.2),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                    child: const Icon(
+                                      Icons.calendar_today,
+                                      color: AppColors.parentBgColor,
+                                      size: 14,
+                                    ),
+                                  ),
+                                  10.width,
+                                  Expanded(
+                                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Attendance Date',
+                            style: AppTextStyle.smallHeader.copyWith(
+                                            color: AppColors.hintTextColor,
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                        2.height,
+                                        Text(
+                                          DateFormat('dd MMM yyyy').format(controller.selectedDate),
+                            style: AppTextStyle.mediumHeader.copyWith(
+                                            color: AppColors.white,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const Icon(
+                                    Icons.arrow_drop_down,
+                                    color: AppColors.parentBgColor,
+                                    size: 20,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+
+                      12.height,
+
+                      TextField(
+                        controller: controller.searchController,
+                        focusNode: controller.searchFocusNode,
+                        style: AppTextStyle.mediumHeader.copyWith(
+                          color: AppColors.white,
+                          fontSize: 13,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: 'Search by name, building, floor, or room',
+                          hintStyle: AppTextStyle.hintStyle.copyWith(
+                            color: AppColors.hintTextColor,
+                            fontSize: 12,
+                          ),
+                          prefixIcon: GetBuilder<HostelAttendanceController>(
+                            id: 'search_control',
+                            builder: (controller) {
+                              return SizedBox(
+                                width: 40,
+                                child: Center(
+                                  child: controller.isSearching
+                                      ? const SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            valueColor: AlwaysStoppedAnimation(
+                                              AppColors.parentBgColor,
+                                            ),
+                                          ),
+                                        )
                                       : const Icon(
-                                Icons.search,
-                                color: AppColors.hintTextColor,
-                                size: 18,
-                            ),
-                    ),
-                  );
-                },
-              ),
-              suffixIcon: GetBuilder<HostelAttendanceController>(
-                id: 'search_control',
-                builder: (controller) {
-                  return SizedBox(
-                    width: 40,
-                    child: controller.searchQuery.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(
-                              Icons.clear,
-                              color: AppColors.hintTextColor,
-                              size: 18,
-                            ),
+                                          Icons.search,
+                                          color: AppColors.hintTextColor,
+                                          size: 18,
+                                        ),
+                                ),
+                              );
+                            },
+                          ),
+                          suffixIcon: GetBuilder<HostelAttendanceController>(
+                            id: 'search_control',
+                            builder: (controller) {
+                              return SizedBox(
+                                width: 40,
+                                child: controller.searchQuery.isNotEmpty
+                                    ? IconButton(
+                                        icon: const Icon(
+                                          Icons.clear,
+                                          color: AppColors.hintTextColor,
+                                          size: 18,
+                                        ),
                                         onPressed: controller.clearSearch,
-                          )
-                        : const SizedBox.shrink(),
-                  );
-                },
-              ),
-              filled: true,
-              fillColor: AppColors.backgroundColor.withOpacity(0.5),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(
-                  color: AppColors.divideColor.withOpacity(0.2),
-                ),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide(
-                  color: AppColors.divideColor.withOpacity(0.2),
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: AppColors.parentBgColor,
-                  width: 1.5,
-                ),
-              ),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 10,
-              ),
-              isDense: true,
-            ),
-          ),
+                                      )
+                                    : const SizedBox.shrink(),
+                              );
+                            },
+                          ),
+                          filled: true,
+                          fillColor: AppColors.backgroundColor.withOpacity(0.5),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(
+                              color: AppColors.divideColor.withOpacity(0.2),
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(
+                              color: AppColors.divideColor.withOpacity(0.2),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(
+                              color: AppColors.parentBgColor,
+                              width: 1.5,
+                            ),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          isDense: true,
+                        ),
+                      ),
 
                       // 10.height,
-                       const SizedBox.shrink(),
+                      const SizedBox.shrink(),
 
                       // Row(
                       //   children: [
@@ -460,16 +443,16 @@ Expanded(
                       //     ),
                       //   ],
                       // ),
-      ],
-    ),
-  ),
-],
-          ],
-        ),
-      );
-    },
-  );
-}
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   Widget _buildCompactBottomActions(
       HostelAttendanceController controller, BuildContext context) {
@@ -550,7 +533,7 @@ Expanded(
                                         ),
                                         TextButton(
                                           onPressed: () {
-                                             LocalStorageKeyStrings
+                                            LocalStorageKeyStrings
                                                 .appNavKey.currentContext!
                                                 .pop();
                                             controller.cancelChanges();
@@ -574,9 +557,9 @@ Expanded(
                                     ),
                                   );
                                 } else {
-                                    LocalStorageKeyStrings
-                                                .appNavKey.currentContext!
-                                                .pop();
+                                  LocalStorageKeyStrings
+                                      .appNavKey.currentContext!
+                                      .pop();
                                 }
                               },
                         style: OutlinedButton.styleFrom(

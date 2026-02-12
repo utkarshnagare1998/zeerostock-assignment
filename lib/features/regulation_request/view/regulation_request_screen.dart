@@ -23,7 +23,9 @@ import '../controller/draggable_fab_controller.dart';
 import '../widget/regulation_widget.dart';
 import '../widget/draggable_filter_fab.dart';
 import '../model/regulation_request_response_model.dart';
+import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../widget/cancel_regularization_bottom_sheet.dart';
+import '../widget/break_adjustment_card_widget.dart';
 import 'leave_workflow_screen.dart';
 
 
@@ -34,7 +36,7 @@ class RegulationRequestScreen extends StatefulWidget {
   State<RegulationRequestScreen> createState() => _RegulationRequestScreenState();
 }
 
-class _RegulationRequestScreenState extends State<RegulationRequestScreen> with SingleTickerProviderStateMixin {
+class _RegulationRequestScreenState extends State<RegulationRequestScreen> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late TabController _tabController;
   int _lastTabIndex = -1;
 
@@ -216,8 +218,387 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     );
   }
 
+   Future<bool?> _showRegularizationActionDialog({
+    required BuildContext context,
+    required RegularizationRequest request,
+    required bool isApprove,
+    required Function(String reason) onConfirm,
+  }) async {
+    final TextEditingController reasonController = TextEditingController();
+    final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-  Future<bool?> _showEnhancedApproveDialog(BuildContext context, int count) async {
+    final Duration istOffset = const Duration(hours: 5, minutes: 30);
+
+    String formatTime(DateTime? utc) {
+      if (utc == null) return "00:00";
+      return DateFormat('hh:mm a')
+          .format((utc.isUtc ? utc : utc.toUtc()).add(istOffset));
+    }
+
+    String formatAttendance(dynamic att) {
+      if (att == null || att.toString().trim().isEmpty || att.toString() == 'null') return "00:00";
+      try {
+        String s = att.toString();
+        if (s.contains('T') || (s.contains('-') && s.length > 10)) {
+          final dt = DateTime.parse(s);
+          return DateFormat('hh:mm a').format(dt.isUtc ? dt.toLocal() : dt);
+        }
+        return s;
+      } catch (e) {
+        return "00:00";
+      }
+    }
+
+    final reqIn = formatTime(request.inTime);
+    final reqOut = formatTime(request.outTime);
+    final prevIn = formatAttendance(request.attendance?.attendanceInTime);
+    final prevOut = formatAttendance(request.attendance?.attendanceOutTime);
+
+    return await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        String? errorMessage;
+        return StatefulBuilder(
+          builder: (context, setState) => Dialog(
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            backgroundColor: AppColors.cardBackgroundColor,
+            child: SingleChildScrollView(
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2C2C3E),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                            child: Text(
+                              isApprove ? 'Confirm Approve' : 'Confirm Reject',
+                              style: AppTextStyle.largeHeader.copyWith(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                      
+                        ],
+                      ),
+                      20.height,
+                      Text(
+                        'Are you sure you want to ${isApprove ? 'approve' : 'reject'} this regularization request?',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: Colors.white.withOpacity(0.7),
+                          fontSize: 14,
+                        ),
+                      ),
+                      24.height,
+                      Column(
+                        children: [
+                          Container(
+                            width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.1),
+                                width: 1,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  "Previous Time :",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: Colors.white.withOpacity(0.7),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                16.height,
+                                Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                  children: [
+                                    Column(
+                                      children: [
+                                        Text(
+                                          "Previous In",
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: Colors.white.withOpacity(0.4),
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                        6.height,
+                                        Text(
+                                          prevIn,
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Column(
+                                      children: [
+                                        Text(
+                                          "Previous Out",
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: Colors.white.withOpacity(0.4),
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                        6.height,
+                                        Text(
+                                          prevOut,
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          12.height,
+                          Container(
+                            width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: Colors.white.withOpacity(0.1),
+                                width: 1,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Column(
+                              children: [
+                                Text(
+                                  "Regularization Time :",
+                                  style: AppTextStyle.mediumNormalText.copyWith(
+                                    color: Colors.white.withOpacity(0.7),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                16.height,
+                                Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                  children: [
+                                    Column(
+                                      children: [
+                                        Text(
+                                          "In Time",
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: Colors.white.withOpacity(0.4),
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                        6.height,
+                                        Text(
+                                          reqIn,
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Column(
+                                      children: [
+                                        Text(
+                                          "Out Time",
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                        color: Colors.white.withOpacity(0.4),
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                        6.height,
+                                        Text(
+                                          reqOut,
+                                      style: AppTextStyle.mediumNormalText.copyWith(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (!isApprove) ...[
+                        20.height,
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: RichText(
+                            text: TextSpan(
+                              text: 'Reason for Rejection ',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: Colors.white.withOpacity(0.7),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              children: [
+                                TextSpan(
+                                  text: '*',
+                                  style: TextStyle(color: Colors.red),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        8.height,
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.05),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: errorMessage != null
+                                  ? Colors.red
+                                  : Colors.white.withOpacity(0.1),
+                            ),
+                          ),
+                          child: TextFormField(
+                            controller: reasonController,
+                        style: const TextStyle(color: Colors.white, fontSize: 13),
+                            maxLines: 4,
+                            decoration: InputDecoration(
+                              hintText: "Enter reason for rejection...",
+                              hintStyle: TextStyle(
+                                color: Colors.white.withOpacity(0.3),
+                                fontSize: 13,
+                              ),
+                              border: InputBorder.none,
+                              contentPadding: const EdgeInsets.all(16),
+                              errorStyle: const TextStyle(height: 0),
+                            ),
+                            onChanged: (value) {
+                              if (errorMessage != null) {
+                                setState(() {
+                                  errorMessage = null;
+                                });
+                              }
+                            },
+                            validator: (value) {
+                              if (value == null || value.trim().isEmpty) {
+                                return '';
+                              }
+                              return null;
+                            },
+                          ),
+                        ),
+                        if (errorMessage != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8.0, left: 4.0),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                errorMessage!,
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: Colors.red,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                      24.height,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.pop(context, false),
+                              style: OutlinedButton.styleFrom(
+                                side: BorderSide(
+                                    color: Colors.white.withOpacity(0.3),
+                                    width: 1.5),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
+                              ),
+                              child: Text(
+                                'Cancel',
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: Colors.white.withOpacity(0.9),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          12.width,
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () {
+                                if (!isApprove) {
+                                  if (formKey.currentState?.validate() ??
+                                      false) {
+                                    onConfirm(reasonController.text.trim());
+                                    Navigator.pop(context, true);
+                                  } else {
+                                    setState(() {
+                                      errorMessage = "Please enter a reason";
+                                    });
+                                  }
+                                } else {
+                                  onConfirm("");
+                                  Navigator.pop(context, true);
+                                }
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor:
+                                    isApprove ? Colors.green : Colors.red,
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
+                              ),
+                              child: Text(
+                                isApprove ? 'Approve' : 'Reject',
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<bool?> _showEnhancedApproveDialog(
+      BuildContext context, int count) async {
     return await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -225,19 +606,14 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
         ),
-        backgroundColor: AppColors.cardBackgroundColor,
+        backgroundColor: AppColors.backgroundColor,
         child: Container(
+          
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
+            color: AppColors.cardBackgroundColor,
             borderRadius: BorderRadius.circular(24),
-            gradient: LinearGradient(
-              colors: [
-                AppColors.cardBackgroundColor,
-                AppColors.backgroundColor,
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+        
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -286,7 +662,6 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
                       ),
                       child: Text(
                         'Cancel',
@@ -299,39 +674,23 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                   ),
                   12.width,
                   Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.green.shade600,
-                            Colors.green.shade700,
-                          ],
+                    child: ElevatedButton.icon(
+                      onPressed:  () => Navigator.pop(context, true),
+                      label: Text(
+                        'Approve',
+                        style: AppTextStyle.largeHeader.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
                         ),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.green.withOpacity(0.4),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
                       ),
-                      child: ElevatedButton(
-                        onPressed: () => Navigator.pop(context, true),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.transparent,
-                          shadowColor: Colors.transparent,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                        ),
-                        child: Text(
-                          'Approve',
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.parentBgColor,
+                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
                         ),
                       ),
                     ),
@@ -348,64 +707,84 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+    WidgetsBinding.instance.addObserver(this);
+    
+    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+    final bool hasBreakAdjustmentPermission = bottomNavController.hasPermissionAction('BA', 'read');
+    final int tabLength = hasBreakAdjustmentPermission ? 4 : 3;
+    final RegulationController controller = Get.find<RegulationController>();
+    final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
+
+    int initialIndex = 0;
+    if (controller.selectedType == 'comp-off') {
+      initialIndex = 1;
+    } else if (controller.selectedType == 'leaves') {
+      initialIndex = 2;
+    } else if (controller.selectedType == 'break-adjustment' && hasBreakAdjustmentPermission) {
+      initialIndex = 3;
+    }
+    
+    _tabController = TabController(length: tabLength, vsync: this, initialIndex: initialIndex);
     _lastTabIndex = _tabController.index;
 
     // Add listener for tab changes - this fires both during and after animation
     _tabController.addListener(_handleTabChange);
 
-    final RegulationController controller = Get.find<RegulationController>();
-    final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
-    
     controller.clearSelectionsForCurrentTab();
-    controller.selectedType = 'regularization';
-    controller.clearSelectionsForCurrentTab(); 
     
-    controller.resetAllStatusesToPending();
-    controller.allregularizationrequests.clear();
-    controller.allcompensatoryOffRequests.clear();
-    controller.totalRequests = 0;
-    controller.hasMoreData = true;
-    
-    leaveController.resetToPendingDefault();
-    leaveController.clearSelections(); 
-    
-    controller.getAllRegulizationRequest(page: 1, pageSize: controller.pageSize, reset: true);
+    if (initialIndex == 0) {
+      controller.getAllRegulizationRequest(page: 1, pageSize: controller.pageSize, reset: true);
+    } else if (initialIndex == 1) {
+      controller.getAllComOffRequest(page: 1, pageSize: controller.pageSize, reset: true);
+    } else if (initialIndex == 2) {
+      leaveController.getAllLeaveRequest(searchQuery: controller.searchQuery);
+    } else if (initialIndex == 3) {
+      controller.getAllBreakAdjustmentRequest(page: 1, pageSize: controller.pageSize, reset: true);
+    }
 
     if (!Get.isRegistered<DraggableFabController>()) {
       Get.put(DraggableFabController());
     }
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+  }
+
   void _handleTabChange() {
     final RegulationController controller = Get.find<RegulationController>();
-    final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
+    final LeaveRequestController leaveController =
+        Get.find<LeaveRequestController>();
     final int currentIndex = _tabController.index;
-    
+            final BottomNavBarController navController = Get.find<BottomNavBarController>();
+
+     final bool hasBreakAdjustmentPermission = navController.hasPermissionAction('BA', 'read');
+
     // If tab index is changing, immediately clear all selections
     if (_tabController.indexIsChanging) {
       // Only clear if this is a new tab change (not the same tab)
       if (currentIndex != _lastTabIndex) {
         controller.clearAllSelectionsImmediately();
         leaveController.clearSelections();
-        
+
         // Force immediate UI update
         controller.update([RegulationController.uiUpdate]);
         controller.update();
         leaveController.update([LeaveRequestController.leaveRequestWidgetKey]);
         leaveController.update();
-        
+
         _lastTabIndex = currentIndex;
       }
     } else {
       // Tab change completed - ensure clean state and load data
       final int index = _tabController.index;
-      
+
       // CRITICAL: Clear ALL selections when switching tabs to prevent state persistence
       // This ensures that when coming back to a tab, the state is clean
       controller.clearAllSelectionsImmediately();
       leaveController.clearSelections();
-      
+
       // Force immediate UI update to ensure state is reflected immediately, especially on mobile
       controller.update([RegulationController.uiUpdate]);
       controller.update();
@@ -418,38 +797,46 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         controller.setSelectedType('comp-off');
       } else if (index == 2) {
         controller.setSelectedType('leaves');
+      } else if (index == 3 && hasBreakAdjustmentPermission) {
+          controller.setSelectedType('break-adjustment');
       }
-      
+
       _lastTabIndex = index;
     }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _tabController.removeListener(_handleTabChange);
     _tabController.dispose();
-    
+
     final RegulationController controller = Get.find<RegulationController>();
     final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
-    
+
     controller.clearAllSelections();
     leaveController.clearSelections();
-    
+
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final RegulationController controller = Get.find<RegulationController>();
-    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
     final double screenHeight = MediaQuery.of(context).size.height;
     final double headerHeight = screenHeight * 0.17;
+    final bool hasBreakAdjustmentPermission = bottomNavController.hasPermissionAction('BA', 'read');
+    final int tabLength = hasBreakAdjustmentPermission ? 4 : 3;
+    
     // if (controller.selectedType != 'regularization') {
     //   controller.resetToDefaultTab();
     // }
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final LeaveRequestController leaveRequestController = Get.find<LeaveRequestController>();
+      final LeaveRequestController leaveRequestController =
+          Get.find<LeaveRequestController>();
       if (leaveRequestController.allLeaveRequests.isEmpty) {
         leaveRequestController.getAllLeaveRequest();
       }
@@ -474,12 +861,14 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
             Padding(
               padding: const EdgeInsets.only(top: 20, right: 10, left: 10),
               child: DefaultTabController(
-                length: 3,
+                length: tabLength,
                 initialIndex: controller.selectedType == 'regularization'
                     ? 0
                     : controller.selectedType == 'comp-off'
                         ? 1
-                        : 2,
+                        : controller.selectedType == 'leaves'
+                            ? 2
+                            : (hasBreakAdjustmentPermission ? 3 : 2),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -487,86 +876,168 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       title: 'Team Requests',
                     ),
                     SizedBox(height: headerHeight - 20),
-TabBar(
-  controller: _tabController,
-  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-  labelPadding: const EdgeInsets.symmetric(horizontal: 1),
-  isScrollable: false,
-  indicatorSize: TabBarIndicatorSize.tab,
-  indicator: BoxDecoration(
-    color: AppColors.parentBgColor,
-    borderRadius: BorderRadius.circular(22),
-  ),
-  indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
-  labelColor: AppColors.white,
-  unselectedLabelColor: AppColors.white.withOpacity(0.75),
-  labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-  unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-  dividerColor: Colors.transparent,
-  overlayColor: MaterialStatePropertyAll(Colors.transparent),
-  tabs: [
-    Tab(
-      child: AnimatedBuilder(
-        animation: _tabController.animation!,
-        builder: (context, child) {
-          final isSelected = _tabController.index == 0;
-          return Container(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                width: 1.5,
-                color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-              ),
-            ),
-            child: const Center(child: Text('Regularization')),
-          );
-        },
-      ),
-    ),
-    Tab(
-      child: AnimatedBuilder(
-        animation: _tabController.animation!,
-        builder: (context, child) {
-          final isSelected = _tabController.index == 1;
-          return Container(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                width: 1.5,
-                color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-              ),
-            ),
-            child: const Center(child: Text('Compensatory Off')),
-          );
-        },
-      ),
-    ),
-    Tab(
-      child: AnimatedBuilder(
-        animation: _tabController.animation!,
-        builder: (context, child) {
-          final isSelected = _tabController.index == 2;
-          return Container(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                width: 1.5,
-                color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-              ),
-            ),
-            child: const Center(child: Text('Leaves')),
-          );
-        },
-      ),
-    ),
-  ],
-),
+                    TabBar(
+                      controller: _tabController,
+                      padding: const EdgeInsets.only(
+                          left: 0, right: 10, top: 3, bottom: 3),
+                      labelPadding: const EdgeInsets.symmetric(horizontal: 5),
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      indicatorSize: TabBarIndicatorSize.tab,
+                      indicator: BoxDecoration(
+                        color: AppColors.parentBgColor,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
+                      labelColor: AppColors.white,
+                      unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                      labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                      unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                      dividerColor: Colors.transparent,
+                      overlayColor: MaterialStatePropertyAll(Colors.transparent),
+                      tabs: [
+                        Tab(
+                          child: AnimatedBuilder(
+                            animation: _tabController.animation!,
+                            builder: (context, child) {
+                              final isSelected = _tabController.index == 0;
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(22),
+                                  border: Border.all(
+                                    width: 1.5,
+                                    color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                  ),
+                                ),
+                                child: const Center(child: Text('Regularization')),
+                              );
+                            },
+                          ),
+                        ),
+                        Tab(
+                          child: AnimatedBuilder(
+                            animation: _tabController.animation!,
+                            builder: (context, child) {
+                              final isSelected = _tabController.index == 1;
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(22),
+                                  border: Border.all(
+                                    width: 1.5,
+                                    color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                  ),
+                                ),
+                                child: const Center(child: Text('Compensatory Off')),
+                              );
+                            },
+                          ),
+                        ),
+                        Tab(
+                          child: AnimatedBuilder(
+                            animation: _tabController.animation!,
+                            builder: (context, child) {
+                              final isSelected = _tabController.index == 2;
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(22),
+                                  border: Border.all(
+                                    width: 1.5,
+                                    color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                  ),
+                                ),
+                                child: const Center(child: Text('Leaves')),
+                              );
+                            },
+                          ),
+                        ),
+                        if (hasBreakAdjustmentPermission)
+                          Tab(
+                            child: AnimatedBuilder(
+                              animation: _tabController.animation!,
+                              builder: (context, child) {
+                                final isSelected = _tabController.index == 3;
+                                return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                margin: const EdgeInsets.symmetric(horizontal: 3),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(22),
+                                    border: Border.all(
+                                      width: 1.5,
+                                    color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                    ),
+                                  ),
+                                child: const Center(child: Text('Break Attachment')),
+                                );
+                              },
+                            ),
+                    ),],
+                    ),
+                    GetBuilder<RegulationController>(
+                      id: RegulationController.uiUpdate,
+                      builder: (c) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 12),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.cardBackgroundColor,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: AppColors.white.withOpacity(0.1),
+                                width: 1,
+                              ),
+                            ),
+                            child: TextField(
+                              controller: c.searchController,
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.white,
+                                fontSize: 14,
+                              ),
+                              decoration: InputDecoration(
+                                hintText: c.getSearchHintForCurrentTab(),
+                                hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                                  color: AppColors.white.withOpacity(0.5),
+                                  fontSize: 14,
+                                ),
+                                prefixIcon: Icon(
+                                  Icons.search,
+                                  color: AppColors.white.withOpacity(0.5),
+                                  size: 20,
+                                ),
+                                suffixIcon: c.searchQuery.isNotEmpty
+                                    ? IconButton(
+                                        icon: Icon(
+                                          Icons.clear,
+                                          color: AppColors.white.withOpacity(0.5),
+                                          size: 20,
+                                        ),
+                                        onPressed: () {
+                                          c.clearSearch();
+                                          c.setSearchQuery('');
+                                        },
+                                      )
+                                    : null,
+                                border: InputBorder.none,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 12,
+                                ),
+                              ),
+                              onChanged: (value) {
+                                  if (c.searchController.text == value) {
+                                    c.setSearchQuery(value);
+                                  }
+                              },
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                     Expanded(
                       child: TabBarView(
                         controller: _tabController,
@@ -583,6 +1054,12 @@ TabBar(
                             padding: const EdgeInsets.symmetric(horizontal: 9),
                             child: _buildLeaveRequestsTab(controller, bottomNavController),
                           ),
+                          if (hasBreakAdjustmentPermission)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 9),
+                              child: _buildBreakAdjustmentTab(
+                                  controller, bottomNavController),
+                            ),
                         ],
                       ),
                     ),
@@ -611,7 +1088,7 @@ TabBar(
               id: RegulationController.selectionUpdate,
               builder: (_) {
                 final currentStatus = controller.currentSelectedStatus;
-                
+
                 if (currentStatus.toLowerCase() == 'all') {
                   return const SizedBox.shrink();
                 }
@@ -631,7 +1108,7 @@ TabBar(
                   padding: const EdgeInsets.only(left: 4, bottom: 12, right: 4),
                   child: Row(
                     children: [
-                        _buildMasterCheckbox(
+                      _buildMasterCheckbox(
                         value: masterChecked,
                         onChanged: (v) {
                           controller.toggleMasterCheckboxForCurrentTab(v ?? false, forceTab: 'regularization');
@@ -674,6 +1151,7 @@ TabBar(
                   child: DataNotFoundButtonWidget(
                     title: "No requests available",
                     des: "",
+                    buttonActive: false,
                   ),
                 );
               }
@@ -695,39 +1173,39 @@ TabBar(
                   builder: (selectionCtrl) {
                     final rebuildKey = selectionCtrl.selectionRebuildKey;
                     final selectedCount = selectionCtrl.selectionCountForCurrentTab;
-                    final selectionKey = ValueKey('reg_selection_${selectedCount}_rebuild_$rebuildKey');
-                    
+                    final selectionKey = ValueKey('reg_selection_${selectedCount}_rebuild_${rebuildKey}_search_${ctrl.searchQuery}');
+
                     return PaginationWidget(
                       key: selectionKey,
                       totalRecords: totalRecords,
                       itemCount: allRequests.length,
                       fetchData: ctrl.fetchRegularizationRequests,
-                    shimmer: ctrl.isPaginationLoading
-                        ? const Padding(
-                            padding: EdgeInsets.all(16.0),
-                            child: Center(
+                      shimmer: ctrl.isPaginationLoading
+                          ? const Padding(
+                              padding: EdgeInsets.all(16.0),
+                              child: Center(
                               child: CircularProgressIndicator(color: AppColors.parentBgColor),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                    noResultFound: const DataNotFoundButtonWidget(des: ""),
-                    itemBuilder: (context, index) {
-                      final request = allRequests[index];
-                    final date = request.date != null
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                      noResultFound: const DataNotFoundButtonWidget(des: ""),
+                      itemBuilder: (context, index) {
+                        final request = allRequests[index];
+                        final date = request.date != null
                         ? DateTimeConversion.formatBackendDateWithIST(request.date.toString())
-                        : "-";
+                            : "-";
 
-                    DateTime? inUtc = request.inTime;
-                    DateTime? outUtc = request.outTime;
+                        DateTime? inUtc = request.inTime;
+                        DateTime? outUtc = request.outTime;
                     final Duration istOffset = const Duration(hours: 5, minutes: 30);
 
-                    final inTime = inUtc != null
+                        final inTime = inUtc != null
                         ? DateFormat('hh:mm a').format((inUtc.isUtc ? inUtc : inUtc.toUtc()).add(istOffset))
-                        : "-";
+                            : "-";
 
-                    final outTime = outUtc != null
+                        final outTime = outUtc != null
                         ? DateFormat('hh:mm a').format((outUtc.isUtc ? outUtc : outUtc.toUtc()).add(istOffset))
-                        : "-";
+                            : "-";
 
                     final bool showInAndOutTime = (inUtc != null || outUtc != null);
 
@@ -736,108 +1214,128 @@ TabBar(
 
                     final canApprove = bottomNavController.hasPermissionAction('RR', 'Approve');
                     final canReject = bottomNavController.hasPermissionAction('RR', 'Reject');
-                    final isExpanded = ctrl.isCardExpanded(index);
-                    final totalHours = _getTotalHours(request);
-                    final shiftTotalTime = _getShiftTotalTime(request);
+                        final isExpanded = ctrl.isCardExpanded(index);
+                        final totalHours = _getTotalHours(request);
+                        final shiftTotalTime = _getShiftTotalTime(request);
 
                     final isCancelExpanded = ctrl.isCancelReasonExpanded(index);
-                    final currentStatus = ctrl.currentSelectedStatus;
+                        final currentStatus = ctrl.currentSelectedStatus;
                     final bool eligible = isPending && ctrl.selectedType == 'regularization'
-                            ? ctrl.canSelectRegularization(request)
-                            : isPending;
+                                ? ctrl.canSelectRegularization(request)
+                                : isPending;
 
-                    return GetBuilder<RegulationController>(
-                      id: RegulationController.selectionUpdate,
-                      builder: (_) {
+                        return GetBuilder<RegulationController>(
+                          id: RegulationController.selectionUpdate,
+                          builder: (_) {
                         final currentController = Get.find<RegulationController>();
-                        final requestId = request.id ?? '';
+                            final requestId = request.id ?? '';
                         final currentIsSelected = currentController.isCardSelected(requestId, forceTab: 'regularization');
-                        
-                        final bool showCheckbox = eligible &&
+
+                            final bool showCheckbox = eligible &&
                             currentController.shouldShowCheckboxesForTab('regularization') &&
-                            currentStatus.toLowerCase() == 'pending';
-                        
-                        return Padding(
-                          padding: const EdgeInsets.only(bottom: 15.0),
-                          child: RegulationWidget(
+                                currentStatus.toLowerCase() == 'pending';
+
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 15.0),
+                              child: RegulationWidget(
                             key: ValueKey('reg_${requestId}_sel_$currentIsSelected'),
-                            isExpanded: isExpanded,
-                            onToggle: () => ctrl.toggleCardExpansion(index),
-                            index: index,
+                                isExpanded: isExpanded,
+                                onToggle: () => ctrl.toggleCardExpansion(index),
+                                index: index,
                             employeeName: request.user?.name ?? "Unknown Employee",
-                            status: request.status,
-                            cancelReason: request.cancelReason ?? "",
-                            isCancelReasonExpanded: isCancelExpanded,
+                                status: request.status,
+                                cancelReason: request.cancelReason ?? "",
+                                isCancelReasonExpanded: isCancelExpanded,
                             onCancelReasonToggle: () => ctrl.toggleCancelReasonExpansion(index),
-                            date: date,
-                            inTime: inTime,
-                            outTime: outTime,
-                            showInAndOutTime: showInAndOutTime,
-                            totalHours: totalHours,
-                            shiftTotalTime: shiftTotalTime,
-                            reason: request.reason ?? "No reason provided",
-                            isApproved: isApproved,
-                            onApprove: (isPending && canApprove)
-                                ? () async {
-                                    await ctrl.updateRegulizationRequest(
-                                      request.id,
-                                      "approved",
-                                      reason: "",
-                                    );
+                                date: date,
+                                inTime: inTime,
+                                outTime: outTime,
+                                showInAndOutTime: showInAndOutTime,
+                                totalHours: totalHours,
+                                shiftTotalTime: shiftTotalTime,
+                                reason: request.reason ?? "No reason provided",
+                                isApproved: isApproved,
+                                onApprove: (isPending && canApprove)
+                                    ? () async {
+                                        await _showRegularizationActionDialog(
+                                          context: context,
+                                          request: request,
+                                          isApprove: true,
+                                          onConfirm: (reason) async {
+                                            await ctrl
+                                                .updateRegulizationRequest(
+                                              request.id,
+                                              "approved",
+                                              reason: reason,
+                                            );
+                                          },
+                                        );
+                                      }
+                                    : null,
+                                onReject: (isPending && canReject)
+                                    ? () async {
+                                        await _showRegularizationActionDialog(
+                                          context: context,
+                                          request: request,
+                                          isApprove: false,
+                                          onConfirm: (reason) async {
+                                            await ctrl
+                                                .updateRegulizationRequest(
+                                              request.id,
+                                              "rejected",
+                                              reason: reason,
+                                            );
+                                          },
+                                        );
+                                      }
+                                    : null,
+                                onCancel: (isApproved)
+                                    ? () {
+                                        CancelRegularizationBottomSheet
+                                            .showCancelSheet(
+                                          regularizationId: request.id ?? '',
+                                          employeeName: request.user?.name ??
+                                              "Unknown Employee",
+                                          date: date,
+                                          inTime: inTime,
+                                          outTime: outTime,
+                                          clientId: GetStorage()
+                                                  .read(LocalStorageKeyStrings
+                                                      .clientId)
+                                                  ?.toString() ??
+                                              '',
+                                          onFetchApprover: (id) async {
+                                            return await ctrl
+                                                .fetchApproverName(id);
+                                          },
+                                          addCallBack: (cancelReason) async {
+                                            if (cancelReason.isNotEmpty &&
+                                                request.id != null) {
+                                              await ctrl
+                                                  .updateRegulizationRequest(
+                                                request.id,
+                                                "cancelled",
+                                                reason: cancelReason,
+                                              );
+                                            }
+                                          },
+                                        );
+                                      }
+                                    : null,
+                                showSelection: showCheckbox,
+                                isSelected: currentIsSelected,
+                                onSelectionChanged: (v) {
+                                  final id = request.id;
+                                  if (id != null) {
+                                    currentController.toggleCardSelection(
+                                        id, v ?? false);
                                   }
-                                : null,
-                            onReject: (isPending && canReject)
-                                ? () {
-                                    AddReasonSheet.showCommentSheet(
-                                      addCallBack: (value) async {
-                                        if (value != null && value.isNotEmpty) {
-                                          await ctrl.updateRegulizationRequest(
-                                            request.id,
-                                            "rejected",
-                                            reason: value,
-                                          );
-                                        }
-                                      },
-                                    );
-                                  }
-                                : null,
-                            onCancel: (isApproved)
-                                ? () {
-                                    CancelRegularizationBottomSheet.showCancelSheet(
-                                      regularizationId: request.id ?? '',
-                                      employeeName: request.user?.name ?? "Unknown Employee",
-                                      date: date,
-                                      inTime: inTime,
-                                      outTime: outTime,
-                                      clientId: GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '',
-                                      onFetchApprover: (id) async {
-                                        return await ctrl.fetchApproverName(id);
-                                      },
-                                      addCallBack: (cancelReason) async {
-                                        if (cancelReason.isNotEmpty && request.id != null) {
-                                          await ctrl.updateRegulizationRequest(
-                                            request.id,
-                                            "cancelled",
-                                            reason: cancelReason,
-                                          );
-                                        }
-                                      },
-                                    );
-                                  }
-                                : null,
-                            showSelection: showCheckbox,
-                            isSelected: currentIsSelected,
-                            onSelectionChanged: (v) {
-                              final id = request.id;
-                              if (id != null) {
-                                currentController.toggleCardSelection(id, v ?? false);
-                              }
-                            },
-                          ),
+                                },
+                              ),
+                            );
+                          },
                         );
                       },
-                    );
-                  },
                     );
                   },
                 ),
@@ -916,6 +1414,7 @@ TabBar(
                     child: DataNotFoundButtonWidget(
                       title: "No compensatory off requests available",
                       des: "",
+                      buttonActive: false,
                     ),
                   );
                 }
@@ -936,107 +1435,110 @@ TabBar(
                     builder: (selectionCtrl) {
                       final rebuildKey = selectionCtrl.selectionRebuildKey;
                       final selectedCount = selectionCtrl.selectionCountForCurrentTab;
-                      final selectionKey = ValueKey('comoff_selection_${selectedCount}_rebuild_$rebuildKey');
-                      
+                      final selectionKey = ValueKey('comoff_selection_${selectedCount}_rebuild_${rebuildKey}_search_${ctrl.searchQuery}');
+
                       return PaginationWidget(
                         key: selectionKey,
                         totalRecords: totalRecords,
                         itemCount: allRequests.length,
-                      fetchData: (page, limit) async {
-                        await ctrl.fetchComOffRequests(page, limit);
-                      },
-                      shimmer: ctrl.isPaginationLoading
-                          ? const Padding(
-                              padding: EdgeInsets.all(16.0),
-                              child: Center(
+                        fetchData: (page, limit) async {
+                          await ctrl.fetchComOffRequests(page, limit);
+                        },
+                        shimmer: ctrl.isPaginationLoading
+                            ? const Padding(
+                                padding: EdgeInsets.all(16.0),
+                                child: Center(
                                 child: CircularProgressIndicator(color: AppColors.parentBgColor),
-                              ),
-                            )
-                          : const SizedBox.shrink(),
-                      noResultFound: const DataNotFoundButtonWidget(des: ""),
-                      itemBuilder: (context, index) {
-                        final request = allRequests[index];
-                      final date = request.date != null
+                                ),
+                              )
+                            : const SizedBox.shrink(),
+                        noResultFound: const DataNotFoundButtonWidget(
+                          des: "",
+                          buttonActive: false,
+                        ),
+                        itemBuilder: (context, index) {
+                          final request = allRequests[index];
+                          final date = request.date != null
                           ? DateTimeConversion.formatBackendDateWithIST(request.date.toString())
-                          : "-";
+                              : "-";
 
                       final isApproved = request.status?.toLowerCase() == "approved";
                       final isPending = request.status?.toLowerCase() == "pending";
 
                       final canApprove = bottomNavController.hasPermissionAction('RR', 'Approve');
                       final canReject = bottomNavController.hasPermissionAction('RR', 'Reject');
-                      final isExpanded = ctrl.isCardExpanded(index);
+                          final isExpanded = ctrl.isCardExpanded(index);
                       final isCancelExpanded = ctrl.isCancelReasonExpanded(index);
-                      final currentStatus = ctrl.currentSelectedStatus;
+                          final currentStatus = ctrl.currentSelectedStatus;
 
-                      return GetBuilder<RegulationController>(
-                        id: RegulationController.selectionUpdate,
-                        builder: (_) {
+                          return GetBuilder<RegulationController>(
+                            id: RegulationController.selectionUpdate,
+                            builder: (_) {
                           final currentController = Get.find<RegulationController>();
-                          final requestId = request.id ?? '';
+                              final requestId = request.id ?? '';
                           final currentIsSelected = currentController.isCardSelected(requestId, forceTab: 'comp-off');
-                          
-                          final bool showCheckbox = isPending &&
+
+                              final bool showCheckbox = isPending &&
                               currentController.shouldShowCheckboxesForTab('comp-off') &&
-                              currentStatus.toLowerCase() == 'pending';
-                          
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 15.0),
-                            child: RegulationWidget(
+                                  currentStatus.toLowerCase() == 'pending';
+
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 15.0),
+                                child: RegulationWidget(
                               key: ValueKey('comoff_${requestId}_sel_$currentIsSelected'),
-                              isExpanded: isExpanded,
+                                  isExpanded: isExpanded,
                               onToggle: () => ctrl.toggleCardExpansion(index),
-                              index: index,
-                              status: request.status,
-                              cancelReason: request.cancelReason ?? "",
-                              isCancelReasonExpanded: isCancelExpanded,
+                                  index: index,
+                                  status: request.status,
+                                  cancelReason: request.cancelReason ?? "",
+                                  isCancelReasonExpanded: isCancelExpanded,
                               onCancelReasonToggle: () => ctrl.toggleCancelReasonExpansion(index),
                               employeeName: request.user?.name ?? "Unknown Employee",
-                              date: date,
-                              inTime: '',
-                              outTime: '',
-                              showInAndOutTime: false,
+                                  date: date,
+                                  inTime: '',
+                                  outTime: '',
+                                  showInAndOutTime: false,
                               reason: request.reason ?? "No reason provided",
-                              isApproved: isApproved,
-                              totalHours: null,
-                              shiftTotalTime: null,
-                              onApprove: (isPending && canApprove)
-                                  ? () async {
-                                      await ctrl.updateComOffRequest(
-                                        request.id,
-                                        "approved",
-                                        reason: "",
-                                      );
-                                    }
-                                  : null,
-                              onReject: (isPending && canReject)
-                                  ? () {
-                                      AddReasonSheet.showCommentSheet(
-                                        addCallBack: (value) async {
+                                  isApproved: isApproved,
+                                  totalHours: null,
+                                  shiftTotalTime: null,
+                                  onApprove: (isPending && canApprove)
+                                      ? () async {
+                                          await ctrl.updateComOffRequest(
+                                            request.id,
+                                            "approved",
+                                            reason: "",
+                                          );
+                                        }
+                                      : null,
+                                  onReject: (isPending && canReject)
+                                      ? () {
+                                          AddReasonSheet.showCommentSheet(
+                                            addCallBack: (value) async {
                                           if (value != null && value.isNotEmpty) {
-                                            await ctrl.updateComOffRequest(
-                                              request.id,
-                                              "rejected",
-                                              reason: value,
-                                            );
-                                          }
-                                        },
-                                      );
-                                    }
-                                  : null,
-                              showSelection: showCheckbox,
-                              isSelected: currentIsSelected,
-                              onSelectionChanged: (v) {
-                                final id = request.id;
-                                if (id != null) {
+                                                await ctrl.updateComOffRequest(
+                                                  request.id,
+                                                  "rejected",
+                                                  reason: value,
+                                                );
+                                              }
+                                            },
+                                          );
+                                        }
+                                      : null,
+                                  showSelection: showCheckbox,
+                                  isSelected: currentIsSelected,
+                                  onSelectionChanged: (v) {
+                                    final id = request.id;
+                                    if (id != null) {
                                   currentController.toggleCardSelection(id, v ?? false);
-                                }
-                              },
-                            ),
+                                    }
+                                  },
+                                ),
+                              );
+                            },
                           );
                         },
-                      );
-                    },
                       );
                     },
                   ),
@@ -1108,6 +1610,7 @@ TabBar(
                   child: DataNotFoundButtonWidget(
                     title: "No leave requests available",
                     des: "",
+                    buttonActive: false,
                   ),
                 );
               }
@@ -1182,22 +1685,22 @@ TabBar(
                         toDate: toDate,
                         reason: request.leaveReason ?? "No reason provided",
                         isApproved: isApproved,
-                        onApprove: null, 
-                        onReject: null, 
-                        showApprovalButtons: false, 
-                        showWorkflowIndicator: true, 
+                        onApprove: null,
+                        onReject: null,
+                        showApprovalButtons: false,
+                        showWorkflowIndicator: true,
                         onTap: () {
-                           if (request.id != null) {
-                             Navigator.push(
-                               context,
-                               MaterialPageRoute(
-                                 builder: (context) => LeaveWorkflowScreen(
-                                   triggerId: request.id!,
-                                   title: 'Leave Approval Workflow',
-                                 ),
-                               ),
-                             );
-                           }
+                          if (request.id != null) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => LeaveWorkflowScreen(
+                                  triggerId: request.id!,
+                                  title: 'Leave Approval Workflow',
+                                ),
+                              ),
+                            );
+                          }
                         },
                         noOfDays: _formatNoOfDays(request.noOfDays),
                         leaveRequest: request,
@@ -1234,27 +1737,30 @@ TabBar(
                           }
                         },
                         showViewButton: (request.leaveAttachmentMapping != null &&
-                request.leaveAttachmentMapping!.isNotEmpty &&
+                                request.leaveAttachmentMapping!.isNotEmpty &&
                 request.leaveAttachmentMapping!.first.leaveAttachment != null &&
                 request.leaveAttachmentMapping!.first.leaveAttachment!.isNotEmpty &&
-                (canApprove || canReject)),
+                                (canApprove || canReject)),
 onViewAttachment: (request.leaveAttachmentMapping != null &&
-                request.leaveAttachmentMapping!.isNotEmpty &&
+                                request.leaveAttachmentMapping!.isNotEmpty &&
                 request.leaveAttachmentMapping!.first.leaveAttachment != null &&
                 request.leaveAttachmentMapping!.first.leaveAttachment!.isNotEmpty)
-    ? () {
-        controller.viewLeaveAttachment(
-          request.leaveAttachmentMapping,
-          context,
-        );
-      }
-    : null,
+                            ? () {
+                                controller.viewLeaveAttachment(
+                                  request.leaveAttachmentMapping,
+                                  context,
+                                );
+                              }
+                            : null,
                       ),
                     );
                   },
-                  noResultFound: const DataNotFoundButtonWidget(),
+                  noResultFound: const DataNotFoundButtonWidget(
+                    buttonActive: false,
+                  ),
                   shimmer: const Center(
-                    child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                    child: CircularProgressIndicator(
+                        color: AppColors.parentBgColor),
                   ),
                 ),
               );
@@ -1315,6 +1821,10 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
       isScrollControlled: true,
       builder: (_) {
         String tempSelection = currentStatus;
+        final TextEditingController searchCtrl = TextEditingController(text: regCtrl.breakAdjustmentSearch);
+        DateTime? tempStartDate = regCtrl.breakAdjustmentStartDate;
+        DateTime? tempEndDate = regCtrl.breakAdjustmentEndDate;
+
         return StatefulBuilder(
           builder: (context, setState) {
             return Container(
@@ -1375,6 +1885,24 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                             ),
                           ),
                           const Spacer(),
+                          if (regCtrl.selectedType == 'break-adjustment' && (tempSelection != 'pending' || searchCtrl.text.isNotEmpty || tempStartDate != null || tempEndDate != null))
+                            TextButton(
+                              onPressed: () {
+                                setState(() {
+                                  tempSelection = 'pending';
+                                  searchCtrl.clear();
+                                  tempStartDate = null;
+                                  tempEndDate = null;
+                                });
+                              },
+                              child: Text(
+                                'Clear All',
+                                style: AppTextStyle.mediumNormalText.copyWith(
+                                  color: AppColors.parentBgColor,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
                           IconButton(
                             onPressed: () => Navigator.of(context).pop(),
                             icon: Container(
@@ -1393,9 +1921,19 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                         ],
                       ),
                       20.height,
+                      Padding(
+                        padding: const EdgeInsets.only(left: 4, bottom: 12),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            "Status",
+                            style: AppTextStyle.mediumHeader.copyWith(color: Colors.white70, fontSize: 14),
+                          ),
+                        ),
+                      ),
                       ConstrainedBox(
                         constraints: BoxConstraints(
-                          maxHeight: MediaQuery.of(context).size.height * 0.5,
+                          maxHeight: MediaQuery.of(context).size.height * 0.4,
                         ),
                         child: ListView.builder(
                           shrinkWrap: true,
@@ -1535,6 +2073,16 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                   pageSize: regCtrl.pageSize,
                                   reset: true,
                                 );
+                              } else if (regCtrl.selectedType == 'break-adjustment') {
+                                regCtrl.breakAdjustmentSearch = searchCtrl.text;
+                                regCtrl.breakAdjustmentStartDate = tempStartDate;
+                                regCtrl.breakAdjustmentEndDate = tempEndDate;
+                                regCtrl.setSelectedStatusForCurrentTab(tempSelection);
+                                await regCtrl.getAllBreakAdjustmentRequest(
+                                  page: 1,
+                                  pageSize: regCtrl.pageSize,
+                                  reset: true,
+                                );
                               }
                               if (context.mounted) Navigator.of(context).pop();
                             },
@@ -1570,6 +2118,152 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
       },
     );
   }
+
+  Widget _buildBreakAdjustmentTab(RegulationController controller,
+      BottomNavBarController bottomNavController) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        15.height,
+        Expanded(
+          child: GetBuilder<RegulationController>(
+            id: RegulationController.uiUpdate,
+            builder: (ctrl) {
+              if (ctrl.isLoading && ctrl.allBreakAdjustmentRequests.isEmpty) {
+                return const Center(
+                  child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                );
+              }
+
+              final allRequests = ctrl.allBreakAdjustmentRequests;
+
+              if (!ctrl.isLoading && allRequests.isEmpty) {
+                return const SingleChildScrollView(
+                  child:  Center(
+                    child: DataNotFoundButtonWidget(
+                      title: "No requests available",
+                      des: "",
+                      buttonActive: false,
+                    ),
+                  ),
+                );
+              }
+
+              final totalRecords = ctrl.totalRequests;
+
+              return RefreshIndicator(
+                color: AppColors.parentBgColor,
+                backgroundColor: AppColors.cardBackgroundColor,
+                onRefresh: () async {
+                  await ctrl.getAllBreakAdjustmentRequest(
+                    page: 1,
+                    pageSize: ctrl.pageSize,
+                    reset: true,
+                  );
+                },
+                child: PaginationWidget(
+                  key: ValueKey('${ctrl.searchQuery}_${ctrl.currentSelectedStatus}'),
+                  totalRecords: totalRecords,
+                  itemCount: allRequests.length,
+                  fetchData: ctrl.fetchBreakAdjustmentRequests,
+                  shimmer: ctrl.isPaginationLoading
+                      ? const Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: Center(
+                            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                  noResultFound: const DataNotFoundButtonWidget(
+                    des: "",
+                    buttonActive: false,
+                  ),
+                  itemBuilder: (context, index) {
+                    final request = allRequests[index];
+                    final date = request.date != null
+                        ? DateTimeConversion.formatBackendDateWithIST(
+                            request.date.toString())
+                        : "-";
+
+                    final isPending =
+                        request.status?.toLowerCase() == "pending";
+                    final isExpanded = ctrl.isCardExpanded(index);
+                    final List<String> proofUrls = request.proofs
+                        .map((proof) => proof.url?.toString() ?? '')
+                        .where((url) => url.isNotEmpty)
+                        .toList();
+                        
+
+
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 15.0),
+                      child: BreakAdjustmentCardWidget(                           
+                        index: index,
+                        isExpanded: isExpanded,
+                        onToggle: () => ctrl.toggleCardExpansion(index),
+                        isSubRowExpanded: (id) => ctrl.isInfoExpanded(id),
+                        onToggleSubRow: (id) => ctrl.toggleInfoExpansion(id),
+      employeeName: "${request.createdByUser.firstName} ${request.createdByUser.lastName}",
+                        status: request.status,
+                        date: date,
+                        existingHours: request.existingLogs.isNotEmpty
+          ? request.existingLogs.first.breakPeriod.durationFormatted 
+                            : "-",
+                        breakStartTime: request.breakStartTime != null
+          ? DateTimeConversion.formatTimeWithIST(request.breakStartTime) 
+                            : "-",
+                        resumedTime: request.resumedTime != null
+          ? DateTimeConversion.formatTimeWithIST(request.resumedTime) 
+                            : "-",
+      adjustedHours: request.adjustLog.adjustmentPeriod.durationFormatted,
+                        reason: request.reason ?? "No reason provided",
+                        rejectionReason: request.rejectedReason,
+                        proof: proofUrls, 
+                        onApprove: isPending
+                            ? () async {
+                                final confirmed =
+                                    await _showEnhancedApproveDialog(
+                                        context, 1);
+                                if (confirmed == true) {
+                                  await ctrl.updateBreakAdjustmentRequest(
+                                      request.id, "approved");
+                                }
+                              }
+                            : null,
+                        onReject: isPending
+                            ? () {
+                                AddReasonSheet.showCommentSheet(
+                                  addCallBack: (value) async {
+                                    if (value != null && value.isNotEmpty) {
+                                      await ctrl.updateBreakAdjustmentRequest(
+                                        request.id,
+                                        "rejected",
+                                        reason: value,
+                                      );
+                                    }
+                                  },
+                                );
+                              }
+                            : null,
+                        onViewProof: proofUrls
+                                .isNotEmpty 
+                            ? () {
+                                ctrl.viewProofAttachment(proofUrls, context);
+                              }
+                            : null,
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+
 
   String _formatNoOfDays(dynamic noOfDays) {
     if (noOfDays == null) return "0";

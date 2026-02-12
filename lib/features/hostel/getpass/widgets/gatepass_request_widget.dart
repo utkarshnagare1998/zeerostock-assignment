@@ -13,18 +13,23 @@ class GatepassRequestContainerWidget extends StatelessWidget {
   final String returnDate;
   final String? returnedDate;
   final String? outDate;
+  final String? fineCancelReason;
   final int fineAmount;
   final bool showApprovalButtons;
   final bool isApproved;
   final bool isRejected;
-  final VoidCallback onApprove;
-  final VoidCallback onReject;
+  final VoidCallback ?onApprove;
+  final VoidCallback? onReject;
   final VoidCallback? onOut;
   final VoidCallback? onIn;
   final bool? canShowOut;
   final bool? canShowIn;
   final bool isReturnedLate;
   final VoidCallback? onPay;
+  final VoidCallback? onCancelFine;
+  final VoidCallback? onTap;
+  final bool isPaid;
+  final String? familyPhone;
 
   const GatepassRequestContainerWidget({
     super.key,
@@ -36,192 +41,220 @@ class GatepassRequestContainerWidget extends StatelessWidget {
     required this.returnDate,
     this.returnedDate,
     this.outDate,
+    this.fineCancelReason,
     required this.fineAmount,
     required this.showApprovalButtons,
     required this.isApproved,
     required this.isRejected,
-    required this.onApprove,
-    required this.onReject,
+     this.onApprove,
+     this.onReject,
     this.onOut,
     this.onIn,
     this.canShowOut = false,
     this.canShowIn = false,
     this.isReturnedLate = false,
+    this.isPaid = false,
     this.onPay,
+    this.onCancelFine,
+    this.onTap,
+    this.familyPhone,
   });
 
   @override
   Widget build(BuildContext context) {
-    final displayStatus = fineAmount > 0 ? "LATE" : status;
-    final statusColor = fineAmount > 0 ? Colors.red : _getStatusColor();
+    final isFineCancelled = fineCancelReason != null && fineCancelReason!.isNotEmpty;
+    final displayStatus = isPaid ? "PAID" : (isFineCancelled ? "Fine Cancelled" : (fineAmount > 0 ? "LATE" : status));
+    final statusColor = isPaid ? Colors.indigo : (isFineCancelled ? AppColors.orange : (fineAmount > 0 ? Colors.red : _getStatusColor()));
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: 15),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.bottomBarBackColor,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header with name and status
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  '$firstname $lastname',
-                  style: AppTextStyle.mediumHeader.copyWith(
-                    fontSize: 16,
-                    color: AppColors.lightGrey,
-                  ),
-                ),
-              ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: statusColor.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: statusColor, width: 1),
-                    ),
-                    child: Text(
-                      displayStatus.toUpperCase(),
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        fontSize: 12,
-                        color: statusColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  if (fineAmount > 0) ...[
-                    8.width,
-                    SizedBox(
-                      height: 28,
-                      child: ElevatedButton(
-                        onPressed: onPay,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          minimumSize: Size.zero, 
-                        ),
-                        child: Text(
-                          "Pay",
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 12,
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-
-                  if (canShowOut == true) ...[
-                    8.width,
-                    IconButton(
-                      onPressed: onOut,
-                      icon: const Icon(Icons.edit, color: AppColors.parentBgColor, size: 20),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                    ),
-                  ],
-                  if (canShowIn == true) ...[
-                    8.width,
-                    IconButton(
-                      onPressed: onIn,
-                      icon: const Icon(Icons.login_rounded, color: Colors.green, size: 20),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                    ),
-                  ],
-                ],
-              ),
-            ],
-          ),
-          12.height,
-          
-          // Reason with expandable functionality
-          _buildExpandableReasonRow(context),
-          8.height,
-          
-          // Dates
-          _buildInfoRow('Start Date:', startDate),
-          8.height,
-          _buildInfoRow('Return Date:', returnDate),
-          
-          if (outDate != null) ...[
-            8.height,
-            _buildInfoRow('Out Date/Time:', outDate!),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 15),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.bottomBarBackColor,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
           ],
-
-          // Returned date (if available)
-          if (returnedDate != null) ...[
-            8.height,
-            _buildInfoRow('Returned Date/Time:', returnedDate!, 
-                color: isReturnedLate ? Colors.red : AppColors.white),
-          ],
-          
-          // Fine amount (if any)
-          if (fineAmount > 0) ...[
-            8.height,
-            _buildInfoRow('Fine Amount:', '₹$fineAmount',
-                color: Colors.red),
-          ],
-          
-          // Approval buttons
-          if (showApprovalButtons) ...[
-            16.height,
-              Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header with name and status
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                OutlinedButton(
-                  onPressed:onReject,
-                  
-                  
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: Colors.red,
-                    side: const BorderSide(color: AppColors.redColor, width: 1),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
+                Expanded(
+                  child: Text(
+                    '$firstname $lastname',
+                    style: AppTextStyle.mediumHeader.copyWith(
+                      fontSize: 16,
+                      color: AppColors.lightGrey,
+                    ),
                   ),
-                  child:  Text("Reject", style:  AppTextStyle.largeHeader.copyWith(fontSize: 12,color: AppColors.redColor)),
                 ),
-                13.width,
-                ElevatedButton(
-                  onPressed: onApprove,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8)),
-                  ),
-                  child:Text("Approve", style:  AppTextStyle.largeHeader.copyWith(fontSize: 12,color: AppColors.white)),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                     Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: statusColor.withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: statusColor, width: 1),
+                      ),
+                      child: Text(
+                        displayStatus.toUpperCase(),
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 12,
+                          color: statusColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (fineAmount > 0 && !isFineCancelled && !isPaid) ...[
+                      if (onPay != null) ...[
+                        8.width,
+                        SizedBox(
+                          height: 28,
+                          child: ElevatedButton(
+                            onPressed: onPay,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.red,
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              minimumSize: Size.zero,
+                            ),
+                            child: Text(
+                              "Pay",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 12,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (onCancelFine != null) ...[
+                        IconButton(
+                          onPressed: onCancelFine,
+                          icon: const Icon(
+                            Icons.cancel_rounded,
+                            color: Colors.red,
+                            size: 24,
+                          ),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
+                      ],
+                    ],
+
+                    if (canShowOut == true) ...[
+                      8.width,
+                      IconButton(
+                        onPressed: onOut,
+                        icon: const Icon(Icons.arrow_circle_right_outlined, color: AppColors.parentBgColor, size: 25),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
+                    if (canShowIn == true) ...[
+                      8.width,
+                      IconButton(
+                        onPressed: onIn,
+                        icon: const Icon(Icons.arrow_circle_left_outlined, color: AppColors.parentBgColor, size: 25),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),
+            12.height,
+            
+            // Reason with expandable functionality
+            _buildExpandableReasonRow(context),
+            8.height,
+            
+            // Dates
+            _buildInfoRow('Start Date:', startDate),
+            8.height,
+            _buildInfoRow('Return Date:', returnDate),
+            if (familyPhone != null) ...[
+              8.height,
+              _buildInfoRow('Family Phone:', familyPhone!),
+            ],
+            
+            if (outDate != null) ...[
+              8.height,
+              _buildInfoRow('Out Date/Time:', outDate!),
+            ],
+
+            // Returned date (if available)
+            if (returnedDate != null) ...[
+              8.height,
+              _buildInfoRow('Returned Date/Time:', returnedDate!, 
+                  color: isReturnedLate ? Colors.red : AppColors.white),
+            ],
+            
+            // Fine amount (if any)
+            if (fineAmount > 0) ...[
+              8.height,
+              _buildInfoRow('Fine Amount:', '₹$fineAmount',
+                  color: Colors.red),
+            ],
+            
+            // Approval buttons
+            // if (showApprovalButtons) ...[
+            //   16.height,
+            //     Row(
+            //     mainAxisAlignment: MainAxisAlignment.end,
+            //     children: [
+            //       OutlinedButton(
+            //         onPressed:onReject,
+                    
+                    
+            //         style: OutlinedButton.styleFrom(
+            //           foregroundColor: Colors.red,
+            //           side: const BorderSide(color: AppColors.redColor, width: 1),
+            //           padding:
+            //               const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            //           minimumSize: Size.zero,
+            //           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            //           shape: RoundedRectangleBorder(
+            //               borderRadius: BorderRadius.circular(8)),
+            //         ),
+            //         child:  Text("Reject", style:  AppTextStyle.largeHeader.copyWith(fontSize: 12,color: AppColors.redColor)),
+            //       ),
+            //       13.width,
+            //       ElevatedButton(
+            //         onPressed: onApprove,
+            //         style: ElevatedButton.styleFrom(
+            //           backgroundColor: Colors.green,
+            //           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            //           minimumSize: Size.zero,
+            //           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            //           shape: RoundedRectangleBorder(
+            //               borderRadius: BorderRadius.circular(8)),
+            //         ),
+            //         child:Text("Approve", style:  AppTextStyle.largeHeader.copyWith(fontSize: 12,color: AppColors.white)),
+            //       ),
+            //     ],
+            //   ),
  
+            // ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -435,12 +468,24 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                                 label: 'Return Date',
                                 value: returnDate,
                               ),
+                              if (familyPhone != null) ...[
+                                16.height,
+                                _buildDetailRow(
+                                  icon: Icons.phone_android_rounded,
+                                  label: 'Family Phone',
+                                  value: familyPhone!,
+                                ),
+                              ],
                               16.height,
                               _buildDetailRow(
                                 icon: Icons.info_outline_rounded,
                                 label: 'Status',
-                                value: fineAmount > 0 ? "LATE" : status,
-                                valueColor: fineAmount > 0 ? Colors.red : _getStatusColor(),
+                                value: (fineCancelReason != null && fineCancelReason!.isNotEmpty)
+                                    ? "Fine Cancelled"
+                                    : (fineAmount > 0 ? "LATE" : status),
+                                valueColor: (fineCancelReason != null && fineCancelReason!.isNotEmpty)
+                                    ? AppColors.orange
+                                    : (fineAmount > 0 ? Colors.red : _getStatusColor()),
                               ),
                               if (returnedDate != null) ...[
                                 16.height,
@@ -621,10 +666,16 @@ class GatepassRequestContainerWidget extends StatelessWidget {
         return Colors.red;
       case 'pending':
         return AppColors.orange;
-         case 'out':
+      case 'out':
         return Colors.red;
-         case 'in':
+      case 'in':
         return Colors.green;
+      case 'late':
+        return Colors.red;
+      case 'fine cancelled':
+        return AppColors.orange;
+      case 'paid':
+        return Colors.indigo;
       default:
         return AppColors.greyTextColor;
     }

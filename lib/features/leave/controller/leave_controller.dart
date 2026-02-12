@@ -42,6 +42,8 @@ import '../widget/delete_confirmation_dialog.dart';
 import '../../leave_request/controller/leave_request_controller.dart';
 import '../../leave_request/model/leave_approve_reject_model.dart'
     as leave_request_model;
+import '../../leave/model/get_my_own_break_attachment_model.dart' as own_break_model;
+import '../../regulation_request/repo/regulation_repo.dart';
 
 class LeaveController extends GetxController {
   final ILeaveRepo _leaveRepo = LeaveRepo();
@@ -55,6 +57,7 @@ class LeaveController extends GetxController {
   static const String managerDropdownKey = 'manager';
   static const String regularizationWidgetKey = 'regularizationWidgetKey';
   static const String compensatoryOffWidgetKey = 'compensatoryOffWidgetKey';
+  static const String breakAdjustmentWidgetKey = 'breakAdjustmentWidgetKey';
 
   final TextEditingController reasonController = TextEditingController();
 
@@ -92,6 +95,17 @@ class LeaveController extends GetxController {
   int compensatoryOffCurrentPage = 1;
   int compensatoryOffLastFetchedPage = 0;
   bool isFetchingMoreCompensatoryOff = false;
+
+  // Break Adjustment data
+  List<own_break_model.Datum> breakAdjustmentData = [];
+  bool isLoadingBreakAdjustment = false;
+  int breakAdjustmentTotalItems = 0;
+  int breakAdjustmentCurrentPage = 1;
+  int breakAdjustmentLastFetchedPage = 0;
+  bool isFetchingMoreBreakAdjustment = false;
+
+  final IRegulationRepo _regulationRepo = RegulationRepo();
+
   bool get isLeaveTypeSelected => selectedLeaveType != null;
 
   @override
@@ -115,17 +129,29 @@ class LeaveController extends GetxController {
     });
   }
 
+  String? expandedInfoKey;
+
+  void toggleInfoExpansion(String key) {
+    if (expandedInfoKey == key) {
+      expandedInfoKey = null;
+    } else {
+      expandedInfoKey = key;
+    }
+    update([regularizationWidgetKey, compensatoryOffWidgetKey, leaveRequestWidgetKey, breakAdjustmentWidgetKey]);
+  }
+
+  bool isInfoExpanded(String key) {
+    return expandedInfoKey == key;
+  }
+
   void toggleCardExpansion(int index) {
     if (expandedCardIndex == index) {
       expandedCardIndex = null;
     } else {
       expandedCardIndex = index;
+      expandedInfoKey = null; 
     }
-    update([regularizationWidgetKey, compensatoryOffWidgetKey, leaveRequestWidgetKey]);
-  }
-
-  bool isCardExpanded(int index) {
-    return expandedCardIndex == index;
+    update([regularizationWidgetKey, compensatoryOffWidgetKey, leaveRequestWidgetKey, breakAdjustmentWidgetKey]);
   }
 
   int? expandedCancelReasonIndex;
@@ -396,7 +422,7 @@ class LeaveController extends GetxController {
       expandedCardIndex = index;
       expandedSection = section;
     }
-    update([compensatoryOffWidgetKey, leaveRequestWidgetKey, regularizationWidgetKey]);
+    update([compensatoryOffWidgetKey, leaveRequestWidgetKey, regularizationWidgetKey, breakAdjustmentWidgetKey]);
   }
 
   bool isSectionExpanded(int index, String section) {
@@ -434,6 +460,11 @@ class LeaveController extends GetxController {
   String endDateError = '';
   String managerError = '';
   String attachmentError = '';
+
+  String? selectedTargetUser;
+  String? selectedTargetUserId;
+  String targetUserError = '';
+  bool isBulkApply = false;
 
   List<String> attachmentFileNames = [];
 
@@ -483,7 +514,20 @@ class LeaveController extends GetxController {
       selectedLeaveTypeId = null;
     }
     validateLeaveType();
+    if (selectedTargetUserId != null) {
+      getAllLeaveCount(userId: selectedTargetUserId);
+    }
     update(['leaveType', 'leaveAttachment', 'leaveCountWidgetKey']);
+  }
+
+  void selectTargetUser(String name, String id) {
+    selectedTargetUser = name;
+    selectedTargetUserId = id;
+    selectedLeaveType = null;
+    selectedLeaveTypeId = null;
+    validateTargetUser();
+    getAllLeaveCount(userId: id); 
+    update(['targetUser', 'targetUserError', 'leaveType']);
   }
 
   Future<void> pickLeaveAttachment() async {
@@ -1053,13 +1097,31 @@ class LeaveController extends GetxController {
     }
   }
 
+  if (selectedTargetUserId != null && selectedTargetUserId!.isNotEmpty) {
+      payload["user_id"] = selectedTargetUserId;
+  }
+
   LoggerService.log("Calculate days payload: $payload");
   
   String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
   if (clientId != null && clientId.isNotEmpty) {
-    final days = await _leaveRepo.calculateLeaveDays(data: payload, clientId: clientId);
-    if (days != null) {
-      noOfDays = days;
+    final result = await _leaveRepo.calculateLeaveDays(data: payload, clientId: clientId);
+    if (result != null) {
+      final daysVal = result['no_of_days'];
+      if (daysVal is num) {
+        noOfDays = daysVal.toDouble();
+      } else if (daysVal is String) {
+        noOfDays = double.tryParse(daysVal) ?? 0.0;
+      }
+      
+      if (result['sandwich_warning'] != null && result['sandwich_warning'] is Map) {
+        final warning = result['sandwich_warning'] as Map;
+        final warningMessage = warning['message'];
+        if (warningMessage != null && warningMessage.toString().isNotEmpty) {
+          ToastServices.warning("Sandwich Leave", warningMessage.toString());
+        }
+      }
+
       LoggerService.log("Calculated days from API: $noOfDays");
       update([LeaveController.uiUpdate, LeaveController.leaveCountWidgetKey]);
     }
@@ -1212,6 +1274,17 @@ class LeaveController extends GetxController {
     return true;
   }
 
+  bool validateTargetUser() {
+    if (selectedTargetUser == null || selectedTargetUser!.isEmpty) {
+      targetUserError = 'Please select a user';
+      update(['targetUserError']);
+      return false;
+    }
+    targetUserError = '';
+    update(['targetUserError']);
+    return true;
+  }
+
   bool validateAll() {
     bool leaveTypeValid = validateLeaveType();
     bool reasonValid = validateReason();
@@ -1245,12 +1318,15 @@ class LeaveController extends GetxController {
     bool customValid = validateCustomHalves();
     bool leaveTypeValid = validateLeaveType();
     bool attachmentValid = validateAttachment();
+    bool targetUserValid = isBulkApply ? validateTargetUser() : true;
 
     if (leaveTypeValid &&
         reasonValid &&
         startDateValid &&
         endDateValid &&
-        customValid && attachmentValid) {
+        customValid &&
+        attachmentValid &&
+        targetUserValid) {
       leaveCreate();
     }
   }
@@ -1300,6 +1376,11 @@ class LeaveController extends GetxController {
        
         "leave_attachment": allFileKeys.isNotEmpty ? allFileKeys : null,
       };
+
+      // Add user_id if applying leave for another user (bulk/admin mode)
+      if (selectedTargetUserId != null && selectedTargetUserId!.isNotEmpty) {
+        data["user_id"] = selectedTargetUserId;
+      }
 
       // Include half day types ONLY when Custom is selected
       if (halfSelectionMode == 1) {
@@ -2130,39 +2211,51 @@ bool _isNonWorkingDay(DateTime d) {
     try {
       final clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+      final String loggedInUserId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
+      final String targetUserId = selectedTargetUserId ?? loggedInUserId;
+
+      final managerResponse =
+          await _leaveRepo.getManagerId(clientId: clientId, userId: targetUserId);
+      final String? managerId = managerResponse?.user.id;
 
       Map<String, dynamic> body;
 
       if (isOnlyReasonEditMode) {
         body = {
+          "leave_type": selectedLeaveTypeKey?.toString(),
+          "leave_from": DateFormat('yyyy-MM-dd').format(startDate!),
+          "leave_till": DateFormat('yyyy-MM-dd').format(endDate!),
+          "search_approver_array": managerId != null ? [managerId] : [],
           "client_id": clientId,
-          "cancel_reason": reason,
-          "leave_request_id": editingLeaveId,
-          "no_of_days": noOfDays % 1 == 0
+           "no_of_days": noOfDays % 1 == 0
               ? noOfDays.toInt().toString()
               : noOfDays.toString(),
+          "cancel_reason": reason,
         };
 
         if (halfSelectionMode == 1) {
           body["start_half_day_type"] = startHalfDayType;
 
-          if (startDate != null && endDate != null && !DateUtils.isSameDay(startDate!, endDate!)) {
+          if (startDate != null &&
+              endDate != null &&
+              !DateUtils.isSameDay(startDate!, endDate!)) {
             body["end_half_day_type"] = endHalfDayType;
           }
         }
       } else {
         double calculatedDays = _calculateDays();
         body = {
-          "client_id": clientId,
           "leave_type": selectedLeaveTypeKey?.toString(),
           "leave_from": DateFormat('yyyy-MM-dd').format(startDate!),
           "leave_till": DateFormat('yyyy-MM-dd').format(endDate!),
-          "leave_reason": reason,
-          "no_of_days": calculatedDays % 1 == 0
+          "search_approver_array": managerId != null ? [managerId] : [],
+          "client_id": clientId,
+           "no_of_days": calculatedDays % 1 == 0
               ? calculatedDays.toInt().toString()
               : calculatedDays.toString(),
+          "leave_reason": reason,
           "is_half_day": halfSelectionMode == 1,
-          "leave_request_id": editingLeaveId,
         };
 
         if (halfSelectionMode == 1) {
@@ -2192,19 +2285,31 @@ bool _isNonWorkingDay(DateTime d) {
       final response = await _leaveRepo.submitUpdatedLeave(
           leaveId: editingLeaveId!, data: body, clientId: clientId);
 
-      if (response != null && response.success == true) {
-      ToastServices.success("Success", response.message ?? "Leave request updated successfully");
+      if (response != null && (response.success == true)) {
+        String msg = "Leave request updated successfully";
+        if (response.message != null && response.message!.toString().isNotEmpty) {
+          msg = response.message!.toString();
+        }
+        
+        ToastServices.success("Success", msg);
 
-        LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
-        currentPage = 1;
-        lastFetchedPage = 0;
-        paginatedLeaveRequests.clear();
-        totalItems = 0;
-        isFetchingMore = false;
-        getAllLeaveRequest(isInitial: true);
-        clearFormData();
+        // Give a tiny delay for toast to register before navigation
+        Future.delayed(const Duration(milliseconds: 300), () {
+           LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
+           currentPage = 1;
+           lastFetchedPage = 0;
+           paginatedLeaveRequests.clear();
+           totalItems = 0;
+           isFetchingMore = false;
+           getAllLeaveRequest(isInitial: true);
+           clearFormData();
+        });
       } else {
-      ToastServices.error("Error", response?.message ?? "Failed to update leave request");
+        String errMsg = "Failed to update leave request";
+        if (response?.message != null && response!.message!.toString().isNotEmpty) {
+          errMsg = response.message!.toString();
+        }
+        ToastServices.error("Error", errMsg);
       }
     } catch (e) {
       ToastServices.error("Error", e.toString());
@@ -2255,14 +2360,20 @@ bool _isNonWorkingDay(DateTime d) {
     }
   }
 
+  bool isCardExpanded(int index) {
+    return expandedCardIndex == index;
+  }
+
   void resetCardExpansion() {
     expandedCardIndex = null;
     expandedSection = null;
     expandedCancelReasonIndex = null;
+    expandedInfoKey = null;
     update([
       compensatoryOffWidgetKey,
       leaveRequestWidgetKey,
-      regularizationWidgetKey
+      regularizationWidgetKey,
+      breakAdjustmentWidgetKey
     ]);
   }
 
@@ -2280,16 +2391,19 @@ bool _isNonWorkingDay(DateTime d) {
     return selectedItemsMap[id] ?? [];
   }
 
-  Future getAllLeaveCount() async {
+  Future getAllLeaveCount({String? userId}) async {
     try {
       isLoaddingCount = true;
       update([leaveCountWidgetKey]);
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      String? userId =
+      String? currentUserId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
 
-      Map<String, dynamic> data = {"created_by": userId};
+      Map<String, dynamic> data = {
+        "created_by": userId ?? currentUserId,
+        "user_id": userId ?? currentUserId,
+      };
       _leaveResponseDataCount = await _leaveRepo.getLeaveRequestCount(
           data: data, clientId: clientId.toString());
       isLoaddingCount = false;
@@ -2406,7 +2520,12 @@ bool _isNonWorkingDay(DateTime d) {
   void selectTab(int index) {
     resetCardExpansion();
     selectedTabIndex = index;
-    update([leaveRequestWidgetKey, regularizationWidgetKey, compensatoryOffWidgetKey]);
+    update([
+      leaveRequestWidgetKey,
+      regularizationWidgetKey,
+      compensatoryOffWidgetKey,
+      breakAdjustmentWidgetKey
+    ]);
 
     // Fetch data based on selected tab
     switch (index) {
@@ -2425,8 +2544,61 @@ bool _isNonWorkingDay(DateTime d) {
           getCompensatoryOffData(isInitial: true);
         }
         break;
+      case 3: 
+          getBreakAdjustmentData(isInitial: true);
+        break;
     }
   }
+
+  Future<void> getBreakAdjustmentData({bool isInitial = true}) async {
+    try {
+      String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      if (isInitial) {
+        breakAdjustmentCurrentPage = 1;
+        breakAdjustmentLastFetchedPage = 0;
+        breakAdjustmentData.clear();
+        isLoadingBreakAdjustment = true;
+      } else {
+        if (isFetchingMoreBreakAdjustment ||
+            breakAdjustmentData.length >= breakAdjustmentTotalItems) return;
+        breakAdjustmentCurrentPage = (breakAdjustmentData.length ~/ 10) + 1;
+        isFetchingMoreBreakAdjustment = true;
+      }
+      update([breakAdjustmentWidgetKey]);
+
+      final response = await _regulationRepo.getMyOwnBreakAdjustmentRequests(data: {
+        "page": breakAdjustmentCurrentPage.toString(),
+        "limit": "10",
+       // "client_id": clientId,
+      });
+
+      if (response != null && response.data != null) {
+        if (isInitial) {
+          breakAdjustmentData = response.data;
+          breakAdjustmentLastFetchedPage = 1;
+        } else {
+          breakAdjustmentData.addAll(response.data);
+          breakAdjustmentLastFetchedPage = breakAdjustmentCurrentPage;
+        }
+        breakAdjustmentTotalItems = response.pagination.total;
+      }
+    } catch (e) {
+      LoggerService.error("Error fetching break adjustment: $e");
+    } finally {
+      isLoadingBreakAdjustment = false;
+      isFetchingMoreBreakAdjustment = false;
+      update([breakAdjustmentWidgetKey]);
+    }
+  }
+
+  Future<void> loadMoreBreakAdjustmentRequests() async {
+    if (breakAdjustmentData.length < breakAdjustmentTotalItems) {
+      await getBreakAdjustmentData(isInitial: false);
+    }
+  }
+
+ 
 
   // Reset tab selection to default (Leave tab)
   void resetToDefaultTab() {

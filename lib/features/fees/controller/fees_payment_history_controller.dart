@@ -11,6 +11,7 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/logger_service.dart';
 import '../model/fees_payment_history_model.dart';
 import '../repo/fees_repo.dart';
+import 'fees_details_controller.dart';
 
 class FeesPaymentHistoryController extends GetxController {
   static const String paymentHistoryId = 'payment_history_id';
@@ -43,13 +44,22 @@ class FeesPaymentHistoryController extends GetxController {
 
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      // String? userId =
-      //     GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
 
       Map<String, dynamic> data = {"type": type};
+      String? academicSessionId;
+      try {
+        final feesDetailsController = Get.find<FeesDetailsController>();
+        academicSessionId = feesDetailsController.academicSessionIdValue;
+      } catch (e) {
+        LoggerService.log("FeesDetailsController not found, proceeding without academic session ID");
+      }
 
       _paymentHistoryResponse =
-          await feesRepo.getFeesPaymentHistory( data: data,clientId: clientId.toString());
+          await feesRepo.getFeesPaymentHistory(
+            data: data,
+            clientId: clientId.toString(),
+            academicSessionId: academicSessionId,
+          );
 
       // Process payment history data
       if (_paymentHistoryResponse != null &&

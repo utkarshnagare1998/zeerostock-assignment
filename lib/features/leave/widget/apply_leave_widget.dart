@@ -163,12 +163,13 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                               GetBuilder<LeaveController>(
                                 id: LeaveController.uiUpdate,
                                 builder: (controller) {
-                                  return DatePickerField(
-                                    id: 'startDate',
-                                    hint: 'Leave Start Date',
-                                    controller: controller,
-                                    disabled: controller.isOnlyReasonEditMode,
-                                  );
+                                    return DatePickerField(
+                                      id: 'startDate',
+                                      hint: 'Leave Start Date',
+                                      controller: controller,
+                                      disabled: controller.isOnlyReasonEditMode,
+                                      allowFutureDates: true,
+                                    );
                                 },
                               ),
                               10.height,
@@ -203,6 +204,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                     hint: 'Leave End Date',
                                     controller: controller,
                                     disabled: controller.isOnlyReasonEditMode,
+                                    allowFutureDates: true,
                                   );
                                 },
                               ),

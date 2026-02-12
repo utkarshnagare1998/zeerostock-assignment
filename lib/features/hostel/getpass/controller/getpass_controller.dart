@@ -11,6 +11,7 @@ import '../../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/get_gatepass_approvals.dart';
 import '../model/getpass_response_model.dart';
 import '../repo/gatepass_repo.dart';
+import '../../../../features/profile/model/workflow_trigger_model.dart' hide Datum;
 import 'package:go_router/go_router.dart';
 
 class GatepassController extends GetxController {
@@ -51,6 +52,11 @@ class GatepassController extends GetxController {
   Data? approversData;
   Map<String, List<Approval>> gatepassApprovers = {};
   String? editingGatepassId;
+    WorkflowTriggerModel? workflowData;
+  List<Level> levels = [];
+  String? workflowErrorMessage;
+  String? currentTriggerId;
+  final String workflowViewKey = 'workflowViewKey';
 
   @override
   void onInit() {
@@ -438,6 +444,81 @@ class GatepassController extends GetxController {
     } catch (e) {
       hideLoadingDialog();
       ToastServices.error('Error', e.toString());
+    }
+  }
+
+  Future<void> fetchWorkflowDetails(String triggerId) async {
+    currentTriggerId = triggerId;
+    isLoading = true;
+    workflowErrorMessage = null;
+    update([workflowViewKey]);
+
+    try {
+      final clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
+
+      if (clientId.isEmpty) {
+        workflowErrorMessage = "Client ID not found. Please relogin.";
+        return;
+      }
+
+      final response = await _gatepassRepo.getWorkflowTriggerData(
+        clientId: clientId,
+        triggerId: triggerId,
+      );
+
+      if (response != null && response.success == true) {
+        workflowData = response;
+        if (response.data.isNotEmpty) {
+          levels = response.data.first.levels;
+          levels.sort((a, b) => (a.placementOrder).compareTo(b.placementOrder));
+        } else {
+          levels = [];
+        }
+      } else {
+        workflowErrorMessage = response?.message ??
+            "Failed to load workflow details.";
+      }
+    } catch (e) {
+      workflowErrorMessage = "An error occurred: $e";
+    } finally {
+      isLoading = false;
+      update([workflowViewKey]);
+    }
+  }
+
+  Future<void> approveWorkflow(
+      String approverId, String status, String comments) async {
+    try {
+      isLoading = true;
+      update([workflowViewKey]);
+      final clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
+
+      final Map<String, dynamic> data = {
+        "status": status,
+        "reason": comments,
+      };
+
+      final response = await _gatepassRepo.approveWorkflowTrigger(
+        clientId: clientId,
+        approverId: approverId,
+        data: data,
+      );
+
+      if (response != null) {
+        ToastServices.success("Success", "Request $status successfully");
+        if (currentTriggerId != null) {
+          await fetchWorkflowDetails(currentTriggerId!);
+        }
+      } else {
+        ToastServices.error("Error", "Failed to update status");
+      }
+    } catch (e) {
+      ToastServices.error("Error", "An error occurred");
+    } finally {
+      isLoading = false;
+      update([workflowViewKey]);
     }
   }
 

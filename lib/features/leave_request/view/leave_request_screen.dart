@@ -40,7 +40,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_hasInitialized) {
         _hasInitialized = true;
-        leaveRequestController.getAllLeaveRequest();
+        leaveRequestController.getAllLeaveRequest(searchQuery: '');
       }
       leaveRequestController.resetCardExpansion();
     });
@@ -115,7 +115,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                     onRefresh: () async {
                       LoggerService.log("🔄 RefreshIndicator triggered");
                       leaveRequestController.clearSelections();
-                      await leaveRequestController.refreshLeaveRequests();
+                      await leaveRequestController.getAllLeaveRequest(searchQuery: '');
                     },
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

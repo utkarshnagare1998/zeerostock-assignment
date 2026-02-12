@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-
+ 
 import '../constants/app_colors.dart';
 import '../themes/app_text_style.dart';
-
+ 
 class CustomCalendarWidget extends StatefulWidget {
   final DateTime? initialDate;
   final DateTime? firstDate;
   final DateTime? lastDate;
   final Function(DateTime) onDateSelected;
   final String title;
-
+ 
   const CustomCalendarWidget({
     super.key,
     this.initialDate,
@@ -19,39 +19,43 @@ class CustomCalendarWidget extends StatefulWidget {
     required this.onDateSelected,
     this.title = 'Select Date',
   });
-
+ 
   @override
   State<CustomCalendarWidget> createState() => _CustomCalendarWidgetState();
 }
-
+ 
 class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
   late DateTime _currentDate;
   late DateTime _selectedDate;
   late PageController _pageController;
-
+  late DateTime _baseDate;
+ 
   @override
   void initState() {
     super.initState();
     _currentDate = widget.initialDate ?? DateTime.now();
     _selectedDate = widget.initialDate ?? DateTime.now();
+    _baseDate = widget.firstDate ?? DateTime(2000, 1);
+   
     _pageController = PageController(
-      initialPage: _getMonthDifference(DateTime.now(), _currentDate),
+      initialPage: _getMonthDifference(_baseDate, _currentDate),
     );
   }
-
+ 
   @override
   void dispose() {
     _pageController.dispose();
     super.dispose();
   }
-
+ 
   int _getMonthDifference(DateTime start, DateTime end) {
     return (end.year - start.year) * 12 + end.month - start.month;
   }
-
+ 
   @override
   Widget build(BuildContext context) {
     return Container(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
       height: MediaQuery.of(context).size.height * 0.7, // Use 70% of screen height
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -113,7 +117,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
               ],
             ),
           ),
-
+ 
           // Calendar Header with Navigation
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12), // Reduced vertical padding
@@ -161,7 +165,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
               ],
             ),
           ),
-
+ 
           // Weekday Headers
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8), // Added vertical padding
@@ -182,7 +186,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                   .toList(),
             ),
           ),
-
+ 
           // Calendar Grid - Use Expanded with flex to take available space
           Expanded(
             flex: 3, // Give more space to calendar
@@ -190,25 +194,28 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: PageView.builder(
                 controller: _pageController,
+                itemCount: (widget.lastDate != null)
+                    ? _getMonthDifference(_baseDate, widget.lastDate!) + 1
+                    : null,
                 onPageChanged: (index) {
                   setState(() {
                     _currentDate = DateTime(
-                      DateTime.now().year,
-                      DateTime.now().month + index,
+                      _baseDate.year,
+                      _baseDate.month + index,
                     );
                   });
                 },
                 itemBuilder: (context, index) {
                   final month = DateTime(
-                    DateTime.now().year,
-                    DateTime.now().month + index,
+                    _baseDate.year,
+                    _baseDate.month + index,
                   );
                   return _buildCalendarGrid(month);
                 },
               ),
             ),
           ),
-
+ 
           // Selected Date Display and Confirm Button
           Container(
             padding: const EdgeInsets.all(10), // Reduced padding
@@ -277,20 +284,19 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
       ),
     );
   }
-
+ 
   Widget _buildCalendarGrid(DateTime month) {
     final firstDayOfMonth = DateTime(month.year, month.month, 1);
     final lastDayOfMonth = DateTime(month.year, month.month + 1, 0);
     final firstDayWeekday = firstDayOfMonth.weekday % 7;
     final daysInMonth = lastDayOfMonth.day;
-
+ 
     // Calculate total cells needed (minimum 6 rows to show all dates properly)
     final totalCells = ((daysInMonth + firstDayWeekday) / 7).ceil() * 7;
     final actualRows = (totalCells / 7).ceil();
-
+ 
     return GridView.builder(
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
+      physics:const AlwaysScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 7,
         childAspectRatio: 1.0,
@@ -303,13 +309,13 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
         if (dayIndex < 0 || dayIndex >= daysInMonth) {
           return const SizedBox(); // Empty cells
         }
-
+ 
         final day = dayIndex + 1;
         final date = DateTime(month.year, month.month, day);
         final isSelected = _isSameDay(date, _selectedDate);
         final isToday = _isSameDay(date, DateTime.now());
         final isDisabled = _isDateDisabled(date);
-
+ 
         return GestureDetector(
           onTap: isDisabled ? null : () {
             setState(() {
@@ -349,13 +355,13 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
       },
     );
   }
-
+ 
   bool _isSameDay(DateTime date1, DateTime date2) {
     return date1.year == date2.year &&
         date1.month == date2.month &&
         date1.day == date2.day;
   }
-
+ 
   bool _isDateDisabled(DateTime date) {
     if (widget.firstDate != null && date.isBefore(widget.firstDate!)) {
       return true;
@@ -365,7 +371,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
     }
     return false;
   }
-
+ 
   String _getMonthYearString(DateTime date) {
     const months = [
       'January',
@@ -383,7 +389,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
     ];
     return '${months[date.month - 1]} ${date.year}';
   }
-
+ 
   String _formatDate(DateTime date) {
     const months = [
       'Jan',
@@ -401,14 +407,14 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
     ];
     return '${date.day} ${months[date.month - 1]}, ${date.year}';
   }
-
+ 
   void _previousMonth() {
     _pageController.previousPage(
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeInOut,
     );
   }
-
+ 
   void _nextMonth() {
     _pageController.nextPage(
       duration: const Duration(milliseconds: 300),
@@ -416,3 +422,4 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
     );
   }
 }
+ 

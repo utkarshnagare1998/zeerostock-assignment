@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -21,6 +22,8 @@ import '../repo/profile_repo.dart';
 import 'package:go_router/go_router.dart';
 import '../model/resignation_configuration_model.dart';
 import 'resignation_controller.dart';
+import '../model/get_all_users_response_model.dart' as userModel;
+import '../../dashboard/controller/calendar_controller.dart' as import_calendar;
 
 class ProfileController extends GetxController {
   static const String profileUserDataWidgetKey = 'profileUserDataWidgetKey';
@@ -29,6 +32,8 @@ class ProfileController extends GetxController {
   static const String imageUploadWidgetKey = 'profileImage';
   static const String userEmergencyKey = "userEmergencyKey";
   static const String userGroupKey = "userGroupKey";
+  static const String allUsersWidgetKey = 'allUsersWidgetKey';
+  static const String attendanceSheetKey = 'attendanceSheetKey';
 
   final IProfileRepo _profileRepo = ProfileRepo();
   ProfileUserModel? _profileUserResponseData;
@@ -36,8 +41,9 @@ class ProfileController extends GetxController {
   bool isEditing = false;
   bool isEmergencyContact = false;
   bool isGroupContact = false;
+  bool isMarkAttendanceInitialized = false;
 
-  final resignationController = Get.put(ResignationController);
+  final resignationController = Get.put(ResignationController());
 
   // Separate loading states for different operations
   bool isSaveButtonLoading = false; // Only for Save Changes button
@@ -57,10 +63,41 @@ class ProfileController extends GetxController {
   final formKey = GlobalKey<FormState>();
   var autoValidateMode = AutovalidateMode.disabled;
 
+  // Search
+  final TextEditingController searchController = TextEditingController();
+  String searchQuery = "";
+
   bool isUserAvailabilityEnabled = false;
   bool isLoadingConfiguration = false;
 
   bool isSaveButtonEnable = false;
+
+  List<userModel.Datum> allUsers = [];
+  int totalUsers = 0;
+  int userPageSize = 20;
+  bool isUsersLoading = false;
+  int currentPage = 1;
+  int totalPages = 1;
+  final ScrollController scrollController = ScrollController();
+  int _searchRequestCount = 0;
+
+  DateTime selectedAttendanceMonth = DateTime.now();
+  Map<String, String> currentUserAttendance = {};
+  userModel.Datum? selectedUserForAttendance;
+  bool isSavingAttendance = false;
+  Map<String, String> userMonthlyAttendance = {};
+  bool isFetchingAttendance = false;
+  DateTime selectedAttendanceDate = DateTime.now();
+  Map<String, Map<String, String>> bulkAttendance = {};
+  bool isSavingBulkAttendance = false;
+  List<userModel.Datum> usersForSelection = [];
+  bool isUsersForSelectionLoading = false;
+  String selectionSearchQuery = "";
+
+  Map<String, String?> userShiftSelection = {};
+  Map<String, String?> initialUserShiftSelection = {};
+  Map<String, List<userModel.Shift>> userShiftsByUser = {};
+  Timer? _searchDebounce;
 
   @override
   void onInit() {
@@ -71,6 +108,16 @@ class ProfileController extends GetxController {
     // emailController.addListener(validProfile);
     // addressController.addListener(validProfile);
     validProfile();
+    scrollController.addListener(_scrollListener);
+  }
+
+  void _scrollListener() {
+    if (scrollController.position.pixels >= scrollController.position.maxScrollExtent - 200) {
+      if (!isUsersLoading && currentPage < totalPages) {
+        currentPage++;
+        getAllUsers(currentPage, userPageSize);
+      }
+    }
   }
 
   @override
@@ -84,6 +131,9 @@ class ProfileController extends GetxController {
     roleController.dispose();
     managerController.dispose();
     addressController.dispose();
+    searchController.dispose();
+    scrollController.dispose();
+    _searchDebounce?.cancel();
     super.onClose();
   }
 
@@ -372,7 +422,9 @@ class ProfileController extends GetxController {
           CompositedTransformFollower(
             link: layerLink,
             showWhenUnlinked: false,
-            offset: const Offset(0, 24),
+            followerAnchor: Alignment.topCenter,
+            targetAnchor: Alignment.bottomCenter,
+            offset: const Offset(0, 5),
             child: Material(
               color: AppColors.transparent,
               child: Container(
@@ -384,6 +436,7 @@ class ProfileController extends GetxController {
                 ),
                 child: Text(
                   value,
+                  textAlign: TextAlign.center,
                   style: AppTextStyle.mediumHeader
                       .copyWith(color: AppColors.white, fontSize: 13),
                 ),
@@ -443,10 +496,10 @@ class ProfileController extends GetxController {
     try {
       final int previousAvailability = 
           _profileUserResponseData?.user?.userMappings?.first.userAvailability ?? 1;
-      
+
       _profileUserResponseData?.user?.userMappings?.first.userAvailability = availability;
       update([profileUserDataWidgetKey]);
-      
+
       final String clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();
       final String userId =
@@ -456,7 +509,7 @@ class ProfileController extends GetxController {
         userId,
         availability,
       );
-    
+
 
       final bool success = await _profileRepo.userAvailability(
         clientId,
@@ -475,7 +528,7 @@ class ProfileController extends GetxController {
 
         ToastServices.success("Success", "Availability status updated!");
       } else {
-        _profileUserResponseData?.user?.userMappings?.first.userAvailability = 
+        _profileUserResponseData?.user?.userMappings?.first.userAvailability =
             previousAvailability;
         update([profileUserDataWidgetKey]);
         ToastServices.error("Error", "Failed to update availability status");
@@ -499,7 +552,612 @@ class ProfileController extends GetxController {
 
         await _profileRepo.userAvailability(clientId, userId, offlinePayload);
       }
-  } catch (e) {
+    } catch (e) {}
   }
+
+  Future<void> getAllUsers(int page, int limit) async {
+    final int currentRequest = ++_searchRequestCount;
+    try {
+      isUsersLoading = true;
+      update([allUsersWidgetKey]);
+
+      String? storageClientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId);
+      String clientId = storageClientId?.toString() ?? "";
+
+      if (clientId.isEmpty || clientId == "null") {
+        isUsersLoading = false;
+        update([allUsersWidgetKey]);
+        return;
+      }
+
+      final Map<String, dynamic> queryParams = {
+        "page": page.toString(),
+        "limit": limit.toString(),
+        "date_in_iso_format": "${selectedAttendanceDate.year}-${selectedAttendanceDate.month.toString().padLeft(2, '0')}-${selectedAttendanceDate.day.toString().padLeft(2, '0')}",
+      };
+
+      if (searchQuery.isNotEmpty) {
+        queryParams["k"] = searchQuery;
+      }
+
+      final response = await _profileRepo.getHierarchyUsers(
+        clientId: clientId,
+        page: page,
+        limit: limit,
+        data: queryParams,
+      );
+
+      if (currentRequest != _searchRequestCount) return;
+
+      if (response != null) {
+        for (final u in response.data) {
+          final String uid = u.user.id;
+          final List<userModel.Shift> shifts = u.user.shifts ?? [];
+          userShiftsByUser[uid] = shifts;
+
+          if (shifts.isNotEmpty && !userShiftSelection.containsKey(uid)) {
+            final currentShift = shifts.firstWhereOrNull((s) => s.isCurrent);
+            final String shiftId = currentShift?.id ?? shifts.first.id;
+            userShiftSelection[uid] = shiftId;
+            initialUserShiftSelection[uid] = shiftId;
+          } else if (userShiftSelection[uid] != null &&
+              !shifts.any((s) => s.id == userShiftSelection[uid])) {
+            final currentShift = shifts.firstWhereOrNull((s) => s.isCurrent);
+            final String? shiftId = shifts.isNotEmpty ? (currentShift?.id ?? shifts.first.id) : null;
+            userShiftSelection[uid] = shiftId;
+            initialUserShiftSelection[uid] = shiftId;
+          } else if (shifts.isNotEmpty && !initialUserShiftSelection.containsKey(uid)) {
+             initialUserShiftSelection[uid] = userShiftSelection[uid];
+          }
+        }
+
+        if (page == 1) {
+          allUsers = response.data;
+        } else {
+          allUsers.addAll(response.data);
+        }
+        totalPages = response.pagination.totalPages;
+        totalUsers = response.pagination.totalCount;
+      }
+
+      isUsersLoading = false;
+      update([allUsersWidgetKey]);
+    } catch (e) {
+      if (currentRequest != _searchRequestCount) return;
+      isUsersLoading = false;
+      update([allUsersWidgetKey]);
+    }
   }
+
+  void updateSelectedAttendanceDate(DateTime date) {
+    selectedAttendanceDate = date;
+    bulkAttendance.clear();
+    userShiftsByUser.clear();
+    userShiftSelection.clear();
+    update([allUsersWidgetKey]);
+    refreshUsers();
+  }
+  Future<void> getSelectionUsers({String? query}) async {
+    try {
+      isUsersForSelectionLoading = true;
+      usersForSelection = [];
+      selectionSearchQuery = query ?? "";
+      update([allUsersWidgetKey]);
+
+      String? storageClientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      String clientId = storageClientId?.toString() ?? "";
+      if (clientId.isEmpty || clientId == "null") {
+        isUsersForSelectionLoading = false;
+        update([allUsersWidgetKey]);
+        return;
+      }
+
+      final Map<String, dynamic> queryParams = {
+        "page": "1",
+        "limit": "20",
+        "date_in_iso_format": "${selectedAttendanceDate.year}-${selectedAttendanceDate.month.toString().padLeft(2, '0')}-${selectedAttendanceDate.day.toString().padLeft(2, '0')}",
+      };
+
+      if (selectionSearchQuery.isNotEmpty) {
+        queryParams["k"] = selectionSearchQuery;
+      }
+
+      final response = await _profileRepo.getHierarchyUsers(
+        clientId: clientId,
+        page: 1,
+        limit: 20,
+        data: queryParams,
+      );
+
+      if (response != null && response.data != null) {
+        usersForSelection = response.data;
+        LoggerService.log("Fetched ${usersForSelection.length} users for selection");
+      } else {
+        usersForSelection = [];
+        LoggerService.log("No users returned for selection");
+      }
+
+      isUsersForSelectionLoading = false;
+      update([allUsersWidgetKey]);
+    } catch (e) {
+      LoggerService.log("Error fetching selection users: $e");
+      isUsersForSelectionLoading = false;
+      usersForSelection = [];
+      update([allUsersWidgetKey]);
+    }
+  }
+
+  void searchSelectionUsers(String query) {
+    if (_searchDebounce?.isActive ?? false) _searchDebounce?.cancel();
+    selectionSearchQuery = query;
+    isUsersForSelectionLoading = true;
+    update([allUsersWidgetKey]);
+
+    _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+      getSelectionUsers(query: query);
+    });
+  }
+
+  String _getOriginalEffectiveStatus(userModel.Datum user) {
+    final String originalStatus = user.status;
+    final String originalStatusUpper = originalStatus.trim().toUpperCase();
+
+    String? originalHalfDayType;
+    if (user.leave.id != null) {
+      final date = user.dateInIsoFormat;
+      final from = user.leave.leaveFrom;
+      final till = user.leave.leaveTill;
+
+      if (from != null &&
+          date.year == from.year &&
+          date.month == from.month &&
+          date.day == from.day) {
+        originalHalfDayType = user.leave.startHalfDayType;
+      } else if (till != null &&
+          date.year == till.year &&
+          date.month == till.month &&
+          date.day == till.day) {
+        originalHalfDayType = user.leave.endHalfDayType?.toString();
+      }
+    }
+
+    if (originalHalfDayType?.trim().toUpperCase() == 'F' ||
+        originalHalfDayType?.trim().toUpperCase() == 'FH') {
+      return 'FH';
+    } else if (originalHalfDayType?.trim().toUpperCase() == 'S' ||
+        originalHalfDayType?.trim().toUpperCase() == 'SH') {
+      return 'SH';
+    } else {
+      return originalStatusUpper;
+    }
+  }
+
+  void onShiftChanged(String userId, String shiftId, userModel.Datum user) {
+    if (userShiftSelection[userId] == shiftId) return;
+    
+    final String? initialShift = initialUserShiftSelection[userId];
+    userShiftSelection[userId] = shiftId;
+    
+    final String originalEff = _getOriginalEffectiveStatus(user);
+    final String? localStatus = bulkAttendance[userId]?["status"];
+    
+    final String effectiveStatus = localStatus ?? originalEff;
+
+    final List<String> validAttendanceStatuses = ["P", "A", "FH", "SH", "HUL"];
+
+    if (shiftId != initialShift && validAttendanceStatuses.contains(effectiveStatus)) {
+      _markForUpdate(userId, effectiveStatus);
+    } else if (shiftId == initialShift) {
+       if (localStatus != null && (localStatus == originalEff || (originalEff.isEmpty && localStatus == "A"))) {
+          bulkAttendance.remove(userId);
+       }
+    }
+    update([allUsersWidgetKey]);
+  }
+
+  void _markForUpdate(String userId, String status) {
+    bulkAttendance[userId] = {
+      "status": status == "FH" || status == "SH" ? "HUL" : status,
+    };
+    if (status == "FH" || status == "SH") {
+      bulkAttendance[userId]!["leave_half"] = status;
+    }
+  }
+
+  void markUserBulkAttendance(String userId, String status, userModel.Datum user) {
+    final String originalStatus = _getOriginalEffectiveStatus(user);
+    final String? initialShift = initialUserShiftSelection[userId];
+    final String? currentShift = userShiftSelection[userId];
+    
+    final bool shiftChanged = initialShift != currentShift;
+    
+    if (status == originalStatus && !shiftChanged) {
+      bulkAttendance.remove(userId);
+    } else {
+      if (status.isEmpty && shiftChanged) {
+         bulkAttendance.remove(userId);
+      } else {
+         _markForUpdate(userId, status);
+      }
+    }
+    update([allUsersWidgetKey]);
+  }
+
+  Future<void> saveBulkAttendance(BuildContext? context) async {
+    if (bulkAttendance.isEmpty) {
+      ToastServices.info("Info", "No attendance changes to save");
+      return;
+    }
+
+    try {
+      isSavingBulkAttendance = true;
+      update([allUsersWidgetKey]);
+
+      final String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+      final String dateKey =
+          "${selectedAttendanceDate.year}-${selectedAttendanceDate.month.toString().padLeft(2, '0')}-${selectedAttendanceDate.day.toString().padLeft(2, '0')}";
+
+      final List<Map<String, dynamic>> attendanceData = [];
+      bool missingShiftForUser = false;
+      bulkAttendance.forEach((userId, record) {
+        final Map<String, dynamic> recordData = {
+          "date": dateKey,
+          "status": record["status"]!,
+        };
+
+        if (record.containsKey("leave_half")) {
+          recordData["leave_half"] = record["leave_half"];
+        }
+
+        final List<userModel.Shift> shiftsForUser =
+            userShiftsByUser[userId] ?? const [];
+        final String? shiftIdForUser = userShiftSelection[userId];
+        if (shiftsForUser.isNotEmpty &&
+            (shiftIdForUser == null || shiftIdForUser.isEmpty)) {
+          missingShiftForUser = true;
+        }
+        if (shiftIdForUser != null && shiftIdForUser.isNotEmpty) {
+          recordData["shift_id"] = shiftIdForUser;
+        }
+
+        attendanceData.add({
+          "user_id": userId,
+          "records": [recordData],
+        });
+      });
+
+      final Map<String, dynamic> payload = {
+        "attendance": attendanceData,
+      };
+
+      if (missingShiftForUser) {
+        ToastServices.error(
+          "Error",
+          "Please select shift for all users who have shifts before saving attendance",
+        );
+        isSavingBulkAttendance = false;
+        update([allUsersWidgetKey]);
+        return;
+      }
+
+      bool success = false;
+      String? errorMessage;
+      String? successMessage;
+
+      try {
+        final response = await _profileRepo.updateUserAttendance(payload, clientId);
+        success = response['success'] ?? false;
+        successMessage = response['message'];
+        errorMessage = response['error'];
+      } catch (e) {
+        errorMessage = e.toString();
+        success = false;
+      }
+
+      isSavingBulkAttendance = false;
+      update([allUsersWidgetKey]);
+
+      if (success) {
+        ToastServices.success(
+          "Success",
+          successMessage ?? "Attendance saved successfully",
+        );
+
+        bulkAttendance.clear();
+
+        await getAllUsers(1, userPageSize);
+
+        try {
+          if (Get.isRegistered<import_calendar.CalendarController>()) {
+            await Get.find<import_calendar.CalendarController>().getAttendanceData();
+          }
+        } catch (_) {}
+      } else {
+        ToastServices.error(
+          "Error",
+          errorMessage ?? "Failed to save attendance",
+        );
+      }
+    } catch (e) {
+      LoggerService.log("Error saving bulk attendance: $e");
+      isSavingBulkAttendance = false;
+      update([allUsersWidgetKey]);
+      
+    }
+  }
+  void resetMarkAttendanceState() {
+    isMarkAttendanceInitialized = false;
+    bulkAttendance.clear();
+    selectedAttendanceDate = DateTime.now();
+    searchController.clear();
+    searchQuery = "";
+    currentPage = 1;
+    allUsers.clear();
+    totalUsers = 0;
+    isUsersLoading = false;
+    userShiftsByUser.clear();
+    userShiftSelection.clear();
+    update([allUsersWidgetKey]);
+  }
+
+  Future<void> refreshUsers() async {
+    currentPage = 1;
+    allUsers.clear();
+    bulkAttendance.clear();
+    userShiftsByUser.clear();
+    userShiftSelection.clear();
+    update([allUsersWidgetKey]);
+    await getAllUsers(1, userPageSize);
+  }
+
+  void searchUsers(String query) {
+    _searchRequestCount++; // Invalidate ongoing requests
+    if (_searchDebounce?.isActive ?? false) _searchDebounce?.cancel();
+
+    searchQuery = query;
+    currentPage = 1;
+
+    if (scrollController.hasClients) {
+      scrollController.jumpTo(0.0);
+    }
+
+    isUsersLoading = true;
+    allUsers.clear();
+    update([allUsersWidgetKey]);
+
+    if (query.isEmpty) {
+      getAllUsers(1, userPageSize);
+    } else {
+      _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+        getAllUsers(1, userPageSize);
+      });
+    }
+  }
+
+  void initializeMarkAttendanceScreen() {
+    selectedAttendanceDate = DateTime.now();
+    searchController.clear();
+    searchQuery = "";
+    bulkAttendance.clear();
+    allUsers.clear();
+    totalUsers = 0;
+    currentPage = 1;
+    isUsersLoading = true;
+    userShiftsByUser.clear();
+    userShiftSelection.clear();
+    update([allUsersWidgetKey]);
+
+    getAllUsers(1, userPageSize);
+  }
+
+  void clearSearch() {
+    searchController.clear();
+    searchQuery = "";
+  }
+
+  void resetMarkAttendanceFlag() {
+    isMarkAttendanceInitialized = false;
+    _searchDebounce?.cancel();
+    bulkAttendance.clear();
+    searchQuery = "";
+    searchController.clear();
+    allUsers.clear();
+    currentPage = 1;
+    selectedAttendanceDate = DateTime.now();
+    userShiftsByUser.clear();
+    userShiftSelection.clear();
+    update([allUsersWidgetKey]);
+  }
+
+  Future<void> selectUserForAttendance(userModel.Datum user) async {
+    selectedUserForAttendance = user;
+    selectedAttendanceMonth = DateTime.now();
+    currentUserAttendance.clear();
+    userMonthlyAttendance.clear();
+    update([attendanceSheetKey]);
+    await fetchUserAttendanceForMonth();
+  }
+
+  void changeAttendanceMonth(int monthDelta) async {
+    selectedAttendanceMonth = DateTime(
+      selectedAttendanceMonth.year,
+      selectedAttendanceMonth.month + monthDelta,
+    );
+    currentUserAttendance.clear();
+    userMonthlyAttendance.clear();
+    update([attendanceSheetKey]);
+    await fetchUserAttendanceForMonth();
+  }
+
+  Future<void> fetchUserAttendanceForMonth() async {
+    if (selectedUserForAttendance == null) return;
+
+    try {
+      isFetchingAttendance = true;
+      update([attendanceSheetKey]);
+
+      final String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+      final String month =
+          selectedAttendanceMonth.month.toString().padLeft(2, '0');
+      final String year = selectedAttendanceMonth.year.toString();
+
+      final Map<String, dynamic> params = {
+        "client_id": clientId,
+        "month": month,
+        "year": year,
+        "user_id": selectedUserForAttendance!.userId,
+      };
+
+      final response = await _profileRepo.getUserAttendance(params);
+
+      if (response != null && response.attendances != null) {
+        userMonthlyAttendance.clear();
+        for (var att in response.attendances!) {
+          if (att.dateInIsoFormat != null && att.status != null) {
+            userMonthlyAttendance[att.dateInIsoFormat!] = att.status.toString();
+          }
+        }
+      }
+    } catch (e) {
+      LoggerService.log("Error fetching user attendance: $e");
+    } finally {
+      isFetchingAttendance = false;
+      update([attendanceSheetKey]);
+    }
+  }
+
+  void markUserAttendance(DateTime date, String status) {
+    final dateKey =
+        "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
+    if (currentUserAttendance[dateKey] == status) {
+      currentUserAttendance.remove(dateKey);
+    } else {
+      currentUserAttendance[dateKey] = status;
+    }
+    update([attendanceSheetKey]);
+  }
+
+  Future<void> saveAttendance() async {
+    if (selectedUserForAttendance == null || currentUserAttendance.isEmpty) {
+      ToastServices.info("Info", "No attendance changes to save");
+      return;
+    }
+
+    try {
+      isSavingAttendance = true;
+      update([attendanceSheetKey]);
+
+      final String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+
+      final List<Map<String, String>> recordsList = [];
+      final String uid = selectedUserForAttendance!.userId;
+      final List<userModel.Shift> shiftsForUser =
+          userShiftsByUser[uid] ?? (selectedUserForAttendance!.user.shifts ?? []);
+      final String? shiftIdForUser = userShiftSelection[uid];
+
+      if (shiftsForUser.isNotEmpty &&
+          (shiftIdForUser == null || shiftIdForUser.isEmpty)) {
+        ToastServices.error("Error", "Please select shift before saving attendance");
+        isSavingAttendance = false;
+        update([attendanceSheetKey]);
+        return;
+      }
+
+      currentUserAttendance.forEach((dateKey, status) {
+        if (status.isNotEmpty) {
+          final record = <String, String>{
+            "date": dateKey,
+            "status": status,
+          };
+
+          if (shiftIdForUser != null && shiftIdForUser.isNotEmpty) {
+            record["shift_id"] = shiftIdForUser;
+          }
+
+          recordsList.add(record);
+        }
+      });
+
+      final Map<String, dynamic> payload = {
+        "attendance": [
+          {
+            "user_id": selectedUserForAttendance!.userId,
+            "records": recordsList,
+          }
+        ],
+      };
+
+      final Map<String, dynamic> response =
+          await _profileRepo.updateUserAttendance(payload, clientId);
+
+      if (response['success'] == true) {
+        ToastServices.success(
+    "Success", 
+    response['message'] ?? "Attendance saved successfully"
+  );
+
+        currentUserAttendance.clear();
+        try {
+          if (Get.isRegistered<import_calendar.CalendarController>()) {
+            Get.find<import_calendar.CalendarController>().getAttendanceData();
+          }
+        } catch (_) {}
+
+        await fetchUserAttendanceForMonth();
+      } else {
+        ToastServices.error(
+    "Error", 
+    response['error'] ?? "Failed to save attendance"
+  );
+      }
+    } catch (e) {
+      LoggerService.log("Error saving attendance: $e");
+      ToastServices.error("Error", "Something went wrong");
+    } finally {
+      isSavingAttendance = false;
+      update([attendanceSheetKey]);
+    }
+  }
+
+  List<DateTime> getDaysInMonth(DateTime month) {
+    final lastDay = DateTime(month.year, month.month + 1, 0).day;
+    return List.generate(
+        lastDay, (index) => DateTime(month.year, month.month, index + 1));
+  }
+
+  String getNanes(String firstName, String? lastName) {
+    final firstInitial = firstName.isNotEmpty ? firstName[0].toUpperCase() : '';
+
+    final lastInitial = (lastName != null && lastName.isNotEmpty)
+        ? lastName[0].toUpperCase()
+        : '';
+
+    return (firstInitial + lastInitial).isNotEmpty
+        ? firstInitial + lastInitial
+        : '?';
+  }
+
+  Color getAvailabilityColor(int? availability) {
+    if (availability == null) {
+      return Colors.grey;
+    }
+
+    switch (availability) {
+      case 1:
+        return Colors.green;
+      case 2:
+        return Colors.orange;
+      case 3:
+        return Colors.red;
+      case 4:
+        return Colors.grey;
+      default:
+        return Colors.grey;
+    }
+  }
+
 }

@@ -7,7 +7,7 @@ import '../model/group_reponse_model.dart';
 
 
 abstract class IGroupRepo {
-  Future<GroupResponseModel?> getGroupData({required String? userId, String? orgnName});
+  Future<GroupResponseModel?> getGroupData({required String? userId, String? orgnName, int? page, int? limit});
   Future<bool> saveFirebaseToken(Map<String, dynamic> data);
   Future<dynamic> getDeviceData({String? clientId});
 }
@@ -20,7 +20,7 @@ class GroupRepo implements IGroupRepo {
   final NetworkService _service = getIt<NetworkService>();
 
   @override
-  Future<GroupResponseModel?> getGroupData({required String? userId, String? orgnName}) async {
+  Future<GroupResponseModel?> getGroupData({required String? userId, String? orgnName, int? page, int? limit}) async {
     try {
       String? deviceId = await DeviceHelper().getDeviceId();
       Map<String, dynamic> queryParams = {
@@ -31,6 +31,13 @@ class GroupRepo implements IGroupRepo {
       }
       if (orgnName != null && orgnName.isNotEmpty) {
         queryParams['k'] = orgnName;
+      }
+
+      if (page != null) {
+        queryParams['page'] = page.toString();
+      }
+      if (limit != null) {
+        queryParams['limit'] = limit.toString();
       }
 
       final response = await _service.getRequest(EndPoint.groupUrl, queryParameters: queryParams);
