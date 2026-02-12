@@ -525,7 +525,9 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                 'sessionId': fee.academicSessionId,
                                 'sessionName': fee.academicSession,
                               },
-                            );
+                            ).then((value) {
+                              controller.refreshData();
+                            });
                             LocalStorageKeyStrings.appNavKey.currentContext!
                                 .pop();
                           },

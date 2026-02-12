@@ -135,8 +135,8 @@ class FeesDetailsController extends GetxController {
       update([feeDetailsId, academicSessionId]);
 
       // Refresh all data in parallel for better performance
+      await fetchAcademicSessions();
       await Future.wait([
-        Future(() => fetchAcademicSessions()),
         Future(() => fetchFeesTotalDetails()),
         Future(() => fetchFeesDetails()),
         Future(() => fetchPendingFees()),
@@ -159,6 +159,13 @@ class FeesDetailsController extends GetxController {
       expandedTemplates[index] = !expandedTemplates[index];
       update(["${templateExpansionId}_$index"]);
     }
+  }
+
+  void resetExpansionState() {
+    for (int i = 0; i < expandedTemplates.length; i++) {
+        expandedTemplates[i] = false;
+    }
+    update([feeDetailsId]); 
   }
 
   // Fetch fees details from API

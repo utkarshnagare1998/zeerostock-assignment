@@ -50,6 +50,7 @@ class _PendingFeesScreenState extends State<PendingFeesScreen> {
   }
 
   Future<void> _onRefresh() async {
+    controller.resetExpansionState();
     final session = controller.academicSessions
         .firstWhereOrNull((s) => s.id == widget.sessionId);
     if (session != null) {
