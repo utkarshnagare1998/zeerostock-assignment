@@ -50,24 +50,31 @@ class RegulationController extends GetxController {
   final TextEditingController searchController = TextEditingController();
   String searchQuery = '';
 
+  Timer? _searchDebounce;
+
   void setSearchQuery(String query) {
     searchQuery = query;
     currentPage = 1;
     hasMoreData = true;
+    totalRequests = 0; 
     
-    if (selectedType == 'regularization') {
-      allregularizationrequests.clear();
-      getAllRegulizationRequest(page: 1, pageSize: pageSize, reset: true);
-    } else if (selectedType == 'comp-off') {
-      allcompensatoryOffRequests.clear();
-      getAllComOffRequest(page: 1, pageSize: pageSize, reset: true);
-    } else if (selectedType == 'leaves') {
-      final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
-      leaveCtrl.getAllLeaveRequest(searchQuery: searchQuery);
-    } else if (selectedType == 'break-adjustment') {
-      allBreakAdjustmentRequests.clear();
-      getAllBreakAdjustmentRequest(page: 1, pageSize: pageSize, reset: true);
-    }
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 500), () {
+      if (selectedType == 'regularization') {
+        allregularizationrequests.clear();
+        getAllRegulizationRequest(page: 1, pageSize: pageSize, reset: true);
+      } else if (selectedType == 'comp-off') {
+        allcompensatoryOffRequests.clear();
+        getAllComOffRequest(page: 1, pageSize: pageSize, reset: true);
+      } else if (selectedType == 'leaves') {
+        final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
+        leaveCtrl.getAllLeaveRequest(searchQuery: searchQuery);
+      } else if (selectedType == 'break-adjustment') {
+        allBreakAdjustmentRequests.clear();
+        getAllBreakAdjustmentRequest(page: 1, pageSize: pageSize, reset: true);
+      }
+      update([uiUpdate]);
+    });
     
     update([uiUpdate]);
   }
@@ -487,10 +494,12 @@ class RegulationController extends GetxController {
     required int pageSize,
     bool reset = false,
   }) async {
+    final originalSearchQuery = searchQuery;
     try {
       if (page == 1 || reset) {
         isLoading = true;
         allregularizationrequests.clear();
+        totalRequests = 0;
         currentPage = 1;
       } else {
         isPaginationLoading = true;
@@ -515,6 +524,10 @@ class RegulationController extends GetxController {
       final response =
           await _regulationRepo.getAllRegulizationRequests(data: queryParams);
 
+      if (searchQuery != originalSearchQuery && page == 1) {
+        return;
+      }
+
       if (response != null && response.regularizationRequest != null) {
         _requestResponseModelData = response;
 
@@ -530,6 +543,9 @@ class RegulationController extends GetxController {
           _masterRegularizationChecked = false;
           update([uiUpdate]);
         }
+      } else {
+        totalRequests = 0;
+        hasMoreData = false;
       }
       resetCardExpansion();
     } catch (e) {
@@ -546,10 +562,12 @@ class RegulationController extends GetxController {
     required int pageSize,
     bool reset = false,
   }) async {
+    final originalSearchQuery = searchQuery;
     try {
       if (page == 1 || reset) {
         isLoading = true;
         allcompensatoryOffRequests.clear();
+        totalRequests = 0;
       } else {
         isPaginationLoading = true;
       }
@@ -571,6 +589,10 @@ class RegulationController extends GetxController {
       final response =
           await _regulationRepo.getAllComOffRequests(data: queryParams);
 
+      if (searchQuery != originalSearchQuery && page == 1) {
+        return;
+      }
+
       if (response != null && response.compensatoryOffRequest != null) {
         _comOffResponseModelData = response;
 
@@ -586,6 +608,9 @@ class RegulationController extends GetxController {
           _masterComOffChecked = false;
           update([uiUpdate]);
         }
+      } else {
+        totalRequests = 0;
+        hasMoreData = false;
       }
       resetCardExpansion();
     } catch (e) {
@@ -983,10 +1008,12 @@ class RegulationController extends GetxController {
     required int pageSize,
     bool reset = false,
   }) async {
+    final originalSearchQuery = searchQuery;
     try {
       if (page == 1 || reset) {
         isLoading = true;
         allBreakAdjustmentRequests.clear();
+        totalRequests = 0;
       } else {
         isPaginationLoading = true;
       }
@@ -1017,11 +1044,18 @@ class RegulationController extends GetxController {
 
       final response = await _regulationRepo.getAllBreakAdjustmentRequests(data: queryParams);
 
+      if (searchQuery != originalSearchQuery && page == 1) {
+        return;
+      }
+
       if (response != null && response.data != null) {
         allBreakAdjustmentRequests.addAll(response.data!);
         totalRequests = response.pagination.total;
         hasMoreData = allBreakAdjustmentRequests.length < totalRequests;
         currentPage = page;
+      } else {
+        totalRequests = 0;
+        hasMoreData = false;
       }
       resetCardExpansion();
     } catch (e) {

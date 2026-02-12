@@ -1173,7 +1173,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                   builder: (selectionCtrl) {
                     final rebuildKey = selectionCtrl.selectionRebuildKey;
                     final selectedCount = selectionCtrl.selectionCountForCurrentTab;
-                    final selectionKey = ValueKey('reg_selection_${selectedCount}_rebuild_$rebuildKey');
+                    final selectionKey = ValueKey('reg_selection_${selectedCount}_rebuild_${rebuildKey}_search_${ctrl.searchQuery}');
 
                     return PaginationWidget(
                       key: selectionKey,
@@ -1435,7 +1435,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                     builder: (selectionCtrl) {
                       final rebuildKey = selectionCtrl.selectionRebuildKey;
                       final selectedCount = selectionCtrl.selectionCountForCurrentTab;
-                      final selectionKey = ValueKey('comoff_selection_${selectedCount}_rebuild_$rebuildKey');
+                      final selectionKey = ValueKey('comoff_selection_${selectedCount}_rebuild_${rebuildKey}_search_${ctrl.searchQuery}');
 
                       return PaginationWidget(
                         key: selectionKey,
@@ -2138,11 +2138,13 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
               final allRequests = ctrl.allBreakAdjustmentRequests;
 
               if (!ctrl.isLoading && allRequests.isEmpty) {
-                return const Center(
-                  child: DataNotFoundButtonWidget(
-                    title: "No requests available",
-                    des: "",
-                    buttonActive: false,
+                return const SingleChildScrollView(
+                  child:  Center(
+                    child: DataNotFoundButtonWidget(
+                      title: "No requests available",
+                      des: "",
+                      buttonActive: false,
+                    ),
                   ),
                 );
               }
@@ -2160,7 +2162,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                   );
                 },
                 child: PaginationWidget(
-                  key: ValueKey('${ctrl.breakAdjustmentSearch}_${ctrl.currentSelectedStatus}'),
+                  key: ValueKey('${ctrl.searchQuery}_${ctrl.currentSelectedStatus}'),
                   totalRecords: totalRecords,
                   itemCount: allRequests.length,
                   fetchData: ctrl.fetchBreakAdjustmentRequests,
