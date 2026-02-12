@@ -101,12 +101,12 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-    if (state == AppLifecycleState.paused) {
-      controller.clearSearch();
-      checkoutController.clearSearch();
-    } else if (state == AppLifecycleState.resumed && mounted) {
-      if (assetPermissions) controller.getFilteredAssetRequests();
-    }
+    // if (state == AppLifecycleState.paused) {
+    //   controller.clearSearch();
+    //   checkoutController.clearSearch();
+    // } else if (state == AppLifecycleState.resumed && mounted) {
+    //   if (assetPermissions) controller.getFilteredAssetRequests();
+    // }
   }
 
 
