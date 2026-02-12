@@ -622,8 +622,17 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   final index = entry.key;
                   final log = entry.value;
                   final isBreakLog = log.status.toLowerCase() == 'break';
+                  bool hasResumeAfter = false;
                   final remainsLogs = historyLogs.sublist(index + 1);
-                  final hasResumeAfter = remainsLogs.any((l) => l.status.toLowerCase() == 'resume');
+                  for (final nextLog in remainsLogs) {
+                    final nextStatus = nextLog.status.toLowerCase();
+                    if (nextStatus == 'resume') {
+                      hasResumeAfter = true;
+                      break;
+                    } else if (nextStatus == 'break') {
+                      break;
+                    }
+                  }
 
                   return CustomInOutRowHistoryWidget(
                     buttonColor: log.buttonColor,

@@ -691,6 +691,7 @@ Widget _buildLeaveContent(LeaveController controller, ProfileController profileC
 
               return BreakAdjustmentCardWidget(
                 showFullDetails: false,
+                showStatusBorder: true,
                 employeeName: "${breakAdjustment.actionTakenByUser.firstName} ${breakAdjustment.actionTakenByUser.lastName}",
                 approvedBy: "${breakAdjustment.actionTakenByUser.firstName} ${breakAdjustment.actionTakenByUser.lastName}",
                 status: breakAdjustment.status,

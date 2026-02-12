@@ -29,6 +29,7 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
 
   final String? approvedBy;
   final bool showFullDetails;
+  final bool showStatusBorder;
   final bool Function(String id)? isSubRowExpanded;
   final void Function(String id)? onToggleSubRow;
 
@@ -54,6 +55,7 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
     required this.onToggle,
     this.approvedBy,
     this.showFullDetails = true,
+    this.showStatusBorder = false,
     this.isSubRowExpanded,
     this.onToggleSubRow,
   });
@@ -81,10 +83,12 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.bottomBarBackColor,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: statusColor.withOpacity(0.5),
-          width: 1,
-        ),
+        border: showStatusBorder 
+          ? Border.all(
+              color: statusColor.withOpacity(0.5),
+              width: 1,
+            )
+          : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
