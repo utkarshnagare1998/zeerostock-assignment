@@ -421,6 +421,20 @@ class RegulationController extends GetxController {
 
   int expandedReasonIndex = -1;
   int expandedCancelIndex = -1;
+  String? expandedInfoKey;
+
+  void toggleInfoExpansion(String key) {
+    if (expandedInfoKey == key) {
+      expandedInfoKey = null;
+    } else {
+      expandedInfoKey = key;
+    }
+    update([uiUpdate]);
+  }
+
+  bool isInfoExpanded(String key) {
+    return expandedInfoKey == key;
+  }
 
   bool isCardExpanded(int index) => expandedReasonIndex == index;
 
@@ -429,6 +443,7 @@ class RegulationController extends GetxController {
       expandedReasonIndex = -1;
     } else {
       expandedReasonIndex = index;
+      expandedInfoKey = null; 
     }
     update([uiUpdate]);
   }
@@ -436,6 +451,7 @@ class RegulationController extends GetxController {
   void resetCardExpansion() {
     expandedReasonIndex = -1;
     expandedCancelIndex = -1;
+    expandedInfoKey = null;
     update([uiUpdate]);
   }
 

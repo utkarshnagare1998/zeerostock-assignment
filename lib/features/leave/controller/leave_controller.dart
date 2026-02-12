@@ -42,6 +42,8 @@ import '../widget/delete_confirmation_dialog.dart';
 import '../../leave_request/controller/leave_request_controller.dart';
 import '../../leave_request/model/leave_approve_reject_model.dart'
     as leave_request_model;
+import '../../leave/model/get_my_own_break_attachment_model.dart' as own_break_model;
+import '../../regulation_request/repo/regulation_repo.dart';
 
 class LeaveController extends GetxController {
   final ILeaveRepo _leaveRepo = LeaveRepo();
@@ -55,6 +57,7 @@ class LeaveController extends GetxController {
   static const String managerDropdownKey = 'manager';
   static const String regularizationWidgetKey = 'regularizationWidgetKey';
   static const String compensatoryOffWidgetKey = 'compensatoryOffWidgetKey';
+  static const String breakAdjustmentWidgetKey = 'breakAdjustmentWidgetKey';
 
   final TextEditingController reasonController = TextEditingController();
 
@@ -92,6 +95,17 @@ class LeaveController extends GetxController {
   int compensatoryOffCurrentPage = 1;
   int compensatoryOffLastFetchedPage = 0;
   bool isFetchingMoreCompensatoryOff = false;
+
+  // Break Adjustment data
+  List<own_break_model.Datum> breakAdjustmentData = [];
+  bool isLoadingBreakAdjustment = false;
+  int breakAdjustmentTotalItems = 0;
+  int breakAdjustmentCurrentPage = 1;
+  int breakAdjustmentLastFetchedPage = 0;
+  bool isFetchingMoreBreakAdjustment = false;
+
+  final IRegulationRepo _regulationRepo = RegulationRepo();
+
   bool get isLeaveTypeSelected => selectedLeaveType != null;
 
   @override
@@ -115,17 +129,29 @@ class LeaveController extends GetxController {
     });
   }
 
+  String? expandedInfoKey;
+
+  void toggleInfoExpansion(String key) {
+    if (expandedInfoKey == key) {
+      expandedInfoKey = null;
+    } else {
+      expandedInfoKey = key;
+    }
+    update([regularizationWidgetKey, compensatoryOffWidgetKey, leaveRequestWidgetKey, breakAdjustmentWidgetKey]);
+  }
+
+  bool isInfoExpanded(String key) {
+    return expandedInfoKey == key;
+  }
+
   void toggleCardExpansion(int index) {
     if (expandedCardIndex == index) {
       expandedCardIndex = null;
     } else {
       expandedCardIndex = index;
+      expandedInfoKey = null; 
     }
-    update([regularizationWidgetKey, compensatoryOffWidgetKey, leaveRequestWidgetKey]);
-  }
-
-  bool isCardExpanded(int index) {
-    return expandedCardIndex == index;
+    update([regularizationWidgetKey, compensatoryOffWidgetKey, leaveRequestWidgetKey, breakAdjustmentWidgetKey]);
   }
 
   int? expandedCancelReasonIndex;
@@ -396,7 +422,7 @@ class LeaveController extends GetxController {
       expandedCardIndex = index;
       expandedSection = section;
     }
-    update([compensatoryOffWidgetKey, leaveRequestWidgetKey, regularizationWidgetKey]);
+    update([compensatoryOffWidgetKey, leaveRequestWidgetKey, regularizationWidgetKey, breakAdjustmentWidgetKey]);
   }
 
   bool isSectionExpanded(int index, String section) {
@@ -2334,14 +2360,20 @@ bool _isNonWorkingDay(DateTime d) {
     }
   }
 
+  bool isCardExpanded(int index) {
+    return expandedCardIndex == index;
+  }
+
   void resetCardExpansion() {
     expandedCardIndex = null;
     expandedSection = null;
     expandedCancelReasonIndex = null;
+    expandedInfoKey = null;
     update([
       compensatoryOffWidgetKey,
       leaveRequestWidgetKey,
-      regularizationWidgetKey
+      regularizationWidgetKey,
+      breakAdjustmentWidgetKey
     ]);
   }
 
@@ -2488,7 +2520,12 @@ bool _isNonWorkingDay(DateTime d) {
   void selectTab(int index) {
     resetCardExpansion();
     selectedTabIndex = index;
-    update([leaveRequestWidgetKey, regularizationWidgetKey, compensatoryOffWidgetKey]);
+    update([
+      leaveRequestWidgetKey,
+      regularizationWidgetKey,
+      compensatoryOffWidgetKey,
+      breakAdjustmentWidgetKey
+    ]);
 
     // Fetch data based on selected tab
     switch (index) {
@@ -2507,8 +2544,61 @@ bool _isNonWorkingDay(DateTime d) {
           getCompensatoryOffData(isInitial: true);
         }
         break;
+      case 3: 
+          getBreakAdjustmentData(isInitial: true);
+        break;
     }
   }
+
+  Future<void> getBreakAdjustmentData({bool isInitial = true}) async {
+    try {
+      String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      if (isInitial) {
+        breakAdjustmentCurrentPage = 1;
+        breakAdjustmentLastFetchedPage = 0;
+        breakAdjustmentData.clear();
+        isLoadingBreakAdjustment = true;
+      } else {
+        if (isFetchingMoreBreakAdjustment ||
+            breakAdjustmentData.length >= breakAdjustmentTotalItems) return;
+        breakAdjustmentCurrentPage = (breakAdjustmentData.length ~/ 10) + 1;
+        isFetchingMoreBreakAdjustment = true;
+      }
+      update([breakAdjustmentWidgetKey]);
+
+      final response = await _regulationRepo.getMyOwnBreakAdjustmentRequests(data: {
+        "page": breakAdjustmentCurrentPage.toString(),
+        "limit": "10",
+       // "client_id": clientId,
+      });
+
+      if (response != null && response.data != null) {
+        if (isInitial) {
+          breakAdjustmentData = response.data;
+          breakAdjustmentLastFetchedPage = 1;
+        } else {
+          breakAdjustmentData.addAll(response.data);
+          breakAdjustmentLastFetchedPage = breakAdjustmentCurrentPage;
+        }
+        breakAdjustmentTotalItems = response.pagination.total;
+      }
+    } catch (e) {
+      LoggerService.error("Error fetching break adjustment: $e");
+    } finally {
+      isLoadingBreakAdjustment = false;
+      isFetchingMoreBreakAdjustment = false;
+      update([breakAdjustmentWidgetKey]);
+    }
+  }
+
+  Future<void> loadMoreBreakAdjustmentRequests() async {
+    if (breakAdjustmentData.length < breakAdjustmentTotalItems) {
+      await getBreakAdjustmentData(isInitial: false);
+    }
+  }
+
+ 
 
   // Reset tab selection to default (Leave tab)
   void resetToDefaultTab() {

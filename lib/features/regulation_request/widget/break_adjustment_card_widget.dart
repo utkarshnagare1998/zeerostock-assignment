@@ -4,13 +4,15 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../../leave/controller/leave_controller.dart';
+import 'package:get/get.dart';
 
 class BreakAdjustmentCardWidget extends StatelessWidget {
   final String employeeName;
   final String? status;
   final String date;
-  final String breakStartTime;
-  final String resumedTime;
+  final String? breakStartTime;
+  final String? resumedTime;
   final String? adjustedHours;
   final String? existingHours;
   final String reason;
@@ -25,13 +27,18 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
   final bool isExpanded;
   final VoidCallback onToggle;
 
+  final String? approvedBy;
+  final bool showFullDetails;
+  final bool Function(String id)? isSubRowExpanded;
+  final void Function(String id)? onToggleSubRow;
+
   const BreakAdjustmentCardWidget({
     super.key,
     required this.employeeName,
     this.status,
     required this.date,
-    required this.breakStartTime,
-    required this.resumedTime,
+    this.breakStartTime,
+    this.resumedTime,
     this.adjustedHours,
     this.existingHours,
     required this.reason,
@@ -45,78 +52,125 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
     required this.index,
     required this.isExpanded,
     required this.onToggle,
+    this.approvedBy,
+    this.showFullDetails = true,
+    this.isSubRowExpanded,
+    this.onToggleSubRow,
   });
+
+  Color _getStatusColor(String? rawStatus) {
+    if (rawStatus == null) return Colors.grey;
+    final s = rawStatus.toLowerCase();
+    switch (s) {
+      case 'approved':
+        return Colors.green;
+      case 'pending':
+        return Colors.orange;
+      case 'rejected':
+        return Colors.red;
+      default:
+        return Colors.grey;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final statusColor = _getStatusColor(status);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.bottomBarBackColor,
         borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: statusColor.withOpacity(0.5),
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  employeeName,
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.white,
+          if (showFullDetails)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    employeeName,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.white,
+                    ),
                   ),
                 ),
-              ),
-              if (status != null) _buildStatusBadge(status!),
-            ],
-          ),
+                if (status != null) _buildStatusBadge(status!),
+              ],
+            )
+          else
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    "Break Adjustment",
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.white,
+                    ),
+                  ),
+                ),
+                if (status != null) _buildStatusBadge(status!),
+              ],
+            ),
           12.height,
 
           Row(
             children: [
-              Expanded(child: _buildInfoRow("Break Time", breakTime ?? "--")),
+              Expanded(child: _buildInfoRow("Break Time", breakStartTime ?? "--", "break-$index")),
               12.width,
-              Expanded(child: _buildInfoRow("Resume Time", resumeTime ?? "--")),
+              Expanded(child: _buildInfoRow("Resume Time", resumedTime ?? "--", "resume-$index")),
             ],
           ),
           8.height,
 
-          Row(
-            children: [
-              Expanded(child: _buildInfoRow("Adjusted Break", breakStartTime)),
-              12.width,
-              Expanded(child: _buildInfoRow("Adjusted Resume", resumedTime)),
-            ],
-          ),
-          8.height,
+
+          if (showFullDetails) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: _buildInfoRow(
+                    "Existing Hours",
+                    (existingHours != null && existingHours!.isNotEmpty)
+                        ? existingHours!
+                        : "--",
+                    "existing-$index",
+                  ),
+                ),
+                12.width,
+                Expanded(
+                  child: _buildInfoRow(
+                    "Adjusted Hours",
+                    (adjustedHours != null && adjustedHours!.isNotEmpty)
+                        ? adjustedHours!
+                        : "--",
+                    "adjusted-$index",
+                  ),
+                ),
+              ],
+            ),
+            8.height,
+          ],
 
           Row(
             children: [
-              Expanded(
-                child: _buildInfoRow(
-                  "Existing Hours",
-                  (existingHours != null && existingHours!.isNotEmpty)
-                      ? existingHours!
-                      : "--",
-                ),
-              ),
-              12.width,
-              Expanded(
-                child: _buildInfoRow(
-                  "Adjusted Hours",
-                  (adjustedHours != null && adjustedHours!.isNotEmpty)
-                      ? adjustedHours!
-                      : "--",
-                ),
-              ),
+              Expanded(child: _buildInfoRow("Date", date, "date-$index")),
+              if (approvedBy != null && approvedBy!.isNotEmpty && approvedBy != " " && approvedBy != "null null") ...[
+                12.width,
+                Expanded(child: _buildInfoRow("Approved By", approvedBy!, "approved-$index")),
+              ],
             ],
           ),
-          8.height,
-          _buildInfoRow("Date", date),
           12.height,
 
           Row(
@@ -181,16 +235,16 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
                   onViewProof ?? () {},
                   "View Proof",
                 ),
-              if (status?.toLowerCase() == 'pending') ...[
+              if (status?.toLowerCase() == 'pending' && onApprove != null && onReject != null) ...[
                 if (proof != null && proof!.isNotEmpty) 12.width,
                 _breakAttachmentActionButtons(
-                  onApprove ?? () {},
+                  onApprove!,
                   "Approve",
                   backgroundColor: Colors.green,
                 ),
                 12.width,
                 _breakAttachmentActionButtons(
-                  onReject ?? () {},
+                  onReject!,
                   "Reject",
                   backgroundColor: Colors.red,
                 ),
@@ -229,32 +283,18 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRow(String label, String value) {
-    return ExpandableInfoRow(label: label, value: value);
+  Widget _buildInfoRow(String label, String value, String id) {
+    return ExpandableInfoRow(
+      label: label,
+      value: value,
+      id: id,
+      isExpanded: isSubRowExpanded?.call(id) ?? false,
+      onToggle: () => onToggleSubRow?.call(id),
+    );
   }
 
   Widget _buildStatusBadge(String rawStatus) {
-    final s = rawStatus.toLowerCase();
-    Color statusColor;
-    String statusText;
-
-    switch (s) {
-      case 'approved':
-        statusColor = Colors.green;
-        statusText = 'Approved';
-        break;
-      case 'pending':
-        statusColor = Colors.orange;
-        statusText = 'Pending';
-        break;
-      case 'rejected':
-        statusColor = Colors.red;
-        statusText = 'Rejected';
-        break;
-      default:
-        statusColor = Colors.grey;
-        statusText = rawStatus;
-    }
+    final statusColor = _getStatusColor(rawStatus);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -264,7 +304,7 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
         border: Border.all(color: statusColor, width: 1),
       ),
       child: Text(
-        statusText.toUpperCase(),
+        rawStatus.toUpperCase(),
         style: AppTextStyle.smallNormalText.copyWith(
           color: statusColor,
           fontSize: 11,
@@ -275,22 +315,21 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
   }
 }
 
-class ExpandableInfoRow extends StatefulWidget {
+class ExpandableInfoRow extends StatelessWidget {
   final String label;
   final String value;
+  final String id;
+  final bool isExpanded;
+  final VoidCallback onToggle;
 
   const ExpandableInfoRow({
     super.key,
     required this.label,
     required this.value,
+    required this.id,
+    required this.isExpanded,
+    required this.onToggle,
   });
-
-  @override
-  State<ExpandableInfoRow> createState() => _ExpandableInfoRowState();
-}
-
-class _ExpandableInfoRowState extends State<ExpandableInfoRow> {
-  bool _isExpanded = false;
 
   @override
   Widget build(BuildContext context) {
@@ -298,7 +337,7 @@ class _ExpandableInfoRowState extends State<ExpandableInfoRow> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "${widget.label}: ",
+          "$label: ",
           style: AppTextStyle.mediumNormalText.copyWith(
             fontSize: 12,
             color: AppColors.textGreyColor,
@@ -306,20 +345,16 @@ class _ExpandableInfoRowState extends State<ExpandableInfoRow> {
         ),
         Expanded(
           child: GestureDetector(
-            onTap: () {
-              setState(() {
-                _isExpanded = !_isExpanded;
-              });
-            },
+            onTap: onToggle,
             child: Text(
-              widget.value,
+              value,
               style: AppTextStyle.mediumNormalText.copyWith(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                color: AppColors.parentBgColor,
+                color: Colors.white,
               ),
-              maxLines: _isExpanded ? null : 1,
-              overflow: _isExpanded ? null : TextOverflow.ellipsis,
+              maxLines: isExpanded ? null : 1,
+              overflow: isExpanded ? null : TextOverflow.ellipsis,
             ),
           ),
         ),

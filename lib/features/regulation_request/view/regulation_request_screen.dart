@@ -2195,17 +2195,12 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
 
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 15.0),
-                      child: BreakAdjustmentCardWidget(
-                        breakTime: request.existingLogs.isNotEmpty
-                            ? DateTimeConversion.formatTimeWithIST(request.existingLogs.first.breakLog.punchInTime)
-                            : "-",
-                        resumeTime: request.existingLogs.isNotEmpty
-                            ? DateTimeConversion.formatTimeWithIST(request.existingLogs.first.resumedLog.punchInTime)
-                            : "-",
-                            
+                      child: BreakAdjustmentCardWidget(                           
                         index: index,
                         isExpanded: isExpanded,
                         onToggle: () => ctrl.toggleCardExpansion(index),
+                        isSubRowExpanded: (id) => ctrl.isInfoExpanded(id),
+                        onToggleSubRow: (id) => ctrl.toggleInfoExpansion(id),
       employeeName: "${request.createdByUser.firstName} ${request.createdByUser.lastName}",
                         status: request.status,
                         date: date,

@@ -14,6 +14,7 @@ import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
 import '../../../utils/constants/button_strings.dart';
 import '../../../utils/navigation/app_routes.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
@@ -32,6 +33,11 @@ import '../../dashboard/controller/attendance_regularization_controller.dart';
 import '../../dashboard/controller/shift_controller.dart';
 import 'cancel_regularization_bottomsheet.dart';
 import '../view/leave_details_screen.dart';
+import '../model/get_my_own_break_attachment_model.dart' as break_model;
+import '../../regulation_request/widget/break_adjustment_card_widget.dart';
+import 'package:intl/intl.dart';
+import '../../../utils/date_conversion.dart';
+import '../../regulation_request/controller/regulation_controller.dart';
 
 class LeaveDashboardWidget extends StatelessWidget {
   const LeaveDashboardWidget({super.key});
@@ -221,37 +227,42 @@ class LeaveDashboardWidget extends StatelessWidget {
             return Column(
               children: [
                 // Tab Headers
-                Row(
-          children: [
-                    Expanded(
-                      child: _buildTabButton("Leaves",
-                        0,
-                        controller.selectedTabIndex,
-                        controller.selectTab,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildTabButton(
-                        "Regularize",
-                        1,
-                        controller.selectedTabIndex,
-                        controller.selectTab,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildTabButton(
-                        "Comp off",
-                        2,
-                        controller.selectedTabIndex,
-                        controller.selectTab,
-                      ),
-                    ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        const Divider(color: AppColors.textGreyColor),
+                Builder(
+                  builder: (context) {
+                    final bool hasBAPermission = bottomNavController.hasPermissionAction('BA', 'my_own');
+                    
+                    if (hasBAPermission) {
+                      return SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: [
+                            _buildTabButton("Leaves", 0, controller.selectedTabIndex, controller.selectTab),
+                            const SizedBox(width: 8),
+                            _buildTabButton("Regularize", 1, controller.selectedTabIndex, controller.selectTab),
+                            const SizedBox(width: 8),
+                            _buildTabButton("Comp off", 2, controller.selectedTabIndex, controller.selectTab),
+                            const SizedBox(width: 8),
+                            _buildTabButton("Break Adjustment", 3, controller.selectedTabIndex, controller.selectTab),
+                          ],
+                        ),
+                      );
+                    } else {
+                      return Row(
+                         children: [
+                          Expanded(child: _buildTabButton("Leaves", 0, controller.selectedTabIndex, controller.selectTab)),
+                          const SizedBox(width: 8),
+                          Expanded(child: _buildTabButton("Regularize", 1, controller.selectedTabIndex, controller.selectTab)),
+                          const SizedBox(width: 8),
+                          Expanded(child: _buildTabButton("Comp off", 2, controller.selectedTabIndex, controller.selectTab)),
+                        ],
+                      );
+                    }
+                  }
+                ),
+                const SizedBox(height: 10),
+                const Divider(color: AppColors.textGreyColor),
               ],
             );
           },
@@ -304,6 +315,8 @@ class LeaveDashboardWidget extends StatelessWidget {
         return _buildRegularizationContent(controller);
       case 2: // Compensatory Off
         return _buildCompensatoryOffContent(controller);
+      case 3: // Break Adjustment
+        return _buildBreakAdjustmentContent(controller);
       default:
         return _buildLeaveContent(controller,profileController);
     }
@@ -631,6 +644,113 @@ Widget _buildLeaveContent(LeaveController controller, ProfileController profileC
       final leaveController = Get.find<LeaveController>();
       leaveController.leaveCancleReason = false;
     }
+  }
+
+  Widget _buildBreakAdjustmentContent(LeaveController controller) {
+    return GetBuilder<LeaveController>(
+      id: LeaveController.breakAdjustmentWidgetKey,
+      builder: (controller) {
+        if (controller.isLoadingBreakAdjustment) {
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+          );
+        }
+
+        if (controller.breakAdjustmentData.isEmpty) {
+          return RefreshIndicator.adaptive(
+            onRefresh: () async {
+              await controller.getBreakAdjustmentData(isInitial: true);
+            },
+            color: AppColors.parentBgColor,
+            child: const SingleChildScrollView(
+              physics: AlwaysScrollableScrollPhysics(),
+              child: DataNotFoundButtonWidget(
+                buttonActive: false,
+                title: "No break adjustment requests available.",
+                des: "",
+              ),
+            ),
+          );
+        }
+
+        return RefreshIndicator.adaptive(
+          onRefresh: () async {
+            await controller.getBreakAdjustmentData(isInitial: true);
+          },
+          color: AppColors.parentBgColor,
+          child: PaginationWidget(
+            totalRecords: controller.breakAdjustmentTotalItems,
+            itemCount: controller.breakAdjustmentData.length,
+            pageSize: 10,
+            fetchData: (page, limit) async {
+              await controller.loadMoreBreakAdjustmentRequests();
+            },
+            itemBuilder: (context, index) {
+              final break_model.Datum breakAdjustment = controller.breakAdjustmentData[index];
+              final isExpanded = controller.isCardExpanded(index);
+
+              return BreakAdjustmentCardWidget(
+                showFullDetails: false,
+                employeeName: "${breakAdjustment.actionTakenByUser.firstName} ${breakAdjustment.actionTakenByUser.lastName}",
+                approvedBy: "${breakAdjustment.actionTakenByUser.firstName} ${breakAdjustment.actionTakenByUser.lastName}",
+                status: breakAdjustment.status,
+                date:
+                breakAdjustment.date != null
+                    ? DateTimeConversion.formatBackendDateWithIST(breakAdjustment.date.toString())
+                    : "-",
+                breakStartTime: breakAdjustment.breakStartTime != null
+                    ? DateTimeConversion.formatTimeWithIST(breakAdjustment.breakStartTime) 
+                    : "-",
+                resumedTime: breakAdjustment.resumedTime != null
+                    ? DateTimeConversion.formatTimeWithIST(breakAdjustment.resumedTime) 
+                    : "-",
+                reason: breakAdjustment.reason,
+                index: index,
+                isExpanded: isExpanded,
+                onToggle: () => controller.toggleCardExpansion(index),
+                isSubRowExpanded: (id) => controller.isInfoExpanded(id),
+                onToggleSubRow: (id) => controller.toggleInfoExpansion(id),
+                proof: breakAdjustment.proof,
+                onViewProof: breakAdjustment.proof.isNotEmpty
+                    ? () {
+                         final List<String> proofUrls = breakAdjustment.proofs
+                            .map((p) => p.url?.toString() ?? '')
+                            .where((url) => url.isNotEmpty)
+                            .toList();
+                        if (proofUrls.isNotEmpty) {
+                          if (!Get.isRegistered<RegulationController>()) {
+                             Get.put(RegulationController());
+                          }
+                          final regulationController = Get.find<RegulationController>();
+                          regulationController.viewProofAttachment(proofUrls, context);
+                        } else {
+                          ToastServices.error("Error", "No valid attachments available");
+                        }
+                      }
+                    : null,
+              );
+            },
+            shimmer: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: SizedBox(
+                height: 90,
+                child: Center(
+                  child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                ),
+              ),
+            ),
+            noResultFound: const SingleChildScrollView(
+              child: DataNotFoundButtonWidget(
+                buttonActive: false,
+                title: "No break adjustment requests available.",
+                des: "",
+              ),
+            ),
+            shrinkWrap: true,
+          ),
+        );
+      },
+    );
   }
 }
 
