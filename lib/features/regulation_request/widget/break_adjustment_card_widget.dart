@@ -29,6 +29,8 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
 
   final String? approvedBy;
   final bool showFullDetails;
+  final bool Function(String id)? isSubRowExpanded;
+  final void Function(String id)? onToggleSubRow;
 
   const BreakAdjustmentCardWidget({
     super.key,
@@ -52,6 +54,8 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
     required this.onToggle,
     this.approvedBy,
     this.showFullDetails = true,
+    this.isSubRowExpanded,
+    this.onToggleSubRow,
   });
 
   Color _getStatusColor(String? rawStatus) {
@@ -121,14 +125,14 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
             ),
           12.height,
 
-            Row(
-              children: [
-                Expanded(child: _buildInfoRow("Break Time", breakStartTime ?? "--")),
-                12.width,
-                Expanded(child: _buildInfoRow("Resume Time", resumedTime ?? "--")),
-              ],
-            ),
-            8.height,
+          Row(
+            children: [
+              Expanded(child: _buildInfoRow("Break Time", breakStartTime ?? "--", "break-$index")),
+              12.width,
+              Expanded(child: _buildInfoRow("Resume Time", resumedTime ?? "--", "resume-$index")),
+            ],
+          ),
+          8.height,
 
 
           if (showFullDetails) ...[
@@ -140,6 +144,7 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
                     (existingHours != null && existingHours!.isNotEmpty)
                         ? existingHours!
                         : "--",
+                    "existing-$index",
                   ),
                 ),
                 12.width,
@@ -149,6 +154,7 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
                     (adjustedHours != null && adjustedHours!.isNotEmpty)
                         ? adjustedHours!
                         : "--",
+                    "adjusted-$index",
                   ),
                 ),
               ],
@@ -158,10 +164,10 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
 
           Row(
             children: [
-              Expanded(child: _buildInfoRow("Date", date,)),
+              Expanded(child: _buildInfoRow("Date", date, "date-$index")),
               if (approvedBy != null && approvedBy!.isNotEmpty && approvedBy != " " && approvedBy != "null null") ...[
                 12.width,
-                Expanded(child: _buildInfoRow("Approved By", approvedBy!, )),
+                Expanded(child: _buildInfoRow("Approved By", approvedBy!, "approved-$index")),
               ],
             ],
           ),
@@ -232,13 +238,13 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
               if (status?.toLowerCase() == 'pending' && onApprove != null && onReject != null) ...[
                 if (proof != null && proof!.isNotEmpty) 12.width,
                 _breakAttachmentActionButtons(
-                  onApprove ?? () {},
+                  onApprove!,
                   "Approve",
                   backgroundColor: Colors.green,
                 ),
                 12.width,
                 _breakAttachmentActionButtons(
-                  onReject ?? () {},
+                  onReject!,
                   "Reject",
                   backgroundColor: Colors.red,
                 ),
@@ -277,8 +283,14 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildInfoRow(String label, String value, ) {
-    return ExpandableInfoRow(label: label, value: value);
+  Widget _buildInfoRow(String label, String value, String id) {
+    return ExpandableInfoRow(
+      label: label,
+      value: value,
+      id: id,
+      isExpanded: isSubRowExpanded?.call(id) ?? false,
+      onToggle: () => onToggleSubRow?.call(id),
+    );
   }
 
   Widget _buildStatusBadge(String rawStatus) {
@@ -303,55 +315,50 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
   }
 }
 
-class ExpandableInfoRow extends StatefulWidget {
+class ExpandableInfoRow extends StatelessWidget {
   final String label;
   final String value;
+  final String id;
+  final bool isExpanded;
+  final VoidCallback onToggle;
 
   const ExpandableInfoRow({
     super.key,
     required this.label,
     required this.value,
+    required this.id,
+    required this.isExpanded,
+    required this.onToggle,
   });
 
   @override
-  State<ExpandableInfoRow> createState() => _ExpandableInfoRowState();
-}
-
-class _ExpandableInfoRowState extends State<ExpandableInfoRow> {
-  bool _isExpanded = false;
-
-  @override
   Widget build(BuildContext context) {
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-          "${widget.label}: ",
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "$label: ",
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 12,
+            color: AppColors.textGreyColor,
+          ),
+        ),
+        Expanded(
+          child: GestureDetector(
+            onTap: onToggle,
+            child: Text(
+              value,
               style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 12,
-                color: AppColors.textGreyColor,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
               ),
+              maxLines: isExpanded ? null : 1,
+              overflow: isExpanded ? null : TextOverflow.ellipsis,
             ),
-            Expanded(
-              child: GestureDetector(
-            onTap: () {
-              setState(() {
-                _isExpanded = !_isExpanded;
-              });
-            },
-                child: Text(
-              widget.value,
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                color: AppColors.parentBgColor,
-                  ),
-              maxLines: _isExpanded ? null : 1,
-              overflow: _isExpanded ? null : TextOverflow.ellipsis,
-                ),
-              ),
-            ),
-          ],
+          ),
+        ),
+      ],
     );
   }
 }

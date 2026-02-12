@@ -708,6 +708,8 @@ Widget _buildLeaveContent(LeaveController controller, ProfileController profileC
                 index: index,
                 isExpanded: isExpanded,
                 onToggle: () => controller.toggleCardExpansion(index),
+                isSubRowExpanded: (id) => controller.isInfoExpanded(id),
+                onToggleSubRow: (id) => controller.toggleInfoExpansion(id),
                 proof: breakAdjustment.proof,
                 onViewProof: breakAdjustment.proof.isNotEmpty
                     ? () {
