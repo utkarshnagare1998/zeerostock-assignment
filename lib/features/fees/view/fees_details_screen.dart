@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
@@ -40,7 +41,11 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    controller.refreshData();
+    if (!controller.hasLoadedData) {
+      controller.refreshData();
+    } else {
+      controller.fetchPendingFees();
+    }
   }
 
   @override
@@ -51,6 +56,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
 
   Future<void> _onRefresh() async {
     controller.refreshData();
+    controller.fetchPendingFees();
   }
 
   @override
@@ -259,7 +265,6 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                         );
                       }
 
-                   
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: Row(
@@ -277,168 +282,25 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                 color: AppColors.bottomBarBackColor,
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 5),
-                              child: DropdownButton2<SessionData>(
-                                value: controller.selectedAcademicSession,
-                                underline: Container(),
-                                hint: SizedBox(
-                                  width:
-                                      MediaQuery.of(context).size.width * 0.38,
-                                  child: Text(
-                                    controller.academicSessions.isNotEmpty
-                                        ? (controller.selectedAcademicSession
-                                                ?.session ??
-                                            "Unknown Session")
-                                        : "No sessions available",
-                                    style: AppTextStyle.mediumHeader.copyWith(
-                                      fontSize: 14,
-                                      color: AppColors.white,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                    maxLines: 1,
-                                    softWrap: false,
-                                  ),
-                                ),
-                                style: AppTextStyle.mediumNormalText.copyWith(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 8),
+                              child: Text(
+                                (() {
+                                  final session = controller.academicSessions
+                                      .firstWhereOrNull(
+                                          (e) => e.isCurrent == true)
+                                      ?.session;
+
+                                  if (session == null ||
+                                      session.trim().isEmpty) {
+                                    return "No session available";
+                                  }
+                                  return session;
+                                })(),
+                                style: AppTextStyle.mediumHeader.copyWith(
+                                  fontSize: 14,
                                   color: AppColors.white,
                                 ),
-                                dropdownStyleData: DropdownStyleData(
-                                  direction: DropdownDirection.left,
-                                  maxHeight: 200,
-                                  width:
-                                      MediaQuery.of(context).size.width * 0.45,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.bottomBarBackColor,
-                                    borderRadius: BorderRadius.only(
-                                      bottomLeft: Radius.circular(12),
-                                      bottomRight: Radius.circular(12),
-                                    ),
-                                  ),
-                                  scrollbarTheme: ScrollbarThemeData(
-                                    thumbVisibility:
-                                        MaterialStateProperty.all(true),
-                                    radius: const Radius.circular(4),
-                                    thickness: MaterialStateProperty.all(4),
-                                  ),
-                                ),
-                                onChanged: controller.academicSessions.length > 1 
-                                    ? (SessionData? newValue) {
-                                        controller.changeAcademicSession(newValue);
-                                      }
-                                    : null,
-                                items: controller.academicSessions.length > 1
-                                    ? controller.academicSessions
-                                        .map((session) {
-                                        return DropdownMenuItem<SessionData>(
-                                          value: session,
-                                          child: SizedBox(
-                                            width: MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                0.35,
-                                            child: SingleChildScrollView(
-                                              scrollDirection: Axis.horizontal,
-                                              child: Row(
-                                                children: [
-                                                  if (session.isCurrent == true)
-                                                    Container(
-                                                      width: 3,
-                                                      height: 8,
-                                                      margin:
-                                                          const EdgeInsets.only(
-                                                              right: 6),
-                                                      decoration:
-                                                          const BoxDecoration(
-                                                        color: AppColors
-                                                            .parentBgColor,
-                                                        shape: BoxShape.circle,
-                                                      ),
-                                                    ),
-                                                  Text(
-                                                    session.session ??
-                                                        "Unknown Session",
-                                                    style: AppTextStyle
-                                                        .mediumHeader
-                                                        .copyWith(
-                                                      fontSize: 14,
-                                                      color: AppColors.white,
-                                                      fontWeight: session.id ==
-                                                              controller
-                                                                  .selectedAcademicSession
-                                                                  ?.id
-                                                          ? FontWeight.bold
-                                                          : FontWeight.normal,
-                                                    ),
-                                                    overflow:
-                                                        TextOverflow.ellipsis,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        );
-                                      }).toList()
-                                    : controller.academicSessions.isNotEmpty
-                                        ? [
-                                            DropdownMenuItem<SessionData>(
-                                              value: controller.academicSessions.first,
-                                              child: SizedBox(
-                                                width: MediaQuery.of(context)
-                                                        .size
-                                                        .width *
-                                                    0.35,
-                                                child: SingleChildScrollView(
-                                                  scrollDirection: Axis.horizontal,
-                                                  child: Row(
-                                                    children: [
-                                                      if (controller
-                                                              .academicSessions
-                                                              .first
-                                                              .isCurrent ==
-                                                          true)
-                                                        Container(
-                                                          width: 3,
-                                                          height: 8,
-                                                          margin:
-                                                              const EdgeInsets.only(
-                                                                  right: 6),
-                                                          decoration:
-                                                              const BoxDecoration(
-                                                            color: AppColors
-                                                                .parentBgColor,
-                                                            shape: BoxShape.circle,
-                                                          ),
-                                                        ),
-                                                      Text(
-                                                        controller.academicSessions.first.session ??
-                                                            "Unknown Session",
-                                                        style: AppTextStyle
-                                                            .mediumHeader
-                                                            .copyWith(
-                                                          fontSize: 14,
-                                                          color: AppColors.white,
-                                                          fontWeight: FontWeight.bold,
-                                                        ),
-                                                        overflow:
-                                                            TextOverflow.ellipsis,
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          ]
-                                        : [
-                                            const DropdownMenuItem<SessionData>(
-                                              enabled: false,
-                                              child: Text(
-                                                "No sessions available",
-                                                style:
-                                                    TextStyle(color: Colors.grey),
-                                              ),
-                                            ),
-                                          ],
                               ),
                             ),
                           ],
@@ -547,8 +409,195 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
               ),
             ],
           ),
+          20.height,
+          GetBuilder<FeesDetailsController>(
+            id: FeesDetailsController.pendingFeesId,
+            builder: (controller) {
+              final pendingFees =
+                  controller.admissionPendingFeesModel?.pendingFees ?? [];
+              if (pendingFees.isEmpty && !controller.isLoadingPendingFees) {
+                return const SizedBox.shrink();
+              }
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Due Amount',
+                    style: AppTextStyle.largeNormalText.copyWith(
+                      fontSize: 14,
+                      color: AppColors.white,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _showPendingFeesDialog(context),
+                    child: Text(
+                      "View",
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.parentBgColor,
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
         ],
       ),
+    );
+  }
+
+  void _showPendingFeesDialog(BuildContext context) {
+    controller.fetchPendingFees();
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return Dialog(
+          backgroundColor: AppColors.backgroundColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.9,
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      "Pending Fees",
+                      style: AppTextStyle.largeHeader.copyWith(
+                        fontSize: 18,
+                        color: AppColors.white,
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close, color: AppColors.white),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ],
+                ),
+                16.height,
+                GetBuilder<FeesDetailsController>(
+                  id: FeesDetailsController.pendingFeesId,
+                  builder: (controller) {
+                    if (controller.isLoadingPendingFees) {
+                      return const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(20.0),
+                          child: CircularProgressIndicator(
+                            color: AppColors.parentBgColor,
+                          ),
+                        ),
+                      );
+                    }
+
+                    final pendingFees =
+                        controller.admissionPendingFeesModel?.pendingFees ?? [];
+
+                    if (pendingFees.isEmpty) {
+                      return Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(20.0),
+                          child: Text(
+                            "No pending fees found",
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              color: AppColors.white.withOpacity(0.7),
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+
+                    return ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: pendingFees.length,
+                      itemBuilder: (context, index) {
+                        final fee = pendingFees[index];
+                        return InkWell(
+                          onTap: () {
+                            context.push(
+                              AppRoutes.pendingFeesScreen,
+                              extra: {
+                                'sessionId': fee.academicSessionId,
+                                'sessionName': fee.academicSession,
+                              },
+                            );
+                            LocalStorageKeyStrings.appNavKey.currentContext!
+                                .pop();
+                          },
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: AppColors.cardBackgroundColor,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: AppColors.white.withOpacity(0.1),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      "Session",
+                                      style:
+                                          AppTextStyle.smallNormalText.copyWith(
+                                        color: AppColors.white.withOpacity(0.6),
+                                      ),
+                                    ),
+                                    4.height,
+                                    Text(
+                                      fee.academicSession,
+                                      style: AppTextStyle.mediumNormalText
+                                          .copyWith(
+                                        color: AppColors.white,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                      "Amount",
+                                      style:
+                                          AppTextStyle.smallNormalText.copyWith(
+                                        color: AppColors.white.withOpacity(0.6),
+                                      ),
+                                    ),
+                                    4.height,
+                                    Text(
+                                      "₹${fee.pendingAmount}",
+                                      style: AppTextStyle.mediumNormalText
+                                          .copyWith(
+                                        color: AppColors.orangeColor,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 

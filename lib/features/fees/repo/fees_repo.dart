@@ -5,6 +5,7 @@ import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../../certificates/model/payment_provider_model.dart';
+import '../model/admission_pending_fees_model.dart';
 import '../model/admission_seation_model.dart';
 import '../model/fees_details_model.dart';
 import '../model/fees_details_reponse_components_model.dart';
@@ -22,6 +23,8 @@ abstract class IFeesRepo {
   Future<AcademicSessionData?> getAcademicSessions(
       {required String clientId, int page, int limit});
   Future<PaymentProviderGatewayResponse?> getPaymentProviderGateway();
+  Future<AdmissionPendingFeesModel?> getPendingFees(
+      {required Map<String, dynamic> data, String? admissionId});
 }
 
 class FeesRepo implements IFeesRepo {
@@ -36,11 +39,11 @@ class FeesRepo implements IFeesRepo {
       {required Map<String, dynamic> data}) async {
     try {
       FeesDetailsModelResponse? feesDetailsModelResponse;
-      final response = await _service.getRequest(
+        final response = await _service.getRequest(
         "${EndPoint.getFeesDetailsUrl}$clientId/getalldetails",
-        queryParameters: data,
-      );
-      feesDetailsModelResponse = FeesDetailsModelResponse.fromJson(response);
+          queryParameters: data,
+        );
+        feesDetailsModelResponse = FeesDetailsModelResponse.fromJson(response);
       return feesDetailsModelResponse;
     } catch (e) {
       return null;
@@ -130,6 +133,22 @@ class FeesRepo implements IFeesRepo {
       providerGatewayResponse =
           PaymentProviderGatewayResponse.fromJson(response);
       return providerGatewayResponse;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<AdmissionPendingFeesModel?> getPendingFees(
+      {required Map<String, dynamic> data, String? admissionId}) async {
+    try {
+      AdmissionPendingFeesModel? admissionPendingFeesModel;
+      final response = await _service.getRequest(
+        "${EndPoint.getFeesDetailsUrl}$clientId/admission/$admissionId/pending-fees",
+        queryParameters: data,
+      );
+      admissionPendingFeesModel = AdmissionPendingFeesModel.fromJson(response);
+      return admissionPendingFeesModel;
     } catch (e) {
       return null;
     }
