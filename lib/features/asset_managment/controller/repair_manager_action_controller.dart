@@ -207,10 +207,14 @@ Future<void> loadAssetUsers({bool loadAll = false}) async {
     technicianDropdownItems.clear();
 
     if (assetUserResponseModel?.data != null && assetUserResponseModel!.data.isNotEmpty) {
+      final Set<String> seenIds = {};
       for (final user in assetUserResponseModel!.data) {
+        final userId = user.id;
+        if (userId.isEmpty || seenIds.contains(userId)) continue;
+        
+        seenIds.add(userId);
         final firstName = user.firstName.trim();
         final lastName = user.lastName.trim();
-        final userId = user.id;
 
         String fullName;
         if (firstName.isNotEmpty && lastName.isNotEmpty) {
@@ -225,13 +229,11 @@ Future<void> loadAssetUsers({bool loadAll = false}) async {
               : 'User ${userId.substring(0, 8)}';
         }
 
-        if (userId.isNotEmpty) {
-          allTechnicianItems.add({
-            "id": userId,
-            "name": fullName,
-            "enable": true,
-          });
-        }
+        allTechnicianItems.add({
+          "id": userId,
+          "name": fullName,
+          "enable": true,
+        });
       }
 
       if (loadAll) {
@@ -328,7 +330,9 @@ Future<void> loadAssetUsers({bool loadAll = false}) async {
 
         if (detail.warrantyStatus != null &&
             detail.warrantyStatus.toString().isNotEmpty) {
-          selectedWarrantyStatus = detail.warrantyStatus.toString();
+          final String statusStr = detail.warrantyStatus.toString();
+          final bool isValid = warrantyStatusOptions.any((opt) => opt['id'] == statusStr);
+          selectedWarrantyStatus = isValid ? statusStr : "unknown";
         }
 
         if (detail.partsRequired != null && (detail.partsRequired is List) && (detail.partsRequired as List).isNotEmpty) {
@@ -341,7 +345,17 @@ Future<void> loadAssetUsers({bool loadAll = false}) async {
         }
 
         if (detail.asset != null && (detail.asset as List).isNotEmpty) {
-          selectedAssetIds = detail.asset.map<String?>((asset) => asset.id).toList();
+          final List<String?> rawAssetIds = detail.asset.map<String?>((asset) => asset.id as String?).toList();
+          final Set<String?> seenAssetIds = {};
+          selectedAssetIds = [];
+          for (var id in rawAssetIds) {
+            if (id != null && !seenAssetIds.contains(id)) {
+              seenAssetIds.add(id);
+              selectedAssetIds.add(id);
+            }
+          }
+          if (selectedAssetIds.isEmpty) selectedAssetIds = [null];
+          
           if (selectedAssetIds.isNotEmpty) {
             selectedAssetId = selectedAssetIds.first;
           }

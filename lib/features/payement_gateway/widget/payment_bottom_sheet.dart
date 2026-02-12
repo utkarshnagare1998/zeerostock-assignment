@@ -418,6 +418,7 @@ class PaymentBottomSheet extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 side: const BorderSide(color: borderColor),
                 foregroundColor: textSecondary,
+                disabledForegroundColor: textSecondary,
               ),
               child: const Text('Cancel'),
             ),

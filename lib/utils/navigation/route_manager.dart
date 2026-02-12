@@ -70,6 +70,7 @@ import '../../features/fees/controller/fees_details_controller.dart';
 import '../../features/fees/controller/fees_payment_history_controller.dart';
 import '../../features/fees/view/fees_components_screen.dart';
 import '../../features/fees/view/fees_details_screen.dart';
+import '../../features/fees/view/pending_fees_screen.dart';
 import '../../features/fees/view/fees_payment_history_screen.dart';
 import '../../features/fees/widgets/fees_components_screen.dart';
 import '../../features/first/view/first_screen.dart';
@@ -765,6 +766,19 @@ class AppRouter {
             () => BreakAdjustmentController(),
           );
           return hcCustomTransitionPage(const BreakAdjustmentWidget());
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.pendingFeesScreen,
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>?;
+          final sessionId = extra?['sessionId'];
+          final sessionName = extra?['sessionName'];
+
+          return hcCustomTransitionPage(PendingFeesScreen(
+            sessionId: sessionId,
+            sessionName: sessionName,
+          ));
         },
       ),
     ],

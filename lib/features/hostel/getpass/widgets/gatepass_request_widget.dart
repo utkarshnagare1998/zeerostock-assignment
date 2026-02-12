@@ -29,6 +29,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
   final VoidCallback? onCancelFine;
   final VoidCallback? onTap;
   final bool isPaid;
+  final String? familyPhone;
 
   const GatepassRequestContainerWidget({
     super.key,
@@ -56,6 +57,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
     this.onPay,
     this.onCancelFine,
     this.onTap,
+    this.familyPhone,
   });
 
   @override
@@ -160,7 +162,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                       8.width,
                       IconButton(
                         onPressed: onOut,
-                        icon: const Icon(Icons.exit_to_app_outlined, color: AppColors.parentBgColor, size: 20),
+                        icon: const Icon(Icons.arrow_circle_right_outlined, color: AppColors.parentBgColor, size: 25),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                       ),
@@ -169,7 +171,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                       8.width,
                       IconButton(
                         onPressed: onIn,
-                        icon: const Icon(Icons.login_rounded, color: Colors.green, size: 20),
+                        icon: const Icon(Icons.arrow_circle_left_outlined, color: AppColors.parentBgColor, size: 25),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                       ),
@@ -188,6 +190,10 @@ class GatepassRequestContainerWidget extends StatelessWidget {
             _buildInfoRow('Start Date:', startDate),
             8.height,
             _buildInfoRow('Return Date:', returnDate),
+            if (familyPhone != null) ...[
+              8.height,
+              _buildInfoRow('Family Phone:', familyPhone!),
+            ],
             
             if (outDate != null) ...[
               8.height,
@@ -462,6 +468,14 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                                 label: 'Return Date',
                                 value: returnDate,
                               ),
+                              if (familyPhone != null) ...[
+                                16.height,
+                                _buildDetailRow(
+                                  icon: Icons.phone_android_rounded,
+                                  label: 'Family Phone',
+                                  value: familyPhone!,
+                                ),
+                              ],
                               16.height,
                               _buildDetailRow(
                                 icon: Icons.info_outline_rounded,

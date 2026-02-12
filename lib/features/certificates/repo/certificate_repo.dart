@@ -86,7 +86,7 @@ class CertificateRepo implements ICertificateRepo {
   @override
   Future<Map<String, dynamic>> requestCertificate({required Map<String, dynamic> data, required String clientId}) async {
     try {
-      final response = await _service.postRequest("${EndPoint.createrequestCertificateUrl}/$clientId", body: data);
+      final response = await _service.postRequest("${EndPoint.createrequestCertificateUrl}$clientId", body: data);
       final message = _extractMessage(response, 'Certificate request submitted successfully');
       return {"success": true, "message": message};
     } on DioError catch (e) {

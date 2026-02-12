@@ -135,22 +135,54 @@ class GatepassUser {
     String id;
     String firstName;
     String lastName;
+    List<UserFamilyInformation> userFamilyInformation;
+
 
     GatepassUser({
         required this.id,
         required this.firstName,
         required this.lastName,
+         required this.userFamilyInformation,
     });
 
     factory GatepassUser.fromJson(Map<String, dynamic> json) => GatepassUser(
         id: json["id"],
         firstName: json["first_name"],
         lastName: json["last_name"],
-    );
+        userFamilyInformation: List<UserFamilyInformation>.from(json["user_family_information"].map((x) => UserFamilyInformation.fromJson(x))),    );
 
     Map<String, dynamic> toJson() => {
         "id": id,
         "first_name": firstName,
         "last_name": lastName,
+        "user_family_information": List<dynamic>.from(userFamilyInformation.map((x) => x.toJson())),
+    };
+}
+
+class UserFamilyInformation {
+    String firstName;
+    String lastName;
+    String phoneNo;
+    String relation;
+
+    UserFamilyInformation({
+        required this.firstName,
+        required this.lastName,
+        required this.phoneNo,
+        required this.relation,
+    });
+
+    factory UserFamilyInformation.fromJson(Map<String, dynamic> json) => UserFamilyInformation(
+        firstName: json["first_name"],
+        lastName: json["last_name"],
+        phoneNo: json["phone_no"],
+        relation: json["relation"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "first_name": firstName,
+        "last_name": lastName,
+        "phone_no": phoneNo,
+        "relation": relation,
     };
 }

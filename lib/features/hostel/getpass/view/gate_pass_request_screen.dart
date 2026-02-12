@@ -24,6 +24,7 @@ import '../../../shimmer/leave_request_shimmer_lodder.dart';
 import '../controller/gatepass_request_controller.dart';
 import '../controller/getpass_controller.dart';
 import '../widgets/gatepass_request_widget.dart';
+import '../model/get_all_in_out_gatepass_model.dart' as in_out_model;
 import 'gatepass_workflow_screen.dart';
 
 class GatePassRequestScreen extends StatefulWidget {
@@ -644,6 +645,9 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                   isApproved: isApproved,
                   isRejected: isRejected,
                   isPaid: isPaid,
+                  familyPhone: request.gatepassUser.userFamilyInformation.isNotEmpty 
+                      ? request.gatepassUser.userFamilyInformation[0].phoneNo 
+                      : null,
                   onApprove: () {},
                   onReject: () {},
                   canShowOut: canCheckInOut &&
@@ -663,10 +667,12 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                   onOut: () => _showStatusUpdateDialog(
                       context, request.gatepassId.toString(), "out",
                       startDate: request.startDate,
-                      returnDate: request.returnDate),
+                      returnDate: request.returnDate,
+                      phoneNo: request.gatepassUser.userFamilyInformation.isNotEmpty ? request.gatepassUser.userFamilyInformation[0].phoneNo : null),
                   onIn: () => _showStatusUpdateDialog(
                       context, request.gatepassId.toString(), "in",
-                      outTime: request.outTime),
+                      outTime: request.outTime,
+                      phoneNo: request.gatepassUser.userFamilyInformation.isNotEmpty ? request.gatepassUser.userFamilyInformation[0].phoneNo : null),
                   onPay: (request.fineAmount > 0)
                       ? () {
                           PaymentBottomSheet.show(
@@ -1342,7 +1348,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
       },
     );
   }
-  void _showStatusUpdateDialog(BuildContext context, String gatepassId, String status, {DateTime? startDate, DateTime? returnDate, DateTime? outTime}) {
+  void _showStatusUpdateDialog(BuildContext context, String gatepassId, String status, {DateTime? startDate, DateTime? returnDate, DateTime? outTime, String? phoneNo}) {
     final DateTime now = DateTime.now();
     final DateTime today = DateTime(now.year, now.month, now.day);
 
@@ -1352,6 +1358,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
 
     final TextEditingController dateController = TextEditingController(text: DateTimeConversion.formatDateString(now.toString()));
     final TextEditingController timeController = TextEditingController(text: DateFormat('hh:mm a').format(now));
+    final TextEditingController phoneController = TextEditingController(text: (phoneNo == null || phoneNo.isEmpty || phoneNo == "N/A") ? "" : phoneNo);
 
     final isCheckOut = status == 'out';
     final String actionText = isCheckOut ? "Check Out" : "Check In";
@@ -1639,6 +1646,49 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                 );
               },
             ),
+             12.height,
+              Text(
+              "Parent Contact No.",
+              style: AppTextStyle.hintStyle.copyWith(
+                color: AppColors.textGreyColor,
+                fontSize: 16,
+              ),
+            ),
+            6.height,
+          TextFormField(
+  controller: phoneController,
+  readOnly: true,
+  enabled: false,
+  style: AppTextStyle.mediumNormalText.copyWith(
+    color: AppColors.white,
+    fontWeight: FontWeight.bold,
+    fontSize: 16,
+  ),
+  decoration: InputDecoration(
+    hintText: (phoneController.text.isEmpty || phoneController.text.trim().isEmpty) 
+        ? "No number available" 
+        : null,
+    hintStyle: AppTextStyle.mediumNormalText.copyWith(
+      color: AppColors.textGreyColor.withOpacity(0.6),
+      fontSize: 16,
+      fontWeight: FontWeight.normal,
+    ),
+    suffixIcon: const Icon(Icons.phone, color: AppColors.textGreyColor),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    disabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: AppColors.textGreyColor.withOpacity(0.4), width: 1.5),
+    ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: AppColors.textGreyColor.withOpacity(0.4), width: 1.5),
+    ),
+    focusedBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: const BorderSide(color: Color(0xFFCDDC39), width: 1.5),
+    ),
+  ),
+),
           ],
         ),
         actions: [

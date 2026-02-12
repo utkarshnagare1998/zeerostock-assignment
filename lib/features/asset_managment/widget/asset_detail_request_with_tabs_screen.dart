@@ -188,6 +188,7 @@ class _AssetRequestDetailWithTabsScreenState
                                       .appNavKey.currentContext
                                       ?.pop();
                                   newAssetsController.fetchAssetRequests;
+                                  newAssetsController.getAllAssetCategories();
                                 },
                                 child: const Icon(
                                   Icons.arrow_back_outlined,

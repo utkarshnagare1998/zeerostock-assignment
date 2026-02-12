@@ -255,17 +255,6 @@ Widget _buildTechnicianField(
     );
   }
 
-  String? validSelectedValue = controller.selectedTechnicianId;
-  if (validSelectedValue != null &&
-      controller.technicianDropdownItems.isNotEmpty) {
-    final itemExists = controller.technicianDropdownItems.any(
-      (item) => item['id']?.toString() == validSelectedValue.toString(),
-    );
-    if (!itemExists) {
-      validSelectedValue = null;
-    }
-  }
-
   final items = controller.technicianDropdownItems.isEmpty
       ? [
           {
@@ -275,6 +264,16 @@ Widget _buildTechnicianField(
           }
         ]
       : controller.technicianDropdownItems;
+
+  String? validSelectedValue = controller.selectedTechnicianId;
+  if (validSelectedValue != null) {
+    final itemExists = items.any(
+      (item) => item['id']?.toString() == validSelectedValue.toString(),
+    );
+    if (!itemExists) {
+      validSelectedValue = null;
+    }
+  }
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -612,7 +611,7 @@ Widget _buildTechnicianField(
   final availableItems = controller.getAvailableIdentifiers(index);
   
   String? validSelectedValue = selectedValue;
-  if (validSelectedValue != null && availableItems.isNotEmpty) {
+  if (validSelectedValue != null) {
     final itemExists = availableItems.any(
       (item) => item['id']?.toString() == validSelectedValue.toString(),
     );
