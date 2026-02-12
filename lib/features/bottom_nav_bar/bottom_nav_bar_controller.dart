@@ -795,7 +795,7 @@ class BottomNavBarController extends GetxController {
     // Check primary permission code
     bool hasPrimaryPermission = false;
     if (navItem.permissionCode != null) {
-      if (navItem.permissionCode == 'WT' && navItem.permissionAction != null) {
+      if (navItem.permissionAction != null) {
         hasPrimaryPermission = hasPermissionAction(navItem.permissionCode!, navItem.permissionAction!);
         LoggerService.log("Timetable action check: $hasPrimaryPermission");
       } else {

@@ -1,3 +1,6 @@
+import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
@@ -5,6 +8,7 @@ import '../model/comoff_request_responce_model.dart';
 import '../model/regulation_request_response_model.dart';
 import '../model/leave_work_flow_model.dart';
 import '../model/get_break_adjustment_requests.dart';
+import '../../leave/model/get_my_own_break_attachment_model.dart';
 
 abstract class IRegulationRepo {
   Future<RegulationRequestResponseModel?> getAllRegulizationRequests({
@@ -33,6 +37,10 @@ abstract class IRegulationRepo {
   });
 
   Future<GetBreakAdjustmentsRequests?> getAllBreakAdjustmentRequests({
+    required Map<String, dynamic> data,
+  });
+
+  Future<GetMyOwnBreakAdjustmentModel?> getMyOwnBreakAdjustmentRequests({
     required Map<String, dynamic> data,
   });
 
@@ -183,6 +191,23 @@ class RegulationRepo implements IRegulationRepo {
         queryParameters: data,
       );
       return GetBreakAdjustmentsRequests.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<GetMyOwnBreakAdjustmentModel?> getMyOwnBreakAdjustmentRequests({
+    required Map<String, dynamic> data,
+  }) async {
+    try {
+      final String clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      final String path = '${EndPoint.breakAdjustmentApprovalUrl}$clientId/my-own';
+      final response = await _service.getRequest(
+        path,
+        queryParameters: data,
+      );
+      return GetMyOwnBreakAdjustmentModel.fromJson(response);
     } catch (e) {
       return null;
     }
