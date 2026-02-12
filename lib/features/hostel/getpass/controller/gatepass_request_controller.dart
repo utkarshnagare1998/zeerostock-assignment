@@ -92,6 +92,7 @@ class GatepassRequestController extends GetxController {
       {required int page, required int pageSize}) async {
     try {
       isLoading = true;
+      allGatepassRequests = []; 
       update([gatepassRequestWidgetKey]);
       currentPage = 1;
       totalPages = 0;
@@ -345,14 +346,15 @@ class GatepassRequestController extends GetxController {
     try {
       if (reset) {
         isInOutLoading = true;
+        allInOutGatepassRequests = []; 
         update([gatepassRequestWidgetKey]);
         inOutCurrentPage = 1;
         inOutTotalPages = 0;
         inOutTotalRecords = 0;
         inOutHasMoreData = true;
-        update([gatepassRequestWidgetKey]);
       } else {
-        isInOutLoading = true;
+        isPaginationLoading = true;
+        update([gatepassRequestWidgetKey]);
       }
 
       String clientId =
@@ -403,24 +405,27 @@ class GatepassRequestController extends GetxController {
                   (gatepass.fineAmount > 0) &&
                   gatepass.paidStatus != true)
               .toList();
+          inOutTotalRecords = allInOutGatepassRequests.length;
         } else if (_inOutSelectedStatus.toLowerCase() == 'paid') {
           allInOutGatepassRequests = _allFetchedInOutRequests
               .where((gatepass) => gatepass.paidStatus == true)
               .toList();
           inOutTotalRecords = allInOutGatepassRequests.length;
-        } else if (_inOutSelectedStatus.toLowerCase() == 'in' ||
-            _inOutSelectedStatus.toLowerCase() == 'out' ||
-            _inOutSelectedStatus.toLowerCase() == 'pending' ||
-            _inOutSelectedStatus.toLowerCase() == 'approved' ||
-            _inOutSelectedStatus.toLowerCase() == 'rejected') {
-          allInOutGatepassRequests = _allFetchedInOutRequests
-              .where((gatepass) =>
-                  !isFineCancelled(gatepass) &&
-                  (gatepass.fineAmount == 0) &&
-                  gatepass.paidStatus != true)
-              .toList();
-        } else {
+        } else if (_inOutSelectedStatus.toLowerCase() == 'all') {
           allInOutGatepassRequests = List.from(_allFetchedInOutRequests);
+        } else {
+          allInOutGatepassRequests = _allFetchedInOutRequests.where((gatepass) {
+            final bool statusMatch = gatepass.status.toLowerCase() ==
+                _inOutSelectedStatus.toLowerCase();
+            if (!statusMatch) return false;
+
+            if (_inOutSelectedStatus.toLowerCase() == 'rejected') return true;
+
+            return !isFineCancelled(gatepass) &&
+                (gatepass.fineAmount == 0) &&
+                gatepass.paidStatus != true;
+          }).toList();
+          inOutTotalRecords = allInOutGatepassRequests.length;
         }
 
         final bool hasMorePagesFromAPI = inOutCurrentPage < inOutTotalPages;
@@ -433,6 +438,7 @@ class GatepassRequestController extends GetxController {
       }
     } finally {
       isInOutLoading = false;
+      isPaginationLoading = false;
       isLoading = false;
       update([gatepassRequestWidgetKey]);
     }

@@ -61,8 +61,11 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
       _tabController.addListener(() {
         if (!_tabController.indexIsChanging) {
           FocusScope.of(context).unfocus();
+          setState(() => _isManualClear = true);
           searchController.clear();
           gatepassRequestController.clearSearch();
+          gatepassRequestController.resetFilterToDefault();
+          setState(() => _isManualClear = false);
 
           if (_tabController.index == 1) {
             gatepassRequestController.fetchAllInOutGatepassRequests();
@@ -96,7 +99,10 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
     super.dispose();
   }
 
+  bool _isManualClear = false;
+
   void _handleSearch(String value) {
+    if (_isManualClear) return;
     if (hasHGA && hasVAGA) {
       if (_tabController.index == 0) {
         gatepassRequestController.updateSearchQuery(value);
