@@ -162,7 +162,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                       8.width,
                       IconButton(
                         onPressed: onOut,
-                        icon: const Icon(Icons.arrow_circle_right_outlined, color: AppColors.textGreyColor, size: 25),
+                        icon: const Icon(Icons.arrow_circle_right_outlined, color: AppColors.parentBgColor, size: 25),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                       ),
@@ -171,7 +171,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                       8.width,
                       IconButton(
                         onPressed: onIn,
-                        icon: const Icon(Icons.arrow_circle_left_outlined, color: AppColors.textGreyColor, size: 25),
+                        icon: const Icon(Icons.arrow_circle_left_outlined, color: AppColors.parentBgColor, size: 25),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                       ),
