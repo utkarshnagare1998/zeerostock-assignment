@@ -30,6 +30,8 @@ class GatepassRequestContainerWidget extends StatelessWidget {
   final VoidCallback? onTap;
   final bool isPaid;
   final String? familyPhone;
+  final VoidCallback? onDownload;
+  final bool isDownloading;
 
   const GatepassRequestContainerWidget({
     super.key,
@@ -58,6 +60,8 @@ class GatepassRequestContainerWidget extends StatelessWidget {
     this.onCancelFine,
     this.onTap,
     this.familyPhone,
+    this.onDownload,
+    this.isDownloading = false,
   });
 
   @override
@@ -134,6 +138,17 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (isPaid && onDownload != null) ...[
+                      4.width,
+                      InkWell(
+                        onTap: isDownloading ? null : onDownload,
+                        child:  const Icon(
+                                Icons.download_sharp,
+                                color: AppColors.parentBgColor,
+                                size: 24,
+                              ),
+                      ),
+                    ],
                     if (fineAmount > 0 && !isFineCancelled && !isPaid) ...[
                       if (onPay != null) ...[
                         8.width,
@@ -270,9 +285,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
  
             // ],
           ],
-        ),
-      ),
-    );
+    ),),);
   }
 
   Widget _buildExpandableReasonRow(BuildContext context) {

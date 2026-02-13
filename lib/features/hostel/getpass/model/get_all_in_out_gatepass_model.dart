@@ -57,7 +57,7 @@ class Gatepass {
   DateTime updatedAt;
   GatepassUser gatepassUser;
   List<GatepassApproval> gatepassApprovals;
-  dynamic hostelPayment;
+  HostelPayment? hostelPayment;
   bool paidStatus;
 
   Gatepass({
@@ -80,7 +80,7 @@ class Gatepass {
     required this.updatedAt,
     required this.gatepassUser,
     required this.gatepassApprovals,
-    required this.hostelPayment,
+    this.hostelPayment,
     required this.paidStatus,
   });
 
@@ -109,7 +109,7 @@ class Gatepass {
         gatepassApprovals: List<GatepassApproval>.from(
             json["gatepass_approvals"]
                 .map((x) => GatepassApproval.fromJson(x))),
-        hostelPayment: json["hostel_payment"],
+        hostelPayment: json["hostel_payment"] == null ? null : HostelPayment.fromJson(json["hostel_payment"]),
         paidStatus: json["paid_status"],
       );
 
@@ -134,10 +134,34 @@ class Gatepass {
         "gatepass_user": gatepassUser.toJson(),
         "gatepass_approvals":
             List<dynamic>.from(gatepassApprovals.map((x) => x.toJson())),
-        "hostel_payment": hostelPayment,
+        "hostel_payment": hostelPayment?.toJson(),
         "paid_status": paidStatus,
       };
 }
+class HostelPayment {
+    String id;
+    String referenceId;
+    String paymentStatus;
+
+    HostelPayment({
+        required this.id,
+        required this.referenceId,
+        required this.paymentStatus,
+    });
+
+    factory HostelPayment.fromJson(Map<String, dynamic> json) => HostelPayment(
+        id: json["id"]?.toString() ?? "",
+        referenceId: json["reference_id"]?.toString() ?? "",
+        paymentStatus: json["payment_status"]?.toString() ?? "",
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "reference_id": referenceId,
+        "payment_status": paymentStatus,
+    };
+}
+
 
 class GatepassApproval {
   String gatepassApprovalId;
