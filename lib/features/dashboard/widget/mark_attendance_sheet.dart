@@ -842,7 +842,15 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
     final List<userModel.Shift> shifts = List<userModel.Shift>.from(user.user.shifts ?? []);
     if (shifts.isEmpty) return const SizedBox.shrink();
 
-    shifts.sort((a, b) {
+    final Map<String, userModel.Shift> uniqueShiftsMap = {};
+    for (var shift in shifts) {
+      if (!uniqueShiftsMap.containsKey(shift.id)) {
+        uniqueShiftsMap[shift.id] = shift;
+      }
+    }
+    final List<userModel.Shift> uniqueShifts = uniqueShiftsMap.values.toList();
+
+    uniqueShifts.sort((a, b) {
       if (a.isCurrent && !b.isCurrent) return -1;
       if (!a.isCurrent && b.isCurrent) return 1;
       return 0;
@@ -851,8 +859,8 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
     final String userId = user.user.id;
     final String? selectedId = controller.userShiftSelection[userId];
 
-    if (shifts.length == 1) {
-      final shift = shifts.first;
+    if (uniqueShifts.length == 1) {
+      final shift = uniqueShifts.first;
       final bool isCurrent = shift.isCurrent;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -874,9 +882,9 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
       );
     }
 
-    final String effectiveSelectedId = selectedId != null && shifts.any((s) => s.id == selectedId)
+    final String effectiveSelectedId = selectedId != null && uniqueShifts.any((s) => s.id == selectedId)
         ? selectedId
-        : (shifts.any((s) => s.isCurrent) ? shifts.firstWhere((s) => s.isCurrent).id : shifts.first.id);
+        : (uniqueShifts.any((s) => s.isCurrent) ? uniqueShifts.firstWhere((s) => s.isCurrent).id : uniqueShifts.first.id);
 
     return Container(
       height: 28,
@@ -900,7 +908,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
           dropdownColor: AppColors.bottomBarBackColor,
           borderRadius: BorderRadius.circular(8),
           selectedItemBuilder: (context) {
-            return shifts.map((shift) {
+            return uniqueShifts.map((shift) {
               final isCurrent = shift.isCurrent;
               return Container(
                 alignment: Alignment.centerLeft,
@@ -915,7 +923,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
               );
             }).toList();
           },
-          items: shifts
+          items: uniqueShifts
               .map(
                 (shift) => DropdownMenuItem<String>(
                   value: shift.id,

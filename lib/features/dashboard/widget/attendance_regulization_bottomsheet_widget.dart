@@ -103,39 +103,42 @@ class _AttendanceRegularizationBottomSheetState
     return '$hour:$minute $period';
   }
   void validateAllEntriesOnLoad() {
-  for (int i = 0; i < adjustmentEntries.length; i++) {
-    final entry = adjustmentEntries[i];
+    if (adjustmentEntries.isEmpty) return;
+    
+    for (int i = 0; i < adjustmentEntries.length; i++) {
+        final entry = adjustmentEntries[i];
 
-    if (entry.hasInteracted) {
-      if (entry.inTime != null && entry.outTime != null) {
-        entry.outTimeError = validateAdjustmentTimes(i);
-      } else if (i == adjustmentEntries.length - 1) {
-        if (entry.inTime != null && entry.outTime == null) {
-          if (controller.endTime != null) {
-            entry.outTimeError =
-                'End time is required (must be ${formatTimeOfDay(controller.endTime!)})';
-          } else {
-            entry.outTimeError = 'End time is required';
-          }
-        } else if (entry.inTime == null && entry.outTime != null) {
-          entry.inTimeError = 'Start time is required';
-        } else if (entry.inTime == null && entry.outTime == null) {
-          entry.inTimeError = 'Start time is required';
-          if (controller.endTime != null) {
-            entry.outTimeError =
-                'End time is required (must be ${formatTimeOfDay(controller.endTime!)})';
-          } else {
-            entry.outTimeError = 'End time is required';
+        if (entry.inTime != null && entry.outTime != null) {
+          entry.outTimeError = validateAdjustmentTimes(i);
+        }
+                if (i == adjustmentEntries.length - 1) {
+          if (entry.inTime != null && entry.outTime == null) {
+            final endTime = controller.endTime;
+            if (endTime != null) {
+              entry.outTimeError =
+                  'End time is required (must be ${formatTimeOfDay(endTime)})';
+            } else {
+              entry.outTimeError = 'End time is required';
+            }
+          } else if (entry.inTime == null && entry.outTime != null) {
+            entry.inTimeError = 'Start time is required';
+          } else if (entry.inTime == null && entry.outTime == null) {
+            entry.inTimeError = 'Start time is required';
+            final endTime = controller.endTime;
+            if (endTime != null) {
+              entry.outTimeError =
+                  'End time is required (must be ${formatTimeOfDay(endTime)})';
+            } else {
+              entry.outTimeError = 'End time is required';
+            }
           }
         }
-      }
+      
+      controller.update(['adjustment_entry_$i']);
     }
-
-    controller.update(['adjustment_entry_$i']);
+    adjustmentEntries.refresh();
+    updateSaveButtonState();
   }
-  adjustmentEntries.refresh();
-  updateSaveButtonState();
-}
   void _syncMainTimesFromAdjustments() {
     if (adjustmentEntries.isEmpty) return;
 
@@ -198,6 +201,10 @@ class _AttendanceRegularizationBottomSheetState
       }
       _syncMainTimesFromAdjustments();
       validateAllEntriesOnLoad();
+      
+      if (mounted) {
+        setState(() {});
+      }
     });
   }
 
@@ -484,7 +491,7 @@ class _AttendanceRegularizationBottomSheetState
       }
     }
     if (adjustmentEntries.isNotEmpty) {
-      controller.startTime = adjustmentEntries.first.inTime;
+      _syncMainTimesFromAdjustments();
       controller.endTime = apiEndTime;
       controller.update([controller.timePickerWidgetKey]);
       adjustmentEntries.refresh();
@@ -869,6 +876,12 @@ void removeAdjustmentEntry(int index) {
 
   if (entry.inTime == null || entry.outTime == null) return null;
 
+  int inMinutes = entry.inTime!.hour * 60 + entry.inTime!.minute;
+  int outMinutes = entry.outTime!.hour * 60 + entry.outTime!.minute;
+  if (inMinutes == outMinutes) {
+    return 'Out time cannot be the same as in time';
+  }
+
   final selectedShiftId = shiftController.selectedShiftForRegularization;
   if (selectedShiftId == null || selectedShiftId.isEmpty) return null;
 
@@ -878,6 +891,12 @@ void removeAdjustmentEntry(int index) {
   if (selectedShift == null) return null;
 
   final bool isOvernight = selectedShift.isOvernight ?? false;
+
+  if (isOvernight && outMinutes < inMinutes) {
+    outMinutes += 1440;
+  } else if (!isOvernight && outMinutes < inMinutes) {
+    return 'End time must be after start time';
+  }
 
   // Parse shift timing constraints from the selected shift
   TimeOfDay? shiftInTime;
@@ -894,14 +913,6 @@ void removeAdjustmentEntry(int index) {
     }
   } catch (e) {
     LoggerService.log('Error parsing shift times: $e');
-  }
-
-  int inMinutes = entry.inTime!.hour * 60 + entry.inTime!.minute;
-  int outMinutes = entry.outTime!.hour * 60 + entry.outTime!.minute;
-
-  // Handle overnight shift calculations
-  if (isOvernight && outMinutes <= inMinutes) {
-    outMinutes += 1440;
   }
 
   // ISSUE 3 FIX: Validate adjustment start time against main start time
@@ -991,14 +1002,7 @@ void removeAdjustmentEntry(int index) {
     }
   }
 
-  // ISSUE 2 FIX: Only show same time error if manually entered
-  if (outMinutes <= inMinutes) {
-    if (entry.isManuallyEntered) {
-      return 'End time must be after Start time';
-    }
-    // If patched, don't show error
-    return null;
-  }
+
 
   if (index < adjustmentEntries.length - 1) {
     final nextEntry = adjustmentEntries[index + 1];
@@ -1799,12 +1803,9 @@ if (picked != null) {
                               AppStrings.amText,
                               style: AppTextStyle.mediumNormalText.copyWith(
                                 color:
-                                    (isInTime ? entry.inTime : entry.outTime) !=
-                                                null &&
                                             (isInTime
-                                                        ? entry.inTime!
-                                                        : entry.outTime!)
-                                                    .period ==
+                                                        ? entry.inTime?.period
+                                                        : entry.outTime?.period) ==
                                                 DayPeriod.am
                                         ? AppColors.parentBgColor
                                         : Colors.grey,
@@ -1817,12 +1818,9 @@ if (picked != null) {
                               AppStrings.pmText,
                               style: AppTextStyle.mediumNormalText.copyWith(
                                 color:
-                                    (isInTime ? entry.inTime : entry.outTime) !=
-                                                null &&
                                             (isInTime
-                                                        ? entry.inTime!
-                                                        : entry.outTime!)
-                                                    .period ==
+                                                        ? entry.inTime?.period
+                                                        : entry.outTime?.period) ==
                                                 DayPeriod.pm
                                         ? AppColors.parentBgColor
                                         : Colors.grey,
