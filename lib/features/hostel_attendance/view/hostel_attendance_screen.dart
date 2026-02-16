@@ -585,7 +585,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                   ),
                   10.width,
                   Expanded(
-                    flex: 2,
+                    flex: 1,
                     child: SizedBox(
                       height: 40,
                       child: ElevatedButton(
@@ -627,14 +627,9 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                             : Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Icon(
-                                    Icons.check_circle_outline,
-                                    color: Colors.white,
-                                    size: 16,
-                                  ),
-                                  6.width,
+                                 
                                   Text(
-                                    'Save Attendance',
+                                    'Save',
                                     style: AppTextStyle.mediumHeader.copyWith(
                                       color: Colors.white,
                                       fontSize: 13,
