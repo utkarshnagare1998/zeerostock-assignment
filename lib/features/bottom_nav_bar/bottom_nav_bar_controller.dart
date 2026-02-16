@@ -191,7 +191,7 @@ class BottomNavBarController extends GetxController {
     ),
      NavigationItem(
       moduleName: 'My HRMS',
-      iconIndex: 18,
+      iconIndex: 19,
       route: AppRoutes.examScreen,
       permissionCode: 'LM',
     ),

@@ -240,7 +240,7 @@ class LeaveRepo implements ILeaveRepo {
   }) async {
     try {
       final response = await _service.getRequest(
-        "${EndPoint.updateLeave}/client/$clientId/leave/$leaveId",
+        "${EndPoint.updateLeave}client/$clientId/leave/$leaveId",
       );
       LoggerService.log("Update Leave (GET prefill) Response: $response");
       return UpdateLeaveRequestModel.fromJson(response);

@@ -25,6 +25,7 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../dashboard/controller/calendar_controller.dart';
+import '../../dashboard/controller/shift_controller.dart';
 import '../../dashboard/model/attendance_response_model.dart';
 import '../../profile/controller/profile_controller.dart';
 // import '../../document/model/document_model.dart';
@@ -42,7 +43,8 @@ import '../widget/delete_confirmation_dialog.dart';
 import '../../leave_request/controller/leave_request_controller.dart';
 import '../../leave_request/model/leave_approve_reject_model.dart'
     as leave_request_model;
-import '../../leave/model/get_my_own_break_attachment_model.dart' as own_break_model;
+import '../../leave/model/get_my_own_break_attachment_model.dart'
+    as own_break_model;
 import '../../regulation_request/repo/regulation_repo.dart';
 
 class LeaveController extends GetxController {
@@ -149,7 +151,7 @@ class LeaveController extends GetxController {
       expandedCardIndex = null;
     } else {
       expandedCardIndex = index;
-      expandedInfoKey = null; 
+      expandedInfoKey = null;
     }
     update([regularizationWidgetKey, compensatoryOffWidgetKey, leaveRequestWidgetKey, breakAdjustmentWidgetKey]);
   }
@@ -295,65 +297,65 @@ class LeaveController extends GetxController {
   List<LeaveRequest> paginatedLeaveRequests = [];
   bool isRefreshData = false;
 
- Future<void> getAllLeaveRequest({bool isInitial = true}) async {
-  String clientId =
-      GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-  try {
-    if (isInitial) {
-      currentPage = 1;
-      lastFetchedPage = 0;
-      paginatedLeaveRequests.clear();
-      isFetchingMore = false;
-      isoading = true; 
-    } else {
-      int nextPage = (paginatedLeaveRequests.length ~/ pageSize) + 1;
-
-      if (isFetchingMore ||
-          nextPage <= lastFetchedPage ||
-          paginatedLeaveRequests.length >= totalItems) {
-        LoggerService.log("Skipping fetch: Already loading or no new data");
-        return;
-      }
-
-      currentPage = nextPage;
-      isFetchingMore = true;
-    }
-
-    update([LeaveController.leaveRequestWidgetKey]);
-
-    final response =
-        await _leaveRepo.getLeaveRequest(clientId: clientId, data: {
-      "page": currentPage.toString(),
-      "limit": pageSize.toString(),
-    });
-
-    if (response != null && response.leaveRequests != null) {
-      final newList = response.leaveRequests ?? [];
-
+  Future<void> getAllLeaveRequest({bool isInitial = true}) async {
+    String clientId =
+        GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+    try {
       if (isInitial) {
-        paginatedLeaveRequests = List<LeaveRequest>.from(newList);
-        lastFetchedPage = 1;
+        currentPage = 1;
+        lastFetchedPage = 0;
+        paginatedLeaveRequests.clear();
+        isFetchingMore = false;
+        isoading = true;
       } else {
-        final existingIds = paginatedLeaveRequests.map((e) => e.id).toSet();
-        final filtered =
-            newList.where((item) => !existingIds.contains(item.id)).toList();
-        paginatedLeaveRequests.addAll(filtered);
-        lastFetchedPage = currentPage;
+        int nextPage = (paginatedLeaveRequests.length ~/ pageSize) + 1;
+
+        if (isFetchingMore ||
+            nextPage <= lastFetchedPage ||
+            paginatedLeaveRequests.length >= totalItems) {
+          LoggerService.log("Skipping fetch: Already loading or no new data");
+          return;
+        }
+
+        currentPage = nextPage;
+        isFetchingMore = true;
       }
 
-      totalItems = response.totalLeaveRequests ?? totalItems;
+      update([LeaveController.leaveRequestWidgetKey]);
+
+      final response =
+          await _leaveRepo.getLeaveRequest(clientId: clientId, data: {
+        "page": currentPage.toString(),
+        "limit": pageSize.toString(),
+      });
+
+      if (response != null && response.leaveRequests != null) {
+        final newList = response.leaveRequests ?? [];
+
+        if (isInitial) {
+          paginatedLeaveRequests = List<LeaveRequest>.from(newList);
+          lastFetchedPage = 1;
+        } else {
+          final existingIds = paginatedLeaveRequests.map((e) => e.id).toSet();
+          final filtered =
+              newList.where((item) => !existingIds.contains(item.id)).toList();
+          paginatedLeaveRequests.addAll(filtered);
+          lastFetchedPage = currentPage;
+        }
+
+        totalItems = response.totalLeaveRequests ?? totalItems;
+      }
+      resetCardExpansion();
+      isoading = false;
+      isFetchingMore = false;
+      update([LeaveController.leaveRequestWidgetKey]);
+    } catch (e) {
+      isoading = false;
+      isFetchingMore = false;
+      LoggerService.log("Fetch Error: $e");
+      update([LeaveController.leaveRequestWidgetKey]);
     }
-    resetCardExpansion();
-    isoading = false;
-    isFetchingMore = false;
-    update([LeaveController.leaveRequestWidgetKey]);
-  } catch (e) {
-    isoading = false;
-    isFetchingMore = false;
-    LoggerService.log("Fetch Error: $e");
-    update([LeaveController.leaveRequestWidgetKey]);
   }
-}
 
   // This method is called by PaginationWidget
   Future<void> loadMoreLeaveRequests() async {
@@ -438,6 +440,7 @@ class LeaveController extends GetxController {
   String? selectedManager;
   String? selectedManagerId;
   String? selectedLeaveTypeKey;
+  String? selectedShiftId;
 
   // Edit mode fields
   bool isEditMode = false;
@@ -459,6 +462,8 @@ class LeaveController extends GetxController {
   String startDateError = '';
   String endDateError = '';
   String managerError = '';
+  String? managerrError;
+  String? selectedShiftError;
   String attachmentError = '';
 
   String? selectedTargetUser;
@@ -526,7 +531,7 @@ class LeaveController extends GetxController {
     selectedLeaveType = null;
     selectedLeaveTypeId = null;
     validateTargetUser();
-    getAllLeaveCount(userId: id); 
+    getAllLeaveCount(userId: id);
     update(['targetUser', 'targetUserError', 'leaveType']);
   }
 
@@ -943,48 +948,48 @@ class LeaveController extends GetxController {
   }
 
   void setStartDate(DateTime? date) {
-  startDate = date;
+    startDate = date;
     refreshingLeaveData(referenceDate: date);
   if (date != null && (endDate == null || (endDate != null && endDate!.isBefore(date)))) {
-    endDate = date;
-  }
+      endDate = date;
+    }
 
 
-  validateStartDate();
-  if (endDate != null) {
-    validateEndDate();
-    calculateTotalDays();
-  }
+    validateStartDate();
+    if (endDate != null) {
+      validateEndDate();
+      calculateTotalDays();
+    }
 
     // Prefetch holidays for the selected year so holiday list fallback works
-  if (date != null) {
+    if (date != null) {
       _prefetchHolidaysFor(date);
     }
-  update([
-    'startDate',
-    'endDate',
-    'customHalf',
-    leaveCountWidgetKey,
-    'leaveType',
-    uiUpdate
-  ]);
-}
+    update([
+      'startDate',
+      'endDate',
+      'customHalf',
+      leaveCountWidgetKey,
+      'leaveType',
+      uiUpdate
+    ]);
+  }
 
   void setEndDate(DateTime? date) {
-  endDate = date;
+    endDate = date;
     refreshingLeaveData(referenceDate: date);
 
 
-  validateEndDate();
-  if (startDate != null && date != null) {
-    calculateTotalDays();
-  }
-  if (date != null) {
+    validateEndDate();
+    if (startDate != null && date != null) {
+      calculateTotalDays();
+    }
+    if (date != null) {
       _prefetchHolidaysFor(date);
     }
     update(
         ['endDate', 'customHalf', leaveCountWidgetKey, 'leaveType', uiUpdate]);
-}
+  }
 
   Future<void> _prefetchHolidaysFor(DateTime date) async {
     try {
@@ -1074,66 +1079,66 @@ class LeaveController extends GetxController {
   }
 
   Future<void> calculateTotalDays() async {
-  if (startDate == null || endDate == null) {
-    noOfDays = 0.0;
-    update([uiUpdate, leaveCountWidgetKey]);
-    return;
-  }
-
-  final dateFormat = DateFormat('yyyy-MM-dd');
-  final startStr = dateFormat.format(startDate!);
-  final endStr = dateFormat.format(endDate!);
-  
-  Map<String, dynamic> payload = {
-    "leave_from": startStr,
-    "leave_till": endStr,
-  };
-
-  if (halfSelectionMode == 1) {
-    payload["start_half_day_type"] = startHalfDayType;
-    
-    if (!DateUtils.isSameDay(startDate, endDate)) {
-      payload["end_half_day_type"] = endHalfDayType;
+    if (startDate == null || endDate == null) {
+      noOfDays = 0.0;
+      update([uiUpdate, leaveCountWidgetKey]);
+      return;
     }
-  }
 
-  if (selectedTargetUserId != null && selectedTargetUserId!.isNotEmpty) {
+    final dateFormat = DateFormat('yyyy-MM-dd');
+    final startStr = dateFormat.format(startDate!);
+    final endStr = dateFormat.format(endDate!);
+
+    Map<String, dynamic> payload = {
+      "leave_from": startStr,
+      "leave_till": endStr,
+    };
+
+    if (halfSelectionMode == 1) {
+      payload["start_half_day_type"] = startHalfDayType;
+
+      if (!DateUtils.isSameDay(startDate, endDate)) {
+        payload["end_half_day_type"] = endHalfDayType;
+      }
+    }
+
+    if (selectedTargetUserId != null && selectedTargetUserId!.isNotEmpty) {
       payload["user_id"] = selectedTargetUserId;
-  }
+    }
 
-  LoggerService.log("Calculate days payload: $payload");
-  
-  String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-  if (clientId != null && clientId.isNotEmpty) {
+    LoggerService.log("Calculate days payload: $payload");
+
+    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    if (clientId != null && clientId.isNotEmpty) {
     final result = await _leaveRepo.calculateLeaveDays(data: payload, clientId: clientId);
-    if (result != null) {
-      final daysVal = result['no_of_days'];
-      if (daysVal is num) {
-        noOfDays = daysVal.toDouble();
-      } else if (daysVal is String) {
-        noOfDays = double.tryParse(daysVal) ?? 0.0;
-      }
-      
-      if (result['sandwich_warning'] != null && result['sandwich_warning'] is Map) {
-        final warning = result['sandwich_warning'] as Map;
-        final warningMessage = warning['message'];
-        if (warningMessage != null && warningMessage.toString().isNotEmpty) {
-          ToastServices.warning("Sandwich Leave", warningMessage.toString());
+      if (result != null) {
+        final daysVal = result['no_of_days'];
+        if (daysVal is num) {
+          noOfDays = daysVal.toDouble();
+        } else if (daysVal is String) {
+          noOfDays = double.tryParse(daysVal) ?? 0.0;
         }
-      }
 
-      LoggerService.log("Calculated days from API: $noOfDays");
-      update([LeaveController.uiUpdate, LeaveController.leaveCountWidgetKey]);
+      if (result['sandwich_warning'] != null && result['sandwich_warning'] is Map) {
+          final warning = result['sandwich_warning'] as Map;
+          final warningMessage = warning['message'];
+          if (warningMessage != null && warningMessage.toString().isNotEmpty) {
+            ToastServices.warning("Sandwich Leave", warningMessage.toString());
+          }
+        }
+
+        LoggerService.log("Calculated days from API: $noOfDays");
+        update([LeaveController.uiUpdate, LeaveController.leaveCountWidgetKey]);
+      }
     }
   }
-}
 
   void setHalfMode(int mode) {
     halfSelectionMode = mode; // 0 Full, 1 Custom
 
-     if (startDate != null && endDate != null) {
-    calculateTotalDays();
-  }
+    if (startDate != null && endDate != null) {
+      calculateTotalDays();
+    }
 
     // Reset errors on mode change
     customHalfError = '';
@@ -1144,9 +1149,9 @@ class LeaveController extends GetxController {
     if (value == null) return;
     startHalfDayType = value.toLowerCase().contains('first') ? 'F' : 'S';
 
-     if (startDate != null && endDate != null && halfSelectionMode == 1) {
-    calculateTotalDays();
-  }
+    if (startDate != null && endDate != null && halfSelectionMode == 1) {
+      calculateTotalDays();
+    }
 
     update(['customHalf', 'customHalfError', uiUpdate]);
   }
@@ -1155,9 +1160,9 @@ class LeaveController extends GetxController {
     if (value == null) return;
     endHalfDayType = value.toLowerCase().contains('first') ? 'F' : 'S';
 
-     if (startDate != null && endDate != null && halfSelectionMode == 1) {
-    calculateTotalDays();
-  }
+    if (startDate != null && endDate != null && halfSelectionMode == 1) {
+      calculateTotalDays();
+    }
 
     update(['customHalf', 'customHalfError', uiUpdate]);
   }
@@ -1264,14 +1269,64 @@ class LeaveController extends GetxController {
   }
 
   bool validateManager() {
-    if (selectedManager == null) {
+    if (selectedManagerId == null || selectedManagerId!.isEmpty) {
       managerError = 'Please select a manager';
-      update(['managerError']);
+      update([managerDropdownKey]);
       return false;
     }
-    managerError = '';
-    update(['managerError']);
+    managerrError = null;
+    update([managerDropdownKey]);
     return true;
+  }
+
+  bool validateShift() {
+    if (selectedShiftId == null || selectedShiftId!.isEmpty) {
+      selectedShiftError = 'Please select a shift';
+      update(['shiftSelection']);
+      return false;
+    }
+    selectedShiftError = null;
+    update(['shiftSelection']);
+    return true;
+  }
+
+  void autoSelectShift() {
+    final shiftCtrl = Get.find<ShiftController>();
+    if (shiftCtrl.availableShifts.length == 1) {
+      selectedShiftId = shiftCtrl.availableShifts.first.id?.toString();
+      update(['shiftSelection']);
+    }
+  }
+
+  String? get selectedShiftTiming {
+    if (selectedShiftId == null) return null;
+    final shiftCtrl = Get.find<ShiftController>();
+    final selectedShift = shiftCtrl.availableShifts.firstWhereOrNull(
+      (s) => s.id?.toString() == selectedShiftId,
+    );
+    if (selectedShift == null ||
+        selectedShift.inTime == null ||
+        selectedShift.outTime == null) return null;
+
+    try {
+      final startUtc =
+          DateFormat("HH:mm:ss").parse(selectedShift.inTime!, true);
+      final endUtc = DateFormat("HH:mm:ss").parse(selectedShift.outTime!, true);
+
+      final startLocal = startUtc.toLocal();
+      final endLocal = endUtc.toLocal();
+
+      final formattedStart = DateFormat('hh:mm a').format(
+        DateTime(2024, 1, 1, startLocal.hour, startLocal.minute),
+      );
+      final formattedEnd = DateFormat('hh:mm a').format(
+        DateTime(2024, 1, 1, endLocal.hour, endLocal.minute),
+      );
+
+      return "$formattedStart - $formattedEnd";
+    } catch (e) {
+      return null;
+    }
   }
 
   bool validateTargetUser() {
@@ -1318,6 +1373,7 @@ class LeaveController extends GetxController {
     bool customValid = validateCustomHalves();
     bool leaveTypeValid = validateLeaveType();
     bool attachmentValid = validateAttachment();
+    bool shiftValid = validateShift();
     bool targetUserValid = isBulkApply ? validateTargetUser() : true;
 
     if (leaveTypeValid &&
@@ -1326,6 +1382,7 @@ class LeaveController extends GetxController {
         endDateValid &&
         customValid &&
         attachmentValid &&
+        shiftValid &&
         targetUserValid) {
       leaveCreate();
     }
@@ -1373,7 +1430,7 @@ class LeaveController extends GetxController {
         "no_of_days": calculatedDays % 1 == 0
             ? calculatedDays.toInt().toString()
             : calculatedDays.toString(),
-       
+        "shift_id": selectedShiftId != null ? selectedShiftId : null,
         "leave_attachment": allFileKeys.isNotEmpty ? allFileKeys : null,
       };
 
@@ -1425,11 +1482,11 @@ class LeaveController extends GetxController {
 
 
 
-Map<String, String?> _getUserDepartmentAndLocation() {
+  Map<String, String?> _getUserDepartmentAndLocation() {
     try {
       final ProfileController profileController = Get.find<ProfileController>();
       final user = profileController.profileUserDataResponse?.user;
-      
+
       if (user == null) {
         return {'departmentId': null, 'locationId': null};
       }
@@ -1469,141 +1526,141 @@ Map<String, String?> _getUserDepartmentAndLocation() {
       return {'departmentId': null, 'locationId': null};
     }
   }
-bool _shouldSkipHolidayForUser(DateTime d) {
-  try {
-    if (!_isFutureDate(d)) {
-      return true;
-    }
+  bool _shouldSkipHolidayForUser(DateTime d) {
+    try {
+      if (!_isFutureDate(d)) {
+        return true;
+      }
 
-    final HolidayController holidayController = Get.find<HolidayController>();
+      final HolidayController holidayController = Get.find<HolidayController>();
     final Map<String, String?> userDeptLocation = _getUserDepartmentAndLocation();
-    final String? userDept = userDeptLocation['departmentId'];
-    final String? userLoc = userDeptLocation['locationId'];
-    final bool userHasBoth =
-        userDept?.isNotEmpty == true && userLoc?.isNotEmpty == true;
+      final String? userDept = userDeptLocation['departmentId'];
+      final String? userLoc = userDeptLocation['locationId'];
+      final bool userHasBoth =
+          userDept?.isNotEmpty == true && userLoc?.isNotEmpty == true;
     final bool userHasNone = 
         (userDept == null || userDept.isEmpty) && (userLoc == null || userLoc.isEmpty);
 
-    final DateTime dayOnly = DateTime(d.year, d.month, d.day);
-    int holidayCount = 0;
-    
-    for (final h in holidayController.allHolidays) {
-      final DateTime? hDate = h.date == null
-          ? null
-          : DateTime(h.date!.year, h.date!.month, h.date!.day);
+      final DateTime dayOnly = DateTime(d.year, d.month, d.day);
+      int holidayCount = 0;
 
-      if (hDate != null && hDate.isAtSameMomentAs(dayOnly)) {
-        holidayCount++;
-        
-        final String? holidayDept = h.departmentId;
-        final String? holidayLoc = h.locationId;
-        final bool holidayHasBoth =
-            holidayDept?.isNotEmpty == true && holidayLoc?.isNotEmpty == true;
-        final bool holidayHasNone = 
-            (holidayDept == null || holidayDept.isEmpty) && 
-            (holidayLoc == null || holidayLoc.isEmpty);
+      for (final h in holidayController.allHolidays) {
+        final DateTime? hDate = h.date == null
+            ? null
+            : DateTime(h.date!.year, h.date!.month, h.date!.day);
 
-        if (holidayHasNone) {
-          return true;
-        }
+        if (hDate != null && hDate.isAtSameMomentAs(dayOnly)) {
+          holidayCount++;
 
-        if (userHasNone) {
-          return true;
-        }
+          final String? holidayDept = h.departmentId;
+          final String? holidayLoc = h.locationId;
+          final bool holidayHasBoth =
+              holidayDept?.isNotEmpty == true && holidayLoc?.isNotEmpty == true;
+          final bool holidayHasNone =
+              (holidayDept == null || holidayDept.isEmpty) &&
+                  (holidayLoc == null || holidayLoc.isEmpty);
 
-        if (userHasBoth && holidayHasBoth) {
-          
-          final bool deptMatch = userDept == holidayDept;
-          final bool locMatch = userLoc == holidayLoc;
-
-          if (deptMatch && locMatch) {
+          if (holidayHasNone) {
             return true;
           }
-          return false;
-        }
 
-        if (userHasBoth && !holidayHasBoth && !holidayHasNone) {
-          
-          if ((holidayDept == null || holidayDept.isEmpty) &&
-              (holidayLoc?.isNotEmpty == true)) {
-            if (userLoc == holidayLoc) {
-              return true;
-            } else {
-              return false;
-            }
+          if (userHasNone) {
+            return true;
           }
 
-          if ((holidayLoc == null || holidayLoc.isEmpty) &&
-              (holidayDept?.isNotEmpty == true)) {
-            if (userDept == holidayDept) {
-              return true;
-            } else {
-              return false;
-            }
-          }
+          if (userHasBoth && holidayHasBoth) {
           
-        }
+            final bool deptMatch = userDept == holidayDept;
+            final bool locMatch = userLoc == holidayLoc;
 
-        if (!userHasBoth && holidayHasBoth && !userHasNone) {
+            if (deptMatch && locMatch) {
+              return true;
+            }
+            return false;
+          }
+
+          if (userHasBoth && !holidayHasBoth && !holidayHasNone) {
+          
+            if ((holidayDept == null || holidayDept.isEmpty) &&
+                (holidayLoc?.isNotEmpty == true)) {
+              if (userLoc == holidayLoc) {
+                return true;
+              } else {
+                return false;
+              }
+            }
+
+            if ((holidayLoc == null || holidayLoc.isEmpty) &&
+                (holidayDept?.isNotEmpty == true)) {
+              if (userDept == holidayDept) {
+                return true;
+              } else {
+                return false;
+              }
+            }
+          
+          }
+
+          if (!userHasBoth && holidayHasBoth && !userHasNone) {
           
           if ((userDept == null || userDept.isEmpty) && (userLoc?.isNotEmpty == true)) {
-            if (userLoc == holidayLoc) {
-              return true;
-            } else {
-              return false;
+              if (userLoc == holidayLoc) {
+                return true;
+              } else {
+                return false;
+              }
             }
-          }
-          
+
           if ((userLoc == null || userLoc.isEmpty) && (userDept?.isNotEmpty == true)) {
-            if (userDept == holidayDept) {
-              return true;
-            } else {
-              return false;
+              if (userDept == holidayDept) {
+                return true;
+              } else {
+                return false;
+              }
             }
+            return true;
           }
-                    return true;
-        }
 
         if (!userHasBoth && !holidayHasBoth && !userHasNone && !holidayHasNone) {          
-          if ((holidayDept == null || holidayDept.isEmpty) &&
-              (holidayLoc?.isNotEmpty == true)) {
-            if (userLoc?.isNotEmpty == true) {
-              if (holidayLoc == userLoc) {
-                return true;
-              } else {
-                return false;
+            if ((holidayDept == null || holidayDept.isEmpty) &&
+                (holidayLoc?.isNotEmpty == true)) {
+              if (userLoc?.isNotEmpty == true) {
+                if (holidayLoc == userLoc) {
+                  return true;
+                } else {
+                  return false;
+                }
               }
+              return true;
             }
-            return true;
+
+            if ((holidayLoc == null || holidayLoc.isEmpty) &&
+                (holidayDept?.isNotEmpty == true)) {
+              if (userDept?.isNotEmpty == true) {
+                if (holidayDept == userDept) {
+                  return true;
+                } else {
+                  return false;
+                }
+              }
+              return true;
+            }
           }
 
-          if ((holidayLoc == null || holidayLoc.isEmpty) &&
-              (holidayDept?.isNotEmpty == true)) {
-            if (userDept?.isNotEmpty == true) {
-              if (holidayDept == userDept) {
-                return true;
-              } else {
-                return false;
-              }
-            }
-            return true;
-          }
+          return true;
         }
-
-        return true;
       }
-    }
 
-    if (holidayCount == 0) {
-      LoggerService.log(' No holiday found for this date');
-    }
+      if (holidayCount == 0) {
+        LoggerService.log(' No holiday found for this date');
+      }
   
-    
-    return false;
-  } catch (e) {
-    return false;
+
+      return false;
+    } catch (e) {
+      return false;
+    }
   }
-}
   bool _isFutureDate(DateTime d) {
     try {
       final DateTime today = DateTime.now();
@@ -1616,53 +1673,53 @@ bool _shouldSkipHolidayForUser(DateTime d) {
   }
 
 
-bool _isHoliday(DateTime d) {
-  try {
-    if (_isFutureDate(d)) {
-      final bool shouldSkip = _shouldSkipHolidayForUser(d);
-      return shouldSkip; 
-    }
+  bool _isHoliday(DateTime d) {
+    try {
+      if (_isFutureDate(d)) {
+        final bool shouldSkip = _shouldSkipHolidayForUser(d);
+        return shouldSkip;
+      }
 
     final CalendarController calendarController = Get.find<CalendarController>();
     final String rawShiftStatus = (calendarController.getShiftStatus(d)).trim().toUpperCase();
-    if (rawShiftStatus.isNotEmpty && rawShiftStatus != 'UNAVAILABLE') {
-      if (rawShiftStatus == 'H' || rawShiftStatus == 'HOLIDAY') {
-        return true;
-      }
-    }
-
-    final String monthKey = "${d.year}-${d.month.toString().padLeft(2, '0')}";
-    final attendanceData = calendarController.getAttendanceDataForMonth(monthKey);
-    if (attendanceData != null && attendanceData.attendances != null) {
-      final formattedDate = DateFormat('yyyy-MM-dd').format(d);
-      final matchingAttendance = attendanceData.attendances!.firstWhere(
-        (a) => a.dateInIsoFormat == formattedDate,
-        orElse: () => Attendance(status: null),
-      );
-      final status = (matchingAttendance.status ?? '').trim().toUpperCase();
-      if (status == 'H' || status == 'HOLIDAY') {
-        return true;
-      }
-    }
-
-    try {
-      final HolidayController holidayController = Get.find<HolidayController>();
-      final DateTime dayOnly = DateTime(d.year, d.month, d.day);
-      for (final h in holidayController.allHolidays) {
-        final DateTime? hDate = h.date == null
-            ? null
-            : DateTime(h.date!.year, h.date!.month, h.date!.day);
-        if (hDate != null && hDate.isAtSameMomentAs(dayOnly)) {
+      if (rawShiftStatus.isNotEmpty && rawShiftStatus != 'UNAVAILABLE') {
+        if (rawShiftStatus == 'H' || rawShiftStatus == 'HOLIDAY') {
           return true;
         }
       }
-    } catch (_) {}
 
-    return false;
-  } catch (e) {
-    return false;
+      final String monthKey = "${d.year}-${d.month.toString().padLeft(2, '0')}";
+    final attendanceData = calendarController.getAttendanceDataForMonth(monthKey);
+      if (attendanceData != null && attendanceData.attendances != null) {
+        final formattedDate = DateFormat('yyyy-MM-dd').format(d);
+        final matchingAttendance = attendanceData.attendances!.firstWhere(
+          (a) => a.dateInIsoFormat == formattedDate,
+          orElse: () => Attendance(status: null),
+        );
+        final status = (matchingAttendance.status ?? '').trim().toUpperCase();
+        if (status == 'H' || status == 'HOLIDAY') {
+          return true;
+        }
+      }
+
+      try {
+      final HolidayController holidayController = Get.find<HolidayController>();
+        final DateTime dayOnly = DateTime(d.year, d.month, d.day);
+        for (final h in holidayController.allHolidays) {
+          final DateTime? hDate = h.date == null
+              ? null
+              : DateTime(h.date!.year, h.date!.month, h.date!.day);
+          if (hDate != null && hDate.isAtSameMomentAs(dayOnly)) {
+            return true;
+          }
+        }
+      } catch (_) {}
+
+      return false;
+    } catch (e) {
+      return false;
+    }
   }
-}
 
   bool _isWeeklyOff(DateTime d) {
     try {
@@ -1813,24 +1870,24 @@ bool _isHoliday(DateTime d) {
       return false;
     }
   }
-  
-bool _isNonWorkingDay(DateTime d) {
-  if (_isHoliday(d)) {
-    return true;
-  }
-  
-  if (_isWeeklyOff(d)) {
-    return true;
-  }
-  final DateTime today = DateTime.now();
-  final DateTime dayOnly = DateTime(d.year, d.month, d.day);
+
+  bool _isNonWorkingDay(DateTime d) {
+    if (_isHoliday(d)) {
+      return true;
+    }
+
+    if (_isWeeklyOff(d)) {
+      return true;
+    }
+    final DateTime today = DateTime.now();
+    final DateTime dayOnly = DateTime(d.year, d.month, d.day);
     final DateTime currentDayOnly =
         DateTime(today.year, today.month, today.day);
-  if (dayOnly.isAtSameMomentAs(currentDayOnly) && _isHoliday(d)) {
-    return true;
+    if (dayOnly.isAtSameMomentAs(currentDayOnly) && _isHoliday(d)) {
+      return true;
+    }
+    return false;
   }
-  return false;
-}
 
   bool isNonWorkingDay(DateTime d) {
     return _isNonWorkingDay(d);
@@ -1859,65 +1916,65 @@ bool _isNonWorkingDay(DateTime d) {
   double _calculateDays() {
     if (startDate == null || endDate == null) return 0.0;
 
-  final DateTime start =
-      DateTime(startDate!.year, startDate!.month, startDate!.day);
-  final DateTime end = DateTime(endDate!.year, endDate!.month, endDate!.day);
-  final bool sameDay = DateUtils.isSameDay(start, end);
+    final DateTime start =
+        DateTime(startDate!.year, startDate!.month, startDate!.day);
+    final DateTime end = DateTime(endDate!.year, endDate!.month, endDate!.day);
+    final bool sameDay = DateUtils.isSameDay(start, end);
 
-  final DateTime? joiningDate = _getJoiningDate();
-  final DateTime? effectiveJoiningDate = joiningDate != null
-      ? DateTime(joiningDate.year, joiningDate.month, joiningDate.day)
-      : null;
-  int workingDays = 0;
-  DateTime cursor = start;
-  while (!cursor.isAfter(end)) {
+    final DateTime? joiningDate = _getJoiningDate();
+    final DateTime? effectiveJoiningDate = joiningDate != null
+        ? DateTime(joiningDate.year, joiningDate.month, joiningDate.day)
+        : null;
+    int workingDays = 0;
+    DateTime cursor = start;
+    while (!cursor.isAfter(end)) {
       if (effectiveJoiningDate != null &&
           cursor.isBefore(effectiveJoiningDate)) {
-      cursor = cursor.add(const Duration(days: 1));
-      continue;
-    }
+        cursor = cursor.add(const Duration(days: 1));
+        continue;
+      }
 
       if (!_isNonWorkingDay(cursor)) {
-      workingDays++;
+        workingDays++;
+      }
+      cursor = cursor.add(const Duration(days: 1));
     }
-    cursor = cursor.add(const Duration(days: 1));
-  }
-  
-  double totalDays = workingDays.toDouble();
 
-  if (halfSelectionMode == 1) {
-    if (sameDay) {
+    double totalDays = workingDays.toDouble();
+
+    if (halfSelectionMode == 1) {
+      if (sameDay) {
         if (effectiveJoiningDate != null &&
             start.isBefore(effectiveJoiningDate)) {
-        return 0.0;
+          return 0.0;
+        }
+        if (_isNonWorkingDay(start)) {
+          return 0.0;
+        }
+        return 0.5;
       }
-      if (_isNonWorkingDay(start)) {
-        return 0.0;
-      }
-      return 0.5;
-    }
 
-    if (effectiveJoiningDate != null) {
+      if (effectiveJoiningDate != null) {
         if (start.isBefore(effectiveJoiningDate) ||
             end.isBefore(effectiveJoiningDate)) {
-        return 0.0;
+          return 0.0;
+        }
+      }
+
+      if (!_isNonWorkingDay(start) && startHalfDayType == 'S') {
+        totalDays -= 0.5;
+      }
+      if (!_isNonWorkingDay(end) && endHalfDayType == 'F') {
+        totalDays -= 0.5;
       }
     }
 
-    if (!_isNonWorkingDay(start) && startHalfDayType == 'S') {
-      totalDays -= 0.5;
-    }
-    if (!_isNonWorkingDay(end) && endHalfDayType == 'F') {
-      totalDays -= 0.5;
-    }
+    return totalDays < 0 ? 0.0 : totalDays;
   }
 
-  return totalDays < 0 ? 0.0 : totalDays;
-}
-
   double getCalculatedDays() {
-  return noOfDays;
-}
+    return noOfDays;
+  }
 
   void clearFormData() {
     selectedLeaveType = null;
@@ -1940,6 +1997,9 @@ bool _isNonWorkingDay(DateTime d) {
     startDateError = '';
     endDateError = '';
     managerError = '';
+    managerrError = null;
+    selectedShiftId = null;
+    selectedShiftError = null;
     reasonController.clear();
     isEditMode = false;
     editingLeaveId = null;
@@ -1948,6 +2008,7 @@ bool _isNonWorkingDay(DateTime d) {
     clearLeaveAttachment();
     clearAttachmentData();
     refreshingLeaveData();
+    autoSelectShift();
     update([
       'leaveType',
       'reason',
@@ -1956,6 +2017,7 @@ bool _isNonWorkingDay(DateTime d) {
       'halfMode',
       'customHalf',
       'customHalfError',
+      'shiftSelection',
       managerDropdownKey,
       leaveRequestWidgetKey
     ]);
@@ -2027,21 +2089,21 @@ bool _isNonWorkingDay(DateTime d) {
     reasonController.text = reason;
     startDate = leaveRequest.leaveFrom;
     endDate = leaveRequest.leaveTill;
-    
+    selectedShiftId = leaveRequest.shiftId;
 
     if (leaveRequest.noOfDays != null) {
-    if (leaveRequest.noOfDays is double) {
-      noOfDays = leaveRequest.noOfDays as double;
-    } else if (leaveRequest.noOfDays is int) {
-      noOfDays = (leaveRequest.noOfDays as int).toDouble();
-    } else if (leaveRequest.noOfDays is String) {
-      noOfDays = double.tryParse(leaveRequest.noOfDays as String) ?? 1.0;
+      if (leaveRequest.noOfDays is double) {
+        noOfDays = leaveRequest.noOfDays as double;
+      } else if (leaveRequest.noOfDays is int) {
+        noOfDays = (leaveRequest.noOfDays as int).toDouble();
+      } else if (leaveRequest.noOfDays is String) {
+        noOfDays = double.tryParse(leaveRequest.noOfDays as String) ?? 1.0;
+      } else {
+        noOfDays = 1.0;
+      }
     } else {
       noOfDays = 1.0;
     }
-  } else {
-    noOfDays = 1.0;
-  }
 
     if (leaveRequest.startHalfDayType != null ||
         leaveRequest.endHalfDayType != null) {
@@ -2158,7 +2220,7 @@ bool _isNonWorkingDay(DateTime d) {
           endHalfDayType = fetchedEnd ?? endHalfDayType;
           update(['halfMode', 'customHalf']);
         }
-
+        selectedShiftId = fetched.shiftId ?? selectedShiftId;
       }
     } catch (e) {
       LoggerService.error("Error fetching updated leave request: $e");
@@ -2178,6 +2240,7 @@ bool _isNonWorkingDay(DateTime d) {
       managerDropdownKey,
       leaveRequestWidgetKey,
       'leaveAttachment',
+      'shiftSelection',
       uiUpdate,
     ]);
   }
@@ -2192,13 +2255,15 @@ bool _isNonWorkingDay(DateTime d) {
       bool customValid = validateCustomHalves();
       bool leaveTypeValid = validateLeaveType();
       bool attachmentValid = validateAttachment();
+      bool shiftValid = validateShift();
 
       if (!reasonValid ||
           !startDateValid ||
           !endDateValid ||
           !customValid ||
           !leaveTypeValid ||
-          !attachmentValid) {
+          !attachmentValid ||
+          !shiftValid) {
         return;
       }
     } else {
@@ -2228,10 +2293,11 @@ bool _isNonWorkingDay(DateTime d) {
           "leave_till": DateFormat('yyyy-MM-dd').format(endDate!),
           "search_approver_array": managerId != null ? [managerId] : [],
           "client_id": clientId,
-           "no_of_days": noOfDays % 1 == 0
+          "no_of_days": noOfDays % 1 == 0
               ? noOfDays.toInt().toString()
               : noOfDays.toString(),
           "cancel_reason": reason,
+          "shift_id": selectedShiftId != null ? selectedShiftId : null,
         };
 
         if (halfSelectionMode == 1) {
@@ -2251,11 +2317,12 @@ bool _isNonWorkingDay(DateTime d) {
           "leave_till": DateFormat('yyyy-MM-dd').format(endDate!),
           "search_approver_array": managerId != null ? [managerId] : [],
           "client_id": clientId,
-           "no_of_days": calculatedDays % 1 == 0
+          "no_of_days": calculatedDays % 1 == 0
               ? calculatedDays.toInt().toString()
               : calculatedDays.toString(),
           "leave_reason": reason,
           "is_half_day": halfSelectionMode == 1,
+          "shift_id": selectedShiftId != null ? selectedShiftId : null,
         };
 
         if (halfSelectionMode == 1) {
@@ -2290,19 +2357,19 @@ bool _isNonWorkingDay(DateTime d) {
         if (response.message != null && response.message!.toString().isNotEmpty) {
           msg = response.message!.toString();
         }
-        
+
         ToastServices.success("Success", msg);
 
         // Give a tiny delay for toast to register before navigation
         Future.delayed(const Duration(milliseconds: 300), () {
-           LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
-           currentPage = 1;
-           lastFetchedPage = 0;
-           paginatedLeaveRequests.clear();
-           totalItems = 0;
-           isFetchingMore = false;
-           getAllLeaveRequest(isInitial: true);
-           clearFormData();
+          LocalStorageKeyStrings.appNavKey.currentContext?.go(AppRoutes.leave);
+          currentPage = 1;
+          lastFetchedPage = 0;
+          paginatedLeaveRequests.clear();
+          totalItems = 0;
+          isFetchingMore = false;
+          getAllLeaveRequest(isInitial: true);
+          clearFormData();
         });
       } else {
         String errMsg = "Failed to update leave request";
@@ -2544,8 +2611,8 @@ bool _isNonWorkingDay(DateTime d) {
           getCompensatoryOffData(isInitial: true);
         }
         break;
-      case 3: 
-          getBreakAdjustmentData(isInitial: true);
+      case 3:
+        getBreakAdjustmentData(isInitial: true);
         break;
     }
   }
@@ -2570,7 +2637,7 @@ bool _isNonWorkingDay(DateTime d) {
       final response = await _regulationRepo.getMyOwnBreakAdjustmentRequests(data: {
         "page": breakAdjustmentCurrentPage.toString(),
         "limit": "10",
-       // "client_id": clientId,
+        // "client_id": clientId,
       });
 
       if (response != null && response.data != null) {

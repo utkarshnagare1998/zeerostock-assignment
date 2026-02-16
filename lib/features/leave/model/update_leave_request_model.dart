@@ -52,6 +52,7 @@ class LeaveRequest {
     String? updatedBy;
     DateTime? createdAt;
     DateTime? updatedAt;
+    String? shiftId;
     List<dynamic> leaveAttachmentMapping;
 
     LeaveRequest({
@@ -72,6 +73,7 @@ class LeaveRequest {
         this.updatedBy,
         this.createdAt,
         this.updatedAt,
+        this.shiftId,
         required this.leaveAttachmentMapping,
     });
 
@@ -93,6 +95,7 @@ class LeaveRequest {
         updatedBy: json["updated_by"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
+        shiftId: json["shift_id"]?.toString(),
         leaveAttachmentMapping: List<dynamic>.from(json["leave_attachment_mapping"].map((x) => x)),
     );
 
@@ -114,6 +117,7 @@ class LeaveRequest {
         "updated_by": updatedBy,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
+        "shift_id": shiftId,
          "leave_attachment_mapping": List<dynamic>.from(leaveAttachmentMapping.map((x) => x)),
     };
 }
