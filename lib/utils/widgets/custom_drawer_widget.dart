@@ -658,9 +658,9 @@ final bool isManager =
                                   context, AppRoutes.myApprovalResignationRequestScreen);
                             },
                           ),
-                            if (_hasModule(logic, 'My HRMS'))
+                            if (_hasModule(logic, 'Exam'))
                           EnhancedDrawerItem(
-                            permissionCode: "AT",
+                            permissionCode: "EXR",
                             title: "Result",
                             icon: Icons.calendar_month_outlined,
                             onTap: () {

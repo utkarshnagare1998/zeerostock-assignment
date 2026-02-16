@@ -190,10 +190,11 @@ class BottomNavBarController extends GetxController {
       permissionCode: 'HLA',
     ),
      NavigationItem(
-      moduleName: 'My HRMS',
+      moduleName: 'Exam',
       iconIndex: 19,
       route: AppRoutes.examScreen,
-      permissionCode: 'LM',
+      permissionCode: 'EME',
+      permissionAction: 'read'
     ),
   ];
 
