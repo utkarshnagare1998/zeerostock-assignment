@@ -3,19 +3,24 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
+import '../../dashboard/controller/calendar_controller.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../model/student_count_model.dart';
 import '../model/hostel_attendance_data_model.dart';
+import '../model/student_attendence_model.dart' as student_attendance;
 import '../repo/hostel_attendance_repo.dart';
 
 class HostelAttendanceController extends GetxController {
+  static String studentCountKey = "student_count";
+  static String bottomSheetStudentsKey = "bottomsheet_students";
   final HostelAttendanceRepo _repo = HostelAttendanceRepo();
 
   bool isLoading = false;
-  bool isSearching = false; 
+  bool isSearching = false;
   bool isSubmitting = false;
-  bool isFilterExpanded = false; 
+  bool isFilterExpanded = false;
   List<Datum> allStudents = [];
   List<Datum> filteredStudents = [];
   String? errorMessage;
@@ -25,16 +30,26 @@ class HostelAttendanceController extends GetxController {
   TextEditingController searchController = TextEditingController();
   FocusNode searchFocusNode = FocusNode();
   String searchQuery = '';
-  Timer? _searchDebounceTimer; 
+  Timer? _searchDebounceTimer;
 
-  Map<String, String> attendanceMap = {}; 
-  Map<String, String> originalAttendanceMap = {}; 
+  Map<String, String> attendanceMap = {};
+  Map<String, String> originalAttendanceMap = {};
+
+  List<student_attendance.Datum> presentBottomSheetStudents = [];
+  List<student_attendance.Datum> absentBottomSheetStudents = [];
+  bool isBottomSheetLoading = false;
+  StudentCountModel? studentCountModel;
+  int presentCount = 0;
+  int absentCount = 0;
+  int totalCount = 0;
 
   @override
   void onInit() {
     super.onInit();
     searchController.addListener(_onSearchChanged);
     fetchHostelStudents(isInitialLoad: true);
+    fetchBottomSheetAttendance(isPresentTab: true);
+    fetchAttendanceCount();
   }
 
   @override
@@ -44,16 +59,16 @@ class HostelAttendanceController extends GetxController {
     searchFocusNode.dispose();
     super.dispose();
   }
-   void resetUIState() {
-     isFilterExpanded = false;
-     searchController.clear();
-     searchQuery = '';
-     _searchDebounceTimer?.cancel();
-     
-     errorMessage = null;
-     
+  void resetUIState() {
+    isFilterExpanded = false;
+    searchController.clear();
+    searchQuery = '';
+    _searchDebounceTimer?.cancel();
+
+    errorMessage = null;
+
      update(['filter_expansion', 'search_loading', 'students_list', 'search_control']);
-   }
+  }
 
   void _onSearchChanged() {
     final newQuery = searchController.text.trim();
@@ -65,9 +80,9 @@ class HostelAttendanceController extends GetxController {
 
     if (newQuery.isEmpty) {
       if (searchQuery.isNotEmpty) {
-      searchQuery = '';
+        searchQuery = '';
         update(['search_control', 'stats_section']);
-      fetchHostelStudents(isInitialLoad: true);
+        fetchHostelStudents(isInitialLoad: true);
       }
       return;
     }
@@ -83,7 +98,7 @@ class HostelAttendanceController extends GetxController {
   Future<void> _performSearch() async {
     isSearching = true;
     update(['search_control']);
-    
+
     try {
       allStudents.clear();
       filteredStudents.clear();
@@ -99,14 +114,14 @@ class HostelAttendanceController extends GetxController {
     }
   }
 
-void toggleFilterExpansion() {
-  isFilterExpanded = !isFilterExpanded;
-  update(['filter_expansion']);
-}
+  void toggleFilterExpansion() {
+    isFilterExpanded = !isFilterExpanded;
+    update(['filter_expansion']);
+  }
 
   Future<void> fetchHostelStudents({
     bool isInitialLoad = false,
-    bool isRefresh = false, 
+    bool isRefresh = false,
   }) async {
     if (isInitialLoad && !isRefresh) {
       isLoading = true;
@@ -137,7 +152,7 @@ void toggleFilterExpansion() {
 
       final String dateStr = DateFormat('yyyy-MM-dd').format(selectedDate);
 
-      const int pageSize = 50;
+      const int pageSize = 10;
       int page = 1;
       bool hasMore = true;
 
@@ -146,11 +161,11 @@ void toggleFilterExpansion() {
       while (hasMore) {
         if (currentQuery != searchQuery) {
            LoggerService.log('Search query changed from "$currentQuery" to "$searchQuery". Aborting fetch.');
-           break;
+          break;
         }
 
         final queryParams = <String, dynamic>{
-          'status': 'A', 
+          'status': 'A',
           'page': page.toString(),
           'limit': pageSize.toString(),
         };
@@ -162,11 +177,11 @@ void toggleFilterExpansion() {
           clientId: clientId,
           queryParams: queryParams,
         );
-        
+
         if (currentQuery != searchQuery) {
-           break;
+          break;
         }
-        
+
         LoggerService.log('Controller received response (page $page): ${response != null ? "not null" : "null"}');
         if (response != null) {
           LoggerService.log('Response data (page $page): ${response.data?.length ?? 0} items');
@@ -199,15 +214,10 @@ void toggleFilterExpansion() {
           final id = student.hostelAddmissionId ?? '';
           final userId = student.userId ?? '';
           if (id.isNotEmpty && userId.isNotEmpty) {
-            // NEW LOGIC: Only look at the logs (attendanceStatuses).
-            // If exists -> use it.
-            // If null/missing -> default to 'A' (Absent).
-            // Do NOT use student.hostelAttendance?.status as a fallback.
-            
-            final rawStatus = attendanceStatuses[userId]; 
+            final rawStatus =
+                attendanceStatuses[userId] ?? student.hostelAttendance?.status;
 
-            String normalized = 'A'; 
-
+            String normalized = 'A';
             if (rawStatus != null) {
               final upper = rawStatus.toUpperCase();
               if (upper == 'P' || upper == 'PRESENT') {
@@ -248,37 +258,37 @@ void toggleFilterExpansion() {
     }
   }
 
- void _filterStudents() {
-  final selectedDateOnly = DateTime(
-    selectedDate.year,
-    selectedDate.month,
-    selectedDate.day,
-  );
+  void _filterStudents() {
+    final selectedDateOnly = DateTime(
+      selectedDate.year,
+      selectedDate.month,
+      selectedDate.day,
+    );
 
-  filteredStudents = allStudents.where((student) {
-    final id = student.hostelAddmissionId ?? '';
-    if (id.isEmpty) return false;
+    filteredStudents = allStudents.where((student) {
+      final id = student.hostelAddmissionId ?? '';
+      if (id.isEmpty) return false;
 
-    final onboardedDate = student.onboardedDate;
-    if (onboardedDate != null) {
-      final onboardedDateOnly = DateTime(
-        onboardedDate.year,
-        onboardedDate.month,
-        onboardedDate.day,
-      );
+      final onboardedDate = student.onboardedDate;
+      if (onboardedDate != null) {
+        final onboardedDateOnly = DateTime(
+          onboardedDate.year,
+          onboardedDate.month,
+          onboardedDate.day,
+        );
 
-      if (selectedDateOnly.isBefore(onboardedDateOnly)) {
+        if (selectedDateOnly.isBefore(onboardedDateOnly)) {
+          return false;
+        }
+      }
+
+      if (student.status == 'Offboarded') {
         return false;
       }
-    }
-
-    if (student.status == 'Offboarded') {
-      return false;
-    }
-    return true;
-  }).toList();
-  update(['students_list']);
-}
+      return true;
+    }).toList();
+    update(['students_list']);
+  }
 
   void setAttendanceDate(DateTime date) {
     selectedDate = date;
@@ -292,12 +302,12 @@ void toggleFilterExpansion() {
       update(['attendance_$hostelAddmissionId', 'filter_expansion']);
 
       final isPresent = status == 'P' || status == 'FH' || status == 'SH';
-      String statusText = status == 'P' 
-          ? 'Present' 
-          : status == 'A' 
-              ? 'Absent' 
-              : status == 'FH' 
-                  ? 'Present (First Half)' 
+      String statusText = status == 'P'
+          ? 'Present'
+          : status == 'A'
+              ? 'Absent'
+              : status == 'FH'
+                  ? 'Present (First Half)'
                   : 'Present (Second Half)';
       ToastServices.success(
         'Attendance Updated',
@@ -325,14 +335,14 @@ void toggleFilterExpansion() {
     return attendanceMap.containsKey(hostelAddmissionId);
   }
 
-  bool hasChanges() { 
+  bool hasChanges() {
     if (attendanceMap.length != originalAttendanceMap.length) {
       return true;
     }
-    
+
     for (var entry in attendanceMap.entries) {
       final originalValue = originalAttendanceMap[entry.key];
-      
+
       if (originalValue != entry.value) {
         return true;
       }
@@ -341,18 +351,18 @@ void toggleFilterExpansion() {
   }
 
   void cancelChanges() {
-        final changedIds = <String>[];
+    final changedIds = <String>[];
     for (var entry in attendanceMap.entries) {
       if (originalAttendanceMap[entry.key] != entry.value) {
         changedIds.add(entry.key);
       }
     }
-        attendanceMap = Map.from(originalAttendanceMap);
-    
+    attendanceMap = Map.from(originalAttendanceMap);
+
     for (var id in changedIds) {
       update(['attendance_$id']);
     }
-    
+
     update();
     update(['filter_expansion']);
     Get.back();
@@ -434,7 +444,7 @@ void toggleFilterExpansion() {
         );
 
         originalAttendanceMap = Map.from(attendanceMap);
-         update(['filter_expansion']);
+        update(['filter_expansion']);
         Get.back();
       } else {
         ToastServices.error(
@@ -455,26 +465,26 @@ void toggleFilterExpansion() {
   }
 
   void clearSearch() {
-  _searchDebounceTimer?.cancel();
-  
-  // Remove listener to prevent double triggers during manual clear
-  searchController.removeListener(_onSearchChanged);
-  searchController.clear();
-  searchQuery = '';
-  searchController.addListener(_onSearchChanged);
-  
-  isSearching = true; 
-  update(['search_control', 'stats_section']);
-  
-  isLoading = true;
-  allStudents.clear();
-  filteredStudents.clear();
-  attendanceMap.clear();
-  originalAttendanceMap.clear();
-  update(['students_list']);
-  
-  fetchHostelStudents(isInitialLoad: true);
-}
+    _searchDebounceTimer?.cancel();
+
+    // Remove listener to prevent double triggers during manual clear
+    searchController.removeListener(_onSearchChanged);
+    searchController.clear();
+    searchQuery = '';
+    searchController.addListener(_onSearchChanged);
+
+    isSearching = true;
+    update(['search_control', 'stats_section']);
+
+    isLoading = true;
+    allStudents.clear();
+    filteredStudents.clear();
+    attendanceMap.clear();
+    originalAttendanceMap.clear();
+    update(['students_list']);
+
+    fetchHostelStudents(isInitialLoad: true);
+  }
 
   void resetFilters() {
     isFilterExpanded = false;
@@ -483,17 +493,18 @@ void toggleFilterExpansion() {
   }
 
   Future<void> refreshData() async {
-  isLoading = true;
-  errorMessage = null;
-  allStudents.clear();
-  filteredStudents.clear();
-  attendanceMap.clear();
-  originalAttendanceMap.clear();
-  
-  update(['students_list']);
-  resetUIState();
-  await fetchHostelStudents(isInitialLoad: true, isRefresh: true);
-}
+    isLoading = true;
+    errorMessage = null;
+    allStudents.clear();
+    filteredStudents.clear();
+    attendanceMap.clear();
+    originalAttendanceMap.clear();
+
+    update(['students_list']);
+    resetUIState();
+    await fetchHostelStudents(isInitialLoad: true, isRefresh: true);
+    await fetchAttendanceCount();
+  }
 
   void previousMonth() {
     currentMonth = DateTime(currentMonth.year, currentMonth.month - 1, 1);
@@ -508,5 +519,82 @@ void toggleFilterExpansion() {
   void updateYear(int year) {
     currentMonth = DateTime(year, currentMonth.month, 1);
     update(['month_year_selector']);
+  }
+
+  Future<List<student_attendance.Datum>> fetchBottomSheetAttendance({
+    required bool isPresentTab,
+    int page = 1,
+    int limit = 10,
+    String? search,
+  }) async {
+    isBottomSheetLoading = true;
+    update([bottomSheetStudentsKey]);
+
+    try {
+      final clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
+
+      final response = await _repo.getHostelAttendanceForBottomSheet(
+        clientId: clientId,
+        status: isPresentTab ? 'present' : 'absent',
+        page: page,
+        limit: limit,
+        search: search,
+      );
+
+      final list = response?.data ?? <student_attendance.Datum>[];
+      if (isPresentTab) {
+        presentBottomSheetStudents = list;
+      } else {
+        absentBottomSheetStudents = list;
+      }
+
+      return list;
+    } catch (e) {
+      LoggerService.error('Error in fetchBottomSheetAttendance: $e');
+      return [];
+    } finally {
+      isBottomSheetLoading = false;
+      update([bottomSheetStudentsKey]);
+    }
+  }
+
+  Future<void> fetchAttendanceCount() async {
+    try {
+      final clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
+
+      final response = await _repo.getHostelAttendanceCount(clientId: clientId);
+      if (response == null) return;
+
+      studentCountModel = response;
+      presentCount = response.data.present;
+      absentCount = response.data.absent;
+      totalCount = response.data.total;
+
+      update([studentCountKey]);
+    } catch (e) {
+      LoggerService.error('Error in fetchAttendanceCount: $e');
+    }
+  }
+
+  String getBottomSheetReadableStatus({
+    required String rawStatus,
+    required String displayStatus,
+    required String fallbackStatus,
+  }) {
+    if (Get.isRegistered<CalendarController>()) {
+      final calendarController = Get.find<CalendarController>();
+      return calendarController.getReadableStatus(rawStatus.trim());
+    }
+    return displayStatus.trim().isNotEmpty ? displayStatus : fallbackStatus;
+  }
+
+  Color getBottomSheetStatusColor(String rawStatus) {
+    if (Get.isRegistered<CalendarController>()) {
+      final calendarController = Get.find<CalendarController>();
+      return calendarController.getColorForStatus(rawStatus.trim());
+    }
+    return Colors.white;
   }
 }
