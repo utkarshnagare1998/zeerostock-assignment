@@ -427,21 +427,36 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           canManageAssets
-              ? PrimaryElevatedButton(
-                  label: "Add Checkout",
-            onPressed: 
-            () async {
-                    checkoutController.clearData();
-                    await LocalStorageKeyStrings.appNavKey.currentContext
-                        ?.push(AppRoutes.addCheckoutScreen);
-                    checkoutController.getAllAssetCheckoutRequest();
-                  },
-           
-                  buttonColor: AppColors.parentBgColor,
-                  fontSize: 14,
-                  borderRadius: 12,
-                  iconPath: AppImages.coreArrowRight,
-                  showIcon: true,
+              ? Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    PrimaryElevatedButton(
+                      label: "Check In/Out",
+                      onPressed: () async {
+                        context.push(AppRoutes.assetCheckoutInOutScreen);
+                        await checkoutController.getApprovedCheckoutsDetails();
+                      },
+                      buttonColor: AppColors.parentBgColor,
+                      fontSize: 14,
+                      borderRadius: 12,
+                      iconPath: AppImages.coreArrowRight,
+                      showIcon: true,
+                    ),
+                    PrimaryElevatedButton(
+                      label: "Add Checkout",
+                      onPressed: () async {
+                        checkoutController.clearData();
+                        await LocalStorageKeyStrings.appNavKey.currentContext
+                            ?.push(AppRoutes.addCheckoutScreen);
+                        checkoutController.getAllAssetCheckoutRequest();
+                      },
+                      buttonColor: AppColors.parentBgColor,
+                      fontSize: 14,
+                      borderRadius: 12,
+                      iconPath: AppImages.coreArrowRight,
+                      showIcon: true,
+                    ),
+                  ],
                 )
               : const SizedBox.shrink(),
           10.height,

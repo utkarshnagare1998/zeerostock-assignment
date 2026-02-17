@@ -7,6 +7,7 @@ import '../../../utils/networks/network_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/get_all_checkout_requests.dart';
 import '../model/get_allocation_qauntity_model.dart';
+import '../model/get_approved_checkout_requests_model.dart';
 import '../model/get_asset_category_model.dart';
 import '../model/get_checkout_by_id_response.dart';
 import '../model/get_checkout_requests_names.dart';
@@ -39,6 +40,10 @@ abstract class INewAssetCheckoutRepo {
       {String? requestId, String? clientId, Map<String, dynamic>? data});
   Future<bool> deleteCheckoutRequest(
       {required String clientId, required String requestId});
+  Future<GetApprovedCheckoutRequestsModel?> getApprovedCheckoutsDetails(
+      {required String clientId});
+  Future<bool> assetCheckInOut(
+      String clientId, Map<String, dynamic> assetInOutData);
 }
 
 class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
@@ -192,6 +197,33 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
     } catch (e) {
       LoggerService.error("Unexpected Error: $e");
       throw 'Failed to delete gatepass';
+    }
+  }
+
+  @override
+  Future<GetApprovedCheckoutRequestsModel?> getApprovedCheckoutsDetails(
+      {required String clientId}) async {
+    try {
+      final response = await _service.postRequest(
+        "/auth/api/asset-checkout/client/$clientId/approved-checkouts",
+      );
+      return GetApprovedCheckoutRequestsModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> assetCheckInOut(
+      String clientId, Map<String, dynamic> assetInOutData) async {
+    try {
+      final response = await _service.postRequest(
+        '/auth/api/asset-log/client/$clientId/asset-in-out-log',
+        body: assetInOutData,
+      );
+      return response != null;
+    } catch (e) {
+      return false;
     }
   }
 }

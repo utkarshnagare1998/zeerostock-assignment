@@ -14,6 +14,7 @@ import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/get_all_checkout_requests.dart';
 import '../model/get_checkout_requests_names.dart' as CheckoutNames;
 import '../model/get_checkout_by_id_response.dart' as checkout_details;
+import '../model/get_approved_checkout_requests_model.dart' as ApprovedCheckout;
 import 'asset_filter_controller.dart';
 
 class AssetCheckoutController extends GetxController {
@@ -56,6 +57,17 @@ class AssetCheckoutController extends GetxController {
   bool isUniqueIdentifierListVisible = false;
   
   Timer? _debounce;
+  
+  final GlobalKey<ScaffoldState> checkInOutScaffoldKey = GlobalKey<ScaffoldState>();
+  int checkInOutTabIndex = 0;
+
+  void changeCheckInOutTab(int index) {
+    checkInOutTabIndex = index;
+    if (index == 0) {
+      getApprovedCheckoutsDetails();
+    }
+    update([assetCheckoutKey]);
+  }
 
   @override
   void onInit() {
@@ -88,7 +100,55 @@ class AssetCheckoutController extends GetxController {
 
   void clearSearch() {
     searchController.clear();
-    getAllAssetCheckoutRequest(); 
+    getAllAssetCheckoutRequest();
+  }
+
+  List<ApprovedCheckout.Datum> approvedCheckoutList = [];
+  bool isLoadingApprovedCheckouts = false;
+
+  Future<void> getApprovedCheckoutsDetails() async {
+    try {
+      isLoadingApprovedCheckouts = true;
+      update([assetCheckoutKey]);
+
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      final response =
+          await checkoutRepo.getApprovedCheckoutsDetails(clientId: clientId);
+
+      if (response != null && response.success) {
+        approvedCheckoutList = response.data;
+      } else {
+        approvedCheckoutList = [];
+      }
+
+      isLoadingApprovedCheckouts = false;
+      update([assetCheckoutKey]);
+    } catch (e) {
+      isLoadingApprovedCheckouts = false;
+      update([assetCheckoutKey]);
+      LoggerService.log("Error fetching approved checkout details: $e");
+    }
+  }
+
+  Future<void> assetCheckInOut(Map<String, dynamic> assetInOutData) async {
+    try {
+      showLoadingDialog();
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      final success =
+          await checkoutRepo.assetCheckInOut(clientId, assetInOutData);
+
+      if (success) {
+        ToastServices.success("Success", "Asset status updated successfully");
+        await getApprovedCheckoutsDetails();
+      } else {
+        ToastServices.error("Error", "Failed to update asset status");
+      }
+    } catch (e) {
+      LoggerService.log("Error in assetCheckInOut: $e");
+      ToastServices.error("Error", "Something went wrong");
+    } finally {
+      hideLoadingDialog();
+    }
   }
 
   Map<String, String> checkoutIdByName = {};
