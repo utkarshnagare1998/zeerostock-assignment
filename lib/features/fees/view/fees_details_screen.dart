@@ -25,6 +25,7 @@ import '../../payement_gateway/widget/payment_bottom_sheet.dart';
 import '../controller/fees_details_controller.dart';
 import '../model/admission_seation_model.dart';
 import 'package:go_router/go_router.dart';
+import '../model/get_academic_session_model.dart';
 
 class FeesDetailsScreen extends StatefulWidget {
   const FeesDetailsScreen({super.key});
@@ -277,32 +278,100 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                 color: AppColors.white,
                               ),
                             ),
-                            Container(
-                              decoration: BoxDecoration(
-                                color: AppColors.bottomBarBackColor,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 8),
-                              child: Text(
-                                (() {
-                                  final session = controller.academicSessions
-                                      .firstWhereOrNull(
-                                          (e) => e.isCurrent == true)
-                                      ?.session;
-
-                                  if (session == null ||
-                                      session.trim().isEmpty) {
-                                    return "No session available";
-                                  }
-                                  return session;
-                                })(),
+                            if (controller.academicSessionsData.isNotEmpty && controller.academicSessionsData.length > 1)
+                              DropdownButtonHideUnderline(
+                                child: DropdownButton2<Datum>(
+                                  isExpanded: false,
+                                  items: controller.academicSessionsData
+                                      .map((Datum item) =>
+                                          DropdownMenuItem<Datum>(
+                                            value: item,
+                                            child: Text(
+                                              item.academicSessions.session,
+                                              style: AppTextStyle.mediumHeader
+                                                  .copyWith(
+                                                fontSize: 14,
+                                                color: AppColors.white,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ))
+                                      .toList(),
+                                  value: controller.selectedSessionDatum,
+                                  onChanged: (Datum? value) {
+                                    if (value != null) {
+                                      final session =
+                                          controller.academicSessions
+                                              .firstWhereOrNull((e) =>
+                                                  e.id ==
+                                                  value.academicSessions.id);
+                                      controller.changeAcademicSession(session);
+                                    }
+                                  },
+                                  buttonStyleData: ButtonStyleData(
+                                    height: 40,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(8),
+                                      color: AppColors.bottomBarBackColor,
+                                    ),
+                                  ),
+                                  iconStyleData: const IconStyleData(
+                                    icon: Icon(
+                                      Icons.keyboard_arrow_down,
+                                      color: AppColors.white,
+                                    ),
+                                    iconSize: 20,
+                                  ),
+                                  dropdownStyleData: DropdownStyleData(
+                                    maxHeight: 200,
+                                    offset: const Offset(0, -5),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(8),
+                                      color: AppColors.cardBackgroundColor,
+                                    ),
+                                    elevation: 8,
+                                    scrollbarTheme: ScrollbarThemeData(
+                                      radius: const Radius.circular(40),
+                                      thickness: MaterialStateProperty.all(6),
+                                      thumbVisibility:
+                                          MaterialStateProperty.all(true),
+                                    ),
+                                  ),
+                                  menuItemStyleData: const MenuItemStyleData(
+                                    height: 40,
+                                    padding:
+                                        EdgeInsets.symmetric(horizontal: 12),
+                                  ),
+                                ),
+                              )
+                            else if (controller.academicSessionsData.isEmpty)
+                              Text(
+                                "No session available",
                                 style: AppTextStyle.mediumHeader.copyWith(
                                   fontSize: 14,
                                   color: AppColors.white,
                                 ),
+                              )
+                            else
+                              Container(
+                                decoration: BoxDecoration(
+                                  color: AppColors.bottomBarBackColor,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
+                                child: Text(
+                                  controller.selectedSessionDatum
+                                          ?.academicSessions.session ??
+                                      "",
+                                  style: AppTextStyle.mediumHeader.copyWith(
+                                    fontSize: 14,
+                                    color: AppColors.white,
+                                  ),
+                                ),
                               ),
-                            ),
                           ],
                         ),
                       );
