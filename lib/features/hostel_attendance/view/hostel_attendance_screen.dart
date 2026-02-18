@@ -44,7 +44,6 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
   Widget build(BuildContext context) {
     final controller = Get.put(HostelAttendanceController());
 
-
     return PopScope(
       canPop: false,
       onPopInvoked: (didPop) async {
@@ -109,7 +108,8 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                             physics: const AlwaysScrollableScrollPhysics(),
                             children: [
                               SizedBox(
-                height: MediaQuery.of(context).size.height * 0.5,
+                                height:
+                                    MediaQuery.of(context).size.height * 0.5,
                                 child: const Center(
                                   child: Padding(
                                     padding: EdgeInsets.all(20),
@@ -138,7 +138,8 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                           itemBuilder: (context, index) {
                             final student = controller.filteredStudents[index];
                             return HostelAttendanceCard(
-              key: ValueKey('student_${student.hostelAddmissionId}'),
+                              key: ValueKey(
+                                  'student_${student.hostelAddmissionId}'),
                               student: student,
                               index: index,
                             );
@@ -197,9 +198,8 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                   title: 'Present (${countController.presentCount})',
                   isSelected: _attendanceTabIndex == 0,
                   onTap: () async {
-                    setState(() {
-                      _attendanceTabIndex = 0;
-                    });
+                    _attendanceTabIndex = 0;
+
                     await controller.fetchBottomSheetAttendance(
                         isPresentTab: true);
                     await _showAttendanceTabBottomSheet(isPresentTab: true);
@@ -212,9 +212,8 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                   title: 'Absent (${countController.absentCount})',
                   isSelected: _attendanceTabIndex == 1,
                   onTap: () async {
-                    setState(() {
-                      _attendanceTabIndex = 1;
-                    });
+                    _attendanceTabIndex = 1;
+
                     await controller.fetchBottomSheetAttendance(
                         isPresentTab: false);
 
@@ -493,23 +492,26 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                               setModalState(() {
                                                 if (expandedNameIndexes
                                                     .contains(index)) {
-                                                  expandedNameIndexes.remove(index);
+                                                  expandedNameIndexes
+                                                      .remove(index);
                                                 } else {
-                                                  expandedNameIndexes.add(index);
+                                                  expandedNameIndexes
+                                                      .add(index);
                                                 }
                                               });
                                             },
                                             child: Text(
                                               fullName,
-                                              maxLines:
-                                                  expandedNameIndexes.contains(index)
+                                              maxLines: expandedNameIndexes
+                                                      .contains(index)
                                                   ? null
                                                   : 1,
-                                              overflow:
-                                                  expandedNameIndexes.contains(index)
+                                              overflow: expandedNameIndexes
+                                                      .contains(index)
                                                   ? TextOverflow.visible
                                                   : TextOverflow.ellipsis,
-                                              style: AppTextStyle.mediumHeader.copyWith(
+                                              style: AppTextStyle.mediumHeader
+                                                  .copyWith(
                                                 color: AppColors.white,
                                                 fontSize: 13,
                                                 fontWeight: FontWeight.w700,
@@ -570,6 +572,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
       },
     );
   }
+
   Widget _buildExpandableFiltersSection(
       HostelAttendanceController controller, BuildContext context) {
     return GetBuilder<HostelAttendanceController>(
@@ -901,7 +904,8 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                       ),
                                       title: Text(
                                         'Discard Changes?',
-                                        style: AppTextStyle.mediumHeader.copyWith(
+                                        style:
+                                            AppTextStyle.mediumHeader.copyWith(
                                           color: AppColors.white,
                                           fontSize: 16,
                                           fontWeight: FontWeight.w700,
@@ -909,7 +913,8 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                       ),
                                       content: Text(
                                         'You have unsaved changes. Are you sure you want to discard them?',
-                                        style: AppTextStyle.mediumNormalText.copyWith(
+                                        style: AppTextStyle.mediumNormalText
+                                            .copyWith(
                                           color: AppColors.hintTextColor,
                                           fontSize: 13,
                                         ),
@@ -923,7 +928,8 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                           },
                                           child: Text(
                                             'Cancel',
-                                            style: AppTextStyle.mediumHeader.copyWith(
+                                            style: AppTextStyle.mediumHeader
+                                                .copyWith(
                                               color: AppColors.hintTextColor,
                                             ),
                                           ),
