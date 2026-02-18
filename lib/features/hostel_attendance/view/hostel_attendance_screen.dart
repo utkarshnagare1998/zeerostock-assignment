@@ -12,6 +12,7 @@ import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/data_not_found_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
+import '../../../utils/pagination/pagination_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../controller/hostel_attendance_controller.dart';
@@ -30,7 +31,7 @@ class HostelAttendanceScreen extends StatefulWidget {
 class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
     with BackNavigationHandler {
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
-  int _attendanceTabIndex = 0; 
+  int _attendanceTabIndex = 0;
 
   @override
   void initState() {
@@ -274,7 +275,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
     return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
   }
 
-    Future<void> _showAttendanceTabBottomSheet(
+  Future<void> _showAttendanceTabBottomSheet(
       {required bool isPresentTab}) async {
     final controller = Get.find<HostelAttendanceController>();
     final Set<int> expandedNameIndexes = <int>{};
@@ -397,8 +398,44 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                             );
                           }
 
-                          return ListView.separated(
+                          final totalRecords = isPresentTab
+                              ? bottomController.presentBottomSheetTotalRecords
+                              : bottomController.absentBottomSheetTotalRecords;
+                          final safeTotalRecords =
+                              totalRecords < students.length
+                                  ? students.length
+                                  : totalRecords;
+
+                          return PaginationWidget(
+                            totalRecords: safeTotalRecords,
                             itemCount: students.length,
+                            fetchData: (page, pageSize) => bottomController
+                                .fetchBottomSheetAttendancePaginated(
+                              isPresentTab: isPresentTab,
+                              page: page,
+                              pageSize: pageSize,
+                            ),
+                            noResultFound: SingleChildScrollView(
+                              child: DataNotFoundButtonWidget(
+                                title: isPresentTab
+                                    ? 'No present students found'
+                                    : 'No absent students found',
+                                buttonActive: false,
+                              ),
+                            ),
+                            shimmer: const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              child: Center(
+                                child: SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppColors.parentBgColor,
+                                  ),
+                                ),
+                              ),
+                            ),
                             separatorBuilder: (_, __) => 8.height,
                             itemBuilder: (_, index) {
                               final student = students[index];
@@ -466,12 +503,12 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                               fullName,
                                               maxLines:
                                                   expandedNameIndexes.contains(index)
-                                                      ? null
-                                                      : 1,
+                                                  ? null
+                                                  : 1,
                                               overflow:
                                                   expandedNameIndexes.contains(index)
-                                                      ? TextOverflow.visible
-                                                      : TextOverflow.ellipsis,
+                                                  ? TextOverflow.visible
+                                                  : TextOverflow.ellipsis,
                                               style: AppTextStyle.mediumHeader.copyWith(
                                                 color: AppColors.white,
                                                 fontSize: 13,

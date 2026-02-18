@@ -38,6 +38,15 @@ class HostelAttendanceController extends GetxController {
   List<student_attendance.Datum> presentBottomSheetStudents = [];
   List<student_attendance.Datum> absentBottomSheetStudents = [];
   bool isBottomSheetLoading = false;
+  bool isBottomSheetPaginating = false;
+  int presentBottomSheetPage = 1;
+  int absentBottomSheetPage = 1;
+  int presentBottomSheetTotalRecords = 0;
+  int absentBottomSheetTotalRecords = 0;
+  bool presentBottomSheetHasMore = true;
+  bool absentBottomSheetHasMore = true;
+  String presentBottomSheetSearchQuery = '';
+  String absentBottomSheetSearchQuery = '';
   StudentCountModel? studentCountModel;
   int presentCount = 0;
   int absentCount = 0;
@@ -526,8 +535,40 @@ class HostelAttendanceController extends GetxController {
     int page = 1,
     int limit = 10,
     String? search,
+    bool isLoadMore = false,
   }) async {
-    isBottomSheetLoading = true;
+    final effectiveSearch = (search ?? '').trim();
+    if (isPresentTab) {
+      if (isLoadMore) {
+        if (!presentBottomSheetHasMore || isBottomSheetPaginating) {
+          return presentBottomSheetStudents;
+        }
+        page = page > 1 ? page : presentBottomSheetPage + 1;
+      } else {
+        presentBottomSheetPage = 1;
+        presentBottomSheetTotalRecords = 0;
+        presentBottomSheetHasMore = true;
+        presentBottomSheetSearchQuery = effectiveSearch;
+      }
+    } else {
+      if (isLoadMore) {
+        if (!absentBottomSheetHasMore || isBottomSheetPaginating) {
+          return absentBottomSheetStudents;
+        }
+        page = page > 1 ? page : absentBottomSheetPage + 1;
+      } else {
+        absentBottomSheetPage = 1;
+        absentBottomSheetTotalRecords = 0;
+        absentBottomSheetHasMore = true;
+        absentBottomSheetSearchQuery = effectiveSearch;
+      }
+    }
+
+    if (isLoadMore) {
+      isBottomSheetPaginating = true;
+    } else {
+      isBottomSheetLoading = true;
+    }
     update([bottomSheetStudentsKey]);
 
     try {
@@ -539,24 +580,87 @@ class HostelAttendanceController extends GetxController {
         status: isPresentTab ? 'present' : 'absent',
         page: page,
         limit: limit,
-        search: search,
+        search: effectiveSearch,
       );
 
       final list = response?.data ?? <student_attendance.Datum>[];
+      final totalRecords = response?.pagination.total ?? list.length;
+      final currentPage = response?.pagination.page ?? page;
+      final totalPages = response?.pagination.totalPages ?? currentPage;
+      final hasMore = currentPage < totalPages;
+
       if (isPresentTab) {
-        presentBottomSheetStudents = list;
+        if (isLoadMore) {
+          presentBottomSheetStudents.addAll(list);
+        } else {
+          presentBottomSheetStudents = list;
+        }
+        presentBottomSheetPage = currentPage;
+        presentBottomSheetTotalRecords = totalRecords;
+        presentBottomSheetHasMore = hasMore;
       } else {
-        absentBottomSheetStudents = list;
+        if (isLoadMore) {
+          absentBottomSheetStudents.addAll(list);
+        } else {
+          absentBottomSheetStudents = list;
+        }
+        absentBottomSheetPage = currentPage;
+        absentBottomSheetTotalRecords = totalRecords;
+        absentBottomSheetHasMore = hasMore;
       }
 
-      return list;
+      return isPresentTab
+          ? presentBottomSheetStudents
+          : absentBottomSheetStudents;
     } catch (e) {
       LoggerService.error('Error in fetchBottomSheetAttendance: $e');
       return [];
     } finally {
       isBottomSheetLoading = false;
+      isBottomSheetPaginating = false;
       update([bottomSheetStudentsKey]);
     }
+  }
+
+  Future<void> handleBottomSheetPagination({
+    required bool isPresentTab,
+    required double pixels,
+    required double maxScrollExtent,
+  }) async {
+    if (pixels < maxScrollExtent - 120) return;
+
+    final hasMore =
+        isPresentTab ? presentBottomSheetHasMore : absentBottomSheetHasMore;
+    final searchQuery = isPresentTab
+        ? presentBottomSheetSearchQuery
+        : absentBottomSheetSearchQuery;
+
+    if (!hasMore || isBottomSheetPaginating) return;
+
+    await fetchBottomSheetAttendance(
+      isPresentTab: isPresentTab,
+      limit: 10,
+      search: searchQuery,
+      isLoadMore: true,
+    );
+  }
+
+  Future<void> fetchBottomSheetAttendancePaginated({
+    required bool isPresentTab,
+    required int page,
+    required int pageSize,
+  }) async {
+    final searchQuery = isPresentTab
+        ? presentBottomSheetSearchQuery
+        : absentBottomSheetSearchQuery;
+
+    await fetchBottomSheetAttendance(
+      isPresentTab: isPresentTab,
+      page: page,
+      limit: pageSize,
+      search: searchQuery,
+      isLoadMore: page > 1,
+    );
   }
 
   Future<void> fetchAttendanceCount() async {
