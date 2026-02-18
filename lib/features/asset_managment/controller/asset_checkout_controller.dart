@@ -134,14 +134,14 @@ class AssetCheckoutController extends GetxController {
     try {
       showLoadingDialog();
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      final success =
+      final response =
           await checkoutRepo.assetCheckInOut(clientId, assetInOutData);
 
-      if (success) {
-        ToastServices.success("Success", "Asset status updated successfully");
+      if (response["success"] == true) {
+        ToastServices.success("Success", response["message"]);
         await getApprovedCheckoutsDetails();
       } else {
-        ToastServices.error("Error", "Failed to update asset status");
+        ToastServices.error("Error", response["message"]);
       }
     } catch (e) {
       LoggerService.log("Error in assetCheckInOut: $e");

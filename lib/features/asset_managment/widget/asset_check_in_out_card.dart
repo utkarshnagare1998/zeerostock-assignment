@@ -21,13 +21,6 @@ class AssetCheckInOutCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            offset: const Offset(0, 2),
-            blurRadius: 4,
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,22 +28,45 @@ class AssetCheckInOutCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: Text(
-                  item.asset.assetCategory.subType != null &&
-                          item.asset.assetCategory.subType!.isNotEmpty
-                      ? "${item.asset.assetCategory.name} - ${item.asset.assetCategory.subType}"
-                      : item.asset.assetCategory.name,
-                  style: AppTextStyle.mediumHeader.copyWith(
-                    fontSize: 19,
-                    color: AppColors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
+              Text(
+                item.asset.assetCategory.subType != null &&
+                        item.asset.assetCategory.subType!.isNotEmpty
+                    ? "${item.asset.assetCategory.name} - ${item.asset.assetCategory.subType}"
+                    : item.asset.assetCategory.name,
+                style: AppTextStyle.mediumHeader.copyWith(
+                  fontSize: 19,
+                  color: AppColors.white,
+                  fontWeight: FontWeight.bold,
                 ),
+              ),
+              Row(
+                children: [
+                  IconButton(
+                    onPressed: () {
+                      controller.assetCheckInOut({
+                        "asset_id": item.assetId,
+                        "user_id": item.userId,
+                        "action": "check_in",
+                      });
+                    },
+                    icon: const Icon(Icons.login_rounded, color: Colors.green),
+                    tooltip: "Check In",
+                  ),
+                  IconButton(
+                    onPressed: () {
+                      controller.assetCheckInOut({
+                        "asset_id": item.assetId,
+                        "user_id": item.userId,
+                        "action": "check_out",
+                      });
+                    },
+                    icon: const Icon(Icons.logout_rounded, color: Colors.red),
+                    tooltip: "Check Out",
+                  ),
+                ],
               ),
             ],
           ),
-          12.height,
          Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -58,46 +74,6 @@ class AssetCheckInOutCard extends StatelessWidget {
           _buildInfoRow("Unique ID", item.asset.uniqueIdentifier),
           ],
          ),
-         16.height,
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () {
-                    controller.assetCheckInOut({
-                      "asset_id": item.assetId,
-                      "user_id": item.userId,
-                      "status": "check_in",
-                    });
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green.shade400,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                  child: const Text("CHECK IN"),
-                ),
-              ),
-              12.width,
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () {
-                    controller.assetCheckInOut({
-                      "asset_id": item.assetId,
-                      "user_id": item.userId,
-                      "status": "check_out",
-                    });
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red.shade400,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                  ),
-                  child: const Text("CHECK OUT"),
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );

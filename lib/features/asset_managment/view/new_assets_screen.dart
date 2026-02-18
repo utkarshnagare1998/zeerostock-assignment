@@ -440,7 +440,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                       fontSize: 14,
                       borderRadius: 12,
                       iconPath: AppImages.coreArrowRight,
-                      showIcon: true,
+                      showIcon: false,
                     ),
                     PrimaryElevatedButton(
                       label: "Add Checkout",

@@ -79,7 +79,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                                   style: AppTextStyle.mediumNormalText.copyWith(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
-                                    color: controller.checkInOutTabIndex == 0 ? AppColors.white : AppColors.parentBgColor,
+                                    color: controller.checkInOutTabIndex == 0 ? AppColors.white : AppColors.white,
                                   ),
                                 ),
                               ),
@@ -89,7 +89,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                                   style: AppTextStyle.mediumNormalText.copyWith(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
-                                    color: controller.checkInOutTabIndex == 1 ? AppColors.white : AppColors.parentBgColor,
+                                    color: controller.checkInOutTabIndex == 1 ? AppColors.white : AppColors.white,
                                   ),
                                 ),
                               ),

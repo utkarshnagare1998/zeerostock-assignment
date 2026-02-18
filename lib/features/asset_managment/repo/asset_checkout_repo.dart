@@ -42,7 +42,7 @@ abstract class INewAssetCheckoutRepo {
       {required String clientId, required String requestId});
   Future<GetApprovedCheckoutRequestsModel?> getApprovedCheckoutsDetails(
       {required String clientId});
-  Future<bool> assetCheckInOut(
+  Future<Map<String, dynamic>> assetCheckInOut(
       String clientId, Map<String, dynamic> assetInOutData);
 }
 
@@ -214,16 +214,23 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
   }
 
   @override
-  Future<bool> assetCheckInOut(
+  Future<Map<String, dynamic>> assetCheckInOut(
       String clientId, Map<String, dynamic> assetInOutData) async {
     try {
       final response = await _service.postRequest(
         '/auth/api/asset-log/client/$clientId/asset-in-out-log',
         body: assetInOutData,
       );
-      return response != null;
+      return {
+        "success": true,
+        "message": response?["message"] ?? "Asset status updated successfully",
+      };
+    } on DioException catch (e) {
+      final errorMessage =
+          e.response?.data["message"] ?? e.message ?? 'Something went wrong';
+      return {"success": false, "message": errorMessage};
     } catch (e) {
-      return false;
+      return {"success": false, "message": e.toString()};
     }
   }
 }
