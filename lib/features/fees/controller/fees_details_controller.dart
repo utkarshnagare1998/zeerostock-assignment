@@ -261,8 +261,7 @@ class FeesDetailsController extends GetxController {
 
       return _feesDetailsModelResponse;
     } catch (e) {
-      // ToastServices.error(
-      //     "Error", "Something went wrong. Please try again later!");
+   
       rethrow;
     }
   }
