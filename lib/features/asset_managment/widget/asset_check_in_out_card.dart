@@ -28,15 +28,17 @@ class AssetCheckInOutCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                item.asset.assetCategory.subType != null &&
-                        item.asset.assetCategory.subType!.isNotEmpty
-                    ? "${item.asset.assetCategory.name} - ${item.asset.assetCategory.subType}"
-                    : item.asset.assetCategory.name,
-                style: AppTextStyle.mediumHeader.copyWith(
-                  fontSize: 19,
-                  color: AppColors.white,
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  item.asset.assetCategory.subType != null &&
+                          item.asset.assetCategory.subType!.isNotEmpty
+                      ? "${item.asset.assetCategory.name} - ${item.asset.assetCategory.subType}"
+                      : item.asset.assetCategory.name,
+                  style: AppTextStyle.mediumHeader.copyWith(
+                    fontSize: 19,
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               Row(
@@ -50,7 +52,6 @@ class AssetCheckInOutCard extends StatelessWidget {
                       });
                     },
                     icon: const Icon(Icons.login_rounded, color: Colors.green),
-                    tooltip: "Check In",
                   ),
                   IconButton(
                     onPressed: () {
@@ -61,7 +62,6 @@ class AssetCheckInOutCard extends StatelessWidget {
                       });
                     },
                     icon: const Icon(Icons.logout_rounded, color: Colors.red),
-                    tooltip: "Check Out",
                   ),
                 ],
               ),

@@ -7,14 +7,16 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/asset_managment/repo/asset_checkout_repo.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
-import '../model/get_all_checkout_requests.dart';
+import '../model/get_all_checkout_requests.dart' as AllRequests;
 import '../model/get_checkout_requests_names.dart' as CheckoutNames;
 import '../model/get_checkout_by_id_response.dart' as checkout_details;
 import '../model/get_approved_checkout_requests_model.dart' as ApprovedCheckout;
+import '../model/get_asset_in_out_logs_model.dart' as AssetLogs;
 import 'asset_filter_controller.dart';
 
 class AssetCheckoutController extends GetxController {
@@ -30,6 +32,9 @@ class AssetCheckoutController extends GetxController {
   final TextEditingController returnDateController = TextEditingController();
   final TextEditingController uniqueIdentifierController = TextEditingController();
   final TextEditingController searchController = TextEditingController();
+  final TextEditingController checkInOutSearchController = TextEditingController();
+  final TextEditingController logSearchController = TextEditingController();
+  final TextEditingController logDateController = TextEditingController();
   final TextEditingController assetTypeSearchController = TextEditingController();
   final TextEditingController uniqueIdentifierSearchController = TextEditingController();
 
@@ -56,15 +61,26 @@ class AssetCheckoutController extends GetxController {
   bool isAssetTypeListVisible = false;
   bool isUniqueIdentifierListVisible = false;
   
+  DateTime? selectedLogDate;
+  
   Timer? _debounce;
+  Timer? _checkInOutDebounce;
+  Timer? _logDebounce;
   
   final GlobalKey<ScaffoldState> checkInOutScaffoldKey = GlobalKey<ScaffoldState>();
   int checkInOutTabIndex = 0;
 
   void changeCheckInOutTab(int index) {
     checkInOutTabIndex = index;
+    checkInOutSearchController.clear();
+    logSearchController.clear();
+    logDateController.clear();
+    selectedLogDate = null;
+    
     if (index == 0) {
       getApprovedCheckoutsDetails();
+    } else if (index == 1) {
+      getAssetInOutLogs();
     }
     update([assetCheckoutKey]);
   }
@@ -103,17 +119,86 @@ class AssetCheckoutController extends GetxController {
     getAllAssetCheckoutRequest();
   }
 
+  void onCheckInOutSearchChanged(String query) {
+    if (_checkInOutDebounce?.isActive ?? false) _checkInOutDebounce!.cancel();
+    _checkInOutDebounce = Timer(const Duration(milliseconds: 500), () {
+      getApprovedCheckoutsDetails(search: query);
+    });
+  }
+
+  void onLogSearchChanged(String query) {
+    if (_logDebounce?.isActive ?? false) _logDebounce!.cancel();
+    _logDebounce = Timer(const Duration(milliseconds: 500), () {
+      getAssetInOutLogs(search: query);
+    });
+  }
+
+  void onLogDateChanged(DateTime date) {
+    selectedLogDate = date;
+    logDateController.text = DateTimeConversion.formatBackendDateWithIST(date.toString());
+    getAssetInOutLogs(date: logDateController.text);
+  }
+
+  void clearLogDate() {
+    selectedLogDate = null;
+    logDateController.clear();
+    getAssetInOutLogs();
+  }
+
   List<ApprovedCheckout.Datum> approvedCheckoutList = [];
   bool isLoadingApprovedCheckouts = false;
 
-  Future<void> getApprovedCheckoutsDetails() async {
+  List<AssetLogs.Datum> assetLogsList = [];
+  bool isLoadingAssetLogs = false;
+
+  Future<void> getAssetInOutLogs({String? search, String? date}) async {
+    try {
+      isLoadingAssetLogs = true;
+      update([assetCheckoutKey]);
+
+      String logSearch = search ?? logSearchController.text;
+      String logDate = date ?? logDateController.text;
+
+      Map<String, dynamic> data = {
+        'page': 1,
+        'limit': 10,
+        if (logSearch.isNotEmpty) 'k': logSearch,
+        if (logDate.isNotEmpty) 'start_date': logDate,
+      };
+
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      final response =
+          await checkoutRepo.getAssetInOutLogs(clientId: clientId, data: data);
+
+      if (response != null && response.success == true) {
+        assetLogsList = response.data ?? [];
+      } else {
+        assetLogsList = [];
+      }
+
+      isLoadingAssetLogs = false;
+      update([assetCheckoutKey]);
+    } catch (e) {
+      isLoadingAssetLogs = false;
+      update([assetCheckoutKey]);
+      LoggerService.log("Error fetching asset in out logs: $e");
+    }
+  }
+
+  Future<void> getApprovedCheckoutsDetails({String? search}) async {
     try {
       isLoadingApprovedCheckouts = true;
       update([assetCheckoutKey]);
 
+      String checkInOutSearch = search ?? checkInOutSearchController.text;
+      Map<String, dynamic>? data;
+      if (checkInOutSearch.isNotEmpty) {
+        data = {'k': checkInOutSearch};
+      }
+
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      final response =
-          await checkoutRepo.getApprovedCheckoutsDetails(clientId: clientId);
+      final response = await checkoutRepo.getApprovedCheckoutsDetails(
+          clientId: clientId, data: data);
 
       if (response != null && response.success) {
         approvedCheckoutList = response.data;
@@ -152,9 +237,9 @@ class AssetCheckoutController extends GetxController {
   }
 
   Map<String, String> checkoutIdByName = {};
-  Map<String, Datum> checkoutDataById = {}; 
+  Map<String, AllRequests.Datum> checkoutDataById = {}; 
   Map<String, CheckoutNames.Datum> checkoutNamesDataById = {}; 
-  List<Datum> checkoutList = [];
+  List<AllRequests.Datum> checkoutList = [];
 
   String? selectedCheckoutId;
   String? selectedCheckoutName;
@@ -177,8 +262,8 @@ class AssetCheckoutController extends GetxController {
 
   final INewAssetCheckoutRepo checkoutRepo = NewAssetCheckoutRepo();
 
-  GetAllCheckoutRequest? assetCheckoutResponse;
-  Datum? data;
+  AllRequests.GetAllCheckoutRequest? assetCheckoutResponse;
+  AllRequests.Datum? data;
 
   checkout_details.Data? selectedCheckoutDetails;
   bool isLoadingDetails = false;

@@ -5,10 +5,12 @@ import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
-import 'package:office_book_app/utils/widgets/user_header_widget.dart';
+import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../../utils/constants/app_images.dart';
+import 'package:office_book_app/utils/mic/calenadar_helper.dart';
 import '../widget/asset_check_in_out_card.dart';
+import '../widget/asset_log_card.dart';
 
 class AssetCheckoutInOutScreen extends StatelessWidget {
   const AssetCheckoutInOutScreen({super.key});
@@ -85,7 +87,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                               ),
                               Tab(
                                 child: Text(
-                                  "Asset Logs",
+                                  "Activity Logs",
                                   style: AppTextStyle.mediumNormalText.copyWith(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
@@ -102,7 +104,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                       child: TabBarView(
                         children: [
                           _buildCheckInOutTab(controller),
-                          _buildAssetLogsTab(),
+                          _buildAssetLogsTab(context, controller),
                         ],
                       ),
                     ),
@@ -113,7 +115,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      UserHeaderWidget(scaffoldKey: controller.checkInOutScaffoldKey),
+                      HcNormalAppbarWidget(title: "Daily Check In/Out", textColor: AppColors.white),
                       20.height,
                     ],
                   ),
@@ -127,45 +129,205 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
   }
 
   Widget _buildCheckInOutTab(AssetCheckoutController controller) {
-    return GetBuilder<AssetCheckoutController>(
-      id: controller.assetCheckoutKey,
-      builder: (_) {
-        if (controller.isLoadingApprovedCheckouts) {
-          return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor));
-        }
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          child: TextFormField(
+            controller: controller.checkInOutSearchController,
+            onChanged: controller.onCheckInOutSearchChanged,
+            style: AppTextStyle.smallNormalText.copyWith(color: AppColors.white),
+            decoration: InputDecoration(
+              hintText: "Search by user and asset category",
+              hintStyle: AppTextStyle.smallNormalText.copyWith(color: AppColors.white.withOpacity(0.5)),
+              prefixIcon: const Icon(Icons.search, color: AppColors.textGreyColor),
+              suffixIcon: controller.checkInOutSearchController.text.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear, color: AppColors.textGreyColor),
+                      onPressed: () {
+                        controller.checkInOutSearchController.clear();
+                        controller.getApprovedCheckoutsDetails();
+                      },
+                    )
+                  : null,
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(15),
+                borderSide: const BorderSide(color: AppColors.textGreyColor),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(15),
+                borderSide: const BorderSide(color: AppColors.textGreyColor, width: 2),
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(15),
+                borderSide: const BorderSide(color: AppColors.textGreyColor),
+              ),
+              contentPadding: const EdgeInsets.symmetric(vertical: 10),
+            ),
+          ),
+        ),
+        Expanded(
+          child: GetBuilder<AssetCheckoutController>(
+            id: controller.assetCheckoutKey,
+            builder: (_) {
+              if (controller.isLoadingApprovedCheckouts) {
+                return const Center(
+                    child: CircularProgressIndicator(color: AppColors.parentBgColor));
+              }
 
-        if (controller.approvedCheckoutList.isEmpty) {
-          return const Center(
-            child: DataNotFoundButtonWidget(
-              title: "No approved checkout request found",
-              buttonActive: false,
-            )
-          );
-        }
+              if (controller.approvedCheckoutList.isEmpty) {
+                return const Center(
+                    child: DataNotFoundButtonWidget(
+                  title: "No approved checkout request found",
+                  buttonActive: false,
+                ));
+              }
 
-        return RefreshIndicator.adaptive(
-          onRefresh: () async {
-            await controller.getApprovedCheckoutsDetails();
-          },
-          child: ListView.builder(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            itemCount: controller.approvedCheckoutList.length,
-            itemBuilder: (context, index) {
-              final item = controller.approvedCheckoutList[index];
-              return AssetCheckInOutCard(item: item);
+              return RefreshIndicator.adaptive(
+                onRefresh: () async {
+                  await controller.getApprovedCheckoutsDetails();
+                },
+                child: ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: controller.approvedCheckoutList.length,
+                  itemBuilder: (context, index) {
+                    final item = controller.approvedCheckoutList[index];
+                    return AssetCheckInOutCard(item: item);
+                  },
+                ),
+              );
             },
           ),
-        );
-      },
+        ),
+      ],
     );
   }
 
-  Widget _buildAssetLogsTab() {
-    return Center(
-      child: Text(
-        "Asset Logs logic to be implemented",
-        style: AppTextStyle.mediumNormalText.copyWith(fontSize: 16, color: AppColors.parentBgColor),
-      ),
+  Widget _buildAssetLogsTab(BuildContext context, AssetCheckoutController controller) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+          child: Column(
+            children: [
+              TextFormField(
+                controller: controller.logSearchController,
+                onChanged: controller.onLogSearchChanged,
+                style: AppTextStyle.smallNormalText.copyWith(color: AppColors.white),
+                decoration: InputDecoration(
+                  hintText: "Search asset check in/out logs...",
+                  hintStyle: AppTextStyle.smallNormalText.copyWith(color: AppColors.white.withOpacity(0.5)),
+                  prefixIcon: const Icon(Icons.search, color: AppColors.textGreyColor),
+                  suffixIcon: controller.logSearchController.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear, color: AppColors.textGreyColor),
+                          onPressed: () {
+                            controller.logSearchController.clear();
+                            controller.getAssetInOutLogs();
+                          },
+                        )
+                      : null,
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: const BorderSide(color: AppColors.textGreyColor),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: const BorderSide(color: AppColors.textGreyColor, width: 2),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: const BorderSide(color: AppColors.textGreyColor),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                ),
+              ),
+              10.height,
+              GestureDetector(
+                onTap: () async {
+                  DateTime? pickedDate = await CalendarHelper.showCustomCalendar(
+                    context: context,
+                    initialDate: controller.selectedLogDate ?? DateTime.now(),
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(2101),
+                  );
+                  if (pickedDate != null) {
+                    controller.onLogDateChanged(pickedDate);
+                  }
+                },
+                child: AbsorbPointer(
+                  child: TextFormField(
+                    controller: controller.logDateController,
+                    style: AppTextStyle.smallNormalText.copyWith(color: AppColors.white),
+                    decoration: InputDecoration(
+                      hintText: "Select Date",
+                      hintStyle: AppTextStyle.smallNormalText.copyWith(color: AppColors.white.withOpacity(0.5)),
+                      prefixIcon: const Icon(Icons.calendar_month, color: AppColors.textGreyColor),
+                      suffixIcon: controller.logDateController.text.isNotEmpty
+                          ? IconButton(
+                              padding: EdgeInsets.zero,
+                              icon: const Icon(Icons.clear, size: 18, color: AppColors.textGreyColor),
+                              onPressed: () {
+                                controller.clearLogDate();
+                              },
+                            )
+                          : null,
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(15),
+                        borderSide: const BorderSide(color: AppColors.textGreyColor),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(15),
+                        borderSide: const BorderSide(color: AppColors.textGreyColor, width: 2),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(15),
+                        borderSide: const BorderSide(color: AppColors.textGreyColor),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: GetBuilder<AssetCheckoutController>(
+            id: controller.assetCheckoutKey,
+            builder: (_) {
+              if (controller.isLoadingAssetLogs) {
+                return const Center(
+                    child: CircularProgressIndicator(color: AppColors.parentBgColor));
+              }
+
+              if (controller.assetLogsList.isEmpty) {
+                return const Center(
+                    child: SingleChildScrollView(
+                      child: DataNotFoundButtonWidget(
+                                        title: "No asset logs found",
+                                        buttonActive: false,
+                                      ),
+                    ));
+              }
+
+              return RefreshIndicator.adaptive(
+                onRefresh: () async {
+                  await controller.getAssetInOutLogs();
+                },
+                child: ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  itemCount: controller.assetLogsList.length,
+                  itemBuilder: (context, index) {
+                    final item = controller.assetLogsList[index];
+                    return AssetLogCard(item: item);
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
