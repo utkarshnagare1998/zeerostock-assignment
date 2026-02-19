@@ -8,6 +8,7 @@ import 'package:office_book_app/utils/logger_service.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../model/get_hostel_cources_model.dart';
 import '../model/hostel_attendance_data_model.dart';
 import '../model/student_attendence_model.dart';
 
@@ -45,6 +46,10 @@ abstract class IHostelAttendanceRepo {
 
   Future<StudentCountModel?> getHostelAttendanceCount({
     required String clientId,
+  });
+  Future<GetHostelCourcesModel?> getAllHostelCources({
+    required String clientId,
+    Map<String, dynamic>? data,
   });
 }
 
@@ -244,19 +249,35 @@ class HostelAttendanceRepo implements IHostelAttendanceRepo {
   Future<StudentCountModel?> getHostelAttendanceCount({
     required String clientId,
   }) async {
-    String countUrl = 
-      '${EndPoint.hostelAdmissionsUrl}$clientId/hostel-attendance/count';
-    
-      try {
-        final response = await _service.getRequest(countUrl);
-       final data = response['data'];
-        final isCountShape = data is Map<String, dynamic> &&
-            data.containsKey('present') &&
-            data.containsKey('absent') &&
-            data.containsKey('total');
-        return StudentCountModel.fromJson(response);
-      } catch (e) {
-        return null;
-      }
+    String countUrl =
+        '${EndPoint.hostelAdmissionsUrl}$clientId/hostel-attendance/count';
+
+    try {
+      final response = await _service.getRequest(countUrl);
+      final data = response['data'];
+      final isCountShape = data is Map<String, dynamic> &&
+          data.containsKey('present') &&
+          data.containsKey('absent') &&
+          data.containsKey('total');
+      return StudentCountModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
   }
+
+  @override
+  Future<GetHostelCourcesModel?> getAllHostelCources({
+    required String clientId,
+    Map<String, dynamic>? data,
+  }) async {
+    try {
+      final response = await _service.getRequest(
+        "${EndPoint.getAllHostelCourcesUrl}$clientId",
+        queryParameters: data,
+      );
+      return GetHostelCourcesModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
   }
+}

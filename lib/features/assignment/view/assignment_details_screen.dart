@@ -70,8 +70,10 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
                             15.height,
                             if (assignment.assignmentLinks?.isNotEmpty == true)
                               _buildAttachments(controller),
-                            15.height,
-                            _buildSubmissionForm(controller),
+                            if (!controller.isAlreadySubmitted) ...[
+                              15.height,
+                              _buildSubmissionForm(controller),
+                            ],
                             20.height,
                           ],
                         ),
