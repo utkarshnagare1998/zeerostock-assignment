@@ -646,8 +646,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                   onFieldTap: () => ctrl.toggleGenderList(),
                                   cursorColor: AppColors.hintTextColor,
                                   labelText: "Gender",
-                                  isMandatory: false,
-                                  textColor: AppColors.white,
+                                
                                   controller: ctrl.genderSearchController,
                                   hintText: "Select gender",
                                   border: true,
@@ -710,7 +709,6 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                   onFieldTap: () => ctrl.toggleCourseList(),
                                   cursorColor: AppColors.hintTextColor,
                                   labelText: "Course",
-                                  isMandatory: false,
                                   controller: ctrl.courseSearchController,
                                   hintText: "Search course",
                                   border: true,
