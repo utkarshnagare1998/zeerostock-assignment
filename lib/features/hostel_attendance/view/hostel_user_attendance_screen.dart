@@ -42,6 +42,7 @@ class _HostelUserAttendanceScreenState extends State<HostelUserAttendanceScreen>
         ),
       ),
       body: GetBuilder<HostelUserAttendanceController>(
+        id: HostelUserAttendanceController.attendanceKey,
         tag: widget.userId,
         builder: (_) {
           if (controller.isLoading && controller.userAttendanceData == null) {
@@ -141,13 +142,26 @@ class _HostelUserAttendanceScreenState extends State<HostelUserAttendanceScreen>
                   ],
                 ),
                 8.height,
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 4,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildInfoText('Building: ${building?.name ?? '-'}'),
-                    _buildInfoText('Floor: ${floor?.name ?? '-'}'),
-                    _buildInfoText('Room: ${room?.roomName ?? '-'}'),
+                    _buildInfoText(
+                      'Building: ${building?.name ?? '-'}',
+                      controller.isBuildingExpanded,
+                      controller.toggleBuildingExpansion,
+                    ),
+                    4.height,
+                    _buildInfoText(
+                      'Floor: ${floor?.name ?? '-'}',
+                      controller.isFloorExpanded,
+                      controller.toggleFloorExpansion,
+                    ),
+                    4.height,
+                    _buildInfoText(
+                      'Room: ${room?.roomName ?? '-'}',
+                      controller.isRoomExpanded,
+                      controller.toggleRoomExpansion,
+                    ),
                   ],
                 ),
               ],
@@ -158,13 +172,18 @@ class _HostelUserAttendanceScreenState extends State<HostelUserAttendanceScreen>
     );
   }
 
-  Widget _buildInfoText(String text) {
-    return Text(
-      text,
-      style: AppTextStyle.smallHeader.copyWith(
-        color: AppColors.white,
-        fontSize: 12,
-        fontWeight: FontWeight.w500,
+  Widget _buildInfoText(String text, bool isExpanded, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Text(
+        text,
+        maxLines: isExpanded ? null : 1,
+        overflow: isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+        style: AppTextStyle.smallHeader.copyWith(
+          color: AppColors.white,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }
