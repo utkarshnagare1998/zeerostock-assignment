@@ -156,7 +156,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(15),
-                borderSide: const BorderSide(color: AppColors.textGreyColor, width: 2),
+                borderSide: const BorderSide(color: AppColors.textGreyColor),
               ),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(15),
@@ -233,7 +233,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
-                    borderSide: const BorderSide(color: AppColors.textGreyColor, width: 2),
+                    borderSide: const BorderSide(color: AppColors.textGreyColor),
                   ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(15),
@@ -278,7 +278,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(15),
-                        borderSide: const BorderSide(color: AppColors.textGreyColor, width: 2),
+                        borderSide: const BorderSide(color: AppColors.textGreyColor),
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(15),
@@ -294,7 +294,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
         ),
         Expanded(
           child: GetBuilder<AssetCheckoutController>(
-            id: controller.assetCheckoutKey,
+            id: controller.assetWidgetKey,
             builder: (_) {
               if (controller.isLoadingAssetLogs) {
                 return const Center(

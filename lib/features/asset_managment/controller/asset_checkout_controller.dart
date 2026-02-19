@@ -22,6 +22,7 @@ import 'asset_filter_controller.dart';
 class AssetCheckoutController extends GetxController {
   // Widget Keys
   final String assetCheckoutKey = "assetCheckoutKey";
+  final String assetWidgetKey = "assetWidgetKey";
   final String createFormKey = "createFormKey";
   final String applyButtonKey = 'applyButtonKey';
   final String listKey = 'listKey';
@@ -60,6 +61,8 @@ class AssetCheckoutController extends GetxController {
   
   bool isAssetTypeListVisible = false;
   bool isUniqueIdentifierListVisible = false;
+  bool isdate = false;
+  bool istime= false;
   
   DateTime? selectedLogDate;
   
@@ -1074,5 +1077,21 @@ class AssetCheckoutController extends GetxController {
       update(['checkout_filter_update']);
       LoggerService.log("Error in fetchFilterDropdownData: $e");
     }
+  }
+
+  void dateFun() {
+    isdate = !isdate;
+    if (isdate) {
+      istime = false;
+    }
+    update([assetWidgetKey]);
+  }
+ 
+  void timeFun() {
+    istime = !istime;
+    if (istime) {
+      isdate = false;
+    }
+    update([assetWidgetKey]);
   }
 }
