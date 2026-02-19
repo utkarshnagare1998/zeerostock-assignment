@@ -20,6 +20,8 @@ import '../model/student_attendence_model.dart' as bottomsheet_model;
 import '../model/hostel_attendance_data_model.dart';
 import '../widget/hostel_attendance_card.dart';
 import '../widget/hostel_attendance_shimmer_loader.dart';
+import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
+import '../../../utils/widgets/title_dropdown_widget/title_dropdown_widget.dart';
 
 class HostelAttendanceScreen extends StatefulWidget {
   const HostelAttendanceScreen({super.key});
@@ -55,7 +57,8 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
       },
       child: Scaffold(
         key: scaffoldKey,
-        resizeToAvoidBottomInset: false, // Prevents layout squishing and overflow errors
+        resizeToAvoidBottomInset:
+            false, // Prevents layout squishing and overflow errors
         backgroundColor: AppColors.backgroundColor,
         drawer: const CustomDrawer(),
         body: Stack(
@@ -72,7 +75,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                 10.height,
                 _buildAttendanceTabs(controller),
 
-                // 12.height,
+                 12.height,
 
                 Expanded(
                   child: GetBuilder<HostelAttendanceController>(
@@ -132,7 +135,6 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                         color: AppColors.parentBgColor,
                         backgroundColor: AppColors.cardBackgroundColor,
                         child: ListView.builder(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
                           physics: const AlwaysScrollableScrollPhysics(),
                           itemCount: controller.filteredStudents.length,
                           itemBuilder: (context, index) {
@@ -186,40 +188,33 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
       builder: (countController) {
         return Container(
           margin: const EdgeInsets.symmetric(horizontal: 16),
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: AppColors.backgroundColor.withOpacity(0.55),
-            borderRadius: BorderRadius.circular(22),
-          ),
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Expanded(
-                child: _buildTabButton(
-                  title: 'Present (${countController.presentCount})',
-                  isSelected: _attendanceTabIndex == 0,
-                  onTap: () async {
-                    _attendanceTabIndex = 0;
-
-                    await controller.fetchBottomSheetAttendance(
-                        isPresentTab: true);
-                    await _showAttendanceTabBottomSheet(isPresentTab: true);
-                  },
-                ),
+              _buildStatusChip(
+                label: 'P: ${countController.presentCount}',
+                dotColor: Colors.green,
+                onTap: () async {
+                  _attendanceTabIndex = 0;
+                  await controller.fetchBottomSheetAttendance(
+                      isPresentTab: true);
+                  await _showAttendanceTabBottomSheet(isPresentTab: true);
+                },
               ),
               8.width,
-              Expanded(
-                child: _buildTabButton(
-                  title: 'Absent (${countController.absentCount})',
-                  isSelected: _attendanceTabIndex == 1,
-                  onTap: () async {
-                    _attendanceTabIndex = 1;
-
-                    await controller.fetchBottomSheetAttendance(
-                        isPresentTab: false);
-
-                    await _showAttendanceTabBottomSheet(isPresentTab: false);
-                  },
-                ),
+              _buildStatusChip(
+                label: 'A: ${countController.absentCount}',
+                dotColor: Colors.redAccent,
+                onTap: () async {
+                  _attendanceTabIndex = 1;
+                  await controller.fetchBottomSheetAttendance(
+                      isPresentTab: false);
+                  await _showAttendanceTabBottomSheet(isPresentTab: false);
+                },
+              ),
+              8.width,
+              _buildFilterActionButton(
+                onTap: () => _showFilterBottomSheet(context, controller),
               ),
             ],
           ),
@@ -228,36 +223,69 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
     );
   }
 
-  Widget _buildTabButton({
-    required String title,
-    required bool isSelected,
+  Widget _buildStatusChip({
+    required String label,
+    required Color dotColor,
     required VoidCallback onTap,
   }) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
-        height: 38,
-        alignment: Alignment.center,
+        height: 34,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.parentBgColor
-              : AppColors.cardBackgroundColor,
-          borderRadius: BorderRadius.circular(20),
-          border: isSelected
-              ? null
-              : Border.all(
-                  color: AppColors.divideColor.withOpacity(0.45),
-                  width: 1.2,
-                ),
-        ),
-        child: Text(
-          title,
-          style: AppTextStyle.mediumHeader.copyWith(
-            color: isSelected ? Colors.white : AppColors.white,
-            fontSize: 12,
-            fontWeight: FontWeight.w700,
+          color: AppColors.cardBackgroundColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: AppColors.divideColor.withOpacity(0.2),
           ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(
+                color: dotColor,
+                shape: BoxShape.circle,
+              ),
+            ),
+            8.width,
+            Text(
+              label,
+              style: AppTextStyle.mediumHeader.copyWith(
+                color: AppColors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFilterActionButton({required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        height: 34,
+        width: 34,
+        decoration: BoxDecoration(
+          color: AppColors.cardBackgroundColor,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: AppColors.divideColor.withOpacity(0.2),
+          ),
+        ),
+        child: const Icon(
+          Icons.filter_alt_outlined,
+          color: AppColors.white,
+          size: 18,
         ),
       ),
     );
@@ -288,288 +316,583 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
           builder: (context, setModalState) {
             return SizedBox(
               height: MediaQuery.of(context).size.height * 0.75,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
-                decoration: const BoxDecoration(
-                  color: AppColors.cardBackgroundColor,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.max,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: AppColors.hintTextColor.withOpacity(0.5),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    ),
-                    14.height,
-                    Text(
-                      isPresentTab ? 'Present Students' : 'Absent Students',
-                      style: AppTextStyle.mediumHeader.copyWith(
-                        color: AppColors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
-                      ),
-                    ),
-                    10.height,
-                    TextFormField(
-                      onChanged: (value) {
-                        controller.fetchBottomSheetAttendance(
-                          isPresentTab: isPresentTab,
-                          search: value.trim(),
-                        );
-                      },
-                      style: AppTextStyle.mediumHeader.copyWith(
-                        color: AppColors.white,
-                        fontSize: 12,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'Search hosteler',
-                        hintStyle: AppTextStyle.hintStyle.copyWith(
-                          color: AppColors.hintTextColor,
-                          fontSize: 11,
-                        ),
-                        prefixIcon: const Icon(
-                          Icons.search,
-                          color: AppColors.hintTextColor,
-                          size: 18,
-                        ),
-                        filled: true,
-                        fillColor: AppColors.backgroundColor.withOpacity(0.45),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(
-                            color: AppColors.divideColor.withOpacity(0.25),
+              child: Padding(
+                padding:  EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 20),
+                  decoration: const BoxDecoration(
+                    color: AppColors.cardBackgroundColor,
+                    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.max,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: AppColors.hintTextColor.withOpacity(0.5),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                         ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: BorderSide(
-                            color: AppColors.divideColor.withOpacity(0.25),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
-                            color: AppColors.parentBgColor,
-                            width: 1.2,
-                          ),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 10,
-                        ),
-                        isDense: true,
                       ),
-                    ),
-                    12.height,
-                    Expanded(
-                      child: GetBuilder<HostelAttendanceController>(
-                        id: HostelAttendanceController.bottomSheetStudentsKey,
-                        builder: (bottomController) {
-                          final List<bottomsheet_model.Datum> students =
-                              isPresentTab
-                                  ? bottomController.presentBottomSheetStudents
-                                  : bottomController.absentBottomSheetStudents;
-
-                          if (bottomController.isBottomSheetLoading) {
-                            return const Center(
-                              child: CircularProgressIndicator(
-                                color: AppColors.parentBgColor,
-                              ),
-                            );
-                          }
-
-                          if (students.isEmpty) {
-                            return Center(
-                              child: DataNotFoundButtonWidget(
-                                title: isPresentTab
-                                    ? 'No present students found'
-                                    : 'No absent students found',
-                                buttonActive: false,
-                              ),
-                            );
-                          }
-
-                          final totalRecords = isPresentTab
-                              ? bottomController.presentBottomSheetTotalRecords
-                              : bottomController.absentBottomSheetTotalRecords;
-                          final safeTotalRecords =
-                              totalRecords < students.length
-                                  ? students.length
-                                  : totalRecords;
-
-                          return PaginationWidget(
-                            totalRecords: safeTotalRecords,
-                            itemCount: students.length,
-                            fetchData: (page, pageSize) => bottomController
-                                .fetchBottomSheetAttendancePaginated(
-                              isPresentTab: isPresentTab,
-                              page: page,
-                              pageSize: pageSize,
+                      14.height,
+                      Text(
+                        isPresentTab ? 'Present Students' : 'Absent Students',
+                        style: AppTextStyle.mediumHeader.copyWith(
+                          color: AppColors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                        ),
+                      ),
+                      10.height,
+                      TextFormField(
+                        onChanged: (value) {
+                          controller.fetchBottomSheetAttendance(
+                            isPresentTab: isPresentTab,
+                            search: value.trim(),
+                          );
+                        },
+                        style: AppTextStyle.mediumHeader.copyWith(
+                          color: AppColors.white,
+                          fontSize: 12,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: 'Search hosteler',
+                          hintStyle: AppTextStyle.hintStyle.copyWith(
+                            color: AppColors.hintTextColor,
+                            fontSize: 11,
+                          ),
+                          prefixIcon: const Icon(
+                            Icons.search,
+                            color: AppColors.hintTextColor,
+                            size: 18,
+                          ),
+                          filled: true,
+                          fillColor: AppColors.backgroundColor.withOpacity(0.45),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(
+                              color: AppColors.hintTextColor,
                             ),
-                            noResultFound: SingleChildScrollView(
-                              child: DataNotFoundButtonWidget(
-                                title: isPresentTab
-                                    ? 'No present students found'
-                                    : 'No absent students found',
-                                buttonActive: false,
-                              ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(
+                              color: AppColors.hintTextColor,
                             ),
-                            shimmer: const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 10),
-                              child: Center(
-                                child: SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: AppColors.parentBgColor,
-                                  ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: const BorderSide(
+                              color: AppColors.hintTextColor,
+                              width: 1.2,
+                            ),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          isDense: true,
+                        ),
+                      ),
+                      12.height,
+                      Expanded(
+                        child: GetBuilder<HostelAttendanceController>(
+                          id: HostelAttendanceController.bottomSheetStudentsKey,
+                          builder: (bottomController) {
+                            final List<bottomsheet_model.Datum> students =
+                                isPresentTab
+                                    ? bottomController.presentBottomSheetStudents
+                                    : bottomController.absentBottomSheetStudents;
+                
+                            if (bottomController.isBottomSheetLoading) {
+                              return const Center(
+                                child: CircularProgressIndicator(
+                                  color: AppColors.parentBgColor,
                                 ),
-                              ),
-                            ),
-                            separatorBuilder: (_, __) => 8.height,
-                            itemBuilder: (_, index) {
-                              final student = students[index];
-                              final fullName =
-                                  '${student.firstName} ${student.lastName}'.trim();
-                              final rawStatus = student.attendanceStatus.trim();
-                              final status = controller.getBottomSheetReadableStatus(
-                                rawStatus: rawStatus,
-                                displayStatus: student.displayStatus,
-                                fallbackStatus: student.attendanceStatus,
                               );
-                              final phone =
-                                  student.phone.trim().isNotEmpty ? student.phone : '-';
-
-                              return Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: AppColors.backgroundColor.withOpacity(0.45),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: AppColors.divideColor.withOpacity(0.25),
+                            }
+                
+                            if (students.isEmpty) {
+                              return Center(
+                                child: DataNotFoundButtonWidget(
+                                  title: isPresentTab
+                                      ? 'No present students found'
+                                      : 'No absent students found',
+                                  buttonActive: false,
+                                ),
+                              );
+                            }
+                
+                            final totalRecords = isPresentTab
+                                ? bottomController.presentBottomSheetTotalRecords
+                                : bottomController.absentBottomSheetTotalRecords;
+                            final safeTotalRecords =
+                                totalRecords < students.length
+                                    ? students.length
+                                    : totalRecords;
+                
+                            return PaginationWidget(
+                              totalRecords: safeTotalRecords,
+                              itemCount: students.length,
+                              fetchData: (page, pageSize) => bottomController
+                                  .fetchBottomSheetAttendancePaginated(
+                                isPresentTab: isPresentTab,
+                                page: page,
+                                pageSize: pageSize,
+                              ),
+                              noResultFound: SingleChildScrollView(
+                                child: DataNotFoundButtonWidget(
+                                  title: isPresentTab
+                                      ? 'No present students found'
+                                      : 'No absent students found',
+                                  buttonActive: false,
+                                ),
+                              ),
+                              shimmer: const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 10),
+                                child: Center(
+                                  child: SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: AppColors.parentBgColor,
+                                    ),
                                   ),
                                 ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 36,
-                                      height: 36,
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: AppColors.cardBackgroundColor,
-                                        border: Border.all(
-                                          color:
-                                              AppColors.divideColor.withOpacity(0.4),
-                                        ),
-                                      ),
-                                      child: Text(
-                                        _getInitials(fullName),
-                                        style: AppTextStyle.mediumHeader.copyWith(
-                                          color: AppColors.white,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
+                              ),
+                              separatorBuilder: (_, __) => 8.height,
+                              itemBuilder: (_, index) {
+                                final student = students[index];
+                                final fullName =
+                                    '${student.firstName} ${student.lastName}'
+                                        .trim();
+                                final rawStatus = student.attendanceStatus.trim();
+                                final status =
+                                    controller.getBottomSheetReadableStatus(
+                                  rawStatus: rawStatus,
+                                  displayStatus: student.displayStatus,
+                                  fallbackStatus: student.attendanceStatus,
+                                );
+                                final phone = student.phone.trim().isNotEmpty
+                                    ? student.phone
+                                    : '-';
+                
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.backgroundColor
+                                        .withOpacity(0.45),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(
+                                      color:
+                                          AppColors.divideColor.withOpacity(0.25),
                                     ),
-                                    10.width,
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          GestureDetector(
-                                            onTap: () {
-                                              setModalState(() {
-                                                if (expandedNameIndexes
-                                                    .contains(index)) {
-                                                  expandedNameIndexes
-                                                      .remove(index);
-                                                } else {
-                                                  expandedNameIndexes
-                                                      .add(index);
-                                                }
-                                              });
-                                            },
-                                            child: Text(
-                                              fullName,
-                                              maxLines: expandedNameIndexes
-                                                      .contains(index)
-                                                  ? null
-                                                  : 1,
-                                              overflow: expandedNameIndexes
-                                                      .contains(index)
-                                                  ? TextOverflow.visible
-                                                  : TextOverflow.ellipsis,
-                                              style: AppTextStyle.mediumHeader
-                                                  .copyWith(
-                                                color: AppColors.white,
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w700,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        width: 36,
+                                        height: 36,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: AppColors.cardBackgroundColor,
+                                          border: Border.all(
+                                            color: AppColors.divideColor
+                                                .withOpacity(0.4),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          _getInitials(fullName),
+                                          style:
+                                              AppTextStyle.mediumHeader.copyWith(
+                                            color: AppColors.white,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                      10.width,
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            GestureDetector(
+                                              onTap: () {
+                                                setModalState(() {
+                                                  if (expandedNameIndexes
+                                                      .contains(index)) {
+                                                    expandedNameIndexes
+                                                        .remove(index);
+                                                  } else {
+                                                    expandedNameIndexes
+                                                        .add(index);
+                                                  }
+                                                });
+                                              },
+                                              child: Text(
+                                                fullName,
+                                                maxLines: expandedNameIndexes
+                                                        .contains(index)
+                                                    ? null
+                                                    : 1,
+                                                overflow: expandedNameIndexes
+                                                        .contains(index)
+                                                    ? TextOverflow.visible
+                                                    : TextOverflow.ellipsis,
+                                                style: AppTextStyle.mediumHeader
+                                                    .copyWith(
+                                                  color: AppColors.white,
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                          2.height,
-                                          RichText(
-                                            text: TextSpan(
-                                              text: 'Status: ',
-                                              style: AppTextStyle.mediumNormalText.copyWith(
+                                            2.height,
+                                            RichText(
+                                              text: TextSpan(
+                                                text: 'Status: ',
+                                                style: AppTextStyle
+                                                    .mediumNormalText
+                                                    .copyWith(
+                                                  color: AppColors.hintTextColor,
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                                children: [
+                                                  TextSpan(
+                                                    text: status,
+                                                    style: AppTextStyle
+                                                        .mediumNormalText
+                                                        .copyWith(
+                                                      color: controller
+                                                          .getBottomSheetStatusColor(
+                                                              rawStatus),
+                                                      fontSize: 11,
+                                                      fontWeight: FontWeight.w700,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            2.height,
+                                            Text(
+                                              'Phone: $phone',
+                                              style: AppTextStyle.mediumNormalText
+                                                  .copyWith(
                                                 color: AppColors.hintTextColor,
                                                 fontSize: 11,
                                                 fontWeight: FontWeight.w600,
-
                                               ),
-                                              children: [
-                                                TextSpan(
-                                                  text: status,
-                                                  style: AppTextStyle.mediumNormalText
-                                                      .copyWith(
-                                                    color: controller
-                                                        .getBottomSheetStatusColor(
-                                                            rawStatus),
-                                                    fontSize: 11,
-                                                    fontWeight: FontWeight.w700,
-                                                  ),
-                                                ),
-                                              ],
                                             ),
-                                          ),
-                                          2.height,
-                                          Text(
-                                            'Phone: $phone',
-                                            style: AppTextStyle.mediumNormalText.copyWith(
-                                              color: AppColors.hintTextColor,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            },
-                          );
-                        },
+                                    ],
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );
           },
         );
       },
+    );
+  }
+
+  void _showFilterBottomSheet(
+      BuildContext context, HostelAttendanceController controller) {
+    controller.syncFilters();
+    controller.fetchCourses();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Padding(
+          padding:  EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+          child: Container(
+            height: MediaQuery.of(context).size.height * 0.85,
+            decoration: const BoxDecoration(
+              color: AppColors.cardBackgroundColor,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: Column(
+              children: [
+                _buildFilterHeader(context),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          GetBuilder<HostelAttendanceController>(
+                            id: 'gender_filter',
+                            builder: (ctrl) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                    CustomTextField(
+                                      onFieldTap: () => ctrl.toggleGenderList(),
+                                      cursorColor: AppColors.hintTextColor,
+                                      labelText: "Gender",
+                                      isMandatory: false,
+                                      textColor: AppColors.white,
+                                      controller: ctrl.genderSearchController,
+                                      hintText: "Select gender",
+                                      border: true,
+                                      readOnly: true,
+                                    suffixIcon: GestureDetector(
+                                      onTap: () => ctrl.toggleGenderList(),
+                                      child: Icon(
+                                        ctrl.isGenderListVisible
+                                            ? Icons.keyboard_arrow_up
+                                            : Icons.keyboard_arrow_down,
+                                        color: AppColors.white,
+                                      ),
+                                    ),
+                                  ),
+                                  if (ctrl.isGenderListVisible)
+                                    Container(
+                                      padding:
+                                          const EdgeInsets.symmetric(vertical: 8),
+                                      constraints:
+                                          const BoxConstraints(maxHeight: 200),
+                                      margin: const EdgeInsets.only(top: 4),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.cardBackgroundColor,
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                            color: AppColors.divideColor),
+                                      ),
+                                      child: ListView(
+                                        shrinkWrap: true,
+                                        padding: EdgeInsets.zero,
+                                        children: ['Male', 'Female'].map((g) {
+                                          return InkWell(
+                                            onTap: () => ctrl.setGender(g),
+                                            child: Padding(
+                                              padding: const EdgeInsets.symmetric(
+                                                  horizontal: 16, vertical: 12),
+                                              child: Text(
+                                                g,
+                                                style: AppTextStyle.hintStyle
+                                                    .copyWith(
+                                                        color: AppColors.white),
+                                              ),
+                                            ),
+                                          );
+                                        }).toList(),
+                                      ),
+                                    ),
+                                ],
+                              );
+                            },
+                          ),
+                          20.height,
+                          GetBuilder<HostelAttendanceController>(
+                            id: HostelAttendanceController.courseFilterKey,
+                            builder: (ctrl) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CustomTextField(
+                                    onFieldTap: () => ctrl.toggleCourseList(),
+                                    cursorColor: AppColors.hintTextColor,
+                                    labelText: "Course",
+                                    isMandatory: false,
+                                    textColor: AppColors.white,
+                                    controller: ctrl.courseSearchController,
+                                    hintText: "Search course",
+                                    border: true,
+                                    onChanged: (val) =>
+                                        ctrl.onCourseSearchChanged(val),
+                                    suffixIcon: GestureDetector(
+                                      onTap: () => ctrl.toggleCourseList(),
+                                      child: Icon(
+                                        ctrl.isCourseListVisible
+                                            ? Icons.keyboard_arrow_up
+                                            : Icons.keyboard_arrow_down,
+                                        color: AppColors.white,
+                                      ),
+                                    ),
+                                  ),
+                                  if (ctrl.isCourseListVisible)
+                                    Container(
+                                      padding:
+                                          const EdgeInsets.symmetric(vertical: 8),
+                                      constraints:
+                                          const BoxConstraints(maxHeight: 200),
+                                      margin: const EdgeInsets.only(top: 4),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.cardBackgroundColor,
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                            color: AppColors.divideColor),
+                                      ),
+                                      child: ctrl.isCoursesLoading
+                                          ? const Center(
+                                              child: Padding(
+                                                padding: EdgeInsets.all(16.0),
+                                                child: CircularProgressIndicator(
+                                                  color: AppColors.parentBgColor,
+                                                  strokeWidth: 2,
+                                                ),
+                                              ),
+                                            )
+                                          : ctrl.coursesList.isEmpty
+                                              ? Center(
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.all(
+                                                        16.0),
+                                                    child: Text(
+                                                      "No courses found",
+                                                      style: AppTextStyle
+                                                          .hintStyle
+                                                          .copyWith(
+                                                              color: AppColors
+                                                                  .hintTextColor),
+                                                    ),
+                                                  ),
+                                                )
+                                              : ListView.builder(
+                                                  shrinkWrap: true,
+                                                  padding: EdgeInsets.zero,
+                                                  itemCount:
+                                                      ctrl.coursesList.length,
+                                                  itemBuilder: (context, index) {
+                                                    final course =
+                                                        ctrl.coursesList[index];
+                                                    return InkWell(
+                                                      onTap: () =>
+                                                          ctrl.onCourseSelected(
+                                                              course),
+                                                      child: Padding(
+                                                        padding: const EdgeInsets
+                                                            .symmetric(
+                                                            horizontal: 16,
+                                                            vertical: 12),
+                                                        child: Text(
+                                                          course.courseName,
+                                                          style: AppTextStyle
+                                                              .hintStyle
+                                                              .copyWith(
+                                                                  color: AppColors
+                                                                      .white),
+                                                        ),
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
+                                    ),
+                                ],
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                _buildFilterActions(context, controller),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildFilterHeader(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(color: AppColors.divideColor.withOpacity(0.1)),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            'Filter Attendance',
+            style: AppTextStyle.mediumHeader.copyWith(
+              color: AppColors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          IconButton(
+            onPressed: () =>
+                LocalStorageKeyStrings.appNavKey.currentContext!.pop(),
+            icon: const Icon(Icons.cancel, color: AppColors.white, size: 24),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterActions(
+      BuildContext context, HostelAttendanceController controller) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        border: Border(
+            top: BorderSide(color: AppColors.divideColor.withOpacity(0.1))),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: ElevatedButton.icon(
+              onPressed: () {
+                controller.applyFilterSettings();
+                LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+              },
+              icon: const Icon(Icons.save, size: 18),
+              label: const Text('Apply Filter'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.parentBgColor,
+                foregroundColor: AppColors.white,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
+          ),
+          15.width,
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: () {
+                controller.resetFilters();
+                Navigator.pop(context);
+              },
+              icon: const Icon(Icons.filter_list_off, size: 18),
+              label: const Text('Clear All'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.white,
+                side:const BorderSide(color: AppColors.textGreyColor),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 

@@ -36,7 +36,7 @@ class LeaveRequest {
     String? updatedBy;
     DateTime? createdAt;
     DateTime? updatedAt;
-    String? shiftId;
+     Shift shift;
     List<dynamic>? leaveAttachmentMapping;
 
     LeaveRequest({
@@ -58,7 +58,7 @@ class LeaveRequest {
         this.updatedBy,
         this.createdAt,
         this.updatedAt,
-        this.shiftId,
+       required this.shift,
         this.leaveAttachmentMapping,
     });
 
@@ -81,7 +81,7 @@ class LeaveRequest {
         updatedBy: json["updated_by"],
         createdAt: json["created_at"] == null ? null : DateTime.tryParse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.tryParse(json["updated_at"]),
-        shiftId: json["shift_id"]?.toString(),
+        shift: Shift.fromJson(json["shift"]),
         leaveAttachmentMapping: json["leave_attachment_mapping"] == null ? [] : List<dynamic>.from(json["leave_attachment_mapping"].map((x) => x)),
     );
 
@@ -104,6 +104,26 @@ class LeaveRequest {
         "updated_by": updatedBy,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
-        "shift_id": shiftId,
+         "shift": shift.toJson(),
+    };
+}
+
+class Shift {
+    String id;
+    String shiftType;
+
+    Shift({
+        required this.id,
+        required this.shiftType,
+    });
+
+    factory Shift.fromJson(Map<String, dynamic> json) => Shift(
+        id: json["id"],
+        shiftType: json["shift_type"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "shift_type": shiftType,
     };
 }

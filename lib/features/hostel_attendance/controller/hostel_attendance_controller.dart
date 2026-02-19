@@ -7,6 +7,7 @@ import '../../dashboard/controller/calendar_controller.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../model/get_hostel_cources_model.dart';
 import '../model/student_count_model.dart';
 import '../model/hostel_attendance_data_model.dart';
 import '../model/student_attendence_model.dart' as student_attendance;
@@ -15,6 +16,7 @@ import '../repo/hostel_attendance_repo.dart';
 class HostelAttendanceController extends GetxController {
   static String studentCountKey = "student_count";
   static String bottomSheetStudentsKey = "bottomsheet_students";
+  static String courseFilterKey = "course_filter";
   final HostelAttendanceRepo _repo = HostelAttendanceRepo();
 
   bool isLoading = false;
@@ -24,13 +26,26 @@ class HostelAttendanceController extends GetxController {
   List<Datum> allStudents = [];
   List<Datum> filteredStudents = [];
   String? errorMessage;
+  String? selectedGender;
+  String? selectedCourseId;
+  String? selectedCourseName;
+  String? appliedGender;
+  String? appliedCourseId;
+  String? appliedCourseName;
+  List<Course> coursesList = [];
+  bool isCoursesLoading = false;
 
   DateTime selectedDate = DateTime.now();
   DateTime currentMonth = DateTime.now();
   TextEditingController searchController = TextEditingController();
+  TextEditingController courseSearchController = TextEditingController();
+  TextEditingController genderSearchController = TextEditingController();
   FocusNode searchFocusNode = FocusNode();
   String searchQuery = '';
+  bool isCourseListVisible = false;
+  bool isGenderListVisible = false;
   Timer? _searchDebounceTimer;
+  Timer? _courseDebounceTimer;
 
   Map<String, String> attendanceMap = {};
   Map<String, String> originalAttendanceMap = {};
@@ -64,13 +79,18 @@ class HostelAttendanceController extends GetxController {
   @override
   void dispose() {
     _searchDebounceTimer?.cancel();
+    _courseDebounceTimer?.cancel();
     searchController.dispose();
+    courseSearchController.dispose();
+    genderSearchController.dispose();
     searchFocusNode.dispose();
     super.dispose();
   }
   void resetUIState() {
     isFilterExpanded = false;
     searchController.clear();
+    courseSearchController.clear();
+    genderSearchController.clear();
     searchQuery = '';
     _searchDebounceTimer?.cancel();
 
@@ -179,7 +199,14 @@ class HostelAttendanceController extends GetxController {
           'limit': pageSize.toString(),
         };
         if (currentQuery.isNotEmpty) {
-          queryParams['k'] = currentQuery;
+        queryParams['k'] = currentQuery;
+        }
+
+        if (appliedGender != null) {
+          queryParams['gender'] = appliedGender;
+        }
+        if (appliedCourseId != null) {
+          queryParams['course_id'] = appliedCourseId;
         }
 
         final response = await _repo.getHostelStudents(
@@ -497,8 +524,131 @@ class HostelAttendanceController extends GetxController {
 
   void resetFilters() {
     isFilterExpanded = false;
+    selectedGender = null;
+    selectedCourseId = null;
+    selectedCourseName = null;
+    appliedGender = null;
+    appliedCourseId = null;
+    appliedCourseName = null;
+    courseSearchController.clear();
+    genderSearchController.clear();
+    isCourseListVisible = false;
+    isGenderListVisible = false;
     clearSearch();
-    update(['filter_expansion']);
+    update(['filter_expansion', 'filter_badge', courseFilterKey]);
+  }
+
+  Future<void> fetchCourses({String? search}) async {
+    isCoursesLoading = true;
+    update([courseFilterKey]);
+
+    try {
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
+      final response = await _repo.getAllHostelCources(
+        clientId: clientId,
+        data: search != null ? {'k': search} : null,
+      );
+
+      if (response != null) {
+        coursesList = response.courses;
+      }
+    } catch (e) {
+      LoggerService.error('Error fetching courses: $e');
+    } finally {
+      isCoursesLoading = false;
+      update([courseFilterKey]);
+    }
+  }
+
+  void setGender(String? gender) {
+    if (gender == null) {
+      selectedGender = null;
+      genderSearchController.clear();
+    } else {
+      selectedGender = gender;
+      genderSearchController.text = gender;
+    }
+    isGenderListVisible = false;
+    update(['gender_filter']);
+  }
+
+  void toggleGenderList() {
+    isGenderListVisible = !isGenderListVisible;
+    if (isGenderListVisible) {
+      isCourseListVisible = false;
+    }
+    update(['gender_filter', courseFilterKey]);
+  }
+
+  void setCourse(Course? course) {
+    if (course == null) {
+      selectedCourseId = null;
+      selectedCourseName = null;
+      courseSearchController.clear();
+    } else {
+      selectedCourseId = course.id;
+      selectedCourseName = course.courseName;
+      courseSearchController.text = course.courseName;
+    }
+    isCourseListVisible = false;
+    update([courseFilterKey]);
+  }
+
+  void toggleCourseList() {
+    isCourseListVisible = !isCourseListVisible;
+    if (isCourseListVisible) {
+      isGenderListVisible = false;
+    }
+    update(['gender_filter', courseFilterKey]);
+  }
+
+  void onCourseSearchChanged(String val) {
+    _courseDebounceTimer?.cancel();
+    _courseDebounceTimer = Timer(const Duration(milliseconds: 500), () {
+      fetchCourses(search: val);
+    });
+    if (!isCourseListVisible) {
+      isCourseListVisible = true;
+      update([courseFilterKey]);
+    }
+  }
+
+  void onCourseSelected(Course course) {
+    setCourse(course);
+  }
+
+  void applyFilterSettings() {
+    appliedGender = selectedGender;
+    appliedCourseId = selectedCourseId;
+    appliedCourseName = selectedCourseName;
+    fetchHostelStudents(isInitialLoad: true);
+    update(['filter_badge']);
+  }
+
+  void syncFilters() {
+    selectedGender = appliedGender;
+    selectedCourseId = appliedCourseId;
+    selectedCourseName = appliedCourseName;
+    if (selectedCourseName != null) {
+      courseSearchController.text = selectedCourseName!;
+    } else {
+      courseSearchController.clear();
+    }
+    if (selectedGender != null) {
+      genderSearchController.text = selectedGender!;
+    } else {
+      genderSearchController.clear();
+    }
+    isCourseListVisible = false;
+    isGenderListVisible = false;
+    update(['gender_filter', courseFilterKey]);
+  }
+
+  int get activeFilterCount {
+    int count = 0;
+    if (selectedGender != null) count++;
+    if (selectedCourseId != null) count++;
+    return count;
   }
 
   Future<void> refreshData() async {
