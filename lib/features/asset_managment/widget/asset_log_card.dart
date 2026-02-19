@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:office_book_app/features/asset_managment/controller/asset_checkout_controller.dart';
 import 'package:office_book_app/features/asset_managment/model/get_asset_in_out_logs_model.dart' as AssetLogs;
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
@@ -12,6 +14,10 @@ class AssetLogCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.find<AssetCheckoutController>();
+    final bool isCheckInExpanded = controller.isdate;
+    final bool isCheckOutExpanded = controller.istime;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -71,10 +77,22 @@ class AssetLogCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildInfoRow("Check In", DateTimeConversion.formatBackendDateTimeWithIST(item.checkInTime) ?? "-"),
+              _buildInfoRow(
+                "Check In",
+                DateTimeConversion.formatBackendDateTimeWithIST(item.checkInTime) ?? "-",
+                expandable: true,
+                isExpanded: isCheckInExpanded,
+                onToggle: controller.dateFun,
+              ),
                             Spacer(),
 
-              _buildInfoRow("Check Out", DateTimeConversion.formatBackendDateTimeWithIST(item.checkOutTime) ?? "-"),
+              _buildInfoRow(
+                "Check Out",
+                DateTimeConversion.formatBackendDateTimeWithIST(item.checkOutTime) ?? "-",
+                expandable: true,
+                isExpanded: isCheckOutExpanded,
+                onToggle: controller.timeFun,
+              ),
             ],
           ),
         ],
@@ -98,7 +116,13 @@ class AssetLogCard extends StatelessWidget {
     }
   }
 
-  Widget _buildInfoRow(String label, String value) {
+  Widget _buildInfoRow(
+    String label,
+    String value, {
+    bool expandable = false,
+    bool isExpanded = false,
+    VoidCallback? onToggle,
+  }) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,14 +134,25 @@ class AssetLogCard extends StatelessWidget {
               fontWeight: FontWeight.w500,
             ),
           ),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyle.smallNormalText.copyWith(
-              color: AppColors.textGreyColor, 
-              fontWeight: FontWeight.w600,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: expandable ? onToggle : null,
+                  child: Text(
+                    value,
+                    maxLines: expandable && isExpanded ? null : 1,
+                    overflow: expandable && isExpanded
+                        ? TextOverflow.visible
+                        : TextOverflow.ellipsis,
+                    style: AppTextStyle.smallNormalText.copyWith(
+                      color: AppColors.textGreyColor,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
