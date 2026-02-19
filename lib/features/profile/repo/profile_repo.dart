@@ -30,6 +30,8 @@ abstract class IProfileRepo {
       {String? clientId, String? userId});
   Future<void> updateProfileUserData(
       Map<String, dynamic> data, String uuid, String clientId);
+  Future<Map<String, dynamic>?> removeProfilePhoto(
+      Map<String, dynamic> data, String uuid, String clientId);
   Future<bool> userAvailability(
       String clientId, String userId, Map<String, dynamic> payload);
   Future<ResignationConfigurationModel?> getResignationConfiguration(
@@ -592,6 +594,20 @@ Future<Map<String, dynamic>> updateUserAttendance(
       );
       return AttendenaceResponseModel.fromJson(response);
     } catch (e) {
+      return null;
+    }
+  }
+  
+  @override
+  Future<Map<String, dynamic>?> removeProfilePhoto(
+      Map<String, dynamic> data, String uuid, String clientId) async {
+    try {
+      final response = await _service.putRequest(
+          "${EndPoint.profileUserUrl}client/$clientId/users/$uuid",
+          body: data);
+      return response is Map<String, dynamic> ? response : null;
+    } catch (e) {
+      LoggerService.log("Error removing profile photo: $e");
       return null;
     }
   }
