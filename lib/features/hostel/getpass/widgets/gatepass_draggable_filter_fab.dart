@@ -81,14 +81,14 @@ class GatepassDraggableFilterFab extends StatelessWidget {
                 color: Colors.transparent,
                 child: InkWell(
                   onTap: onTap,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(13),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
-                          Icons.tune_rounded,
+                          Icons.filter_alt_outlined,
                           color: Colors.white,
                           size: 24,
                         ),

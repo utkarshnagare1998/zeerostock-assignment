@@ -84,7 +84,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         onChanged(!value);
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: value

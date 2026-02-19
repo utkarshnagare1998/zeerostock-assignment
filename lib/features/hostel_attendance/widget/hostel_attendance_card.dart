@@ -41,7 +41,7 @@ class HostelAttendanceCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: _getBorderColor(attendanceStatus),
-                width: isMarked ? 2.5 : 1,
+                width: isMarked ? 1.5 : 1,
               ),
               boxShadow: [
                 BoxShadow(
@@ -317,68 +317,71 @@ class HostelAttendanceCard extends StatelessWidget {
 
   return Opacity(
     opacity: isDisabled ? 0.4 : 1.0,
-    child: Row(
-      children: [
-        Expanded(
-          child: _buildAttendanceButton(
-            label: 'Present',
-            isSelected: isPresent,
-            isDisabled: isDisabled,
-            selectedColor: AppColors.greenColor,
-            onTap: (isPresent || isDisabled)
-                ? null
-                : () => controller.markAttendance(hostelAddmissionId, 'P'),
+    child: SizedBox(
+      height: 38, 
+      child: Row(
+        children: [
+          Expanded(
+            child: _buildAttendanceButton(
+              label: 'Present',
+              isSelected: isPresent,
+              isDisabled: isDisabled,
+              selectedColor: AppColors.greenColor,
+              onTap: (isPresent || isDisabled)
+                  ? null
+                  : () => controller.markAttendance(hostelAddmissionId, 'P'),
+            ),
           ),
-        ),
-        6.width,
-        Expanded(
-          child: _buildAttendanceButton(
-            label: 'Absent',
-            isSelected: isAbsent,
-            isDisabled: isDisabled,
-            selectedColor: AppColors.redColorDark,
-            onTap: (isAbsent || isDisabled)
-                ? null
-                : () => controller.markAttendance(hostelAddmissionId, 'A'),
+          6.width,
+          Expanded(
+            child: _buildAttendanceButton(
+              label: 'Absent',
+              isSelected: isAbsent,
+              isDisabled: isDisabled,
+              selectedColor: AppColors.redColorDark,
+              onTap: (isAbsent || isDisabled)
+                  ? null
+                  : () => controller.markAttendance(hostelAddmissionId, 'A'),
+            ),
           ),
-        ),
-        6.width,
-        Expanded(
-          child: _buildAttendanceButton(
-            label: 'First Half',
-            isSelected: isFirstHalf,
-            isDisabled: isDisabled,
-            selectedColor: AppColors.greenColor,
-            onTap: isDisabled
-                ? null
-                : () {
-                    if (isFirstHalf) {
-                      controller.setHalfAttendance(hostelAddmissionId, 'P');
-                    } else {
-                      controller.setHalfAttendance(hostelAddmissionId, 'FH');
-                    }
-                  },
+          6.width,
+          Expanded(
+            child: _buildAttendanceButton(
+              label: 'First Half',
+              isSelected: isFirstHalf,
+              isDisabled: isDisabled,
+              selectedColor: AppColors.greenColor,
+              onTap: isDisabled
+                  ? null
+                  : () {
+                      if (isFirstHalf) {
+                        controller.setHalfAttendance(hostelAddmissionId, 'P');
+                      } else {
+                        controller.setHalfAttendance(hostelAddmissionId, 'FH');
+                      }
+                    },
+            ),
           ),
-        ),
-        6.width,
-        Expanded(
-          child: _buildAttendanceButton(
-            label: 'Second Half',
-            isSelected: isSecondHalf,
-            isDisabled: isDisabled,
-            selectedColor: AppColors.greenColor,
-            onTap: isDisabled
-                ? null
-                : () {
-                    if (isSecondHalf) {
-                      controller.setHalfAttendance(hostelAddmissionId, 'P');
-                    } else {
-                      controller.setHalfAttendance(hostelAddmissionId, 'SH');
-                    }
-                  },
+          6.width,
+          Expanded(
+            child: _buildAttendanceButton(
+              label: 'Second Half',
+              isSelected: isSecondHalf,
+              isDisabled: isDisabled,
+              selectedColor: AppColors.greenColor,
+              onTap: isDisabled
+                  ? null
+                  : () {
+                      if (isSecondHalf) {
+                        controller.setHalfAttendance(hostelAddmissionId, 'P');
+                      } else {
+                        controller.setHalfAttendance(hostelAddmissionId, 'SH');
+                      }
+                    },
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 }
@@ -394,7 +397,6 @@ Widget _buildAttendanceButton({
     child: AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeInOut,
-      height: 38,
       padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
         gradient: isSelected && !isDisabled
@@ -413,35 +415,24 @@ Widget _buildAttendanceButton({
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isSelected
-              ? selectedColor.withOpacity(isDisabled ? 0.5 : 1.0)
+              ? selectedColor.withOpacity(isDisabled ? 0.2 : 1.0)
               : AppColors.divideColor.withOpacity(isDisabled ? 0.2 : 0.3),
-          width: 2, 
+          width: 2,
         ),
-        boxShadow: isSelected && !isDisabled
-            ? [
-                BoxShadow(
-                  color: selectedColor.withOpacity(0.3),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ]
-            : null,
       ),
       child: Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            label,
-            style: AppTextStyle.mediumHeader.copyWith(
-              color: isSelected
-                  ? Colors.white.withOpacity(isDisabled ? 0.5 : 1.0)
-                  : AppColors.white.withOpacity(isDisabled ? 0.4 : 0.7),
-              fontSize: 11,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            ),
-            maxLines: 1,
-            textAlign: TextAlign.center,
+        child: Text(
+          label,
+          style: AppTextStyle.mediumHeader.copyWith(
+            color: isSelected
+                ? Colors.white.withOpacity(isDisabled ? 0.5 : 1.0)
+                : AppColors.white.withOpacity(isDisabled ? 0.4 : 0.7),
+            fontSize: 11,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
         ),
       ),
     ),
