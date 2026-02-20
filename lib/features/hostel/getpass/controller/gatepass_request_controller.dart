@@ -3,6 +3,9 @@ import 'package:get/get.dart';
 import 'dart:async';
 import 'package:get_storage/get_storage.dart';
 
+import 'package:intl/intl.dart';
+import '../../../../utils/mic/download_utility.dart';
+import '../../../../utils/networks/end_point.dart';
 import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../../../../utils/networks/toast_services/toast_services.dart';
 import '../../../../utils/widgets/loader/show_loading_dialog.dart';
@@ -25,6 +28,8 @@ class GatepassRequestController extends GetxController {
   int totalRecords = 0;
   int totalPages = 0;
   bool hasMoreData = true;
+
+  String downloadingGatepassId = "";
 
   int inOutCurrentPage = 1;
   int inOutTotalRecords = 0;
@@ -92,6 +97,7 @@ class GatepassRequestController extends GetxController {
       {required int page, required int pageSize}) async {
     try {
       isLoading = true;
+      allGatepassRequests = []; 
       update([gatepassRequestWidgetKey]);
       currentPage = 1;
       totalPages = 0;
@@ -164,8 +170,7 @@ class GatepassRequestController extends GetxController {
       queryParams["k"] = searchQuery;
     }
 
-
-     else if (apiStatus.toLowerCase() != 'all') {
+    if (apiStatus.toLowerCase() != 'all') {
       queryParams["status"] = apiStatus;
     }
     final response = await _gatepassRepo.getAllGatepassesReqeust(
@@ -345,14 +350,15 @@ class GatepassRequestController extends GetxController {
     try {
       if (reset) {
         isInOutLoading = true;
+        allInOutGatepassRequests = []; 
         update([gatepassRequestWidgetKey]);
         inOutCurrentPage = 1;
         inOutTotalPages = 0;
         inOutTotalRecords = 0;
         inOutHasMoreData = true;
-        update([gatepassRequestWidgetKey]);
       } else {
-        isInOutLoading = true;
+        isPaginationLoading = true;
+        update([gatepassRequestWidgetKey]);
       }
 
       String clientId =
@@ -403,24 +409,27 @@ class GatepassRequestController extends GetxController {
                   (gatepass.fineAmount > 0) &&
                   gatepass.paidStatus != true)
               .toList();
+          inOutTotalRecords = allInOutGatepassRequests.length;
         } else if (_inOutSelectedStatus.toLowerCase() == 'paid') {
           allInOutGatepassRequests = _allFetchedInOutRequests
               .where((gatepass) => gatepass.paidStatus == true)
               .toList();
           inOutTotalRecords = allInOutGatepassRequests.length;
-        } else if (_inOutSelectedStatus.toLowerCase() == 'in' ||
-            _inOutSelectedStatus.toLowerCase() == 'out' ||
-            _inOutSelectedStatus.toLowerCase() == 'pending' ||
-            _inOutSelectedStatus.toLowerCase() == 'approved' ||
-            _inOutSelectedStatus.toLowerCase() == 'rejected') {
-          allInOutGatepassRequests = _allFetchedInOutRequests
-              .where((gatepass) =>
-                  !isFineCancelled(gatepass) &&
-                  (gatepass.fineAmount == 0) &&
-                  gatepass.paidStatus != true)
-              .toList();
-        } else {
+        } else if (_inOutSelectedStatus.toLowerCase() == 'all') {
           allInOutGatepassRequests = List.from(_allFetchedInOutRequests);
+        } else {
+          allInOutGatepassRequests = _allFetchedInOutRequests.where((gatepass) {
+            final bool statusMatch = gatepass.status.toLowerCase() ==
+                _inOutSelectedStatus.toLowerCase();
+            if (!statusMatch) return false;
+
+            if (_inOutSelectedStatus.toLowerCase() == 'rejected') return true;
+
+            return !isFineCancelled(gatepass) &&
+                (gatepass.fineAmount == 0) &&
+                gatepass.paidStatus != true;
+          }).toList();
+          inOutTotalRecords = allInOutGatepassRequests.length;
         }
 
         final bool hasMorePagesFromAPI = inOutCurrentPage < inOutTotalPages;
@@ -433,6 +442,7 @@ class GatepassRequestController extends GetxController {
       }
     } finally {
       isInOutLoading = false;
+      isPaginationLoading = false;
       isLoading = false;
       update([gatepassRequestWidgetKey]);
     }
@@ -481,6 +491,60 @@ class GatepassRequestController extends GetxController {
       hideLoadingDialog();
       String errorMessage = e.toString().replaceAll('Exception: ', '').trim();
       ToastServices.error('Error', 'Failed to cancel fine: $errorMessage');
+      return false;
+    }
+  }
+
+  bool isGatepassDownloading(String gatepassId) {
+    return downloadingGatepassId == gatepassId;
+  }
+
+  Future<bool> downloadGatepassReceipt({
+    required String paymentId,
+    required String clientId,
+    required String admissionId,
+  }) async {
+    if (paymentId.isEmpty || clientId.isEmpty || admissionId.isEmpty) {
+    
+      ToastServices.error(
+        'Download Failed',
+        'Download Failed',
+      );
+      return false;
+    }
+
+    try {
+      downloadingGatepassId = paymentId;
+      update([gatepassRequestWidgetKey]);
+
+      final formatter = DateFormat('dd-MM-yyyy_HHmmss');
+      final formattedDate = formatter.format(DateTime.now());
+      final filename = 'gatepass_receipt_$formattedDate.pdf';
+      
+      final url = 'https://${EndPoint.appBaseUrl}/auth/api/pdf-templates/generate';
+
+      final queryParams = {
+        'template_type': 'gatepass',
+        'client_id': clientId,
+        'admission_id': admissionId,
+        'payment_id': paymentId,
+        'type': 'gatepass',
+        'language': 'english',
+      };
+
+      final result = await DownloadUtility.downloadFile(
+        url: url,
+        filename: filename,
+        queryParams: queryParams,
+      );
+
+      downloadingGatepassId = "";
+      update([gatepassRequestWidgetKey]);
+      return result;
+    } catch (e) {
+      downloadingGatepassId = "";
+      update([gatepassRequestWidgetKey]);
+      ToastServices.error('Error', 'Failed to download receipt');
       return false;
     }
   }

@@ -82,7 +82,8 @@ class EndPoint {
   static const String hostelAdmissionsUrl = '/auth/api/hostel/admissions/client/';
   static const String hostelAttendanceUrl = '/auth/api/hostel/attendance/client/';
   static const String hostelAttendanceDetailsUrl = '/auth/api/hostel/admissions/client';
-
+  static const String getAllHostelCourcesUrl = '/auth/api/courses/client/';
+  
   // trips Urls
   static const String getAllRecentTripsUrl =  '/auth/api/transport-trips/client';
   static const String getTripParticipantsUrl = '/auth/api/route-participants/client';
@@ -132,6 +133,9 @@ class EndPoint {
   static const String uploadAdjustmentFileUrl = '/auth/api/attendance-adjustment/client/';
     static const String getAllNotic= "/auth/api/employee-pip/client/";
 
+
+  // Admission
+  static const String academicSessionUrl = '/auth/api/addmissions/client/';
 }
 
 // schoolbook://certificates/certificates/request?certificateId=5b57c4a4-dbdd-42cb-9d38-65d3ca3c7b6aproduct_details=&payload=oV05dfntXol__hKHoj_hM122dMmYaRM5ma2vL8RnQFrrC_ZQjCRC3MYwttd8oPQdgZlxj23O--qZbWkmpwIEVfk2gMi4ppPVN2t3fwQ-pXD5VzY5E56JfM5fNUR2D7izp37vkfDoEK7fdnKL7B8q-RUnzx_JxykDCHuM16n6J6rzG-iIjv0ECrT8ZrVIC_CPJQAoLgnK603yITxeT-_3mlJ-NPbe0ZN1CLQGYkUkSPA&merchant_code=PERP00276&scheme_code=PERP00276_S1

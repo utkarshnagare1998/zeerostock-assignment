@@ -30,7 +30,9 @@ class CustomTextField extends StatelessWidget {
   final bool? enabled; // NEW LINE
   final bool border;
   final String? labelText;
-   final VoidCallback? onFieldTap;
+  final bool isMandatory;
+  final VoidCallback? onFieldTap;
+  final Color? textColor;
 
 
   const CustomTextField({
@@ -56,6 +58,8 @@ class CustomTextField extends StatelessWidget {
       this.suffixIconHeight,
       this.errorText,
       this.enabled,
+      this.isMandatory = true,
+      this.textColor,
       this.border = false, this.labelText,this.onFieldTap,});
 
   @override
@@ -76,14 +80,15 @@ class CustomTextField extends StatelessWidget {
                     fontSize: 16,
                   ),
                 ),
-                TextSpan(
-                  text: " *",
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: AppColors.redColorDark,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                if (isMandatory)
+                  TextSpan(
+                    text: " *",
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.redColorDark,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -102,8 +107,8 @@ class CustomTextField extends StatelessWidget {
           keyboardType: keyboardType,
           enabled: enabled ?? true,
           style: AppTextStyle.mediumNormalText.copyWith(
-            color:
-                (readOnly ?? false) ? AppColors.textGreyColor : AppColors.white,
+            color: textColor ??
+                ((readOnly ?? false) ? AppColors.textGreyColor : AppColors.white),
             fontWeight: FontWeight.bold,
             fontSize: 18,
           ),

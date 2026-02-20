@@ -401,6 +401,54 @@ class ProfileController extends GetxController {
     }
   }
 
+  Future<void> removeProfilePhoto() async {
+    try {
+      showLoadingDialog();
+      isImageUploading = true;
+      update([imageUploadWidgetKey]);
+
+      final String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId).toString();
+      final String userId =
+          (_profileUserResponseData?.user?.id?.toString().isNotEmpty ?? false)
+              ? _profileUserResponseData!.user!.id.toString()
+              : GetStorage()
+                  .read(LocalStorageKeyStrings.loggedInUserId)
+                  .toString();
+
+      final Map<String, dynamic> payload = {
+        "id": userId,
+        "client_id": clientId,
+        "profile_image": "",
+      };
+
+      final response =
+          await _profileRepo.removeProfilePhoto(payload, userId, clientId);
+
+      if (response != null) {
+        final ImageUploadController imageUploadController =
+            Get.find<ImageUploadController>();
+        await GetStorage().remove(LocalStorageKeyStrings.profileImage);
+        imageUploadController.clearImage();
+        _profileUserResponseData?.user?.profileImage = "";
+        update([profileUserDataWidgetKey, imageUploadWidgetKey]);
+        await getAllProfileUserData();
+
+        final message =
+            response['message']?.toString() ?? "Profile photo removed";
+        ToastServices.success("Success", message);
+      } else {
+        ToastServices.error("Error", "Failed to remove profile photo.");
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Failed to remove profile photo.");
+    } finally {
+      hideLoadingDialog();
+      isImageUploading = false;
+      update([imageUploadWidgetKey]);
+    }
+  }
+
   String? activeTooltipValue;
   String topTooltip = 'topTooltip';
   OverlayEntry? _tooltipOverlay;

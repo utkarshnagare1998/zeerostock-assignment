@@ -133,11 +133,14 @@ class DocumentUploadDetailsFormController extends GetxController {
   }
 
   Future<void> pickIssueDate(BuildContext context) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
     final picked = await showDatePicker(
       context: context,
-      initialDate: issueDate ?? DateTime.now(),
+      initialDate: issueDate ?? today,
       firstDate: DateTime(1950),
-      lastDate: DateTime.now(),
+      lastDate: today,
       builder: (ctx, child) => Theme(
         data: ThemeData.dark().copyWith(
           colorScheme: const ColorScheme.dark(
@@ -165,10 +168,18 @@ class DocumentUploadDetailsFormController extends GetxController {
   }
 
   Future<void> pickExpiryDate(BuildContext context) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    DateTime initial = expiryDate ?? today;
+    if (initial.isBefore(today)) {
+      initial = today;
+    }
+
     final picked = await showDatePicker(
       context: context,
-      initialDate: expiryDate ?? (issueDate ?? DateTime.now()),
-      firstDate: issueDate ?? DateTime.now(),
+      initialDate: initial,
+      firstDate: today,
       lastDate: DateTime(2100),
       builder: (ctx, child) => Theme(
         data: ThemeData.dark().copyWith(

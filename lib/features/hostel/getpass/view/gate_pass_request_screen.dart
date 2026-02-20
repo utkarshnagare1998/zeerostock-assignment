@@ -61,8 +61,11 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
       _tabController.addListener(() {
         if (!_tabController.indexIsChanging) {
           FocusScope.of(context).unfocus();
+          setState(() => _isManualClear = true);
           searchController.clear();
           gatepassRequestController.clearSearch();
+          gatepassRequestController.resetFilterToDefault();
+          setState(() => _isManualClear = false);
 
           if (_tabController.index == 1) {
             gatepassRequestController.fetchAllInOutGatepassRequests();
@@ -96,7 +99,10 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
     super.dispose();
   }
 
+  bool _isManualClear = false;
+
   void _handleSearch(String value) {
+    if (_isManualClear) return;
     if (hasHGA && hasVAGA) {
       if (_tabController.index == 0) {
         gatepassRequestController.updateSearchQuery(value);
@@ -530,6 +536,22 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                             fineAmount: request.fineAmount ?? 0,
                           )
                       : null,
+                  onDownload: isPaid
+                      ? () {
+                          String admissionId =
+                              request.gatepassRequester.toString();
+                          String paymentId = request.hostelPayment?.id ?? "";
+                          String clientId = request.clientId.toString();
+
+                          controller.downloadGatepassReceipt(
+                            paymentId: paymentId,
+                            clientId: clientId,
+                            admissionId: admissionId,
+                          );
+                        }
+                      : null,
+                  isDownloading: controller.isGatepassDownloading(
+                      request.hostelPayment?.id ?? ""),
                 );
               },
             );
@@ -673,6 +695,21 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                       context, request.gatepassId.toString(), "in",
                       outTime: request.outTime,
                       phoneNo: request.gatepassUser.userFamilyInformation.isNotEmpty ? request.gatepassUser.userFamilyInformation[0].phoneNo : null),
+                  onDownload: isPaid ? () {
+                    String admissionId = request.gatepassId.toString();
+                    String paymentId = request.hostelPayment?.id ?? "";
+                    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId) ?? "";
+
+                    
+                    controller.downloadGatepassReceipt(
+                      paymentId: paymentId,
+                      clientId: clientId,
+                      admissionId: admissionId,
+                    );
+                  } : null,
+                  isDownloading: controller.isGatepassDownloading(
+                      request.hostelPayment?.id ?? ""),
+
                   onPay: (request.fineAmount > 0)
                       ? () {
                           PaymentBottomSheet.show(

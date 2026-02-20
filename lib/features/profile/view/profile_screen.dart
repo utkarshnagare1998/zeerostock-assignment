@@ -78,11 +78,12 @@ class ProfileScreen extends StatelessWidget {
           child: Scaffold(
             body:  GetBuilder<ProfileController>(
                 id: ProfileController.profileUserDataWidgetKey,
-                builder: (context) {
+                builder: (_) {
                   return GetBuilder<ImageUploadController>(
                       id: "profileImage",
-                      builder: (context) {
-                    final profileImageUrl = GetStorage().read(LocalStorageKeyStrings.profileImage);
+                      builder: (imageController) {
+                        final profileImageUrl = GetStorage()
+                            .read(LocalStorageKeyStrings.profileImage);
                         return BackgroundProfileWidget(
                       gender: profileController.profileUserDataResponse?.user?.gender,
                           backgroundImageUrl: profileImageUrl,
@@ -104,9 +105,39 @@ class ProfileScreen extends StatelessWidget {
                                 ),
                                 Row(
                                   children: [
+                                    if ((profileImageUrl ?? '')
+                                        .toString()
+                                        .trim()
+                                        .isNotEmpty) ...[
+                                      InkWell(
+                                        onTap: () async {
+                                          final shouldRemove =
+                                              await showDialog<bool>(
+                                            context: context,
+                                            builder: (dialogContext) =>
+                                                buildRemoveImageDialogue(
+                                                    context),
+                                          );
+                                          if (shouldRemove == true) {
+                                            await profileController
+                                                .removeProfilePhoto();
+                                          }
+                                        },
+                                        child: const Icon(
+                                          Icons.close,
+                                          color: AppColors.white,
+                                          size: 22,
+                                        ),
+                                      ),
+                                      10.width,
+                                    ],
                                     InkWell(
-                                  onTap: () => controller.showImagePickerDialog(LocalStorageKeyStrings.appNavKey.currentContext!),
-                                  child: SvgPicture.asset(AppImages.cameraIcon),
+                                      onTap: () => profileController
+                                          .showImagePickerDialog(
+                                              LocalStorageKeyStrings
+                                                  .appNavKey.currentContext!),
+                                      child: SvgPicture.asset(
+                                          AppImages.cameraIcon),
                                     ),
                                   ],
                                 ),
@@ -233,4 +264,94 @@ class ProfileScreen extends StatelessWidget {
       },
     );
   }
+}
+
+Widget buildRemoveImageDialogue(BuildContext context) {
+  return Dialog(
+    insetPadding: const EdgeInsets.symmetric(horizontal: 36),
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+      decoration: BoxDecoration(
+        color:AppColors.cardBackgroundColor,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          10.height,
+          Text(
+            'Remove photo?',
+            style: AppTextStyle.mediumHeader.copyWith(
+              color: AppColors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          6.height,
+          Text(
+            'Do you want to remove profile photo?',
+            textAlign: TextAlign.center,
+            style: AppTextStyle.mediumHeader.copyWith(
+              color: AppColors.white.withOpacity(0.75),
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          14.height,
+          Row(
+            children: [
+              Expanded(
+                child: SizedBox(
+                  height: 34,
+                  child: OutlinedButton(
+                    onPressed: () =>LocalStorageKeyStrings.appNavKey.currentContext?.pop(),
+                    style: OutlinedButton.styleFrom(
+                      side: BorderSide(
+                        color: AppColors.white.withOpacity(0.25),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text(
+                      'Cancel',
+                      style: AppTextStyle.mediumHeader.copyWith(
+                        color: AppColors.white,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              8.width,
+              Expanded(
+                child: SizedBox(
+                  height: 34,
+                  child: ElevatedButton(
+                    onPressed: () => LocalStorageKeyStrings.appNavKey.currentContext?.pop(true),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.parentBgColor,
+                      foregroundColor: AppColors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text(
+                      'Remove',
+                      style: AppTextStyle.mediumHeader.copyWith(
+                        color: AppColors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
 }

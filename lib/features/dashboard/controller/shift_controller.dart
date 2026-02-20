@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -11,6 +13,7 @@ import '../../../utils/date_conversion.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../model/shift_response_model.dart';
 import '../repo/dashboard_repo.dart';
+import 'package:collection/collection.dart';
 
 class ShiftController extends GetxController {
   static const String shiftDropdownKey = "shiftDropdownKey";
@@ -261,13 +264,18 @@ class ShiftController extends GetxController {
    void initializeShiftForRegularization() {
     selectedShiftForRegularization = null;
     hasCurrentShifts = false;   
-    final Shift? currentShift = availableShifts.firstWhere(
+    final Shift? currentShift = availableShifts.firstWhereOrNull(
       (s) => s.isCurrent == true,
-      orElse: () => Shift(),
     );
     if (currentShift?.id != null && currentShift!.id!.isNotEmpty) {
       selectedShiftForRegularization = currentShift.id.toString();
       hasCurrentShifts = true;
+    } else if (availableShifts.length == 1) {
+      final singleShift = availableShifts.first;
+      if (singleShift.id != null && singleShift.id!.isNotEmpty) {
+        selectedShiftForRegularization = singleShift.id.toString();
+        hasCurrentShifts = true;
+      }
     } else {
       hasCurrentShifts = false;
     }

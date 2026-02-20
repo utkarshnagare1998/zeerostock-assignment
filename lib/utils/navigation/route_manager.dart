@@ -13,6 +13,7 @@ import 'package:office_book_app/features/asset_managment/controller/return_manag
 import 'package:office_book_app/features/asset_managment/controller/replacement_manager_action_controller.dart';
 import 'package:office_book_app/features/asset_managment/view/add_allocation_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/add_checkout_screen.dart';
+import 'package:office_book_app/features/asset_managment/view/asset_checkout_in_out_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/assets_requiest_screen.dart';
 import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
@@ -727,6 +728,13 @@ class AppRouter {
         pageBuilder: (context, state) {
           Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
           return hcCustomTransitionPage(const AddCheckoutScreen());
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.assetCheckoutInOutScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
+          return hcCustomTransitionPage(const AssetCheckoutInOutScreen());
         },
       ),
       GoRoute(

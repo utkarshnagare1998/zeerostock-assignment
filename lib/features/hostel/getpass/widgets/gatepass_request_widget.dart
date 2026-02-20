@@ -30,6 +30,8 @@ class GatepassRequestContainerWidget extends StatelessWidget {
   final VoidCallback? onTap;
   final bool isPaid;
   final String? familyPhone;
+  final VoidCallback? onDownload;
+  final bool isDownloading;
 
   const GatepassRequestContainerWidget({
     super.key,
@@ -58,13 +60,31 @@ class GatepassRequestContainerWidget extends StatelessWidget {
     this.onCancelFine,
     this.onTap,
     this.familyPhone,
+    this.onDownload,
+    this.isDownloading = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isFineCancelled = fineCancelReason != null && fineCancelReason!.isNotEmpty;
-    final displayStatus = isPaid ? "PAID" : (isFineCancelled ? "Fine Cancelled" : (fineAmount > 0 ? "LATE" : status));
-    final statusColor = isPaid ? Colors.indigo : (isFineCancelled ? AppColors.orange : (fineAmount > 0 ? Colors.red : _getStatusColor()));
+    final isFineCancelled =
+        fineCancelReason != null && fineCancelReason!.isNotEmpty;
+    final bool isRejectedOrCancelled =
+        status.toLowerCase() == 'rejected' ||
+        status.toLowerCase() == 'cancelled';
+    final displayStatus = isRejectedOrCancelled
+        ? status
+        : (isPaid
+            ? "PAID"
+            : (isFineCancelled
+                ? "Fine Cancelled"
+                : (fineAmount > 0 ? "LATE" : status)));
+    final statusColor = isRejectedOrCancelled
+        ? (status.toLowerCase() == 'rejected' ? Colors.red : Colors.grey)
+        : (isPaid
+            ? Colors.indigo
+            : (isFineCancelled
+                ? AppColors.orange
+                : (fineAmount > 0 ? Colors.red : _getStatusColor())));
 
     return InkWell(
       onTap: onTap,
@@ -118,6 +138,17 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (isPaid && onDownload != null) ...[
+                      4.width,
+                      InkWell(
+                        onTap: isDownloading ? null : onDownload,
+                        child:  const Icon(
+                                Icons.download_sharp,
+                                color: AppColors.parentBgColor,
+                                size: 24,
+                              ),
+                      ),
+                    ],
                     if (fineAmount > 0 && !isFineCancelled && !isPaid) ...[
                       if (onPay != null) ...[
                         8.width,
@@ -254,9 +285,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
  
             // ],
           ],
-        ),
-      ),
-    );
+    ),),);
   }
 
   Widget _buildExpandableReasonRow(BuildContext context) {
