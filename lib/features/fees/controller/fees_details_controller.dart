@@ -245,19 +245,29 @@ class FeesDetailsController extends GetxController {
         return null;
       }
 
-      if (onlyAdmissionId) {
-        _feesDetailsModelResponse = await feesRepo.getFeesDetails(
-          data: {"addmission_id": userId},
-        );
-      } else {
-        Map<String, dynamic> data = {
-          "client_id": clientId,
-          "addmission_id": admissionId,
-          "academic_session": academicSessionIdValue ?? "",
-        };
+      String usageAdmissionId = admissionId;
+      String usageAcademicSessionId = academicSessionIdValue ?? "";
 
-        _feesDetailsModelResponse = await feesRepo.getFeesDetails(data: data);
+      if (selectedSessionDatum != null) {
+          usageAdmissionId = selectedSessionDatum!.id;
+          usageAcademicSessionId = ""; 
+      } else if (selectedAcademicSession != null) {
+          usageAdmissionId = selectedAcademicSession!.id.toString();
+          usageAcademicSessionId = ""; 
       }
+
+      if (onlyAdmissionId) {
+        usageAdmissionId = userId ?? "";
+        usageAcademicSessionId = "";
+      }
+
+      Map<String, dynamic> data = {
+          "client_id": clientId,
+          "addmission_id": usageAdmissionId,
+          "academic_session": usageAcademicSessionId,
+      };
+
+      _feesDetailsModelResponse = await feesRepo.getFeesDetails(data: data);
 
       return _feesDetailsModelResponse;
     } catch (e) {
@@ -273,22 +283,27 @@ class FeesDetailsController extends GetxController {
       String? userId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
 
+      String usageAdmissionId = admissionId.toString();
+      String usageAcademicSessionId = academicSessionIdValue ?? "";
+
+      if (selectedSessionDatum != null) {
+          usageAdmissionId = selectedSessionDatum!.id;
+          usageAcademicSessionId = selectedSessionDatum!.academicSessions.id;
+      } else if (selectedAcademicSession != null) {
+          usageAdmissionId = selectedAcademicSession!.id.toString();
+          usageAcademicSessionId = "";
+      } 
+      
       if (onlyAdmissionId) {
-        admissionId = userId;
+        usageAdmissionId = userId ?? "";
+        usageAcademicSessionId = "";
       }
 
-      if (clientId == null ||
-          clientId.isEmpty ||
-          admissionId == null ||
-          admissionId.isEmpty) {
-        return null;
-      }
       _feesDetailsTotalResponceModel =
           await acadamicFeesRepo.getFeesTotalDetails(
               clientId: clientId,
-              addmitionId: admissionId,
-              academicSessionId:
-                  onlyAdmissionId ? "" : (academicSessionIdValue ?? ""));
+              addmitionId: usageAdmissionId,
+              academicSessionId: usageAcademicSessionId);
       return _feesDetailsTotalResponceModel;
     } catch (e) {
       rethrow;
@@ -506,7 +521,7 @@ class FeesDetailsController extends GetxController {
             startDate: datum.academicSessions.startDate,
             endDate: datum.academicSessions.endDate,
             isCurrent: datum.academicSessions.isCurrent,
-            enabled: datum.isActive,
+            enabled: true,
           );
           
           academicSessions.add(session);
@@ -547,14 +562,15 @@ class FeesDetailsController extends GetxController {
   // Session selection method
   void changeAcademicSession(SessionData? newSession,
       {bool triggerFetch = true, bool onlyAdmissionId = false}) {
-    if (newSession != null &&
-        (newSession.id != selectedAcademicSession?.id || !triggerFetch)) {
-      selectedAcademicSession = newSession;
-      academicSessionIdValue = newSession.id;
+    if (newSession != null) {
+      final actualSession = academicSessions.firstWhereOrNull((e) => e.id == newSession.id) ?? newSession;
+      
+      selectedAcademicSession = actualSession;
+      academicSessionIdValue = actualSession.id;
       _isOnlyAdmissionIdMode = onlyAdmissionId;
 
       selectedSessionDatum = academicSessionsData.firstWhereOrNull(
-          (e) => e.academicSessions.id == newSession.id);
+          (e) => e.academicSessions.id == actualSession.id);
 
       // Log selected session details
       LoggerService.log(
