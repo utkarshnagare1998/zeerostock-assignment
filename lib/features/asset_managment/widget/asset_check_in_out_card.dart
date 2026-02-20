@@ -44,24 +44,34 @@ class AssetCheckInOutCard extends StatelessWidget {
               Row(
                 children: [
                   IconButton(
-                    onPressed: () {
-                      controller.assetCheckInOut({
-                        "asset_id": item.assetId,
-                        "user_id": item.userId,
-                        "action": "check_in",
-                      });
-                    },
-                    icon: const Icon(Icons.login_rounded, color: Colors.green),
+                    onPressed: item.assetInFlag
+                        ? () {
+                            controller.assetCheckInOut({
+                              "asset_id": item.assetId,
+                              "user_id": item.userId,
+                              "action": "check_in",
+                            });
+                          }
+                        : null,
+                    icon: Icon(
+                      Icons.login_rounded,
+                      color: item.assetInFlag ? Colors.green : Colors.grey,
+                    ),
                   ),
                   IconButton(
-                    onPressed: () {
-                      controller.assetCheckInOut({
-                        "asset_id": item.assetId,
-                        "user_id": item.userId,
-                        "action": "check_out",
-                      });
-                    },
-                    icon: const Icon(Icons.logout_rounded, color: Colors.red),
+                    onPressed: item.assetOutFlag
+                        ? () {
+                            controller.assetCheckInOut({
+                              "asset_id": item.assetId,
+                              "user_id": item.userId,
+                              "action": "check_out",
+                            });
+                          }
+                        : null,
+                    icon: Icon(
+                      Icons.logout_rounded,
+                      color: item.assetOutFlag ? Colors.red : Colors.grey,
+                    ),
                   ),
                 ],
               ),

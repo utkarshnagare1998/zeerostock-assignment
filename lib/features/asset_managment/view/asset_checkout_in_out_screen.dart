@@ -14,6 +14,9 @@ import 'package:office_book_app/utils/navigation/app_routes.dart';
 import 'package:office_book_app/utils/pagination/pagination_widget.dart';
 import '../widget/asset_check_in_out_card.dart';
 import '../widget/asset_log_card.dart';
+import '../widget/asset_check_in_out_filter_widget.dart';
+import '../widget/asset_draggable_filter_fad.dart';
+import '../controller/asset_draaggable_fab_controller.dart';
 
 class AssetCheckoutInOutScreen extends StatelessWidget {
   const AssetCheckoutInOutScreen({super.key});
@@ -157,6 +160,29 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+            GetBuilder<AssetCheckoutController>(
+              id: controller.assetCheckoutKey,
+              builder: (ctrl) {
+                if (ctrl.checkInOutTabIndex != 0) return const SizedBox.shrink();
+                
+                if (!Get.isRegistered<AssetDraggableFabController>()) {
+                  Get.put(AssetDraggableFabController());
+                }
+
+                return AssetDraggableFilterFab(
+                  onTap: () {
+                    ctrl.initCheckInOutTempFilters();
+                    ctrl.fetchFilterDropdownData();
+                    showModalBottomSheet(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) => const AssetCheckInOutFilterWidget(),
+                    );
+                  },
+                );
+              },
             ),
           ],
         ),
