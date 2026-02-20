@@ -1,3 +1,5 @@
+import 'package:office_book_app/features/hostel_attendance/model/get_classes_model.dart';
+import 'package:office_book_app/features/hostel_attendance/model/get_division_model.dart';
 import 'package:office_book_app/features/hostel_attendance/model/hostel_attendance_status_model.dart';
 import 'package:office_book_app/features/hostel_attendance/model/hostel_user_attendance_model.dart';
 import 'package:office_book_app/features/hostel_attendance/model/student_count_model.dart';
@@ -8,6 +10,7 @@ import 'package:office_book_app/utils/logger_service.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
+import '../model/get_hostel_cources_model.dart';
 import '../model/hostel_attendance_data_model.dart';
 import '../model/student_attendence_model.dart';
 
@@ -46,10 +49,23 @@ abstract class IHostelAttendanceRepo {
   Future<StudentCountModel?> getHostelAttendanceCount({
     required String clientId,
   });
+  Future<GetHostelCourcesModel?> getAllHostelCources({
+    required String clientId,
+    Map<String, dynamic>? data,
+  });
+  Future<GetClassesModel?> getclasses({
+    required String clientId,
+    Map<String, dynamic>? data,
+  });
+  Future<GetDivisionModel?> getdevision({
+    required String clientId,
+    Map<String, dynamic>? data,
+  });
 }
 
 class HostelAttendanceRepo implements IHostelAttendanceRepo {
-  static final HostelAttendanceRepo _instance = HostelAttendanceRepo._internal();
+  static final HostelAttendanceRepo _instance =
+      HostelAttendanceRepo._internal();
   HostelAttendanceRepo._internal();
   factory HostelAttendanceRepo() => _instance;
 
@@ -244,19 +260,67 @@ class HostelAttendanceRepo implements IHostelAttendanceRepo {
   Future<StudentCountModel?> getHostelAttendanceCount({
     required String clientId,
   }) async {
-    String countUrl = 
-      '${EndPoint.hostelAdmissionsUrl}$clientId/hostel-attendance/count';
-    
-      try {
-        final response = await _service.getRequest(countUrl);
-       final data = response['data'];
-        final isCountShape = data is Map<String, dynamic> &&
-            data.containsKey('present') &&
-            data.containsKey('absent') &&
-            data.containsKey('total');
-        return StudentCountModel.fromJson(response);
-      } catch (e) {
-        return null;
-      }
+    String countUrl =
+        '${EndPoint.hostelAdmissionsUrl}$clientId/hostel-attendance/count';
+
+    try {
+      final response = await _service.getRequest(countUrl);
+      final data = response['data'];
+      final isCountShape = data is Map<String, dynamic> &&
+          data.containsKey('present') &&
+          data.containsKey('absent') &&
+          data.containsKey('total');
+      return StudentCountModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
   }
+
+  @override
+  Future<GetHostelCourcesModel?> getAllHostelCources({
+    required String clientId,
+    Map<String, dynamic>? data,
+  }) async {
+    try {
+      final response = await _service.getRequest(
+        "${EndPoint.getAllHostelCourcesUrl}$clientId",
+        queryParameters: data,
+      );
+      return GetHostelCourcesModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
   }
+
+  @override
+  Future<GetDivisionModel?> getdevision({
+    required String clientId,
+    Map<String, dynamic>? data,
+  }) async {
+    try {
+      final response = await _service.getRequest(
+        "${EndPoint.getdivisionUrl}$clientId/division",
+        queryParameters: data,
+      );
+      return GetDivisionModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<GetClassesModel?> getclasses({
+    required String clientId,
+    Map<String, dynamic>? data,
+  }) async {
+    try {
+      final response = await _service.getRequest(
+        "${EndPoint.getClassesUrl}$clientId",
+        queryParameters: data,
+      );
+      return GetClassesModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+}

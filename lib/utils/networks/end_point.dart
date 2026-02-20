@@ -82,7 +82,10 @@ class EndPoint {
   static const String hostelAdmissionsUrl = '/auth/api/hostel/admissions/client/';
   static const String hostelAttendanceUrl = '/auth/api/hostel/attendance/client/';
   static const String hostelAttendanceDetailsUrl = '/auth/api/hostel/admissions/client';
-
+  static const String getAllHostelCourcesUrl = '/auth/api/courses/client/';
+    static const String getdivisionUrl = '/auth/api/divisions/client/';
+      static const String getClassesUrl = '/auth/api/classes/client/';
+  
   // trips Urls
   static const String getAllRecentTripsUrl =  '/auth/api/transport-trips/client';
   static const String getTripParticipantsUrl = '/auth/api/route-participants/client';
@@ -130,6 +133,8 @@ class EndPoint {
   static const String getExamSubjectsResultUrl = '/auth/api/exam-subject-results/client/';
   static const String breakAdjustmentApprovalUrl = '/auth/api/attendance-adjustment/client/';
   static const String uploadAdjustmentFileUrl = '/auth/api/attendance-adjustment/client/';
+    static const String getAllNotic= "/auth/api/employee-pip/client/";
+
 
   // Admission
   static const String academicSessionUrl = '/auth/api/addmissions/client/';
