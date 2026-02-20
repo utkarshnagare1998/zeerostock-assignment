@@ -150,18 +150,26 @@ class AssetCheckoutController extends GetxController {
 
   List<AssetLogs.Datum> assetLogsList = [];
   bool isLoadingAssetLogs = false;
+  int totalAssetLogs = 0;
+  List<AssetLogs.Datum> userAssetLogsList = [];
+  bool isLoadingUserAssetLogs = false;
+  int totalUserAssetLogs = 0;
+  int totalApprovedCheckouts = 0;
 
-  Future<void> getAssetInOutLogs({String? search, String? date}) async {
+  Future<void> getAssetInOutLogs({String? search, String? date, int page = 1, int limit = 10}) async {
     try {
-      isLoadingAssetLogs = true;
-      update([assetCheckoutKey]);
+      if (page == 1) {
+        isLoadingAssetLogs = true;
+        assetLogsList = [];
+        update([assetCheckoutKey]);
+      }
 
       String logSearch = search ?? logSearchController.text;
       String logDate = date ?? logDateController.text;
 
       Map<String, dynamic> data = {
-        'page': 1,
-        'limit': 10,
+        'page': page,
+        'limit': limit,
         if (logSearch.isNotEmpty) 'k': logSearch,
         if (logDate.isNotEmpty) 'start_date': logDate,
       };
@@ -171,9 +179,12 @@ class AssetCheckoutController extends GetxController {
           await checkoutRepo.getAssetInOutLogs(clientId: clientId, data: data);
 
       if (response != null && response.success == true) {
-        assetLogsList = response.data ?? [];
-      } else {
-        assetLogsList = [];
+        if (page == 1) {
+          assetLogsList = response.data ?? [];
+        } else {
+          assetLogsList.addAll(response.data ?? []);
+        }
+        totalAssetLogs = response.totalRecord ?? 0;
       }
 
       isLoadingAssetLogs = false;
@@ -185,25 +196,67 @@ class AssetCheckoutController extends GetxController {
     }
   }
 
-  Future<void> getApprovedCheckoutsDetails({String? search}) async {
+  Future<void> getUserAssetInOutLogs({required String userId, int page = 1, int limit = 10}) async {
     try {
-      isLoadingApprovedCheckouts = true;
+      if (page == 1) {
+        isLoadingUserAssetLogs = true;
+        userAssetLogsList = [];
+        update([assetCheckoutKey]);
+      }
+
+      Map<String, dynamic> data = {
+        'page': page,
+        'limit': limit,
+        'user_id': userId,
+      };
+
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      final response = await checkoutRepo.getAssetInOutLogs(clientId: clientId, data: data);
+
+      if (response != null && response.success == true) {
+        if (page == 1) {
+          userAssetLogsList = response.data ?? [];
+        } else {
+          userAssetLogsList.addAll(response.data ?? []);
+        }
+        totalUserAssetLogs = response.totalRecord ?? 0;
+      }
+
+      isLoadingUserAssetLogs = false;
       update([assetCheckoutKey]);
+    } catch (e) {
+      isLoadingUserAssetLogs = false;
+      update([assetCheckoutKey]);
+      LoggerService.log("Error fetching user asset in out logs: $e");
+    }
+  }
+
+  Future<void> getApprovedCheckoutsDetails({String? search, int page = 1, int limit = 10}) async {
+    try {
+      if (page == 1) {
+        isLoadingApprovedCheckouts = true;
+        approvedCheckoutList = [];
+        update([assetCheckoutKey]);
+      }
 
       String checkInOutSearch = search ?? checkInOutSearchController.text;
-      Map<String, dynamic>? data;
-      if (checkInOutSearch.isNotEmpty) {
-        data = {'k': checkInOutSearch};
-      }
+      Map<String, dynamic> data = {
+        'page': page,
+        'limit': limit,
+        if (checkInOutSearch.isNotEmpty) 'k': checkInOutSearch,
+      };
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       final response = await checkoutRepo.getApprovedCheckoutsDetails(
           clientId: clientId, data: data);
 
       if (response != null && response.success) {
-        approvedCheckoutList = response.data;
-      } else {
-        approvedCheckoutList = [];
+        if (page == 1) {
+          approvedCheckoutList = response.data;
+        } else {
+          approvedCheckoutList.addAll(response.data);
+        }
+        totalApprovedCheckouts = response.totalRecord;
       }
 
       isLoadingApprovedCheckouts = false;

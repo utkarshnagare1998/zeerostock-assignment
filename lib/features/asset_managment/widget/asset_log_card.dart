@@ -71,10 +71,9 @@ class AssetLogCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildInfoRow("Check In", DateTimeConversion.formatBackendDateTimeWithIST(item.checkInTime) ?? "-"),
-                            Spacer(),
-
-              _buildInfoRow("Check Out", DateTimeConversion.formatBackendDateTimeWithIST(item.checkOutTime) ?? "-"),
+              _buildInfoRow("Check In", DateTimeConversion.formatBackendDateTimeWithIST(item.checkInTime?.toIso8601String()) ?? "-"),
+              const Spacer(),
+              _buildInfoRow("Check Out", DateTimeConversion.formatBackendDateTimeWithIST(item.checkOutTime?.toIso8601String()) ?? "-"),
             ],
           ),
         ],

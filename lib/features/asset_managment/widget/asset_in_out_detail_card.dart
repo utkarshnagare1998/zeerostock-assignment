@@ -1,0 +1,127 @@
+import 'package:flutter/material.dart';
+import 'package:office_book_app/features/asset_managment/model/get_asset_in_out_logs_model.dart' as AssetLogs;
+import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
+import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import 'package:office_book_app/utils/themes/app_text_style.dart';
+import 'package:get/get.dart';
+import '../controller/asset_checkout_controller.dart';
+
+class AssetInOutDetailCard extends StatelessWidget {
+  final AssetLogs.Datum item;
+  final int index;
+
+  const AssetInOutDetailCard({
+    super.key,
+    required this.item,
+    required this.index,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackgroundColor,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  item.asset?.assetCategory?.subType != null &&
+                          item.asset!.assetCategory!.subType!.isNotEmpty
+                      ? "${item.asset?.assetCategory?.name} - ${item.asset?.assetCategory?.subType}"
+                      : item.asset?.assetCategory?.name ?? "-",
+                  style: AppTextStyle.mediumHeader.copyWith(
+                    fontSize: 18,
+                    color: AppColors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              if (item.action != null)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: _getActionColor(item.action).withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: _getActionColor(item.action)),
+                  ),
+                  child: Text(
+                    item.action!.replaceAll('_', ' ').toUpperCase(),
+                    style: AppTextStyle.smallNormalText.copyWith(
+                      color: _getActionColor(item.action),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 10,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          12.height,
+          Row(
+            children: [
+              _buildInfoRow("User", "${item.user?.firstName ?? ''} ${item.user?.lastName ?? ''}"),
+              _buildInfoRow("Unique ID", item.asset?.uniqueIdentifier ?? "-"),
+            ],
+          ),
+          12.height,
+          Row(
+            children: [
+              _buildInfoRow("Check In", DateTimeConversion.formatBackendDateTimeWithIST(item.checkInTime?.toIso8601String()) ?? "-"),
+              _buildInfoRow("Check Out", DateTimeConversion.formatBackendDateTimeWithIST(item.checkOutTime?.toIso8601String()) ?? "-"),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _getActionColor(String? action) {
+    if (action == null) return Colors.grey;
+    switch (action.toLowerCase()) {
+      case 'check_in':
+      case 'check-in':
+      case 'checkin':
+        return Colors.green;
+      case 'check_out':
+      case 'check-out':
+      case 'checkout':
+        return Colors.red;
+      default:
+        return Colors.blue;
+    }
+  }
+
+  Widget _buildInfoRow(String label, String value) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "$label: ",
+            style: AppTextStyle.smallNormalText.copyWith(
+              color: AppColors.white,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyle.smallNormalText.copyWith(
+              color: AppColors.textGreyColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

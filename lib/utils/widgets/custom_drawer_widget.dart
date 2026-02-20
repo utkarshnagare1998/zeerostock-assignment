@@ -667,6 +667,27 @@ final bool isManager =
                               _navigateAndPop(context, AppRoutes.resultScreen);
                             },
                           ),
+
+                           // Daily Check IN/OUT
+                          if (_hasModule(logic,'My HRMS'))
+                          EnhancedDrawerItem(
+                            permissionCode: 'RR',
+                            title: "Daily Check In/Out",
+                            icon: Icons.schedule_outlined,
+                            onTap: () {
+                              _navigateAndPop(
+                                context,
+                                AppRoutes.assetCheckoutInOutScreen,
+                              );
+                            },
+                          ),
+
+
+
+
+
+
+
                         // _buildDrawerItem(
                         //   title: "Holiday Calendar",
                         //   icon: Icons.calendar_month,
