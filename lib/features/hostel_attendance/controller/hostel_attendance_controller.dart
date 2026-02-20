@@ -7,6 +7,8 @@ import '../../dashboard/controller/calendar_controller.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../model/get_classes_model.dart';
+import '../model/get_division_model.dart';
 import '../model/get_hostel_cources_model.dart';
 import '../model/student_count_model.dart';
 import '../model/hostel_attendance_data_model.dart';
@@ -17,6 +19,8 @@ class HostelAttendanceController extends GetxController {
   static String studentCountKey = "student_count";
   static String bottomSheetStudentsKey = "bottomsheet_students";
   static String courseFilterKey = "course_filter";
+  static String classFilterKey = "class_filter";
+  static String divisionFilterKey = "division_filter";
   final HostelAttendanceRepo _repo = HostelAttendanceRepo();
 
   bool isLoading = false;
@@ -33,19 +37,39 @@ class HostelAttendanceController extends GetxController {
   String? appliedCourseId;
   String? appliedCourseName;
   List<Course> coursesList = [];
+  List<Classroom> classesList = [];
+  List<Division> divisionsList = [];
   bool isCoursesLoading = false;
+  bool isClassesLoading = false;
+  bool isDivisionsLoading = false;
+
+  String? selectedClassId;
+  String? selectedClassName;
+  String? appliedClassId;
+  String? appliedClassName;
+
+  String? selectedDivisionId;
+  String? selectedDivisionName;
+  String? appliedDivisionId;
+  String? appliedDivisionName;
 
   DateTime selectedDate = DateTime.now();
   DateTime currentMonth = DateTime.now();
   TextEditingController searchController = TextEditingController();
   TextEditingController courseSearchController = TextEditingController();
+  TextEditingController classSearchController = TextEditingController();
+  TextEditingController divisionSearchController = TextEditingController();
   TextEditingController genderSearchController = TextEditingController();
   FocusNode searchFocusNode = FocusNode();
   String searchQuery = '';
   bool isCourseListVisible = false;
+  bool isClassListVisible = false;
+  bool isDivisionListVisible = false;
   bool isGenderListVisible = false;
   Timer? _searchDebounceTimer;
   Timer? _courseDebounceTimer;
+  Timer? _classDebounceTimer;
+  Timer? _divisionDebounceTimer;
 
   Map<String, String> attendanceMap = {};
   Map<String, String> originalAttendanceMap = {};
@@ -82,6 +106,8 @@ class HostelAttendanceController extends GetxController {
     _courseDebounceTimer?.cancel();
     searchController.dispose();
     courseSearchController.dispose();
+    classSearchController.dispose();
+    divisionSearchController.dispose();
     genderSearchController.dispose();
     searchFocusNode.dispose();
     super.dispose();
@@ -90,9 +116,14 @@ class HostelAttendanceController extends GetxController {
     isFilterExpanded = false;
     searchController.clear();
     courseSearchController.clear();
+    classSearchController.clear();
+    divisionSearchController.clear();
     genderSearchController.clear();
     searchQuery = '';
     _searchDebounceTimer?.cancel();
+    _courseDebounceTimer?.cancel();
+    _classDebounceTimer?.cancel();
+    _divisionDebounceTimer?.cancel();
 
     errorMessage = null;
 
@@ -207,6 +238,12 @@ class HostelAttendanceController extends GetxController {
         }
         if (appliedCourseId != null) {
           queryParams['course_id'] = appliedCourseId;
+        }
+        if (appliedClassId != null) {
+          queryParams['class_id'] = appliedClassId;
+        }
+        if (appliedDivisionId != null) {
+          queryParams['division_id'] = appliedDivisionId;
         }
 
         final response = await _repo.getHostelStudents(
@@ -527,15 +564,27 @@ class HostelAttendanceController extends GetxController {
     selectedGender = null;
     selectedCourseId = null;
     selectedCourseName = null;
+    selectedClassId = null;
+    selectedClassName = null;
+    selectedDivisionId = null;
+    selectedDivisionName = null;
     appliedGender = null;
     appliedCourseId = null;
     appliedCourseName = null;
+    appliedClassId = null;
+    appliedClassName = null;
+    appliedDivisionId = null;
+    appliedDivisionName = null;
     courseSearchController.clear();
+    classSearchController.clear();
+    divisionSearchController.clear();
     genderSearchController.clear();
     isCourseListVisible = false;
+    isClassListVisible = false;
+    isDivisionListVisible = false;
     isGenderListVisible = false;
     clearSearch();
-    update(['filter_expansion', 'filter_badge', courseFilterKey]);
+    update(['filter_expansion', 'filter_badge', courseFilterKey, classFilterKey, divisionFilterKey]);
   }
 
   Future<void> fetchCourses({String? search}) async {
@@ -576,8 +625,10 @@ class HostelAttendanceController extends GetxController {
     isGenderListVisible = !isGenderListVisible;
     if (isGenderListVisible) {
       isCourseListVisible = false;
+      isClassListVisible = false;
+      isDivisionListVisible = false;
     }
-    update(['gender_filter', courseFilterKey]);
+    update(['gender_filter', courseFilterKey, classFilterKey, divisionFilterKey]);
   }
 
   void setCourse(Course? course) {
@@ -598,8 +649,10 @@ class HostelAttendanceController extends GetxController {
     isCourseListVisible = !isCourseListVisible;
     if (isCourseListVisible) {
       isGenderListVisible = false;
+      isClassListVisible = false;
+      isDivisionListVisible = false;
     }
-    update(['gender_filter', courseFilterKey]);
+    update(['gender_filter', courseFilterKey, classFilterKey, divisionFilterKey]);
   }
 
   void onCourseSearchChanged(String val) {
@@ -621,6 +674,10 @@ class HostelAttendanceController extends GetxController {
     appliedGender = selectedGender;
     appliedCourseId = selectedCourseId;
     appliedCourseName = selectedCourseName;
+    appliedClassId = selectedClassId;
+    appliedClassName = selectedClassName;
+    appliedDivisionId = selectedDivisionId;
+    appliedDivisionName = selectedDivisionName;
     fetchHostelStudents(isInitialLoad: true);
     update(['filter_badge']);
   }
@@ -629,10 +686,25 @@ class HostelAttendanceController extends GetxController {
     selectedGender = appliedGender;
     selectedCourseId = appliedCourseId;
     selectedCourseName = appliedCourseName;
+    selectedClassId = appliedClassId;
+    selectedClassName = appliedClassName;
+    selectedDivisionId = appliedDivisionId;
+    selectedDivisionName = appliedDivisionName;
+
     if (selectedCourseName != null) {
       courseSearchController.text = selectedCourseName!;
     } else {
       courseSearchController.clear();
+    }
+    if (selectedClassName != null) {
+      classSearchController.text = selectedClassName!;
+    } else {
+      classSearchController.clear();
+    }
+    if (selectedDivisionName != null) {
+      divisionSearchController.text = selectedDivisionName!;
+    } else {
+      divisionSearchController.clear();
     }
     if (selectedGender != null) {
       genderSearchController.text = selectedGender!;
@@ -640,15 +712,141 @@ class HostelAttendanceController extends GetxController {
       genderSearchController.clear();
     }
     isCourseListVisible = false;
+    isClassListVisible = false;
+    isDivisionListVisible = false;
     isGenderListVisible = false;
-    update(['gender_filter', courseFilterKey]);
+    update(['gender_filter', courseFilterKey, classFilterKey, divisionFilterKey]);
   }
 
   int get activeFilterCount {
     int count = 0;
     if (selectedGender != null) count++;
     if (selectedCourseId != null) count++;
+    if (selectedClassId != null) count++;
+    if (selectedDivisionId != null) count++;
     return count;
+  }
+
+  Future<void> fetchClasses({String? search}) async {
+    isClassesLoading = true;
+    update([classFilterKey]);
+
+    try {
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
+      final response = await _repo.getclasses(
+        clientId: clientId,
+        data: search != null ? {'k': search} : null,
+      );
+
+      if (response != null) {
+        classesList = response.classrooms;
+      }
+    } catch (e) {
+      LoggerService.error('Error fetching classes: $e');
+    } finally {
+      isClassesLoading = false;
+      update([classFilterKey]);
+    }
+  }
+
+  void setClass(Classroom? classroom) {
+    if (classroom == null) {
+      selectedClassId = null;
+      selectedClassName = null;
+      classSearchController.clear();
+    } else {
+      selectedClassId = classroom.id;
+      selectedClassName = classroom.className;
+      classSearchController.text = classroom.className;
+    }
+    isClassListVisible = false;
+    update([classFilterKey]);
+  }
+
+  void toggleClassList() {
+    isClassListVisible = !isClassListVisible;
+    if (isClassListVisible) {
+      isGenderListVisible = false;
+      isCourseListVisible = false;
+      isDivisionListVisible = false;
+    }
+    update(['gender_filter', courseFilterKey, classFilterKey, divisionFilterKey]);
+  }
+
+  void onClassSearchChanged(String val) {
+    _classDebounceTimer?.cancel();
+    _classDebounceTimer = Timer(const Duration(milliseconds: 500), () {
+      fetchClasses(search: val);
+    });
+    if (!isClassListVisible) {
+      isClassListVisible = true;
+      update([classFilterKey]);
+    }
+  }
+
+  void onClassSelected(Classroom classroom) {
+    setClass(classroom);
+  }
+
+  Future<void> fetchDivisions({String? search}) async {
+    isDivisionsLoading = true;
+    update([divisionFilterKey]);
+
+    try {
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
+      final response = await _repo.getdevision(
+        clientId: clientId,
+        data: search != null ? {'k': search} : null,
+      );
+
+      if (response != null) {
+        divisionsList = response.divisions;
+      }
+    } catch (e) {
+      LoggerService.error('Error fetching divisions: $e');
+    } finally {
+      isDivisionsLoading = false;
+      update([divisionFilterKey]);
+    }
+  }
+
+  void setDivision(Division? division) {
+    if (division == null) {
+      selectedDivisionId = null;
+      selectedDivisionName = null;
+      divisionSearchController.clear();
+    } else {
+      selectedDivisionId = division.id;
+      selectedDivisionName = division.division;
+      divisionSearchController.text = division.division;
+    }
+    isDivisionListVisible = false;
+    update([divisionFilterKey]);
+  }
+
+  void toggleDivisionList() {
+    isDivisionListVisible = !isDivisionListVisible;
+    if (isDivisionListVisible) {
+      isGenderListVisible = false;
+      isCourseListVisible = false;
+      isClassListVisible = false;
+    }
+    update(['gender_filter', courseFilterKey, classFilterKey, divisionFilterKey]);
+  }
+
+  void onDivisionSearchChanged(String val) {
+    _divisionDebounceTimer?.cancel();
+    _divisionDebounceTimer = Timer(const Duration(milliseconds: 500), () {
+      fetchDivisions(search: val);
+    });
+    if (!isDivisionListVisible) {
+      isDivisionListVisible = true;
+      update([divisionFilterKey]);
+    }
+  }
+
+  void onDivisionSelected(Division division) {
+    setDivision(division);
   }
 
   Future<void> refreshData() async {

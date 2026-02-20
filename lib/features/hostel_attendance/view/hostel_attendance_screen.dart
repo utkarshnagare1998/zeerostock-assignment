@@ -617,6 +617,8 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
       BuildContext context, HostelAttendanceController controller) {
     controller.syncFilters();
     controller.fetchCourses();
+    controller.fetchClasses();
+    controller.fetchDivisions();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -798,23 +800,220 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                                     );
                                                   },
                                                 ),
-                                    ),
-                                ],
-                              );
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                _buildFilterActions(context, controller),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+                              )],
+                                      );
+                                    },
+                                  ),
+                                  20.height,
+                                  GetBuilder<HostelAttendanceController>(
+                                    id: HostelAttendanceController.classFilterKey,
+                                    builder: (ctrl) {
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          CustomTextField(
+                                            onFieldTap: () => ctrl.toggleClassList(),
+                                            cursorColor: AppColors.hintTextColor,
+                                            labelText: "Class",
+                                            isMandatory: false,
+                                            textColor: AppColors.white,
+                                            controller: ctrl.classSearchController,
+                                            hintText: "Search class",
+                                            border: true,
+                                            onChanged: (val) =>
+                                                ctrl.onClassSearchChanged(val),
+                                            suffixIcon: GestureDetector(
+                                              onTap: () => ctrl.toggleClassList(),
+                                              child: Icon(
+                                                ctrl.isClassListVisible
+                                                    ? Icons.keyboard_arrow_up
+                                                    : Icons.keyboard_arrow_down,
+                                                color: AppColors.white,
+                                              ),
+                                            ),
+                                          ),
+                                          if (ctrl.isClassListVisible)
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(vertical: 8),
+                                              constraints:
+                                                  const BoxConstraints(maxHeight: 200),
+                                              margin: const EdgeInsets.only(top: 4),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.cardBackgroundColor,
+                                                borderRadius: BorderRadius.circular(8),
+                                                border: Border.all(
+                                                    color: AppColors.divideColor),
+                                              ),
+                                              child: ctrl.isClassesLoading
+                                                  ? const Center(
+                                                      child: Padding(
+                                                        padding: EdgeInsets.all(16.0),
+                                                        child: CircularProgressIndicator(
+                                                          color: AppColors.parentBgColor,
+                                                          strokeWidth: 2,
+                                                        ),
+                                                      ),
+                                                    )
+                                                  : ctrl.classesList.isEmpty
+                                                      ? Center(
+                                                          child: Padding(
+                                                            padding: const EdgeInsets.all(
+                                                                16.0),
+                                                            child: Text(
+                                                              "No classes found",
+                                                              style: AppTextStyle
+                                                                  .hintStyle
+                                                                  .copyWith(
+                                                                      color: AppColors
+                                                                          .hintTextColor),
+                                                            ),
+                                                          ),
+                                                        )
+                                                      : ListView.builder(
+                                                          shrinkWrap: true,
+                                                          padding: EdgeInsets.zero,
+                                                          itemCount:
+                                                              ctrl.classesList.length,
+                                                          itemBuilder: (context, index) {
+                                                            final classroom =
+                                                                ctrl.classesList[index];
+                                                            return InkWell(
+                                                              onTap: () =>
+                                                                  ctrl.onClassSelected(
+                                                                      classroom),
+                                                              child: Padding(
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal: 16,
+                                                                    vertical: 12),
+                                                                child: Text(
+                                                                  classroom.className,
+                                                                  style: AppTextStyle
+                                                                      .hintStyle
+                                                                      .copyWith(
+                                                                          color: AppColors
+                                                                              .white),
+                                                                ),
+                                                              ),
+                                                            );
+                                                          },
+                                                        ),
+                                            ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                                  20.height,
+                                  GetBuilder<HostelAttendanceController>(
+                                    id: HostelAttendanceController.divisionFilterKey,
+                                    builder: (ctrl) {
+                                      return Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          CustomTextField(
+                                            onFieldTap: () => ctrl.toggleDivisionList(),
+                                            cursorColor: AppColors.hintTextColor,
+                                            labelText: "Division",
+                                            isMandatory: false,
+                                            textColor: AppColors.white,
+                                            controller: ctrl.divisionSearchController,
+                                            hintText: "Search division",
+                                            border: true,
+                                            onChanged: (val) =>
+                                                ctrl.onDivisionSearchChanged(val),
+                                            suffixIcon: GestureDetector(
+                                              onTap: () => ctrl.toggleDivisionList(),
+                                              child: Icon(
+                                                ctrl.isDivisionListVisible
+                                                    ? Icons.keyboard_arrow_up
+                                                    : Icons.keyboard_arrow_down,
+                                                color: AppColors.white,
+                                              ),
+                                            ),
+                                          ),
+                                          if (ctrl.isDivisionListVisible)
+                                            Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(vertical: 8),
+                                              constraints:
+                                                  const BoxConstraints(maxHeight: 200),
+                                              margin: const EdgeInsets.only(top: 4),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.cardBackgroundColor,
+                                                borderRadius: BorderRadius.circular(8),
+                                                border: Border.all(
+                                                    color: AppColors.divideColor),
+                                              ),
+                                              child: ctrl.isDivisionsLoading
+                                                  ? const Center(
+                                                      child: Padding(
+                                                        padding: EdgeInsets.all(16.0),
+                                                        child: CircularProgressIndicator(
+                                                          color: AppColors.parentBgColor,
+                                                          strokeWidth: 2,
+                                                        ),
+                                                      ),
+                                                    )
+                                                  : ctrl.divisionsList.isEmpty
+                                                      ? Center(
+                                                          child: Padding(
+                                                            padding: const EdgeInsets.all(
+                                                                16.0),
+                                                            child: Text(
+                                                              "No divisions found",
+                                                              style: AppTextStyle
+                                                                  .hintStyle
+                                                                  .copyWith(
+                                                                      color: AppColors
+                                                                          .hintTextColor),
+                                                            ),
+                                                          ),
+                                                        )
+                                                      : ListView.builder(
+                                                          shrinkWrap: true,
+                                                          padding: EdgeInsets.zero,
+                                                          itemCount:
+                                                              ctrl.divisionsList.length,
+                                                          itemBuilder: (context, index) {
+                                                            final division =
+                                                                ctrl.divisionsList[index];
+                                                            return InkWell(
+                                                              onTap: () =>
+                                                                  ctrl.onDivisionSelected(
+                                                                      division),
+                                                              child: Padding(
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal: 16,
+                                                                    vertical: 12),
+                                                                child: Text(
+                                                                  division.division,
+                                                                  style: AppTextStyle
+                                                                      .hintStyle
+                                                                      .copyWith(
+                                                                          color: AppColors
+                                                                              .white),
+                                                                ),
+                                                              ),
+                                                            );
+                                                          },
+                                                        ),
+                                            ),
+                                        ],
+                                      );
+                                    },
+                                  ),
+                ]  ),
+            )))],
+                              )
+    ));},
+                          );
+                       
+                _buildFilterActions(context, controller);
+             
+      }
+    
   }
 
   Widget _buildFilterHeader(BuildContext context) {
@@ -1375,4 +1574,3 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
       },
     );
   }
-}

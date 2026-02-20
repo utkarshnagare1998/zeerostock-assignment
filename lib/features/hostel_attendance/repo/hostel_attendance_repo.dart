@@ -1,3 +1,5 @@
+import 'package:office_book_app/features/hostel_attendance/model/get_classes_model.dart';
+import 'package:office_book_app/features/hostel_attendance/model/get_division_model.dart';
 import 'package:office_book_app/features/hostel_attendance/model/hostel_attendance_status_model.dart';
 import 'package:office_book_app/features/hostel_attendance/model/hostel_user_attendance_model.dart';
 import 'package:office_book_app/features/hostel_attendance/model/student_count_model.dart';
@@ -51,10 +53,19 @@ abstract class IHostelAttendanceRepo {
     required String clientId,
     Map<String, dynamic>? data,
   });
+  Future<GetClassesModel?> getclasses({
+    required String clientId,
+    Map<String, dynamic>? data,
+  });
+  Future<GetDivisionModel?> getdevision({
+    required String clientId,
+    Map<String, dynamic>? data,
+  });
 }
 
 class HostelAttendanceRepo implements IHostelAttendanceRepo {
-  static final HostelAttendanceRepo _instance = HostelAttendanceRepo._internal();
+  static final HostelAttendanceRepo _instance =
+      HostelAttendanceRepo._internal();
   HostelAttendanceRepo._internal();
   factory HostelAttendanceRepo() => _instance;
 
@@ -276,6 +287,38 @@ class HostelAttendanceRepo implements IHostelAttendanceRepo {
         queryParameters: data,
       );
       return GetHostelCourcesModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<GetDivisionModel?> getdevision({
+    required String clientId,
+    Map<String, dynamic>? data,
+  }) async {
+    try {
+      final response = await _service.getRequest(
+        "${EndPoint.getdivisionUrl}$clientId/division",
+        queryParameters: data,
+      );
+      return GetDivisionModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<GetClassesModel?> getclasses({
+    required String clientId,
+    Map<String, dynamic>? data,
+  }) async {
+    try {
+      final response = await _service.getRequest(
+        "${EndPoint.getClassesUrl}$clientId",
+        queryParameters: data,
+      );
+      return GetClassesModel.fromJson(response);
     } catch (e) {
       return null;
     }
