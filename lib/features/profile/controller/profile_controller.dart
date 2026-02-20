@@ -641,18 +641,34 @@ class ProfileController extends GetxController {
       if (response != null) {
         for (final u in response.data) {
           final String uid = u.user.id;
-          final List<userModel.Shift> shifts = u.user.shifts ?? [];
+          final List<userModel.Shift> shifts = List<userModel.Shift>.from(u.user.shifts ?? []);
+          
+          if (u.attendanceShift != null) {
+            if (!shifts.any((s) => s.id == u.attendanceShift!.id)) {
+              shifts.add(userModel.Shift(
+                id: u.attendanceShift!.id,
+                shiftType: u.attendanceShift!.name,
+                isCurrent: false,
+              ));
+            }
+          }
           userShiftsByUser[uid] = shifts;
 
           if (shifts.isNotEmpty && !userShiftSelection.containsKey(uid)) {
-            final currentShift = shifts.firstWhereOrNull((s) => s.isCurrent);
-            final String shiftId = currentShift?.id ?? shifts.first.id;
-            userShiftSelection[uid] = shiftId;
-            initialUserShiftSelection[uid] = shiftId;
+            final String? shiftId = (u.attendanceShift != null && shifts.any((s) => s.id == u.attendanceShift!.id))
+                ? u.attendanceShift!.id
+                : (shifts.firstWhereOrNull((s) => s.isCurrent)?.id ?? (shifts.isNotEmpty ? shifts.first.id : null));
+            
+            if (shiftId != null) {
+              userShiftSelection[uid] = shiftId;
+              initialUserShiftSelection[uid] = shiftId;
+            }
           } else if (userShiftSelection[uid] != null &&
               !shifts.any((s) => s.id == userShiftSelection[uid])) {
-            final currentShift = shifts.firstWhereOrNull((s) => s.isCurrent);
-            final String? shiftId = shifts.isNotEmpty ? (currentShift?.id ?? shifts.first.id) : null;
+            final String? shiftId = (u.attendanceShift != null && shifts.any((s) => s.id == u.attendanceShift!.id))
+                ? u.attendanceShift!.id
+                : (shifts.firstWhereOrNull((s) => s.isCurrent)?.id ?? (shifts.isNotEmpty ? shifts.first.id : null));
+            
             userShiftSelection[uid] = shiftId;
             initialUserShiftSelection[uid] = shiftId;
           } else if (shifts.isNotEmpty && !initialUserShiftSelection.containsKey(uid)) {

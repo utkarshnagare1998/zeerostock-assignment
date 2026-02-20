@@ -840,6 +840,17 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
     required userModel.Datum user,
   }) {
     final List<userModel.Shift> shifts = List<userModel.Shift>.from(user.user.shifts ?? []);
+
+    if (user.attendanceShift != null) {
+      if (!shifts.any((s) => s.id == user.attendanceShift!.id)) {
+        shifts.add(userModel.Shift(
+          id: user.attendanceShift!.id,
+          shiftType: user.attendanceShift!.name,
+          isCurrent: false,
+        ));
+      }
+    }
+
     if (shifts.isEmpty) return const SizedBox.shrink();
 
     final Map<String, userModel.Shift> uniqueShiftsMap = {};
@@ -884,7 +895,9 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
 
     final String effectiveSelectedId = selectedId != null && uniqueShifts.any((s) => s.id == selectedId)
         ? selectedId
-        : (uniqueShifts.any((s) => s.isCurrent) ? uniqueShifts.firstWhere((s) => s.isCurrent).id : uniqueShifts.first.id);
+        : (user.attendanceShift != null && uniqueShifts.any((s) => s.id == user.attendanceShift!.id)
+            ? user.attendanceShift!.id
+            : (uniqueShifts.any((s) => s.isCurrent) ? uniqueShifts.firstWhere((s) => s.isCurrent).id : uniqueShifts.first.id));
 
     return Container(
       height: 28,
