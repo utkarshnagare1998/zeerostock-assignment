@@ -26,7 +26,8 @@ class AssetCheckoutController extends GetxController {
   final String createFormKey = "createFormKey";
   final String applyButtonKey = 'applyButtonKey';
   final String listKey = 'listKey';
-   final String uniqueIdentifierKey = 'uniqueIdentifierKey';
+  final String uniqueIdentifierKey = 'uniqueIdentifierKey';
+  static const String checkInOutFilterUpdateKey = "check_in_out_filter_update";
 
   final TextEditingController reasonController = TextEditingController();
   final TextEditingController startDateController = TextEditingController();
@@ -52,6 +53,14 @@ class AssetCheckoutController extends GetxController {
   String? tempSelectedStatus;
   DateTime? tempSelectedValidFrom;
   DateTime? tempSelectedValidTill;
+  
+  String? selectedCheckInOutAssetCategoryId;
+  DateTime? selectedCheckInOutStartDate;
+  DateTime? selectedCheckInOutEndDate;
+
+  String? tempCheckInOutAssetCategoryId;
+  DateTime? tempCheckInOutStartDate;
+  DateTime? tempCheckInOutEndDate;
 
   List<Map<String, String>> filterAssetTypes = [];
   List<Map<String, String>> filterStatuses = [];
@@ -153,18 +162,26 @@ class AssetCheckoutController extends GetxController {
 
   List<AssetLogs.Datum> assetLogsList = [];
   bool isLoadingAssetLogs = false;
+  int totalAssetLogs = 0;
+  List<AssetLogs.Datum> userAssetLogsList = [];
+  bool isLoadingUserAssetLogs = false;
+  int totalUserAssetLogs = 0;
+  int totalApprovedCheckouts = 0;
 
-  Future<void> getAssetInOutLogs({String? search, String? date}) async {
+  Future<void> getAssetInOutLogs({String? search, String? date, int page = 1, int limit = 10}) async {
     try {
-      isLoadingAssetLogs = true;
-      update([assetCheckoutKey]);
+      if (page == 1) {
+        isLoadingAssetLogs = true;
+        assetLogsList = [];
+        update([assetCheckoutKey]);
+      }
 
       String logSearch = search ?? logSearchController.text;
       String logDate = date ?? logDateController.text;
 
       Map<String, dynamic> data = {
-        'page': 1,
-        'limit': 10,
+        'page': page,
+        'limit': limit,
         if (logSearch.isNotEmpty) 'k': logSearch,
         if (logDate.isNotEmpty) 'start_date': logDate,
       };
@@ -174,9 +191,12 @@ class AssetCheckoutController extends GetxController {
           await checkoutRepo.getAssetInOutLogs(clientId: clientId, data: data);
 
       if (response != null && response.success == true) {
-        assetLogsList = response.data ?? [];
-      } else {
-        assetLogsList = [];
+        if (page == 1) {
+          assetLogsList = response.data ?? [];
+        } else {
+          assetLogsList.addAll(response.data ?? []);
+        }
+        totalAssetLogs = response.totalRecord ?? 0;
       }
 
       isLoadingAssetLogs = false;
@@ -188,25 +208,70 @@ class AssetCheckoutController extends GetxController {
     }
   }
 
-  Future<void> getApprovedCheckoutsDetails({String? search}) async {
+  Future<void> getUserAssetInOutLogs({required String userId, int page = 1, int limit = 10}) async {
     try {
-      isLoadingApprovedCheckouts = true;
+      if (page == 1) {
+        isLoadingUserAssetLogs = true;
+        userAssetLogsList = [];
+        update([assetCheckoutKey]);
+      }
+
+      Map<String, dynamic> data = {
+        'page': page,
+        'limit': limit,
+        'user_id': userId,
+      };
+
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      final response = await checkoutRepo.getAssetInOutLogs(clientId: clientId, data: data);
+
+      if (response != null && response.success == true) {
+        if (page == 1) {
+          userAssetLogsList = response.data ?? [];
+        } else {
+          userAssetLogsList.addAll(response.data ?? []);
+        }
+        totalUserAssetLogs = response.totalRecord ?? 0;
+      }
+
+      isLoadingUserAssetLogs = false;
       update([assetCheckoutKey]);
+    } catch (e) {
+      isLoadingUserAssetLogs = false;
+      update([assetCheckoutKey]);
+      LoggerService.log("Error fetching user asset in out logs: $e");
+    }
+  }
+
+  Future<void> getApprovedCheckoutsDetails({String? search, int page = 1, int limit = 10}) async {
+    try {
+      if (page == 1) {
+        isLoadingApprovedCheckouts = true;
+        approvedCheckoutList = [];
+        update([assetCheckoutKey]);
+      }
 
       String checkInOutSearch = search ?? checkInOutSearchController.text;
-      Map<String, dynamic>? data;
-      if (checkInOutSearch.isNotEmpty) {
-        data = {'k': checkInOutSearch};
-      }
+      Map<String, dynamic> data = {
+        'page': page,
+        'limit': limit,
+        'k': checkInOutSearch,
+        if (selectedCheckInOutAssetCategoryId != null) 'asset_ids': [selectedCheckInOutAssetCategoryId],
+        if (selectedCheckInOutStartDate != null) 'valid_from': DateTimeConversion.formatBackendDateWithIST(selectedCheckInOutStartDate.toString()),
+        if (selectedCheckInOutEndDate != null) 'valid_till': DateTimeConversion.formatBackendDateWithIST(selectedCheckInOutEndDate.toString()),
+      };
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       final response = await checkoutRepo.getApprovedCheckoutsDetails(
           clientId: clientId, data: data);
 
       if (response != null && response.success) {
-        approvedCheckoutList = response.data;
-      } else {
-        approvedCheckoutList = [];
+        if (page == 1) {
+          approvedCheckoutList = response.data;
+        } else {
+          approvedCheckoutList.addAll(response.data);
+        }
+        totalApprovedCheckouts = response.totalRecord;
       }
 
       isLoadingApprovedCheckouts = false;
@@ -892,6 +957,43 @@ class AssetCheckoutController extends GetxController {
     update([assetCheckoutKey, 'date_filter_update', 'checkout_filter_update', 'filter_key']);
   }
 
+  void initCheckInOutTempFilters() {
+    tempCheckInOutAssetCategoryId = selectedCheckInOutAssetCategoryId;
+    tempCheckInOutStartDate = selectedCheckInOutStartDate;
+    tempCheckInOutEndDate = selectedCheckInOutEndDate;
+    update([checkInOutFilterUpdateKey]);
+  }
+
+  void setCheckInOutAssetCategory(String? categoryId) {
+    tempCheckInOutAssetCategoryId = categoryId;
+    update([checkInOutFilterUpdateKey]);
+  }
+
+  void setCheckInOutStartDate(DateTime? date) {
+    tempCheckInOutStartDate = date;
+    update([checkInOutFilterUpdateKey]);
+  }
+
+  void setCheckInOutEndDate(DateTime? date) {
+    tempCheckInOutEndDate = date;
+    update([checkInOutFilterUpdateKey]);
+  }
+
+  void clearCheckInOutFilters() {
+    tempCheckInOutAssetCategoryId = null;
+    tempCheckInOutStartDate = null;
+    tempCheckInOutEndDate = null;
+    update([checkInOutFilterUpdateKey]);
+  }
+
+  Future<void> applyCheckInOutFilters() async {
+    selectedCheckInOutAssetCategoryId = tempCheckInOutAssetCategoryId;
+    selectedCheckInOutStartDate = tempCheckInOutStartDate;
+    selectedCheckInOutEndDate = tempCheckInOutEndDate;
+    
+    await getApprovedCheckoutsDetails();
+  }
+
   void clearAllCheckoutFilters() {
     tempSelectedUserId = null;
     tempSelectAssetCategoryId = null;
@@ -1015,66 +1117,51 @@ class AssetCheckoutController extends GetxController {
     if (isLoadingFilters) return;
     
     try {
-      // Only show loading if we don't have data yet to avoid UI flicker
       bool showLoading = filterAssetTypes.isEmpty || filterStatuses.isEmpty;
       if (showLoading) {
         isLoadingFilters = true;
-        update(['checkout_filter_update']);
+        update([checkInOutFilterUpdateKey]);
       }
       
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       if (clientId.isEmpty) return;
 
-      // Fetch unfiltered data to populate dropdowns
-      final response = await checkoutRepo.getAllCheckoutRequest(
+      final response = await checkoutRepo.getApprovedCheckoutsDetails(
         clientId: clientId,
-        page: 1,
-        limit: 300, // Increased limit for safer extraction
         data: null,
       );
 
       if (response != null && response.data != null) {
         Map<String, String> typesMap = {};
-        Set<String> statusSet = {};
         
-        for (var item in response.data!) {
-          // Robust null checks for nested objects
+        for (var item in response.data) {
           if (item.asset != null && item.asset.assetCategory != null) {
             String categoryId = item.asset.assetCategory.assetCategoryId?.toString() ?? '';
             String categoryName = item.asset.assetCategory.name ?? '';
             
             if (categoryId.isNotEmpty && categoryName.isNotEmpty) {
-               if (item.asset.assetCategory.subType != null && item.asset.assetCategory.subType!.isNotEmpty) {
+              if (item.asset.assetCategory.subType != null && item.asset.assetCategory.subType!.isNotEmpty) {
                 categoryName += ' - ${item.asset.assetCategory.subType}';
               }
               typesMap[categoryId] = categoryName;
             }
           }
-          
-          if (item.status != null && item.status.isNotEmpty) {
-            statusSet.add(item.status);
-          }
         }
         
-        // Only update if we actually got data
-        if (typesMap.isNotEmpty || statusSet.isNotEmpty) {
+        if (typesMap.isNotEmpty) {
           filterAssetTypes = typesMap.entries
               .map((e) => {'id': e.key, 'name': e.value})
               .toList();
-              
-          filterStatuses = statusSet
-              .map((status) => {'id': status, 'name': status})
-              .toList();
           
-          LoggerService.log("Extracted ${filterAssetTypes.length} asset types and ${filterStatuses.length} statuses");
+          LoggerService.log("Extracted ${filterAssetTypes.length} asset types from approved checkouts");
         }
       }
       
       isLoadingFilters = false;
-      update(['checkout_filter_update']);
+      update([checkInOutFilterUpdateKey]);
     } catch (e) {
       isLoadingFilters = false;
-      update(['checkout_filter_update']);
+      update([checkInOutFilterUpdateKey]);
       LoggerService.log("Error in fetchFilterDropdownData: $e");
     }
   }

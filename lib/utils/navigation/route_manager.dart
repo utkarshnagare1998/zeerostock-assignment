@@ -14,6 +14,7 @@ import 'package:office_book_app/features/asset_managment/controller/replacement_
 import 'package:office_book_app/features/asset_managment/view/add_allocation_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/add_checkout_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/asset_checkout_in_out_screen.dart';
+import 'package:office_book_app/features/asset_managment/view/user_asset_check_in_out_logs_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/assets_requiest_screen.dart';
 import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
@@ -735,6 +736,19 @@ class AppRouter {
         pageBuilder: (context, state) {
           Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
           return hcCustomTransitionPage(const AssetCheckoutInOutScreen());
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.userAssetCheckInOutLogs,
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          final userId = extra['userId'] as String;
+          final userName = extra['userName'] as String;
+          Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
+          return hcCustomTransitionPage(UserAssetCheckInOutLogsScreen(
+            userId: userId,
+            userName: userName,
+          ));
         },
       ),
       GoRoute(
