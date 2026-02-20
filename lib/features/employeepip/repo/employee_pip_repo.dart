@@ -1,0 +1,52 @@
+import '../../../../utils/dependency_locator.dart';
+import '../../../../utils/logger_service.dart';
+import '../../../../utils/networks/end_point.dart';
+import '../../../../utils/networks/network_service.dart';
+import '../model/employee_pip_model.dart';
+
+abstract class IPipRepo {
+  Future<Welcome?> getAllPip({
+    required String clientId,
+    int page,
+    int limit,
+    String? searchQuery,
+  });
+}
+
+class EmployeePipRepo implements IPipRepo {
+  static final EmployeePipRepo _instance = EmployeePipRepo._internal();
+  factory EmployeePipRepo() => _instance;
+  EmployeePipRepo._internal();
+
+  final NetworkService _service = getIt<NetworkService>();
+
+  @override
+  Future<Welcome?> getAllPip({
+    required String clientId,
+    int page = 1,
+    int limit = 10,
+    String? searchQuery,
+  }) async {
+    try {
+      final queryParams = {
+        "page": page.toString(),
+        "limit": limit.toString(),
+        if (searchQuery != null && searchQuery.isNotEmpty) "k": searchQuery,
+      };
+
+      final endpoint = "${EndPoint.getAllNotic}$clientId/myown";
+      final response = await _service.getRequest(
+        endpoint,
+        queryParameters: queryParams,
+      );
+
+      if (response == null) return null;
+
+      final parsed = Welcome.fromJson(response);
+
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+}

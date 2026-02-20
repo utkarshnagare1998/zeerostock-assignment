@@ -131,6 +131,8 @@ class EndPoint {
   static const String getExamSubjectsResultUrl = '/auth/api/exam-subject-results/client/';
   static const String breakAdjustmentApprovalUrl = '/auth/api/attendance-adjustment/client/';
   static const String uploadAdjustmentFileUrl = '/auth/api/attendance-adjustment/client/';
+    static const String getAllNotic= "/auth/api/employee-pip/client/";
+
 
   // Admission
   static const String academicSessionUrl = '/auth/api/addmissions/client/';

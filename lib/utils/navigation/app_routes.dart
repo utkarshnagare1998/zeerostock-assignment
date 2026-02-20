@@ -63,5 +63,6 @@ class AppRoutes {
   static const String breakAdjustmentScreen = '/break-adjustment-screen';
   static const String markAttendanceScreen = '/mark-attendance-screen';
   static const String pendingFeesScreen = '/pending-fees-screen';
+  static const String myNewTabScreen = '/my-new-tab-screen';
   static const String assetCheckoutInOutScreen = '/asset-checkout-in-out-screen';
 }
