@@ -75,7 +75,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                 10.height,
                 _buildAttendanceTabs(controller),
 
-                 12.height,
+                12.height,
 
                 Expanded(
                   child: GetBuilder<HostelAttendanceController>(
@@ -134,9 +134,17 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                         onRefresh: () => controller.refreshData(),
                         color: AppColors.parentBgColor,
                         backgroundColor: AppColors.cardBackgroundColor,
-                        child: ListView.builder(
-                          physics: const AlwaysScrollableScrollPhysics(),
+                        child: PaginationWidget(
+                          totalRecords: controller.totalStudents,
                           itemCount: controller.filteredStudents.length,
+                          fetchData: (page, pageSize) =>
+                              controller.fetchHostelStudents(
+                            page: page,
+                            limit: pageSize,
+                            isLoadMore: page > 1,
+                          ),
+                          shimmer: const HostelAttendanceShimmerLoader(),
+                          separatorBuilder: (_, __) => 0.height,
                           itemBuilder: (context, index) {
                             final student = controller.filteredStudents[index];
                             return HostelAttendanceCard(
@@ -145,7 +153,10 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                               student: student,
                               index: index,
                             );
-                          },
+                          }, noResultFound: DataNotFoundButtonWidget(
+                            title: "No students found ",
+                            buttonActive: false,
+                          ),
                         ),
                       );
                     },
@@ -407,7 +418,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                 isPresentTab
                                     ? bottomController.presentBottomSheetStudents
                                     : bottomController.absentBottomSheetStudents;
-                
+
                             if (bottomController.isBottomSheetLoading) {
                               return const Center(
                                 child: CircularProgressIndicator(
@@ -415,7 +426,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                 ),
                               );
                             }
-                
+
                             if (students.isEmpty) {
                               return Center(
                                 child: DataNotFoundButtonWidget(
@@ -426,7 +437,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                 ),
                               );
                             }
-                
+
                             final totalRecords = isPresentTab
                                 ? bottomController.presentBottomSheetTotalRecords
                                 : bottomController.absentBottomSheetTotalRecords;
@@ -434,7 +445,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                 totalRecords < students.length
                                     ? students.length
                                     : totalRecords;
-                
+
                             return PaginationWidget(
                               totalRecords: safeTotalRecords,
                               itemCount: students.length,
@@ -481,7 +492,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                 final phone = student.phone.trim().isNotEmpty
                                     ? student.phone
                                     : '-';
-                
+
                                 return Container(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 12, vertical: 10),
@@ -648,16 +659,16 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                    CustomTextField(
-                                      onFieldTap: () => ctrl.toggleGenderList(),
-                                      cursorColor: AppColors.hintTextColor,
-                                      labelText: "Gender",
-                                      isMandatory: false,
-                                      textColor: AppColors.white,
-                                      controller: ctrl.genderSearchController,
-                                      hintText: "Select gender",
-                                      border: true,
-                                      readOnly: true,
+                                  CustomTextField(
+                                    onFieldTap: () => ctrl.toggleGenderList(),
+                                    cursorColor: AppColors.hintTextColor,
+                                    labelText: "Gender",
+                                    isMandatory: false,
+                                    textColor: AppColors.white,
+                                    controller: ctrl.genderSearchController,
+                                    hintText: "Select gender",
+                                    border: true,
+                                    readOnly: true,
                                     suffixIcon: GestureDetector(
                                       onTap: () => ctrl.toggleGenderList(),
                                       child: Icon(
@@ -760,7 +771,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                               ? Center(
                                                   child: Padding(
                                                     padding: const EdgeInsets.all(
-                                                        16.0),
+                                                            16.0),
                                                     child: Text(
                                                       "No courses found",
                                                       style: AppTextStyle
@@ -785,9 +796,9 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                                               course),
                                                       child: Padding(
                                                         padding: const EdgeInsets
-                                                            .symmetric(
-                                                            horizontal: 16,
-                                                            vertical: 12),
+                                                                .symmetric(
+                                                                horizontal: 16,
+                                                                vertical: 12),
                                                         child: Text(
                                                           course.courseName,
                                                           style: AppTextStyle
@@ -801,776 +812,784 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                                   },
                                                 ),
                               )],
-                                      );
-                                    },
+                              );
+                            },
+                          ),
+                          20.height,
+                          GetBuilder<HostelAttendanceController>(
+                            id: HostelAttendanceController.classFilterKey,
+                            builder: (ctrl) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CustomTextField(
+                                    onFieldTap: () => ctrl.toggleClassList(),
+                                    cursorColor: AppColors.hintTextColor,
+                                    labelText: "Class",
+                                    isMandatory: false,
+                                    textColor: AppColors.white,
+                                    controller: ctrl.classSearchController,
+                                    hintText: "Search class",
+                                    border: true,
+                                    onChanged: (val) =>
+                                        ctrl.onClassSearchChanged(val),
+                                    suffixIcon: GestureDetector(
+                                      onTap: () => ctrl.toggleClassList(),
+                                      child: Icon(
+                                        ctrl.isClassListVisible
+                                            ? Icons.keyboard_arrow_up
+                                            : Icons.keyboard_arrow_down,
+                                        color: AppColors.white,
+                                      ),
+                                    ),
                                   ),
-                                  20.height,
-                                  GetBuilder<HostelAttendanceController>(
-                                    id: HostelAttendanceController.classFilterKey,
-                                    builder: (ctrl) {
-                                      return Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          CustomTextField(
-                                            onFieldTap: () => ctrl.toggleClassList(),
-                                            cursorColor: AppColors.hintTextColor,
-                                            labelText: "Class",
-                                            isMandatory: false,
-                                            textColor: AppColors.white,
-                                            controller: ctrl.classSearchController,
-                                            hintText: "Search class",
-                                            border: true,
-                                            onChanged: (val) =>
-                                                ctrl.onClassSearchChanged(val),
-                                            suffixIcon: GestureDetector(
-                                              onTap: () => ctrl.toggleClassList(),
-                                              child: Icon(
-                                                ctrl.isClassListVisible
-                                                    ? Icons.keyboard_arrow_up
-                                                    : Icons.keyboard_arrow_down,
-                                                color: AppColors.white,
-                                              ),
-                                            ),
-                                          ),
-                                          if (ctrl.isClassListVisible)
-                                            Container(
+                                  if (ctrl.isClassListVisible)
+                                    Container(
                                               padding:
                                                   const EdgeInsets.symmetric(vertical: 8),
-                                              constraints:
-                                                  const BoxConstraints(maxHeight: 200),
-                                              margin: const EdgeInsets.only(top: 4),
-                                              decoration: BoxDecoration(
-                                                color: AppColors.cardBackgroundColor,
-                                                borderRadius: BorderRadius.circular(8),
-                                                border: Border.all(
-                                                    color: AppColors.divideColor),
-                                              ),
-                                              child: ctrl.isClassesLoading
-                                                  ? const Center(
-                                                      child: Padding(
-                                                        padding: EdgeInsets.all(16.0),
+                                      constraints:
+                                          const BoxConstraints(maxHeight: 200),
+                                      margin: const EdgeInsets.only(top: 4),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.cardBackgroundColor,
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                            color: AppColors.divideColor),
+                                      ),
+                                      child: ctrl.isClassesLoading
+                                          ? const Center(
+                                              child: Padding(
+                                                padding: EdgeInsets.all(16.0),
                                                         child: CircularProgressIndicator(
                                                           color: AppColors.parentBgColor,
-                                                          strokeWidth: 2,
-                                                        ),
-                                                      ),
-                                                    )
-                                                  : ctrl.classesList.isEmpty
-                                                      ? Center(
-                                                          child: Padding(
+                                                  strokeWidth: 2,
+                                                ),
+                                              ),
+                                            )
+                                          : ctrl.classesList.isEmpty
+                                              ? Center(
+                                                  child: Padding(
                                                             padding: const EdgeInsets.all(
-                                                                16.0),
-                                                            child: Text(
-                                                              "No classes found",
-                                                              style: AppTextStyle
-                                                                  .hintStyle
-                                                                  .copyWith(
-                                                                      color: AppColors
-                                                                          .hintTextColor),
-                                                            ),
-                                                          ),
-                                                        )
-                                                      : ListView.builder(
-                                                          shrinkWrap: true,
-                                                          padding: EdgeInsets.zero,
-                                                          itemCount:
-                                                              ctrl.classesList.length,
+                                                            16.0),
+                                                    child: Text(
+                                                      "No classes found",
+                                                      style: AppTextStyle
+                                                          .hintStyle
+                                                          .copyWith(
+                                                              color: AppColors
+                                                                  .hintTextColor),
+                                                    ),
+                                                  ),
+                                                )
+                                              : ListView.builder(
+                                                  shrinkWrap: true,
+                                                  padding: EdgeInsets.zero,
+                                                  itemCount:
+                                                      ctrl.classesList.length,
                                                           itemBuilder: (context, index) {
-                                                            final classroom =
-                                                                ctrl.classesList[index];
-                                                            return InkWell(
-                                                              onTap: () =>
-                                                                  ctrl.onClassSelected(
-                                                                      classroom),
-                                                              child: Padding(
-                                                                padding: const EdgeInsets
-                                                                    .symmetric(
-                                                                    horizontal: 16,
-                                                                    vertical: 12),
-                                                                child: Text(
-                                                                  classroom.className,
-                                                                  style: AppTextStyle
-                                                                      .hintStyle
-                                                                      .copyWith(
-                                                                          color: AppColors
-                                                                              .white),
-                                                                ),
-                                                              ),
-                                                            );
-                                                          },
-                                                        ),
-                                            ),
-                                        ],
-                                      );
-                                    },
-                                  ),
-                                  20.height,
-                                  GetBuilder<HostelAttendanceController>(
-                                    id: HostelAttendanceController.divisionFilterKey,
-                                    builder: (ctrl) {
-                                      return Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          CustomTextField(
-                                            onFieldTap: () => ctrl.toggleDivisionList(),
-                                            cursorColor: AppColors.hintTextColor,
-                                            labelText: "Division",
-                                            isMandatory: false,
-                                            textColor: AppColors.white,
-                                            controller: ctrl.divisionSearchController,
-                                            hintText: "Search division",
-                                            border: true,
-                                            onChanged: (val) =>
-                                                ctrl.onDivisionSearchChanged(val),
-                                            suffixIcon: GestureDetector(
-                                              onTap: () => ctrl.toggleDivisionList(),
-                                              child: Icon(
-                                                ctrl.isDivisionListVisible
-                                                    ? Icons.keyboard_arrow_up
-                                                    : Icons.keyboard_arrow_down,
-                                                color: AppColors.white,
-                                              ),
-                                            ),
-                                          ),
-                                          if (ctrl.isDivisionListVisible)
-                                            Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(vertical: 8),
-                                              constraints:
-                                                  const BoxConstraints(maxHeight: 200),
-                                              margin: const EdgeInsets.only(top: 4),
-                                              decoration: BoxDecoration(
-                                                color: AppColors.cardBackgroundColor,
-                                                borderRadius: BorderRadius.circular(8),
-                                                border: Border.all(
-                                                    color: AppColors.divideColor),
-                                              ),
-                                              child: ctrl.isDivisionsLoading
-                                                  ? const Center(
+                                                    final classroom =
+                                                        ctrl.classesList[index];
+                                                    return InkWell(
+                                                      onTap: () =>
+                                                          ctrl.onClassSelected(
+                                                              classroom),
                                                       child: Padding(
-                                                        padding: EdgeInsets.all(16.0),
-                                                        child: CircularProgressIndicator(
-                                                          color: AppColors.parentBgColor,
-                                                          strokeWidth: 2,
+                                                                padding: const EdgeInsets
+                                                                .symmetric(
+                                                                horizontal: 16,
+                                                                vertical: 12),
+                                                        child: Text(
+                                                          classroom.className,
+                                                          style: AppTextStyle
+                                                              .hintStyle
+                                                              .copyWith(
+                                                                  color: AppColors
+                                                                      .white),
                                                         ),
                                                       ),
-                                                    )
-                                                  : ctrl.divisionsList.isEmpty
-                                                      ? Center(
-                                                          child: Padding(
+                                                    );
+                                                  },
+                                                ),
+                                    ),
+                                ],
+                              );
+                            },
+                          ),
+                          20.height,
+                          GetBuilder<HostelAttendanceController>(
+                            id: HostelAttendanceController.divisionFilterKey,
+                            builder: (ctrl) {
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CustomTextField(
+                                    onFieldTap: () => ctrl.toggleDivisionList(),
+                                    cursorColor: AppColors.hintTextColor,
+                                    labelText: "Division",
+                                    isMandatory: false,
+                                    textColor: AppColors.white,
+                                    controller: ctrl.divisionSearchController,
+                                    hintText: "Search division",
+                                    border: true,
+                                    onChanged: (val) =>
+                                        ctrl.onDivisionSearchChanged(val),
+                                    suffixIcon: GestureDetector(
+                                      onTap: () => ctrl.toggleDivisionList(),
+                                      child: Icon(
+                                        ctrl.isDivisionListVisible
+                                            ? Icons.keyboard_arrow_up
+                                            : Icons.keyboard_arrow_down,
+                                        color: AppColors.white,
+                                      ),
+                                    ),
+                                  ),
+                                  if (ctrl.isDivisionListVisible)
+                                    Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(vertical: 8),
+                                      constraints:
+                                          const BoxConstraints(maxHeight: 200),
+                                      margin: const EdgeInsets.only(top: 4),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.cardBackgroundColor,
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(
+                                            color: AppColors.divideColor),
+                                      ),
+                                      child: ctrl.isDivisionsLoading
+                                          ? const Center(
+                                              child: Padding(
+                                                padding: EdgeInsets.all(16.0),
+                                                        child: CircularProgressIndicator(
+                                                          color: AppColors.parentBgColor,
+                                                  strokeWidth: 2,
+                                                ),
+                                              ),
+                                            )
+                                          : ctrl.divisionsList.isEmpty
+                                              ? Center(
+                                                  child: Padding(
                                                             padding: const EdgeInsets.all(
-                                                                16.0),
-                                                            child: Text(
-                                                              "No divisions found",
-                                                              style: AppTextStyle
-                                                                  .hintStyle
-                                                                  .copyWith(
-                                                                      color: AppColors
-                                                                          .hintTextColor),
-                                                            ),
-                                                          ),
-                                                        )
-                                                      : ListView.builder(
-                                                          shrinkWrap: true,
-                                                          padding: EdgeInsets.zero,
-                                                          itemCount:
-                                                              ctrl.divisionsList.length,
+                                                            16.0),
+                                                    child: Text(
+                                                      "No divisions found",
+                                                      style: AppTextStyle
+                                                          .hintStyle
+                                                          .copyWith(
+                                                              color: AppColors
+                                                                  .hintTextColor),
+                                                    ),
+                                                  ),
+                                                )
+                                              : ListView.builder(
+                                                  shrinkWrap: true,
+                                                  padding: EdgeInsets.zero,
+                                                  itemCount:
+                                                      ctrl.divisionsList.length,
                                                           itemBuilder: (context, index) {
                                                             final division =
                                                                 ctrl.divisionsList[index];
-                                                            return InkWell(
+                                                    return InkWell(
                                                               onTap: () =>
                                                                   ctrl.onDivisionSelected(
-                                                                      division),
-                                                              child: Padding(
+                                                              division),
+                                                      child: Padding(
                                                                 padding: const EdgeInsets
-                                                                    .symmetric(
-                                                                    horizontal: 16,
-                                                                    vertical: 12),
-                                                                child: Text(
-                                                                  division.division,
-                                                                  style: AppTextStyle
-                                                                      .hintStyle
-                                                                      .copyWith(
-                                                                          color: AppColors
-                                                                              .white),
-                                                                ),
-                                                              ),
-                                                            );
-                                                          },
+                                                                .symmetric(
+                                                                horizontal: 16,
+                                                                vertical: 12),
+                                                        child: Text(
+                                                          division.division,
+                                                          style: AppTextStyle
+                                                              .hintStyle
+                                                              .copyWith(
+                                                                  color: AppColors
+                                                                      .white),
                                                         ),
-                                            ),
-                                        ],
-                                      );
-                                    },
-                                  ),
-                ]  ),
-            )))],
-                              )
-    ));},
-                          );
-                       
-                _buildFilterActions(context, controller);
-             
-      }
-    
-  }
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
+                                    ),
+                                ],
+                              );
+                            },
+                          ),
 
-  Widget _buildFilterHeader(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: AppColors.divideColor.withOpacity(0.1)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                                              _buildFilterActions(context, controller),
+
+              ],
+            ),
+            
+          ),
+          
+        );
+      },
+    );
+
+  }
+}
+
+Widget _buildFilterHeader(BuildContext context) {
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+    decoration: BoxDecoration(
+      border: Border(
+        bottom: BorderSide(color: AppColors.divideColor.withOpacity(0.1)),
+      ),
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          'Filter Attendance',
+          style: AppTextStyle.mediumHeader.copyWith(
+            color: AppColors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            'Filter Attendance',
-            style: AppTextStyle.mediumHeader.copyWith(
-              color: AppColors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          IconButton(
-            onPressed: () =>
-                LocalStorageKeyStrings.appNavKey.currentContext!.pop(),
-            icon: const Icon(Icons.cancel, color: AppColors.white, size: 24),
-          ),
-        ],
-      ),
-    );
-  }
+        IconButton(
+          onPressed: () =>
+              LocalStorageKeyStrings.appNavKey.currentContext!.pop(),
+          icon: const Icon(Icons.cancel, color: AppColors.white, size: 24),
+        ),
+      ],
+    ),
+  );
+}
 
-  Widget _buildFilterActions(
-      BuildContext context, HostelAttendanceController controller) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        border: Border(
-            top: BorderSide(color: AppColors.divideColor.withOpacity(0.1))),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: ElevatedButton.icon(
-              onPressed: () {
-                controller.applyFilterSettings();
-                LocalStorageKeyStrings.appNavKey.currentContext!.pop();
-              },
-              icon: const Icon(Icons.save, size: 18),
-              label: const Text('Apply Filter'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.parentBgColor,
-                foregroundColor: AppColors.white,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
-              ),
+Widget _buildFilterActions(
+    BuildContext context, HostelAttendanceController controller) {
+  return Container(
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(
+      border: Border(
+          top: BorderSide(color: AppColors.divideColor.withOpacity(0.1))),
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: ElevatedButton.icon(
+            onPressed: () {
+              controller.applyFilterSettings();
+              LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+            },
+            icon: const Icon(Icons.save, size: 18),
+            label: const Text('Apply Filter'),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.parentBgColor,
+              foregroundColor: AppColors.white,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
           ),
-          15.width,
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: () {
-                controller.resetFilters();
-                Navigator.pop(context);
-              },
-              icon: const Icon(Icons.filter_list_off, size: 18),
-              label: const Text('Clear All'),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.white,
+        ),
+        15.width,
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: () {
+              controller.resetFilters();
+              Navigator.pop(context);
+            },
+            icon: const Icon(Icons.filter_list_off, size: 18),
+            label: const Text('Clear All'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.white,
                 side:const BorderSide(color: AppColors.textGreyColor),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
+}
 
-  Widget _buildExpandableFiltersSection(
-      HostelAttendanceController controller, BuildContext context) {
-    return GetBuilder<HostelAttendanceController>(
-      id: 'filter_expansion',
-      builder: (_) {
-        final isExpanded = controller.isFilterExpanded;
+Widget _buildExpandableFiltersSection(
+    HostelAttendanceController controller, BuildContext context) {
+  return GetBuilder<HostelAttendanceController>(
+    id: 'filter_expansion',
+    builder: (_) {
+      final isExpanded = controller.isFilterExpanded;
 
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          margin: const EdgeInsets.symmetric(horizontal: 16),
+      return AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: AppColors.cardBackgroundColor,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.divideColor.withOpacity(0.2),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            InkWell(
+              onTap: () => controller.toggleFilterExpansion(),
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(5),
+                      decoration: BoxDecoration(
+                        color: AppColors.parentBgColor.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.hotel,
+                        color: AppColors.parentBgColor,
+                        size: 20,
+                      ),
+                    ),
+                    12.width,
+                    Expanded(
+                      child: Text(
+                        'Hostel Attendance',
+                        style: AppTextStyle.mediumHeader.copyWith(
+                          color: AppColors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Icon(
+                        isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                      color: AppColors.parentBgColor,
+                      size: 24,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            if (isExpanded) ...[
+              Divider(
+                height: 1,
+                color: AppColors.divideColor.withOpacity(0.2),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    GetBuilder<HostelAttendanceController>(
+                      id: 'date_filter',
+                      builder: (_) {
+                        return InkWell(
+                          onTap: () async {
+                            final DateTime? picked = await showDatePicker(
+                              context: context,
+                              initialDate: controller.selectedDate,
+                              firstDate: DateTime(2020),
+                              lastDate: DateTime.now(),
+                              builder: (BuildContext context, Widget? child) {
+                                return Theme(
+                                  data: ThemeData.dark().copyWith(
+                                    colorScheme: const ColorScheme.dark(
+                                      primary: AppColors.parentBgColor,
+                                      surface: AppColors.cardBackgroundColor,
+                                      onSurface: Colors.white,
+                                    ),
+                                      dialogBackgroundColor: AppColors.cardBackgroundColor,
+                                  ),
+                                  child: child!,
+                                );
+                              },
+                            );
+
+                              if (picked != null && picked != controller.selectedDate) {
+                              controller.setAttendanceDate(picked);
+                            }
+                          },
+                          child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: AppColors.backgroundColor.withOpacity(0.5),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: AppColors.parentBgColor.withOpacity(0.3),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(5),
+                                  decoration: BoxDecoration(
+                        color: AppColors.parentBgColor.withOpacity(0.2),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Icon(
+                                    Icons.calendar_today,
+                                    color: AppColors.parentBgColor,
+                                    size: 14,
+                                  ),
+                                ),
+                                10.width,
+                                Expanded(
+                                  child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Attendance Date',
+                            style: AppTextStyle.smallHeader.copyWith(
+                                          color: AppColors.hintTextColor,
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                      2.height,
+                                      Text(
+                                          DateFormat('dd MMM yyyy').format(controller.selectedDate),
+                            style: AppTextStyle.mediumHeader.copyWith(
+                                          color: AppColors.white,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const Icon(
+                                  Icons.arrow_drop_down,
+                                  color: AppColors.parentBgColor,
+                                  size: 20,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+
+                    12.height,
+
+                    TextField(
+                      controller: controller.searchController,
+                      focusNode: controller.searchFocusNode,
+                      style: AppTextStyle.mediumHeader.copyWith(
+                        color: AppColors.white,
+                        fontSize: 13,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: 'Search by name, building, floor, or room',
+                        hintStyle: AppTextStyle.hintStyle.copyWith(
+                          color: AppColors.hintTextColor,
+                          fontSize: 12,
+                        ),
+                        prefixIcon: GetBuilder<HostelAttendanceController>(
+                          id: 'search_control',
+                          builder: (controller) {
+                            return SizedBox(
+                              width: 40,
+                              child: Center(
+                                child: controller.isSearching
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          valueColor: AlwaysStoppedAnimation(
+                                            AppColors.parentBgColor,
+                                          ),
+                                        ),
+                                      )
+                                    : const Icon(
+                                        Icons.search,
+                                        color: AppColors.hintTextColor,
+                                        size: 18,
+                                      ),
+                              ),
+                            );
+                          },
+                        ),
+                        suffixIcon: GetBuilder<HostelAttendanceController>(
+                          id: 'search_control',
+                          builder: (controller) {
+                            return SizedBox(
+                              width: 40,
+                              child: controller.searchQuery.isNotEmpty
+                                  ? IconButton(
+                                      icon: const Icon(
+                                        Icons.clear,
+                                        color: AppColors.hintTextColor,
+                                        size: 18,
+                                      ),
+                                      onPressed: controller.clearSearch,
+                                    )
+                                  : const SizedBox.shrink(),
+                            );
+                          },
+                        ),
+                        filled: true,
+                        fillColor: AppColors.backgroundColor.withOpacity(0.5),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(
+                            color: AppColors.divideColor.withOpacity(0.2),
+                          ),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: BorderSide(
+                            color: AppColors.divideColor.withOpacity(0.2),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(
+                            color: AppColors.parentBgColor,
+                            width: 1.5,
+                          ),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        isDense: true,
+                      ),
+                    ),
+
+                    // 10.height,
+                    const SizedBox.shrink(),
+
+                    // Row(
+                    //   children: [
+                    //     _buildStatChip(
+                    //       icon: Icons.people,
+                    //       label: '${controller.filteredStudents.length} students',
+                    //       color: AppColors.parentBgColor,
+                    //     ),
+                    //     10.width,
+                    //     _buildStatChip(
+                    //       icon: Icons.check_circle,
+                    //       label: '${controller.attendanceMap.length} marked',
+                    //       color: AppColors.greenColor,
+                    //     ),
+                    //   ],
+                    // ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    },
+  );
+}
+
+Widget _buildCompactBottomActions(
+    HostelAttendanceController controller, BuildContext context) {
+  return GetBuilder<HostelAttendanceController>(
+    id: 'submit_button',
+    builder: (_) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Container(
+            padding: const EdgeInsets.only(left: 16, right: 16, top: 5, bottom:10),
           decoration: BoxDecoration(
             color: AppColors.cardBackgroundColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: AppColors.divideColor.withOpacity(0.2),
+            border: Border(
+              top: BorderSide(
+                color: AppColors.divideColor.withOpacity(0.2),
+                width: 1,
+              ),
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+                color: Colors.black.withOpacity(0.15),
+                blurRadius: 10,
+                offset: const Offset(0, -3),
               ),
             ],
           ),
-          child: Column(
-            children: [
-              InkWell(
-                onTap: () => controller.toggleFilterExpansion(),
-                borderRadius: BorderRadius.circular(16),
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(5),
-                        decoration: BoxDecoration(
-                          color: AppColors.parentBgColor.withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(
-                          Icons.hotel,
-                          color: AppColors.parentBgColor,
-                          size: 20,
-                        ),
-                      ),
-                      12.width,
-                      Expanded(
-                        child: Text(
-                          'Hostel Attendance',
-                          style: AppTextStyle.mediumHeader.copyWith(
-                            color: AppColors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      Icon(
-                        isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                        color: AppColors.parentBgColor,
-                        size: 24,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+          child: SafeArea(
+            top: false,
+            bottom: false,
+            child: Row(
+              children: [
+                Expanded(
+                  child: SizedBox(
+                    height: 40,
+                    child: OutlinedButton(
+                      onPressed: controller.isSubmitting
+                          ? null
+                          : () {
+                              final hasChanges = controller.hasChanges();
 
-              if (isExpanded) ...[
-                Divider(
-                  height: 1,
-                  color: AppColors.divideColor.withOpacity(0.2),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      GetBuilder<HostelAttendanceController>(
-                        id: 'date_filter',
-                        builder: (_) {
-                          return InkWell(
-                            onTap: () async {
-                              final DateTime? picked = await showDatePicker(
-                                context: context,
-                                initialDate: controller.selectedDate,
-                                firstDate: DateTime(2020),
-                                lastDate: DateTime.now(),
-                                builder: (BuildContext context, Widget? child) {
-                                  return Theme(
-                                    data: ThemeData.dark().copyWith(
-                                      colorScheme: const ColorScheme.dark(
-                                        primary: AppColors.parentBgColor,
-                                        surface: AppColors.cardBackgroundColor,
-                                        onSurface: Colors.white,
+                              if (hasChanges) {
+                                showDialog(
+                                  context: context,
+                                  builder: (dialogContext) => AlertDialog(
+                                    backgroundColor:
+                                        AppColors.cardBackgroundColor,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    title: Text(
+                                      'Discard Changes?',
+                                        style:
+                                            AppTextStyle.mediumHeader.copyWith(
+                                        color: AppColors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
                                       ),
-                                      dialogBackgroundColor: AppColors.cardBackgroundColor,
                                     ),
-                                    child: child!,
-                                  );
-                                },
-                              );
-
-                              if (picked != null && picked != controller.selectedDate) {
-                                controller.setAttendanceDate(picked);
-                              }
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                              decoration: BoxDecoration(
-                  color: AppColors.backgroundColor.withOpacity(0.5),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                    color: AppColors.parentBgColor.withOpacity(0.3),
-                                ),
-                              ),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(5),
-                                    decoration: BoxDecoration(
-                        color: AppColors.parentBgColor.withOpacity(0.2),
-                                      borderRadius: BorderRadius.circular(6),
+                                    content: Text(
+                                      'You have unsaved changes. Are you sure you want to discard them?',
+                                      style: AppTextStyle.mediumNormalText
+                                          .copyWith(
+                                        color: AppColors.hintTextColor,
+                                        fontSize: 13,
+                                      ),
                                     ),
-                                    child: const Icon(
-                                      Icons.calendar_today,
-                                      color: AppColors.parentBgColor,
-                                      size: 14,
-                                    ),
-                                  ),
-                                  10.width,
-                                  Expanded(
-                                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Attendance Date',
-                            style: AppTextStyle.smallHeader.copyWith(
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () {
+                                          LocalStorageKeyStrings
+                                              .appNavKey.currentContext!
+                                              .pop();
+                                        },
+                                        child: Text(
+                                          'Cancel',
+                                          style: AppTextStyle.mediumHeader
+                                              .copyWith(
                                             color: AppColors.hintTextColor,
-                                            fontSize: 10,
                                           ),
                                         ),
-                                        2.height,
-                                        Text(
-                                          DateFormat('dd MMM yyyy').format(controller.selectedDate),
-                            style: AppTextStyle.mediumHeader.copyWith(
-                                            color: AppColors.white,
-                                            fontSize: 13,
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          LocalStorageKeyStrings
+                                              .appNavKey.currentContext!
+                                              .pop();
+                                          controller.cancelChanges();
+                                        },
+                                        style: TextButton.styleFrom(
+                                            backgroundColor: AppColors.redColorDark.withOpacity(0.2),
+                                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                          shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(8),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'Discard',
+                                            style: AppTextStyle.mediumHeader.copyWith(
+                                            color: AppColors.redColorDark,
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
-                                  const Icon(
-                                    Icons.arrow_drop_down,
-                                    color: AppColors.parentBgColor,
-                                    size: 20,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
+                                );
+                              } else {
+                                  LocalStorageKeyStrings
+                                      .appNavKey.currentContext!
+                                    .pop();
+                              }
+                            },
+                      style: OutlinedButton.styleFrom(
+                        side: BorderSide(
+                          color: AppColors.divideColor.withOpacity(0.5),
+                          width: 1.5,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        backgroundColor: Colors.transparent,
                       ),
-
-                      12.height,
-
-                      TextField(
-                        controller: controller.searchController,
-                        focusNode: controller.searchFocusNode,
+                      child: Text(
+                        'Cancel',
                         style: AppTextStyle.mediumHeader.copyWith(
                           color: AppColors.white,
                           fontSize: 13,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: 'Search by name, building, floor, or room',
-                          hintStyle: AppTextStyle.hintStyle.copyWith(
-                            color: AppColors.hintTextColor,
-                            fontSize: 12,
-                          ),
-                          prefixIcon: GetBuilder<HostelAttendanceController>(
-                            id: 'search_control',
-                            builder: (controller) {
-                              return SizedBox(
-                                width: 40,
-                                child: Center(
-                                  child: controller.isSearching
-                                      ? const SizedBox(
-                                          width: 18,
-                                          height: 18,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor: AlwaysStoppedAnimation(
-                                              AppColors.parentBgColor,
-                                            ),
-                                          ),
-                                        )
-                                      : const Icon(
-                                          Icons.search,
-                                          color: AppColors.hintTextColor,
-                                          size: 18,
-                                        ),
-                                ),
-                              );
-                            },
-                          ),
-                          suffixIcon: GetBuilder<HostelAttendanceController>(
-                            id: 'search_control',
-                            builder: (controller) {
-                              return SizedBox(
-                                width: 40,
-                                child: controller.searchQuery.isNotEmpty
-                                    ? IconButton(
-                                        icon: const Icon(
-                                          Icons.clear,
-                                          color: AppColors.hintTextColor,
-                                          size: 18,
-                                        ),
-                                        onPressed: controller.clearSearch,
-                                      )
-                                    : const SizedBox.shrink(),
-                              );
-                            },
-                          ),
-                          filled: true,
-                          fillColor: AppColors.backgroundColor.withOpacity(0.5),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(
-                              color: AppColors.divideColor.withOpacity(0.2),
-                            ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(
-                              color: AppColors.divideColor.withOpacity(0.2),
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(10),
-                            borderSide: const BorderSide(
-                              color: AppColors.parentBgColor,
-                              width: 1.5,
-                            ),
-                          ),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
-                          isDense: true,
-                        ),
-                      ),
-
-                      // 10.height,
-                      const SizedBox.shrink(),
-
-                      // Row(
-                      //   children: [
-                      //     _buildStatChip(
-                      //       icon: Icons.people,
-                      //       label: '${controller.filteredStudents.length} students',
-                      //       color: AppColors.parentBgColor,
-                      //     ),
-                      //     10.width,
-                      //     _buildStatChip(
-                      //       icon: Icons.check_circle,
-                      //       label: '${controller.attendanceMap.length} marked',
-                      //       color: AppColors.greenColor,
-                      //     ),
-                      //   ],
-                      // ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildCompactBottomActions(
-      HostelAttendanceController controller, BuildContext context) {
-    return GetBuilder<HostelAttendanceController>(
-      id: 'submit_button',
-      builder: (_) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Container(
-            padding: const EdgeInsets.only(left: 16, right: 16, top: 5, bottom:10),
-            decoration: BoxDecoration(
-              color: AppColors.cardBackgroundColor,
-              border: Border(
-                top: BorderSide(
-                  color: AppColors.divideColor.withOpacity(0.2),
-                  width: 1,
-                ),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.15),
-                  blurRadius: 10,
-                  offset: const Offset(0, -3),
-                ),
-              ],
-            ),
-            child: SafeArea(
-              top: false,
-              bottom: false,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 40,
-                      child: OutlinedButton(
-                        onPressed: controller.isSubmitting
-                            ? null
-                            : () {
-                                final hasChanges = controller.hasChanges();
-
-                                if (hasChanges) {
-                                  showDialog(
-                                    context: context,
-                                    builder: (dialogContext) => AlertDialog(
-                                      backgroundColor:
-                                          AppColors.cardBackgroundColor,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      title: Text(
-                                        'Discard Changes?',
-                                        style:
-                                            AppTextStyle.mediumHeader.copyWith(
-                                          color: AppColors.white,
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                      content: Text(
-                                        'You have unsaved changes. Are you sure you want to discard them?',
-                                        style: AppTextStyle.mediumNormalText
-                                            .copyWith(
-                                          color: AppColors.hintTextColor,
-                                          fontSize: 13,
-                                        ),
-                                      ),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () {
-                                            LocalStorageKeyStrings
-                                                .appNavKey.currentContext!
-                                                .pop();
-                                          },
-                                          child: Text(
-                                            'Cancel',
-                                            style: AppTextStyle.mediumHeader
-                                                .copyWith(
-                                              color: AppColors.hintTextColor,
-                                            ),
-                                          ),
-                                        ),
-                                        TextButton(
-                                          onPressed: () {
-                                            LocalStorageKeyStrings
-                                                .appNavKey.currentContext!
-                                                .pop();
-                                            controller.cancelChanges();
-                                          },
-                                          style: TextButton.styleFrom(
-                                            backgroundColor: AppColors.redColorDark.withOpacity(0.2),
-                                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(8),
-                                            ),
-                                          ),
-                                          child: Text(
-                                            'Discard',
-                                            style: AppTextStyle.mediumHeader.copyWith(
-                                              color: AppColors.redColorDark,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                } else {
-                                  LocalStorageKeyStrings
-                                      .appNavKey.currentContext!
-                                      .pop();
-                                }
-                              },
-                        style: OutlinedButton.styleFrom(
-                          side: BorderSide(
-                            color: AppColors.divideColor.withOpacity(0.5),
-                            width: 1.5,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          backgroundColor: Colors.transparent,
-                        ),
-                        child: Text(
-                          'Cancel',
-                          style: AppTextStyle.mediumHeader.copyWith(
-                            color: AppColors.white,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
                   ),
-                  10.width,
-                  Expanded(
-                    flex: 1,
-                    child: SizedBox(
-                      height: 40,
-                      child: ElevatedButton(
-                        onPressed: controller.isSubmitting
-                            ? null
-                            : () {
-                                controller.submitAttendance();
-                              },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.parentBgColor,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          elevation: 2,
+                ),
+                10.width,
+                Expanded(
+                  flex: 1,
+                  child: SizedBox(
+                    height: 40,
+                    child: ElevatedButton(
+                      onPressed: controller.isSubmitting
+                          ? null
+                          : () {
+                              controller.submitAttendance();
+                            },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.parentBgColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
                         ),
-                        child: controller.isSubmitting
-                            ? Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const SizedBox(
-                                    width: 14,
-                                    height: 14,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
+                        elevation: 2,
+                      ),
+                      child: controller.isSubmitting
+                          ? Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
                                       valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                    ),
                                   ),
-                                  8.width,
-                                  Text(
-                                    'Saving...',
-                                    style: AppTextStyle.mediumHeader.copyWith(
-                                      color: Colors.white,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                ),
+                                8.width,
+                                Text(
+                                  'Saving...',
+                                  style: AppTextStyle.mediumHeader.copyWith(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                ],
-                              )
-                            : Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
+                                ),
+                              ],
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
                                  
-                                  Text(
-                                    'Save',
-                                    style: AppTextStyle.mediumHeader.copyWith(
-                                      color: Colors.white,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                    ),
+                                Text(
+                                  'Save',
+                                  style: AppTextStyle.mediumHeader.copyWith(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
                                   ),
-                                ],
-                              ),
-                      ),
+                                ),
+                              ],
+                            ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        );
-      },
-    );
-  }
+        ),
+      );
+    },
+  );
+}

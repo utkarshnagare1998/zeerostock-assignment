@@ -179,10 +179,19 @@ class HostelAttendanceController extends GetxController {
     update(['filter_expansion']);
   }
 
+  int _fetchOperationId = 0;
+  int totalStudents = 0;
+
   Future<void> fetchHostelStudents({
+    int page = 1,
+    int? limit,
     bool isInitialLoad = false,
     bool isRefresh = false,
+    bool isLoadMore = false,
   }) async {
+    _fetchOperationId++;
+    final int currentOpId = _fetchOperationId;
+
     if (isInitialLoad && !isRefresh) {
       isLoading = true;
       allStudents.clear();
@@ -211,109 +220,98 @@ class HostelAttendanceController extends GetxController {
       }
 
       final String dateStr = DateFormat('yyyy-MM-dd').format(selectedDate);
-
-      const int pageSize = 10;
-      int page = 1;
-      bool hasMore = true;
-
+      final int pageSize = limit ?? 10;
       final String currentQuery = searchQuery;
 
-      while (hasMore) {
-        if (currentQuery != searchQuery) {
-           LoggerService.log('Search query changed from "$currentQuery" to "$searchQuery". Aborting fetch.');
-          break;
-        }
+      if (currentQuery != searchQuery) {
+        return;
+      }
 
-        final queryParams = <String, dynamic>{
-          'status': 'A',
-          'page': page.toString(),
-          'limit': pageSize.toString(),
-        };
-        if (currentQuery.isNotEmpty) {
+      final queryParams = <String, dynamic>{
+        'status': 'A',
+        'page': page.toString(),
+        'limit': pageSize.toString(),
+      };
+      if (currentQuery.isNotEmpty) {
         queryParams['k'] = currentQuery;
-        }
+      }
 
-        if (appliedGender != null) {
-          queryParams['gender'] = appliedGender;
-        }
-        if (appliedCourseId != null) {
-          queryParams['course_id'] = appliedCourseId;
-        }
-        if (appliedClassId != null) {
-          queryParams['class_id'] = appliedClassId;
-        }
-        if (appliedDivisionId != null) {
-          queryParams['division_id'] = appliedDivisionId;
-        }
+      if (appliedGender != null) {
+        queryParams['gender'] = appliedGender;
+      }
+      if (appliedCourseId != null) {
+        queryParams['course_id'] = appliedCourseId;
+      }
+      if (appliedClassId != null) {
+        queryParams['class_id'] = appliedClassId;
+      }
+      if (appliedDivisionId != null) {
+        queryParams['division_id'] = appliedDivisionId;
+      }
 
-        final response = await _repo.getHostelStudents(
-          clientId: clientId,
-          queryParams: queryParams,
-        );
+      final response = await _repo.getHostelStudents(
+        clientId: clientId,
+        queryParams: queryParams,
+      );
 
-        if (currentQuery != searchQuery) {
-          break;
-        }
+      if (currentOpId != _fetchOperationId) {
+        return;
+      }
 
-        LoggerService.log('Controller received response (page $page): ${response != null ? "not null" : "null"}');
-        if (response != null) {
-          LoggerService.log('Response data (page $page): ${response.data?.length ?? 0} items');
-          LoggerService.log('Response total: ${response.total}');
-        }
+      if (currentQuery != searchQuery) {
+        return;
+      }
 
-        if (response == null) {
-          LoggerService.error('Response is null - API call failed or returned null');
-          errorMessage = "Failed to load students. Please check your connection and try again.";
-          break;
-        }
+      LoggerService.log('Controller received response (page $page): ${response != null ? "not null" : "null"}');
+      if (response != null) {
+        LoggerService.log('Response data (page $page): ${response.data?.length ?? 0} items');
+        LoggerService.log('Response total: ${response.total}');
+      }
 
-        final dataList = response.data ?? [];
-        if (dataList.isEmpty) {
-          LoggerService.log('Response data is empty for page $page');
-          hasMore = false;
-          break;
-        }
+      if (response == null) {
+        LoggerService.error('Response is null - API call failed or returned null');
+        errorMessage = "Failed to load students. Please check your connection and try again.";
+        return;
+      }
 
+      final dataList = response.data ?? [];
+      totalStudents = response.total ?? allStudents.length;
+
+      if (isLoadMore) {
         allStudents.addAll(dataList);
+      } else {
+        allStudents = List.from(dataList);
+      }
 
-        final attendanceStatuses = await _repo.getHostelAttendanceStatuses(
-          clientId: clientId,
-          attendanceDate: dateStr,
-          page: page,
-          limit: pageSize,
-        );
+      final attendanceStatuses = await _repo.getHostelAttendanceStatuses(
+        clientId: clientId,
+        attendanceDate: dateStr,
+        page: page,
+        limit: pageSize,
+      );
 
-        for (var student in dataList) {
-          final id = student.hostelAddmissionId ?? '';
-          final userId = student.userId ?? '';
-          if (id.isNotEmpty && userId.isNotEmpty) {
-            final rawStatus =
-                attendanceStatuses[userId] ?? student.hostelAttendance?.status;
+      for (var student in dataList) {
+        final id = student.hostelAddmissionId ?? '';
+        final userId = student.userId ?? '';
+        if (id.isNotEmpty && userId.isNotEmpty) {
+          final rawStatus = attendanceStatuses[userId];
 
-            String normalized = 'A';
-            if (rawStatus != null) {
-              final upper = rawStatus.toUpperCase();
-              if (upper == 'P' || upper == 'PRESENT') {
-                normalized = 'P';
-              } else if (upper == 'A' || upper == 'ABSENT') {
-                normalized = 'A';
-              } else if (upper == 'FH' || upper == 'FIRST HALF') {
-                normalized = 'FH';
-              } else if (upper == 'SH' || upper == 'SECOND HALF') {
-                normalized = 'SH';
-              }
+          String normalized = 'A';
+          if (rawStatus != null) {
+            final upper = rawStatus.toUpperCase();
+            if (upper == 'P' || upper == 'PRESENT') {
+              normalized = 'P';
+            } else if (upper == 'A' || upper == 'ABSENT') {
+              normalized = 'A';
+            } else if (upper == 'FH' || upper == 'FIRST HALF') {
+              normalized = 'FH';
+            } else if (upper == 'SH' || upper == 'SECOND HALF') {
+              normalized = 'SH';
             }
-
-            attendanceMap[id] = normalized;
-            originalAttendanceMap[id] = normalized;
           }
-        }
 
-        final total = response.total ?? allStudents.length;
-        if (allStudents.length >= total) {
-          hasMore = false;
-        } else {
-          page++;
+          attendanceMap[id] = normalized;
+          originalAttendanceMap[id] = normalized;
         }
       }
 
@@ -517,6 +515,7 @@ class HostelAttendanceController extends GetxController {
         );
 
         originalAttendanceMap = Map.from(attendanceMap);
+        await fetchAttendanceCount();
         update(['filter_expansion']);
         Get.back();
       } else {
@@ -610,7 +609,7 @@ class HostelAttendanceController extends GetxController {
   }
 
   void setGender(String? gender) {
-    if (gender == null) {
+    if (gender == null || gender.isEmpty) {
       selectedGender = null;
       genderSearchController.clear();
     } else {
@@ -656,6 +655,9 @@ class HostelAttendanceController extends GetxController {
   }
 
   void onCourseSearchChanged(String val) {
+    selectedCourseId = null;
+    selectedCourseName = null; 
+    
     _courseDebounceTimer?.cancel();
     _courseDebounceTimer = Timer(const Duration(milliseconds: 500), () {
       fetchCourses(search: val);
@@ -774,6 +776,8 @@ class HostelAttendanceController extends GetxController {
   }
 
   void onClassSearchChanged(String val) {
+    selectedClassId = null;
+    selectedClassName = null;
     _classDebounceTimer?.cancel();
     _classDebounceTimer = Timer(const Duration(milliseconds: 500), () {
       fetchClasses(search: val);
@@ -835,6 +839,8 @@ class HostelAttendanceController extends GetxController {
   }
 
   void onDivisionSearchChanged(String val) {
+    selectedDivisionId = null;
+    selectedDivisionName = null;
     _divisionDebounceTimer?.cancel();
     _divisionDebounceTimer = Timer(const Duration(milliseconds: 500), () {
       fetchDivisions(search: val);
