@@ -307,7 +307,7 @@ class LeaveRequestController extends GetxController {
       _selectionMode = true;
       _selectedLeaveIds.clear();
       for (final r in _allLeaveRequests) {
-        final statusLower = (r.status ?? '').toLowerCase();
+        final statusLower = (r.status?.name ?? '').toLowerCase();
         final hasCancelReason = (r.cancelReason != null && r.cancelReason!.isNotEmpty);
         if (statusLower == 'pending' && !hasCancelReason && r.id != null) {
           _selectedLeaveIds.add(r.id!);
@@ -326,7 +326,7 @@ class LeaveRequestController extends GetxController {
   void _updateMasterCheckboxState() {
     final eligibleIds = <String>[];
     for (final r in _allLeaveRequests) {
-      final statusLower = (r.status ?? '').toLowerCase();
+      final statusLower = (r.status ?? '');
       final hasCancelReason = (r.cancelReason != null && r.cancelReason!.isNotEmpty);
       if (statusLower == 'pending' && !hasCancelReason && r.id != null) {
         eligibleIds.add(r.id!);
@@ -384,7 +384,7 @@ class LeaveRequestController extends GetxController {
   bool shouldShowManagerCancelButton(LeaveRequest leave) {
     if (leave.status == null || leave.leaveFrom == null) return false;
 
-    final status = leave.status!.toLowerCase();
+    final status = leave.status;
 
     if (status == 'cancelled' || status == 'canceled') return false;
 
@@ -394,7 +394,7 @@ class LeaveRequestController extends GetxController {
 
   bool shouldShowCancelIcon(LeaveRequest leave) {
     if (leave.status == null) return false;
-    final status = leave.status!.toLowerCase();
+    final status = leave.status;
     // Show cancel icon for pending_for_cancel OR pending with cancelReason
     if (status == 'cancelled' || status == 'canceled') return false;
     return status == 'pending_for_cancel' ||
@@ -405,7 +405,7 @@ class LeaveRequestController extends GetxController {
 
   bool shouldShowAnyActionButtons(LeaveRequest leave) {
     if (leave.status == null) return false;
-    final status = leave.status!.toLowerCase();
+    final status = leave.status;
 
     if (status == 'cancelled') return false;
 
