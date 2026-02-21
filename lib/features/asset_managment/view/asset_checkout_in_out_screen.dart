@@ -67,7 +67,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   HcNormalAppbarWidget(
-                    title: "Daily Check In/Out",
+                    title: "Daily Asset Check In/Out",
                     textColor: AppColors.white,
                   ),
                   SizedBox(height: headerHeight - 20),
