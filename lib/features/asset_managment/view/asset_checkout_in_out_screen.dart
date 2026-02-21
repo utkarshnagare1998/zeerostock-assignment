@@ -7,6 +7,7 @@ import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
 import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import 'package:office_book_app/utils/widgets/custom_calendar_widget.dart';
 import 'package:office_book_app/features/notice_board/widget/search_widget.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:go_router/go_router.dart';
@@ -62,7 +63,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.only(top: 20, right: 10, left: 10),
+              padding: const EdgeInsets.only(top: 45, right: 10, left: 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -75,6 +76,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                     id: controller.assetCheckoutKey,
                     builder: (ctrl) {
                       return Padding(
+                        
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: SearchTextField(
                           controller: (hasCheckInOutPermission && ctrl.checkInOutTabIndex == 0) 
@@ -265,46 +267,65 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
   Widget _buildAssetLogsTab(BuildContext context, AssetCheckoutController controller) {
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: controller.logDateController,
-                  readOnly: true,
-                  onTap: () async {
-                    final DateTime? picked = await showDatePicker(
-                      context: context,
-                      initialDate: controller.selectedLogDate ?? DateTime.now(),
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime(2101),
-                    );
-                    if (picked != null) {
-                      controller.onLogDateChanged(picked);
-                    }
-                  },
-                  decoration: InputDecoration(
-                    hintText: "Filter by Date",
-                    prefixIcon: const Icon(Icons.calendar_today, color: AppColors.parentBgColor),
-                    suffixIcon: controller.logDateController.text.isNotEmpty
-                        ? IconButton(
-                            icon: const Icon(Icons.clear),
-                            onPressed: () => controller.clearLogDate(),
-                          )
-                        : null,
-                    filled: true,
-                    fillColor: AppColors.cardBackgroundColor,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+        GetBuilder<AssetCheckoutController>(
+          id: controller.assetCheckoutKey,
+          builder: (ctrl) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          builder: (context) => CustomCalendarWidget(
+                            initialDate: ctrl.selectedLogDate ?? DateTime.now(),
+                            firstDate: DateTime(2000),
+                            lastDate: DateTime(2101),
+                            onDateSelected: (picked) {
+                              if (picked != ctrl.selectedLogDate) {
+                                ctrl.onLogDateChanged(picked);
+                              }
+                            },
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: AppColors.bottomBarBackColor,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.1),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.calendar_today, color: AppColors.textGreyColor, size: 20),
+                            10.width,
+                            Text(
+                              ctrl.logDateController.text.isNotEmpty
+                                  ? ctrl.logDateController.text
+                                  : "Filter by Date",
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                color: AppColors.textGreyColor,
+                                fontSize: 14,
+                              ),
+                            ),
+                            const Spacer(),
+                            const Icon(Icons.arrow_drop_down, color: AppColors.textGreyColor),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                  style: const TextStyle(color: Colors.white),
-                ),
+                ],
               ),
-            ],
-          ),
+            );
+          },
         ),
         Expanded(
           child: GetBuilder<AssetCheckoutController>(

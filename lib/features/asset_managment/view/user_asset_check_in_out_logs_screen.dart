@@ -44,7 +44,7 @@ class UserAssetCheckInOutLogsScreen extends StatelessWidget {
             ],
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 20, right: 10, left: 10),
+              padding: const EdgeInsets.only(top: 45, right: 10, left: 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
