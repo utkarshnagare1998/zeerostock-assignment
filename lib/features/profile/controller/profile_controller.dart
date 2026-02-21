@@ -434,8 +434,7 @@ class ProfileController extends GetxController {
         update([profileUserDataWidgetKey, imageUploadWidgetKey]);
         await getAllProfileUserData();
 
-        final message =
-            response['message']?.toString() ?? "Profile photo removed";
+        final message = "Profile photo removed successfully";
         ToastServices.success("Success", message);
       } else {
         ToastServices.error("Error", "Failed to remove profile photo.");
@@ -642,7 +641,7 @@ class ProfileController extends GetxController {
         for (final u in response.data) {
           final String uid = u.user.id;
           final List<userModel.Shift> shifts = List<userModel.Shift>.from(u.user.shifts ?? []);
-          
+
           if (u.attendanceShift != null) {
             if (!shifts.any((s) => s.id == u.attendanceShift!.id)) {
               shifts.add(userModel.Shift(
@@ -658,7 +657,7 @@ class ProfileController extends GetxController {
             final String? shiftId = (u.attendanceShift != null && shifts.any((s) => s.id == u.attendanceShift!.id))
                 ? u.attendanceShift!.id
                 : (shifts.firstWhereOrNull((s) => s.isCurrent)?.id ?? (shifts.isNotEmpty ? shifts.first.id : null));
-            
+
             if (shiftId != null) {
               userShiftSelection[uid] = shiftId;
               initialUserShiftSelection[uid] = shiftId;
@@ -668,11 +667,11 @@ class ProfileController extends GetxController {
             final String? shiftId = (u.attendanceShift != null && shifts.any((s) => s.id == u.attendanceShift!.id))
                 ? u.attendanceShift!.id
                 : (shifts.firstWhereOrNull((s) => s.isCurrent)?.id ?? (shifts.isNotEmpty ? shifts.first.id : null));
-            
+
             userShiftSelection[uid] = shiftId;
             initialUserShiftSelection[uid] = shiftId;
           } else if (shifts.isNotEmpty && !initialUserShiftSelection.containsKey(uid)) {
-             initialUserShiftSelection[uid] = userShiftSelection[uid];
+            initialUserShiftSelection[uid] = userShiftSelection[uid];
           }
         }
 
@@ -799,13 +798,13 @@ class ProfileController extends GetxController {
 
   void onShiftChanged(String userId, String shiftId, userModel.Datum user) {
     if (userShiftSelection[userId] == shiftId) return;
-    
+
     final String? initialShift = initialUserShiftSelection[userId];
     userShiftSelection[userId] = shiftId;
-    
+
     final String originalEff = _getOriginalEffectiveStatus(user);
     final String? localStatus = bulkAttendance[userId]?["status"];
-    
+
     final String effectiveStatus = localStatus ?? originalEff;
 
     final List<String> validAttendanceStatuses = ["P", "A", "FH", "SH", "HUL"];
@@ -814,8 +813,8 @@ class ProfileController extends GetxController {
       _markForUpdate(userId, effectiveStatus);
     } else if (shiftId == initialShift) {
        if (localStatus != null && (localStatus == originalEff || (originalEff.isEmpty && localStatus == "A"))) {
-          bulkAttendance.remove(userId);
-       }
+        bulkAttendance.remove(userId);
+      }
     }
     update([allUsersWidgetKey]);
   }
@@ -833,16 +832,16 @@ class ProfileController extends GetxController {
     final String originalStatus = _getOriginalEffectiveStatus(user);
     final String? initialShift = initialUserShiftSelection[userId];
     final String? currentShift = userShiftSelection[userId];
-    
+
     final bool shiftChanged = initialShift != currentShift;
-    
+
     if (status == originalStatus && !shiftChanged) {
       bulkAttendance.remove(userId);
     } else {
       if (status.isEmpty && shiftChanged) {
-         bulkAttendance.remove(userId);
+        bulkAttendance.remove(userId);
       } else {
-         _markForUpdate(userId, status);
+        _markForUpdate(userId, status);
       }
     }
     update([allUsersWidgetKey]);
