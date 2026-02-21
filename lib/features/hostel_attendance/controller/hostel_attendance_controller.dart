@@ -62,6 +62,8 @@ class HostelAttendanceController extends GetxController {
   TextEditingController divisionSearchController = TextEditingController();
   TextEditingController genderSearchController = TextEditingController();
   FocusNode searchFocusNode = FocusNode();
+  TextEditingController presentBottomSheetSearchController = TextEditingController();
+  TextEditingController absentBottomSheetSearchController = TextEditingController();
   String searchQuery = '';
   bool isCourseListVisible = false;
   bool isClassListVisible = false;
@@ -110,6 +112,8 @@ class HostelAttendanceController extends GetxController {
     classSearchController.dispose();
     divisionSearchController.dispose();
     genderSearchController.dispose();
+    presentBottomSheetSearchController.dispose();
+    absentBottomSheetSearchController.dispose();
     searchFocusNode.dispose();
     super.dispose();
   }
@@ -943,7 +947,7 @@ class HostelAttendanceController extends GetxController {
     String? search,
     bool isLoadMore = false,
   }) async {
-    final effectiveSearch = (search ?? '').trim();
+    final effectiveSearch = (search ?? '');
     if (isPresentTab) {
       if (isLoadMore) {
         if (!presentBottomSheetHasMore || isBottomSheetPaginating) {

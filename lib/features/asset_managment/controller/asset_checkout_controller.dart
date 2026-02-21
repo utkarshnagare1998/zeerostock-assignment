@@ -77,6 +77,7 @@ class AssetCheckoutController extends GetxController {
   bool istime= false;
   
   DateTime? selectedLogDate;
+  DateTime? selectedLogEndDate;
   
   Timer? _debounce;
   Timer? _checkInOutDebounce;
@@ -93,6 +94,7 @@ class AssetCheckoutController extends GetxController {
     if (index == 0) {
       logDateController.clear();
       selectedLogDate = null;
+      selectedLogEndDate = null;
       getApprovedCheckoutsDetails();
     } else if (index == 1) {
       selectedLogDate = DateTime.now();
@@ -155,13 +157,33 @@ class AssetCheckoutController extends GetxController {
 
   void onLogDateChanged(DateTime date) {
     selectedLogDate = date;
+    selectedLogEndDate = null;
     logDateController.text = DateTimeConversion.formatBackendDateWithIST(date.toString());
     update([assetCheckoutKey]);
-    getAssetInOutLogs(date: logDateController.text);
+    getAssetInOutLogs();
+  }
+
+  void onLogRangeSelected(DateTime? start, DateTime? end) {
+    selectedLogDate = start;
+    selectedLogEndDate = end;
+    
+    if (start != null && end != null && start != end) {
+      String startStr = DateTimeConversion.formatBackendDateWithIST(start.toString());
+      String endStr = DateTimeConversion.formatBackendDateWithIST(end.toString());
+      logDateController.text = "$startStr - $endStr";
+    } else if (start != null) {
+      logDateController.text = DateTimeConversion.formatBackendDateWithIST(start.toString());
+    } else {
+      logDateController.clear();
+    }
+    
+    update([assetCheckoutKey]);
+    getAssetInOutLogs();
   }
 
   void clearLogDate() {
     selectedLogDate = null;
+    selectedLogEndDate = null;
     logDateController.clear();
     update([assetCheckoutKey]);
     getAssetInOutLogs();
@@ -187,13 +209,23 @@ class AssetCheckoutController extends GetxController {
       }
 
       String logSearch = search ?? logSearchController.text;
-      String logDate = date ?? logDateController.text;
+      
+      String logStartDate = "";
+      String logEndDate = "";
+      
+      if (selectedLogDate != null) {
+        logStartDate = DateFormat('yyyy/MM/dd').format(DateTimeConversion.convertUTCToIST(selectedLogDate!));
+      }
+      if (selectedLogEndDate != null) {
+        logEndDate = DateFormat('yyyy/MM/dd').format(DateTimeConversion.convertUTCToIST(selectedLogEndDate!));
+      }
 
       Map<String, dynamic> data = {
         'page': page,
         'limit': limit,
         if (logSearch.isNotEmpty) 'k': logSearch,
-        if (logDate.isNotEmpty) 'start_date': logDate,
+        if (logStartDate.isNotEmpty) 'start_date': logStartDate,
+        if (logEndDate.isNotEmpty && logEndDate != logStartDate) 'end_date': logEndDate,
       };
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);

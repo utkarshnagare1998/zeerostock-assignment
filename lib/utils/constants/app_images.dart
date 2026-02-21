@@ -23,14 +23,16 @@ class AppImages {
     "assets/images/document_icon.svg",
     "assets/images/hostel_fees_icon.svg",
     "assets/images/assignment_icon.svg",
-    "assets/images/library_icon.svg",
+    "assets/images/notice_icon.svg",
     "assets/images/asset_management.svg",
     "assets/images/timetable_icon.svg",
     "assets/images/asset_management.svg",
     "assets/images/Icon core-bus-alt.svg",
     "assets/images/hostel_attendance_icon.svg",
-      "assets/images/my_hostel_attendance_icon.svg",
-          "assets/images/exam_icon.svg",
+    "assets/images/my_hostel_attendance_icon.svg",
+     
+    "assets/images/exam_icon.svg",
+    "assets/images/performance_icon.svg",
   ];
   /// snackbar images,
   static const String unionCancleIcon = "assets/images/union_cancle_icon.svg";

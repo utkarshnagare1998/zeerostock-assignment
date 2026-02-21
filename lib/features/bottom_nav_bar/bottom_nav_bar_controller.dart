@@ -201,7 +201,7 @@ class BottomNavBarController extends GetxController {
         permissionAction: 'read'),
     NavigationItem(
       moduleName: 'My HRMS',
-      iconIndex: 19,
+      iconIndex: 20,
       route: AppRoutes.myNewTabScreen,
       permissionCode: 'LM',
       isPip: true,
