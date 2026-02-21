@@ -23,6 +23,8 @@ import '../repo/dashboard_repo.dart';
 import '../model/shift_response_model.dart';
 import 'calendar_controller.dart';
 import '../../profile/controller/profile_controller.dart';
+import '../../employeepip/repo/employee_pip_repo.dart';
+import '../../../utils/logger_service.dart';
 
 class DashboardController extends GetxController {
   final IDashboardRepo dashboardRepo = DashboardRepo();
@@ -146,6 +148,10 @@ class DashboardController extends GetxController {
       profileController.getAllUsers(1, 10);
     }
 
+    Get.find<ShiftController>().fetchShifts().then((_) {
+       leaveController.autoSelectShift();
+    });
+
     userFocusNode.addListener(_userFocusListener);
     update([dashboardUiChangeKey]);
   }
@@ -180,9 +186,17 @@ class DashboardController extends GetxController {
     isUserListVisible = true;
     update([dashboardUiChangeKey]);
 
+    if (val.isEmpty) {
+      final leaveController = Get.find<LeaveController>();
+      leaveController.selectedTargetUser = null;
+      leaveController.selectedTargetUserId = null;
+      leaveController.selectedShiftId = null;
+      leaveController.update(['shiftSelection']);
+    }
+
     if (_searchDebounce?.isActive ?? false) _searchDebounce?.cancel();
     _searchDebounce = Timer(const Duration(milliseconds: 500), () {
-    Get.find<ProfileController>().searchUsers(val);
+      Get.find<ProfileController>().searchUsers(val);
     });
   }
 
@@ -206,8 +220,13 @@ class DashboardController extends GetxController {
 
     userSearchController.text = userName;
     isUserListVisible = false;
-    userFocusNode.unfocus();
+    
     leaveController.selectTargetUser(userName, finalUserId);
+    
+    Get.find<ShiftController>().fetchShifts(targetUserId: finalUserId).then((_) {
+       leaveController.autoSelectShift();
+    });
+
     update([dashboardUiChangeKey]);
   }
 
@@ -231,6 +250,10 @@ class DashboardController extends GetxController {
       ToastServices.error("Error", "Please enter a reason");
       return;
     }
+    if (leaveController.selectedShiftId == null) {
+      ToastServices.error("Error", "Please select a shift");
+      return;
+    }
 
     try {
       showLoadingDialog();
@@ -250,6 +273,7 @@ class DashboardController extends GetxController {
         "client_id": clientId,
         "user_id": leaveController.selectedTargetUserId,
         "no_of_days": leaveController.getCalculatedDays(),
+        "shift_id": leaveController.selectedShiftId,
         "leave_attachment": allFileKeys.isNotEmpty ? allFileKeys : null,
       };
 
@@ -349,6 +373,20 @@ void onInit() {
     isLoading = false;
     update([dashboardUiChangeKey]);
   });
+  
+  fetchPipAndHostelPermission();
+}
+
+Future<void> fetchPipAndHostelPermission() async {
+  try {
+    String? clientId = storage.read(LocalStorageKeyStrings.clientId)?.toString();
+    if (clientId != null) {
+      final pipRepo = EmployeePipRepo();
+    final pipPermission = await pipRepo.checkPipPermission(clientId: clientId);
+    }
+  } catch (e) {
+    LoggerService.log("Dashboard Error fetching permissions: $e");
+  }
 }
 
   Future<void> enforceLocationPermission() async {

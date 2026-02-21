@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
+import '../../../utils/constants/app_colors.dart';
 import '../../dashboard/controller/calendar_controller.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
@@ -729,6 +730,57 @@ class HostelAttendanceController extends GetxController {
     return count;
   }
 
+  int get appliedFilterCount {
+    int count = 0;
+    if (appliedGender != null) count++;
+    if (appliedCourseId != null) count++;
+    if (appliedClassId != null) count++;
+    if (appliedDivisionId != null) count++;
+    return count;
+  }
+
+  void clearGender() {
+    selectedGender = null;
+    appliedGender = null;
+    genderSearchController.clear();
+    isGenderListVisible = false;
+    fetchHostelStudents(isInitialLoad: true);
+    update(['gender_filter', 'filter_badge']);
+  }
+
+  void clearCourse() {
+    selectedCourseId = null;
+    selectedCourseName = null;
+    appliedCourseId = null;
+    appliedCourseName = null;
+    courseSearchController.clear();
+    isCourseListVisible = false;
+    fetchHostelStudents(isInitialLoad: true);
+    update([courseFilterKey, 'filter_badge']);
+  }
+
+  void clearClass() {
+    selectedClassId = null;
+    selectedClassName = null;
+    appliedClassId = null;
+    appliedClassName = null;
+    classSearchController.clear();
+    isClassListVisible = false;
+    fetchHostelStudents(isInitialLoad: true);
+    update([classFilterKey, 'filter_badge']);
+  }
+
+  void clearDivision() {
+    selectedDivisionId = null;
+    selectedDivisionName = null;
+    appliedDivisionId = null;
+    appliedDivisionName = null;
+    divisionSearchController.clear();
+    isDivisionListVisible = false;
+    fetchHostelStudents(isInitialLoad: true);
+    update([divisionFilterKey, 'filter_badge']);
+  }
+
   Future<void> fetchClasses({String? search}) async {
     isClassesLoading = true;
     update([classFilterKey]);
@@ -1041,6 +1093,13 @@ class HostelAttendanceController extends GetxController {
     required String displayStatus,
     required String fallbackStatus,
   }) {
+    final status = rawStatus.trim().toUpperCase();
+    if (status == 'FH') {
+      return 'First Half Present';
+    } else if (status == 'SH') {
+      return 'Second Half Present';
+    }
+
     if (Get.isRegistered<CalendarController>()) {
       final calendarController = Get.find<CalendarController>();
       return calendarController.getReadableStatus(rawStatus.trim());
@@ -1049,6 +1108,13 @@ class HostelAttendanceController extends GetxController {
   }
 
   Color getBottomSheetStatusColor(String rawStatus) {
+    final status = rawStatus.trim().toUpperCase();
+    if (status == 'FH') {
+      return const Color(0xffffc107);
+    } else if (status == 'SH') {
+      return const Color(0xff4fc3f7);
+    }
+
     if (Get.isRegistered<CalendarController>()) {
       final calendarController = Get.find<CalendarController>();
       return calendarController.getColorForStatus(rawStatus.trim());

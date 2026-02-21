@@ -89,13 +89,15 @@ class AssetCheckoutController extends GetxController {
     checkInOutTabIndex = index;
     checkInOutSearchController.clear();
     logSearchController.clear();
-    logDateController.clear();
-    selectedLogDate = null;
     
     if (index == 0) {
+      logDateController.clear();
+      selectedLogDate = null;
       getApprovedCheckoutsDetails();
     } else if (index == 1) {
-      getAssetInOutLogs();
+      selectedLogDate = DateTime.now();
+      logDateController.text = DateTimeConversion.formatBackendDateWithIST(selectedLogDate!.toString());
+      getAssetInOutLogs(date: logDateController.text);
     }
     update([assetCheckoutKey]);
   }
@@ -104,6 +106,9 @@ class AssetCheckoutController extends GetxController {
   void onInit() {
     super.onInit();
     resetAllFilters();
+    
+    selectedLogDate = DateTime.now();
+    logDateController.text = DateTimeConversion.formatBackendDateWithIST(selectedLogDate!.toString());
 
     assetTypeFocusNode.addListener(() {
       if (assetTypeFocusNode.hasFocus) {

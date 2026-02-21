@@ -30,7 +30,7 @@ class LibraryRepo implements ILibraryRepo {
   @override
   Future<BookModel?> getAllBooks({required Map<String, dynamic> data, String? clientId}) async {
     try {
-      final response = await _service.getRequest("${EndPoint.libraryGetAllBooksUrl}/$clientId", queryParameters: data);
+      final response = await _service.getRequest("${EndPoint.libraryGetAllBooksUrl}$clientId", queryParameters: data);
       return BookModel.fromJson(response);
     } catch (e) {
       return null;
@@ -40,7 +40,7 @@ class LibraryRepo implements ILibraryRepo {
   @override
   Future<BookModel?> searchAllBooks({required Map<String, dynamic> data, String? clientId}) async {
     try {
-      final response = await _service.getRequest("${EndPoint.libraryGetAllBooksUrl}/$clientId", queryParameters: data);
+      final response = await _service.getRequest("${EndPoint.libraryGetAllBooksUrl}$clientId", queryParameters: data);
       return BookModel.fromJson(response);
     } catch (e) {
       return null;

@@ -530,9 +530,11 @@ class LeaveController extends GetxController {
     selectedTargetUserId = id;
     selectedLeaveType = null;
     selectedLeaveTypeId = null;
+    selectedShiftId = null;
+    selectedShiftError = null;
     validateTargetUser();
     getAllLeaveCount(userId: id);
-    update(['targetUser', 'targetUserError', 'leaveType']);
+    update(['targetUser', 'targetUserError', 'leaveType', 'shiftSelection']);
   }
 
   Future<void> pickLeaveAttachment() async {
@@ -1294,6 +1296,7 @@ class LeaveController extends GetxController {
     final shiftCtrl = Get.find<ShiftController>();
     if (shiftCtrl.availableShifts.length == 1) {
       selectedShiftId = shiftCtrl.availableShifts.first.id?.toString();
+      validateShift();
       update(['shiftSelection']);
     }
   }

@@ -38,8 +38,8 @@ class HostelAttendanceDataController extends GetxController {
       final permissionResponse = await _repo.checkHostelPermission(clientId: clientId);
       
       if (permissionResponse != null) {
-        hasHostelPermission = permissionResponse.hasPermission;
-        permissionMessage = permissionResponse.message;
+        hasHostelPermission = permissionResponse.hostel.hasPermission;
+        permissionMessage = permissionResponse.hostel.message;
 
         if (hasHostelPermission) {
           await fetchAttendanceData(clientId, userAttendanceId);

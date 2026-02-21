@@ -67,9 +67,9 @@ class EndPoint {
   static const String paymentInitialCertificateUrl = '/auth/api/certificate_requests/upi/initiate';
   static const String paymentProcessCertificateUrl = '/auth/api/certificate_requests/upi/process-response';
   static const String libraryGetAllBooksUrl = '/auth/api/books/client/';
-  static const String libraryGetAllReserveBookUrl = '/auth/api/reserve-books/client/';
+  static const String libraryGetAllReserveBookUrl = '/auth/api/reserve-books/client';
   static const String libraryGetAllIssuedBookUrl = '/auth/api/book-allotment/client/';
-  static const String librarayCancleReservationUrl = '/auth/api/reserve-books/client/';
+  static const String librarayCancleReservationUrl = '/auth/api/reserve-books/client';
   static const String libraryPaymentInitialUrl = '/auth/api/book-allotment/upi/initiate';
   static const String libraryPaymentProcessUrl = "/auth/api/book-allotment/upi/process-response";
   static const String getAppVersionCheckUrl = '/auth/api/app/version';
@@ -85,7 +85,7 @@ class EndPoint {
   static const String getAllHostelCourcesUrl = '/auth/api/courses/client/';
     static const String getdivisionUrl = '/auth/api/divisions/client/';
       static const String getClassesUrl = '/auth/api/classes/client/';
-  
+      static const String getPipPermissonUrl='/auth/api/hostel/admissions/client/';  
   // trips Urls
   static const String getAllRecentTripsUrl =  '/auth/api/transport-trips/client';
   static const String getTripParticipantsUrl = '/auth/api/route-participants/client';

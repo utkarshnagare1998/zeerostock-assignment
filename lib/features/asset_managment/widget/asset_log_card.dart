@@ -119,6 +119,7 @@ class AssetLogCard extends StatelessWidget {
             style: AppTextStyle.smallNormalText.copyWith(
               color: AppColors.white, 
               fontWeight: FontWeight.w500,
+              fontSize: 16
             ),
           ),
           Row(
@@ -135,6 +136,7 @@ class AssetLogCard extends StatelessWidget {
                     style: AppTextStyle.smallNormalText.copyWith(
                       color: AppColors.textGreyColor,
                       fontWeight: FontWeight.w600,
+                      fontSize: 15
                     ),
                   ),
                 ),
