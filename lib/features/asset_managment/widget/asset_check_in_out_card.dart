@@ -16,8 +16,8 @@ class AssetCheckInOutCard extends StatelessWidget {
     final controller = Get.find<AssetCheckoutController>();
     
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(12),
