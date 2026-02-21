@@ -30,8 +30,9 @@ class AppImages {
     "assets/images/Icon core-bus-alt.svg",
     "assets/images/hostel_attendance_icon.svg",
     "assets/images/my_hostel_attendance_icon.svg",
-     "assets/images/performance_icon.svg",
+     
     "assets/images/exam_icon.svg",
+    "assets/images/performance_icon.svg",
   ];
   /// snackbar images,
   static const String unionCancleIcon = "assets/images/union_cancle_icon.svg";
