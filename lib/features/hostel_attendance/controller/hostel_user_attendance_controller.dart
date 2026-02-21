@@ -8,6 +8,8 @@ import '../repo/hostel_attendance_repo.dart';
 class HostelUserAttendanceController extends GetxController {
   final HostelAttendanceRepo _repo = HostelAttendanceRepo();
 
+  static const String attendanceKey = "attendanceKey";
+
   bool isLoading = false;
   String? errorMessage;
   UserHostelAttendanceModel? userAttendanceData;
@@ -15,6 +17,37 @@ class HostelUserAttendanceController extends GetxController {
   String userId = '';
 
   DateTime currentMonth = DateTime.now();
+
+  bool isBuildingExpanded = false;
+  bool isFloorExpanded = false;
+  bool isRoomExpanded = false;
+
+  void toggleBuildingExpansion() {
+    isBuildingExpanded = !isBuildingExpanded;
+    if (isBuildingExpanded) {
+      isFloorExpanded = false;
+      isRoomExpanded = false;
+    }
+    update([attendanceKey]);
+  }
+
+  void toggleFloorExpansion() {
+    isFloorExpanded = !isFloorExpanded;
+    if (isFloorExpanded) {
+      isBuildingExpanded = false;
+      isRoomExpanded = false;
+    }
+    update([attendanceKey]);
+  }
+
+  void toggleRoomExpansion() {
+    isRoomExpanded = !isRoomExpanded;
+    if (isRoomExpanded) {
+      isBuildingExpanded = false;
+      isFloorExpanded = false;
+    }
+    update([attendanceKey]);
+  }
 
   @override
   void onInit() {
@@ -30,13 +63,16 @@ class HostelUserAttendanceController extends GetxController {
   void loadUserAttendance(String uId) {
     userId = uId;
     currentMonth = DateTime.now();
+    isBuildingExpanded = false;
+    isFloorExpanded = false;
+    isRoomExpanded = false;
     fetchUserAttendance();
   }
 
   Future<void> fetchUserAttendance() async {
     isLoading = true;
     errorMessage = null;
-    update();
+    update([attendanceKey]);
 
     try {
       final clientId = GetStorage()
@@ -47,14 +83,14 @@ class HostelUserAttendanceController extends GetxController {
       if (clientId.isEmpty) {
         errorMessage = "Client ID not found.";
         isLoading = false;
-        update();
+        update([attendanceKey]);
         return;
       }
       
       if (userId.isEmpty) {
          errorMessage = "User ID not found.";
          isLoading = false;
-         update();
+         update([attendanceKey]);
          return;
       }
 
@@ -75,7 +111,7 @@ class HostelUserAttendanceController extends GetxController {
       errorMessage = 'An error occurred: $e';
     } finally {
       isLoading = false;
-      update();
+      update([attendanceKey]);
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:get_storage/get_storage.dart';
+import 'package:office_book_app/features/fees/model/get_academic_session_model.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
@@ -25,6 +26,7 @@ abstract class IFeesRepo {
   Future<PaymentProviderGatewayResponse?> getPaymentProviderGateway();
   Future<AdmissionPendingFeesModel?> getPendingFees(
       {required Map<String, dynamic> data, String? admissionId});
+  Future<GetAcademicSessionModel?> getAcademicSessionss({String? clientId});
 }
 
 class FeesRepo implements IFeesRepo {
@@ -39,11 +41,11 @@ class FeesRepo implements IFeesRepo {
       {required Map<String, dynamic> data}) async {
     try {
       FeesDetailsModelResponse? feesDetailsModelResponse;
-        final response = await _service.getRequest(
+      final response = await _service.getRequest(
         "${EndPoint.getFeesDetailsUrl}$clientId/getalldetails",
-          queryParameters: data,
-        );
-        feesDetailsModelResponse = FeesDetailsModelResponse.fromJson(response);
+        queryParameters: data,
+      );
+      feesDetailsModelResponse = FeesDetailsModelResponse.fromJson(response);
       return feesDetailsModelResponse;
     } catch (e) {
       return null;
@@ -149,6 +151,21 @@ class FeesRepo implements IFeesRepo {
       );
       admissionPendingFeesModel = AdmissionPendingFeesModel.fromJson(response);
       return admissionPendingFeesModel;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<GetAcademicSessionModel?> getAcademicSessionss(
+      {String? clientId}) async {
+    try {
+      GetAcademicSessionModel? getAcademicSessionModel;
+      final response = await _service.getRequest(
+        "${EndPoint.academicSessionUrl}$clientId/academic-sessions",
+      );
+      getAcademicSessionModel = GetAcademicSessionModel.fromJson(response);
+      return getAcademicSessionModel;
     } catch (e) {
       return null;
     }

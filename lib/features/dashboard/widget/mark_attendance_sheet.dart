@@ -47,22 +47,22 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
   }
 
   String? _getEffectiveHalfDayType(userModel.Datum user) {
-    if (user.leave.id == null) return null;
+    if (user.leave?.id == null) return null;
     final date = user.dateInIsoFormat;
-    final from = user.leave.leaveFrom;
-    final till = user.leave.leaveTill;
+    final from = user.leave?.leaveFrom;
+    final till = user.leave?.leaveTill;
 
-    if (from != null &&
+    if (date != null && from != null &&
         date.year == from.year &&
         date.month == from.month &&
         date.day == from.day) {
-      return user.leave.startHalfDayType;
+      return user.leave?.startHalfDayType;
     }
-    if (till != null &&
+    if (date != null && till != null &&
         date.year == till.year &&
         date.month == till.month &&
         date.day == till.day) {
-      return user.leave.endHalfDayType?.toString();
+      return user.leave?.endHalfDayType?.toString();
     }
     return null;
   }
@@ -269,8 +269,8 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                           AppColors.cardBackgroundColor,
                                       child: Text(
                                         profileController.getNanes(
-                                            user.user.firstName,
-                                            user.user.lastName),
+                                            user.user?.firstName ?? "",
+                                            user.user?.lastName ?? ""),
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.bold,
@@ -288,12 +288,12 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                     children: [
                                       Text(
                                         [
-                                          user.user.firstName,
-                                          user.user.middleName?.isNotEmpty ==
+                                          user.user?.firstName,
+                                          user.user?.middleName?.isNotEmpty ==
                                                   true
-                                              ? user.user.middleName
+                                              ? user.user?.middleName
                                               : null,
-                                          user.user.lastName,
+                                          user.user?.lastName,
                                         ].whereType<String>().join(' '),
                                         style:
                                             AppTextStyle.mediumHeader.copyWith(
@@ -318,7 +318,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                         }
                 
                                         final bulkRecord = controller
-                                            .bulkAttendance[user.user.id];
+                                            .bulkAttendance[user.user?.id ?? ""];
                                         String effectiveDisplayStatus =
                                             apiStatus;
                 
@@ -399,10 +399,10 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                   currentStatus: user.status ?? '',
                                   startHalfDayType: _getEffectiveHalfDayType(user),
                                   bulkStatus:
-                                      controller.bulkAttendance[user.user.id],
+                                      controller.bulkAttendance[user.user?.id ?? ""],
                                   onStatusChanged: (status) {
                                     controller.markUserBulkAttendance(
-                                        user.user.id, status, user);
+                                        user.user?.id ?? "", status, user);
                                   },
                                 ),
                               ],
@@ -642,7 +642,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                         ];
 
                         final bool isFullDayLeave =
-                            user.leave.id != null && !isHalfDayLeave;
+                            user.leave?.id != null && !isHalfDayLeave;
 
                         if (confirmationStatuses.contains(currentApiStatus) ||
                             isFullDayLeave) {
@@ -746,7 +746,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                         ];
 
                         final bool isFullDayLeave =
-                            user.leave.id != null && !isHalfDayLeave;
+                            user.leave?.id != null && !isHalfDayLeave;
 
                         if (confirmationStatuses.contains(currentApiStatus) ||
                             isFullDayLeave) {
@@ -839,20 +839,40 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
     required ProfileController controller,
     required userModel.Datum user,
   }) {
-    final List<userModel.Shift> shifts = List<userModel.Shift>.from(user.user.shifts ?? []);
+    final List<userModel.Shift> shifts =
+        List<userModel.Shift>.from(user.user?.shifts ?? []);
+
+    if (user.attendanceShift != null && user.attendanceShift?.id != null) {
+      if (!shifts.any((s) => s.id == user.attendanceShift!.id)) {
+        shifts.add(userModel.Shift(
+          id: user.attendanceShift!.id!,
+          shiftType: user.attendanceShift!.name ?? "",
+          isCurrent: false,
+        ));
+      }
+    }
+
     if (shifts.isEmpty) return const SizedBox.shrink();
 
-    shifts.sort((a, b) {
+    final Map<String, userModel.Shift> uniqueShiftsMap = {};
+    for (var shift in shifts) {
+      if (!uniqueShiftsMap.containsKey(shift.id)) {
+        uniqueShiftsMap[shift.id.toString()] = shift;
+      }
+    }
+    final List<userModel.Shift> uniqueShifts = uniqueShiftsMap.values.toList();
+
+    uniqueShifts.sort((a, b) {
       if (a.isCurrent && !b.isCurrent) return -1;
       if (!a.isCurrent && b.isCurrent) return 1;
       return 0;
     });
 
-    final String userId = user.user.id;
+    final String userId = user.user?.id ?? "";
     final String? selectedId = controller.userShiftSelection[userId];
 
-    if (shifts.length == 1) {
-      final shift = shifts.first;
+    if (uniqueShifts.length == 1) {
+      final shift = uniqueShifts.first;
       final bool isCurrent = shift.isCurrent;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -874,9 +894,15 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
       );
     }
 
-    final String effectiveSelectedId = selectedId != null && shifts.any((s) => s.id == selectedId)
+    final String effectiveSelectedId = selectedId != null &&
+            uniqueShifts.any((s) => s.id == selectedId)
         ? selectedId
-        : (shifts.any((s) => s.isCurrent) ? shifts.firstWhere((s) => s.isCurrent).id : shifts.first.id);
+        : (user.attendanceShift != null &&
+                uniqueShifts.any((s) => s.id == user.attendanceShift?.id)
+            ? user.attendanceShift!.id!
+            : (uniqueShifts.any((s) => s.isCurrent == true)
+                ? uniqueShifts.firstWhere((s) => s.isCurrent == true).id!
+                : uniqueShifts.first.id!));
 
     return Container(
       height: 28,
@@ -900,12 +926,12 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
           dropdownColor: AppColors.bottomBarBackColor,
           borderRadius: BorderRadius.circular(8),
           selectedItemBuilder: (context) {
-            return shifts.map((shift) {
-              final isCurrent = shift.isCurrent;
+            return uniqueShifts.map((shift) {
+              final isCurrent = shift.isCurrent ?? false;
               return Container(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  shift.shiftType,
+                  shift.shiftType ?? "",
                   style: AppTextStyle.smallNormalText.copyWith(
                     color: Colors.white70,
                     fontSize: 10,
@@ -915,16 +941,18 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
               );
             }).toList();
           },
-          items: shifts
+          items: uniqueShifts
               .map(
                 (shift) => DropdownMenuItem<String>(
                   value: shift.id,
                   child: Text(
-                    shift.shiftType,
+                    shift.shiftType ?? "",
                     style: AppTextStyle.smallNormalText.copyWith(
                       color: Colors.white,
                       fontSize: 11,
-                      fontWeight: shift.isCurrent ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: shift.isCurrent == true
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                   ),
                 ),

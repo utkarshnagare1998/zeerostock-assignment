@@ -9,6 +9,7 @@ import '../model/admission_pending_fees_model.dart';
 import '../model/admission_seation_model.dart';
 import '../model/fees_details_model.dart';
 import '../model/fees_details_reponse_components_model.dart';
+import '../model/get_academic_session_model.dart';
 import '../repo/fees_repo.dart';
 import '../model/fees_payment_history_model.dart';
 
@@ -91,7 +92,12 @@ class FeesDetailsController extends GetxController {
   // Academic Session properties
   bool isLoadingFees = true;
   bool isLoadingAcademicSessions = true;
+  GetAcademicSessionModel? _getAcademicSessionModel;
+  List<Datum> academicSessionsData = <Datum>[];
+  List<Datum> currentAcademicSessionsData = <Datum>[];
+  Datum? selectedSessionDatum;
   List<SessionData> academicSessions = <SessionData>[];
+  List<SessionData> currentAcademicSessions = <SessionData>[];
   SessionData? selectedAcademicSession;
   String? academicSessionIdValue;
   String? get academicSessionIds => academicSessionIdValue;
@@ -114,7 +120,7 @@ class FeesDetailsController extends GetxController {
   Future<void> _initApis() async {
     if (hasLoadedData) return;
     hasLoadedData = true;
-    await fetchAcademicSessions();
+    await fetchAcademicSessionss();
     await fetchFeesTotalDetails();
     await fetchFeesDetails();
     await fetchPendingFees();
@@ -135,7 +141,7 @@ class FeesDetailsController extends GetxController {
       update([feeDetailsId, academicSessionId]);
 
       // Refresh all data in parallel for better performance
-      await fetchAcademicSessions();
+      await fetchAcademicSessionss();
       await Future.wait([
         Future(() => fetchFeesTotalDetails()),
         Future(() => fetchFeesDetails()),
@@ -239,24 +245,33 @@ class FeesDetailsController extends GetxController {
         return null;
       }
 
-      if (onlyAdmissionId) {
-        _feesDetailsModelResponse = await feesRepo.getFeesDetails(
-          data: {"addmission_id": userId},
-        );
-      } else {
-        Map<String, dynamic> data = {
-          "client_id": clientId,
-          "addmission_id": admissionId,
-          "academic_session": academicSessionIdValue ?? "",
-        };
+      String usageAdmissionId = admissionId;
+      String usageAcademicSessionId = academicSessionIdValue ?? "";
 
-        _feesDetailsModelResponse = await feesRepo.getFeesDetails(data: data);
+      if (selectedSessionDatum != null) {
+          usageAdmissionId = selectedSessionDatum!.id;
+          usageAcademicSessionId = ""; 
+      } else if (selectedAcademicSession != null) {
+          usageAdmissionId = selectedAcademicSession!.id.toString();
+          usageAcademicSessionId = ""; 
       }
+
+      if (onlyAdmissionId) {
+        usageAdmissionId = userId ?? "";
+        usageAcademicSessionId = "";
+      }
+
+      Map<String, dynamic> data = {
+          "client_id": clientId,
+          "addmission_id": usageAdmissionId,
+          "academic_session": usageAcademicSessionId,
+      };
+
+      _feesDetailsModelResponse = await feesRepo.getFeesDetails(data: data);
 
       return _feesDetailsModelResponse;
     } catch (e) {
-      // ToastServices.error(
-      //     "Error", "Something went wrong. Please try again later!");
+   
       rethrow;
     }
   }
@@ -268,22 +283,27 @@ class FeesDetailsController extends GetxController {
       String? userId =
           GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
 
+      String usageAdmissionId = admissionId.toString();
+      String usageAcademicSessionId = academicSessionIdValue ?? "";
+
+      if (selectedSessionDatum != null) {
+          usageAdmissionId = selectedSessionDatum!.id;
+          usageAcademicSessionId = selectedSessionDatum!.academicSessions.id;
+      } else if (selectedAcademicSession != null) {
+          usageAdmissionId = selectedAcademicSession!.id.toString();
+          usageAcademicSessionId = "";
+      } 
+      
       if (onlyAdmissionId) {
-        admissionId = userId;
+        usageAdmissionId = userId ?? "";
+        usageAcademicSessionId = "";
       }
 
-      if (clientId == null ||
-          clientId.isEmpty ||
-          admissionId == null ||
-          admissionId.isEmpty) {
-        return null;
-      }
       _feesDetailsTotalResponceModel =
           await acadamicFeesRepo.getFeesTotalDetails(
               clientId: clientId,
-              addmitionId: admissionId,
-              academicSessionId:
-                  onlyAdmissionId ? "" : (academicSessionIdValue ?? ""));
+              addmitionId: usageAdmissionId,
+              academicSessionId: usageAcademicSessionId);
       return _feesDetailsTotalResponceModel;
     } catch (e) {
       rethrow;
@@ -471,8 +491,7 @@ class FeesDetailsController extends GetxController {
     }
   }
 
-  // Fetch academic sessions
-  Future<void> fetchAcademicSessions() async {
+  Future<void> fetchAcademicSessionss() async {
     try {
       isLoadingAcademicSessions = true;
       update([academicSessionId]);
@@ -480,47 +499,53 @@ class FeesDetailsController extends GetxController {
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
       if (clientId == null) {
-        ToastServices.error("Error", "Client ID not found");
         isLoadingAcademicSessions = false;
         update([academicSessionId]);
         return;
       }
 
-      final response = await feesRepo.getAcademicSessions(clientId: clientId);
+      _getAcademicSessionModel = await feesRepo.getAcademicSessionss(clientId: clientId);
 
-      if (response != null && response.academicSessions != null) {
-        // Clear and fill the list
+      if (_getAcademicSessionModel != null && _getAcademicSessionModel!.data.isNotEmpty) {
+        academicSessionsData.clear();
+        currentAcademicSessionsData.clear();
         academicSessions.clear();
-        academicSessions.addAll(response.academicSessions!);
-
-        LoggerService.log("Loaded ${academicSessions.length} academic sessions");
-
-        // Set default selected session if available
-        if (academicSessions.isNotEmpty) {
-          // Find the active session or use the first one
-          SessionData? activeSession;
-
-          // Try to find current session
-          for (final session in academicSessions) {
-            if (session.isCurrent == true) {
-              activeSession = session;
-              break;
-            }
-          }
-
-          // If no current session found, use the first one
-          if (activeSession == null && academicSessions.isNotEmpty) {
-            activeSession = academicSessions.first;
-          }
-
-          if (activeSession != null) {
-            selectedAcademicSession = activeSession;
-            academicSessionIdValue = activeSession.id;
-
-            // Log selected session details
-            LoggerService.log("Selected session: ${selectedAcademicSession?.session} (ID: ${selectedAcademicSession?.id})");
+        currentAcademicSessions.clear();
+        
+        for (var datum in _getAcademicSessionModel!.data) {
+          academicSessionsData.add(datum);
+          
+          final session = SessionData(
+            id: datum.academicSessions.id,
+            session: datum.academicSessions.session,
+            startDate: datum.academicSessions.startDate,
+            endDate: datum.academicSessions.endDate,
+            isCurrent: datum.academicSessions.isCurrent,
+            enabled: true,
+          );
+          
+          academicSessions.add(session);
+          
+          if (datum.academicSessions.isCurrent == true) {
+            currentAcademicSessionsData.add(datum);
+            currentAcademicSessions.add(session);
           }
         }
+
+        LoggerService.log("Loaded ${academicSessionsData.length} academic sessions from GetAcademicSessionModel");
+
+        if (currentAcademicSessionsData.isNotEmpty) {
+          selectedSessionDatum = currentAcademicSessionsData.first;
+          selectedAcademicSession = currentAcademicSessions.first;
+        } else if (academicSessionsData.isNotEmpty) {
+          selectedSessionDatum = academicSessionsData.first;
+          selectedAcademicSession = academicSessions.first;
+        } else {
+          selectedSessionDatum = null;
+          selectedAcademicSession = null;
+        }
+        
+        academicSessionIdValue = selectedAcademicSession?.id;
       }
 
       isLoadingAcademicSessions = false;
@@ -537,11 +562,15 @@ class FeesDetailsController extends GetxController {
   // Session selection method
   void changeAcademicSession(SessionData? newSession,
       {bool triggerFetch = true, bool onlyAdmissionId = false}) {
-    if (newSession != null &&
-        (newSession.id != selectedAcademicSession?.id || !triggerFetch)) {
-      selectedAcademicSession = newSession;
-      academicSessionIdValue = newSession.id;
+    if (newSession != null) {
+      final actualSession = academicSessions.firstWhereOrNull((e) => e.id == newSession.id) ?? newSession;
+      
+      selectedAcademicSession = actualSession;
+      academicSessionIdValue = actualSession.id;
       _isOnlyAdmissionIdMode = onlyAdmissionId;
+
+      selectedSessionDatum = academicSessionsData.firstWhereOrNull(
+          (e) => e.academicSessions.id == actualSession.id);
 
       // Log selected session details
       LoggerService.log(

@@ -658,15 +658,41 @@ final bool isManager =
                                   context, AppRoutes.myApprovalResignationRequestScreen);
                             },
                           ),
-                            if (_hasModule(logic, 'My HRMS'))
+                            if (_hasModule(logic, 'Exam'))
                           EnhancedDrawerItem(
-                            permissionCode: "AT",
+                            permissionCode: "EXR",
                             title: "Result",
                             icon: Icons.calendar_month_outlined,
                             onTap: () {
                               _navigateAndPop(context, AppRoutes.resultScreen);
                             },
                           ),
+
+                          // Daily Check IN/OUT
+                          if (_hasModule(logic, 'Asset Management'))
+                            Builder(builder: (context) {
+                              if (logic.hasPermissionAction('ASCH', 'daily_checkout') ||
+                                  logic.hasPermissionAction('ASCH', 'activity_logs')) {
+                                return _buildDrawerItem(
+                                  title: "Daily Asset Check In/Out",
+                                  icon: Icons.schedule_outlined,
+                                  onTap: () {
+                                    _navigateAndPop(
+                                      context,
+                                      AppRoutes.assetCheckoutInOutScreen,
+                                    );
+                                  },
+                                );
+                              }
+                              return const SizedBox.shrink();
+                            }),
+
+
+
+
+
+
+
                         // _buildDrawerItem(
                         //   title: "Holiday Calendar",
                         //   icon: Icons.calendar_month,

@@ -71,6 +71,7 @@ class Datum {
     int totalBreakCount;
     User user;
     Leave leave;
+     AttendanceShift? attendanceShift;
 
     Datum({
         required this.userId,
@@ -85,6 +86,7 @@ class Datum {
         required this.totalBreakCount,
         required this.user,
         required this.leave,
+         required this.attendanceShift,
     });
 
     factory Datum.fromJson(Map<String, dynamic> json) => Datum(
@@ -100,6 +102,7 @@ class Datum {
         totalBreakCount: json["total_break_count"],
         user: User.fromJson(json["user"]),
         leave: Leave.fromJson(json["leave"]),
+          attendanceShift: json["attendance_shift"] == null ? null : AttendanceShift.fromJson(json["attendance_shift"]),
     );
 
     Map<String, dynamic> toJson() => {
@@ -115,6 +118,27 @@ class Datum {
         "total_break_count": totalBreakCount,
         "user": user.toJson(),
         "leave": leave.toJson(),
+         "attendance_shift": attendanceShift?.toJson(),
+    };
+}
+
+class AttendanceShift {
+    String id;
+    String name;
+
+    AttendanceShift({
+        required this.id,
+        required this.name,
+    });
+
+    factory AttendanceShift.fromJson(Map<String, dynamic> json) => AttendanceShift(
+        id: json["id"],
+        name: json["name"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "name": name,
     };
 }
 

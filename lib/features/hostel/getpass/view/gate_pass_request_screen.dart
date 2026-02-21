@@ -64,6 +64,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
           setState(() => _isManualClear = true);
           searchController.clear();
           gatepassRequestController.clearSearch();
+          gatepassRequestController.update(['search_clear_icon']);
           gatepassRequestController.resetFilterToDefault();
           setState(() => _isManualClear = false);
 
@@ -213,6 +214,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                     style: const TextStyle(color: Colors.white),
                     textInputAction: TextInputAction.search,
                     onChanged: (value) {
+                      gatepassRequestController.update(['search_clear_icon']);
                       if (_debounce?.isActive ?? false) _debounce!.cancel();
                       _debounce = Timer(const Duration(milliseconds: 500), () {
                         _handleSearch(value);
@@ -226,6 +228,26 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                       prefixIcon: Icon(
                         Icons.search,
                         color: AppColors.white.withOpacity(0.5),
+                      ),
+                      suffixIcon: GetBuilder<GatepassRequestController>(
+                        id: 'search_clear_icon',
+                        builder: (controller) {
+                          return searchController.text.isNotEmpty
+                              ? GestureDetector(
+                                  onTap: () {
+                                    searchController.clear();
+                                    _handleSearch("");
+                                    gatepassRequestController
+                                        .update(['search_clear_icon']);
+                                  },
+                                  child: Icon(
+                                    Icons.clear,
+                                    color: AppColors.white.withOpacity(0.5),
+                                    size: 20,
+                                  ),
+                                )
+                              : const SizedBox.shrink();
+                        },
                       ),
                       border: InputBorder.none,
                       contentPadding: const EdgeInsets.symmetric(
@@ -536,6 +558,22 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                             fineAmount: request.fineAmount ?? 0,
                           )
                       : null,
+                  onDownload: isPaid
+                      ? () {
+                          String admissionId =
+                              request.gatepassRequester.toString();
+                          String paymentId = request.hostelPayment?.id ?? "";
+                          String clientId = request.clientId.toString();
+
+                          controller.downloadGatepassReceipt(
+                            paymentId: paymentId,
+                            clientId: clientId,
+                            admissionId: admissionId,
+                          );
+                        }
+                      : null,
+                  isDownloading: controller.isGatepassDownloading(
+                      request.hostelPayment?.id ?? ""),
                 );
               },
             );
@@ -679,6 +717,21 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                       context, request.gatepassId.toString(), "in",
                       outTime: request.outTime,
                       phoneNo: request.gatepassUser.userFamilyInformation.isNotEmpty ? request.gatepassUser.userFamilyInformation[0].phoneNo : null),
+                  onDownload: isPaid ? () {
+                    String admissionId = request.gatepassId.toString();
+                    String paymentId = request.hostelPayment?.id ?? "";
+                    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId) ?? "";
+
+                    
+                    controller.downloadGatepassReceipt(
+                      paymentId: paymentId,
+                      clientId: clientId,
+                      admissionId: admissionId,
+                    );
+                  } : null,
+                  isDownloading: controller.isGatepassDownloading(
+                      request.hostelPayment?.id ?? ""),
+
                   onPay: (request.fineAmount > 0)
                       ? () {
                           PaymentBottomSheet.show(

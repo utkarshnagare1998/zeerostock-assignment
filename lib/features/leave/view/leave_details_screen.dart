@@ -252,6 +252,13 @@ class LeaveDetailsScreen extends StatelessWidget {
                                 ],
                               ),
                             ],
+                            if (request.shift.shiftType.isNotEmpty) ...[
+                              16.height,
+                              _buildDetailField(
+                                label: "Shift",
+                                value: request.shift.shiftType,
+                              ),
+                            ],
                             16.height,
                             _buildDetailField(
                               label: "Reason",

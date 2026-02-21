@@ -30,6 +30,8 @@ abstract class IProfileRepo {
       {String? clientId, String? userId});
   Future<void> updateProfileUserData(
       Map<String, dynamic> data, String uuid, String clientId);
+  Future<Map<String, dynamic>?> removeProfilePhoto(
+      Map<String, dynamic> data, String uuid, String clientId);
   Future<bool> userAvailability(
       String clientId, String userId, Map<String, dynamic> payload);
   Future<ResignationConfigurationModel?> getResignationConfiguration(
@@ -62,7 +64,7 @@ abstract class IProfileRepo {
       {int page = 1, int limit = 10});
 
   Future<bool> getConfigurationValue(String subType);
-  Future<GetAllUsersResponseModel?> getHierarchyUsers(
+  Future<dynamic> getHierarchyUsers(
       {required String clientId,
       int page = 1,
       int limit = 100,
@@ -533,16 +535,16 @@ class ProfileRepo implements IProfileRepo {
   }
 
   @override
-  Future<GetAllUsersResponseModel?> getHierarchyUsers(
-      {required String clientId,
-      int page = 1,
-      int limit = 20,
-      Map<String, dynamic>? data}) async {
+  Future<dynamic> getHierarchyUsers({
+    required String clientId,
+    int page = 1,
+    int limit = 100,
+    Map<String, dynamic>? data,
+  }) async {
     try {
-      final response = await _service.getRequest(
+      return await _service.getRequest(
           "/auth/api/attendance/client/$clientId/hierarchy-attendance",
           queryParameters: data);
-      return GetAllUsersResponseModel.fromJson(response);
     } catch (e) {
       return null;
     }
@@ -592,6 +594,20 @@ Future<Map<String, dynamic>> updateUserAttendance(
       );
       return AttendenaceResponseModel.fromJson(response);
     } catch (e) {
+      return null;
+    }
+  }
+  
+  @override
+  Future<Map<String, dynamic>?> removeProfilePhoto(
+      Map<String, dynamic> data, String uuid, String clientId) async {
+    try {
+      final response = await _service.putRequest(
+          "${EndPoint.profileUserUrl}client/$clientId/users/$uuid",
+          body: data);
+      return response is Map<String, dynamic> ? response : null;
+    } catch (e) {
+      LoggerService.log("Error removing profile photo: $e");
       return null;
     }
   }

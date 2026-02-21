@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:developer';
+import 'package:collection/collection.dart';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -89,6 +90,13 @@ class AttendanceRegularizationController extends GetxController {
 
   String? validateTimesAgainstShift(TimeOfDay start, TimeOfDay end, bool isManuallyEntered) {
     try {
+      final startMinutes = start.hour * 60 + start.minute;
+      final endMinutes = end.hour * 60 + end.minute;
+
+      if (startMinutes == endMinutes) {
+        return 'Start time cannot be the same as end time';
+      }
+
       final ShiftController shiftController = Get.find<ShiftController>();
       final selectedShiftId = shiftController.selectedShiftForRegularization;
       
@@ -104,15 +112,7 @@ class AttendanceRegularizationController extends GetxController {
         return 'Invalid shift selected';
       }
       
-      final startMinutes = start.hour * 60 + start.minute;
-      final endMinutes = end.hour * 60 + end.minute;
-      
       final isOvernight = selectedShift.isOvernight ?? false;
-      
-      // ISSUE 2 FIX: Only show same time error if manually entered
-      if (startMinutes == endMinutes && isManuallyEntered) {
-        return 'Start time cannot be the same as end time';
-      }
       
       final selectedDate = calencontroller.selectedDate;
       final now = DateTime.now();

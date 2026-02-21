@@ -13,6 +13,8 @@ import 'package:office_book_app/features/asset_managment/controller/return_manag
 import 'package:office_book_app/features/asset_managment/controller/replacement_manager_action_controller.dart';
 import 'package:office_book_app/features/asset_managment/view/add_allocation_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/add_checkout_screen.dart';
+import 'package:office_book_app/features/asset_managment/view/asset_checkout_in_out_screen.dart';
+import 'package:office_book_app/features/asset_managment/view/user_asset_check_in_out_logs_screen.dart';
 import 'package:office_book_app/features/asset_managment/view/assets_requiest_screen.dart';
 import 'package:office_book_app/features/assignment/controller/assignment_controller.dart';
 import 'package:office_book_app/features/assignment/view/assignment_screen.dart';
@@ -20,6 +22,7 @@ import 'package:office_book_app/features/dashboard/controller/shift_controller.d
 import 'package:office_book_app/features/dashboard/view/mark_attendance_screen.dart';
 import 'package:office_book_app/features/document/controller/document_controller.dart';
 import 'package:office_book_app/features/document/view/document_screen.dart';
+import 'package:office_book_app/features/employeepip/controller/employee_pip_controller.dart';
 import 'package:office_book_app/features/exam/controller/exam_controller.dart';
 import 'package:office_book_app/features/exam/view/exam_screen.dart';
 import 'package:office_book_app/features/exam/view/report_card_screen.dart';
@@ -41,6 +44,7 @@ import 'package:office_book_app/features/timetable/controller/time_table_calenda
 import 'package:office_book_app/features/timetable/view/time_table_screen.dart';
 import 'package:office_book_app/features/trip_details/controller/trip_details_controller.dart';
 import 'package:office_book_app/features/trip_details/view/trip_details_screen.dart';
+import 'package:office_book_app/features/employeepip/view/employee_pip_screen.dart';
 
 import '../../features/asset_managment/controller/asset_draaggable_fab_controller.dart';
 import '../../features/asset_managment/controller/asset_filter_controller.dart';
@@ -242,7 +246,7 @@ class AppRouter {
           Get.lazyPut<ProfileController>(
             () => ProfileController(),
           );
-            Get.lazyPut<DashboardController>(
+          Get.lazyPut<DashboardController>(
             () => DashboardController(),
           );
           return hcCustomTransitionPage(const MarkAttendanceScreen());
@@ -684,7 +688,7 @@ class AppRouter {
         path: AppRoutes.hostelAttendanceScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<HostelAttendanceScreenController>(() => HostelAttendanceScreenController());
-                    Get.lazyPut<BottomNavBarController>(() => BottomNavBarController());
+          Get.lazyPut<BottomNavBarController>(() => BottomNavBarController());
 
           return hcCustomTransitionPage( const HostelAttendanceScreen());
         },
@@ -728,6 +732,26 @@ class AppRouter {
         },
       ),
       GoRoute(
+        path: AppRoutes.assetCheckoutInOutScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
+          return hcCustomTransitionPage(const AssetCheckoutInOutScreen());
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.userAssetCheckInOutLogs,
+        pageBuilder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          final userId = extra['userId'] as String;
+          final userName = extra['userName'] as String;
+          Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
+          return hcCustomTransitionPage(UserAssetCheckInOutLogsScreen(
+            userId: userId,
+            userName: userName,
+          ));
+        },
+      ),
+      GoRoute(
         path: AppRoutes.holidayCalendarScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<HolidayController>(() => HolidayController());
@@ -758,6 +782,12 @@ class AppRouter {
             Get.lazyPut<ExamController>(
                 () => ExamController());
             return hcCustomTransitionPage(const ReportCardScreen());
+          }),
+      GoRoute(
+          path: AppRoutes.myNewTabScreen,
+          pageBuilder: (context, state) {
+            Get.lazyPut<PipController>(() => PipController());
+            return hcCustomTransitionPage(EmployeePipScreen());
           }),
       GoRoute(
         path: AppRoutes.breakAdjustmentScreen,

@@ -7,9 +7,11 @@ import '../../../utils/networks/network_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/get_all_checkout_requests.dart';
 import '../model/get_allocation_qauntity_model.dart';
+import '../model/get_approved_checkout_requests_model.dart';
 import '../model/get_asset_category_model.dart';
 import '../model/get_checkout_by_id_response.dart';
 import '../model/get_checkout_requests_names.dart';
+import '../model/get_asset_in_out_logs_model.dart';
 
 abstract class INewAssetCheckoutRepo {
   Future<Map<String, dynamic>> createCheckoutRequest(
@@ -39,6 +41,12 @@ abstract class INewAssetCheckoutRepo {
       {String? requestId, String? clientId, Map<String, dynamic>? data});
   Future<bool> deleteCheckoutRequest(
       {required String clientId, required String requestId});
+  Future<GetApprovedCheckoutRequestsModel?> getApprovedCheckoutsDetails(
+      {required String clientId, Map<String, dynamic>? data});
+  Future<Map<String, dynamic>> assetCheckInOut(
+      String clientId, Map<String, dynamic> assetInOutData);
+  Future<GetAssetInOutLogsModel?> getAssetInOutLogs(
+      {required String clientId, Map<String, dynamic>? data});
 }
 
 class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
@@ -129,7 +137,8 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
     }
   }
   @override
-  Future<GetAllocationQauntityResponseModel> getAllocationQuantityDetails({required String clientId , required String asstesTypeId}) async {
+  Future<GetAllocationQauntityResponseModel> getAllocationQuantityDetails(
+      {required String clientId, required String asstesTypeId}) async {
     try {
       final response = await _service.getRequest(
         "/auth/api/asset-request-detail/client/$clientId/asset_type/$asstesTypeId/allocation-qauntity",
@@ -140,11 +149,16 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
     }
   }
   @override
-  Future<AssetCategoryResponceModel?> getAssetCategoryDetails({required String clientId , required String assetTypeId}) async {
+  Future<AssetCategoryResponceModel?> getAssetCategoryDetails(
+      {required String clientId, required String assetTypeId}) async {
     try {
-      Map<String, dynamic> data = { 'asset_category_id': assetTypeId,"status": "available"};
+      Map<String, dynamic> data = {
+        'asset_category_id': assetTypeId,
+        "status": "available"
+      };
       final response = await _service.postRequest(
-        "auth/api/asset/client/$clientId/assets", body: data,
+        "auth/api/asset/client/$clientId/assets",
+        body: data,
       );
       return AssetCategoryResponceModel.fromJson(response);
     } catch (e) {
@@ -192,6 +206,56 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
     } catch (e) {
       LoggerService.error("Unexpected Error: $e");
       throw 'Failed to delete gatepass';
+    }
+  }
+
+  @override
+  Future<GetApprovedCheckoutRequestsModel?> getApprovedCheckoutsDetails(
+      {required String clientId, Map<String, dynamic>? data}) async {
+    try {
+      final response = await _service.postRequest(
+        "/auth/api/asset-checkout/client/$clientId/approved-checkouts",
+        body: data,
+      );
+      return GetApprovedCheckoutRequestsModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> assetCheckInOut(
+      String clientId, Map<String, dynamic> assetInOutData) async {
+    try {
+      final response = await _service.postRequest(
+        '/auth/api/asset-log/client/$clientId/asset-in-out-log',
+        body: assetInOutData,
+      );
+      return {
+        "success": true,
+        "message": response?["message"] ?? "Asset status updated successfully",
+      };
+    } on DioException catch (e) {
+      final errorMessage =
+          e.response?.data["message"] ?? e.message ?? 'Something went wrong';
+      return {"success": false, "message": errorMessage};
+    } catch (e) {
+      return {"success": false, "message": e.toString()};
+    }
+  }
+
+  @override
+  Future<GetAssetInOutLogsModel?> getAssetInOutLogs(
+      {required String clientId, Map<String, dynamic>? data}) async {
+    try {
+      final response = await _service.postRequest(
+        "/auth/api/asset-log/client/$clientId/asset-in-out-logs",
+        body: data,
+      );
+      return GetAssetInOutLogsModel.fromJson(response);
+    } catch (e) {
+      LoggerService.log("Error fetching asset in out logs: $e");
+      return null;
     }
   }
 }

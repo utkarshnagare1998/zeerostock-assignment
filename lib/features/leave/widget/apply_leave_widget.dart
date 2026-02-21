@@ -15,6 +15,8 @@ import '../../../utils/navigation/app_routes.dart';
 import '../controller/leave_controller.dart';
 import 'custom_datepicked_filed_widget.dart';
 import 'custom_dropdown_widget.dart';
+import '../../dashboard/controller/shift_controller.dart';
+import 'package:collection/collection.dart';
 
 class ApplyLeaveWidget extends StatefulWidget {
   const ApplyLeaveWidget({super.key});
@@ -27,10 +29,17 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
   @override
   void initState() {
     super.initState();
-    final leaveStatistics = controller.leaveDataResponseCount?.leaveStatistics;
-    if (leaveStatistics == null || leaveStatistics.isEmpty) {
-      controller.getAllLeaveCount();
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final leaveStatistics =
+          controller.leaveDataResponseCount?.leaveStatistics;
+      if (leaveStatistics == null || leaveStatistics.isEmpty) {
+        controller.getAllLeaveCount();
+      }
+
+      final shiftCtrl = Get.find<ShiftController>();
+      shiftCtrl.fetchShifts();
+      controller.autoSelectShift();
+    });
   }
 
   @override
@@ -136,6 +145,138 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               20.height,
+                              GetBuilder<LeaveController>(
+                                id: 'shiftSelection',
+                                builder: (controller) {
+                                  final shiftCtrl = Get.find<ShiftController>();
+                                  if (shiftCtrl.availableShifts.isEmpty) {
+                                    return const SizedBox.shrink();
+                                  }
+
+                                  final selectedShift = shiftCtrl
+                                      .availableShifts
+                                      .firstWhereOrNull(
+                                    (s) =>
+                                        s.id?.toString() ==
+                                        controller.selectedShiftId,
+                                  );
+
+                                  return Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Padding(
+                                        padding:
+                                            const EdgeInsets.only(bottom: 7),
+                                        child: RichText(
+                                          text: TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: "Select Shift ",
+                                                style: AppTextStyle.hintStyle
+                                                    .copyWith(
+                                                  color:
+                                                      AppColors.textGreyColor,
+                                                  fontSize: 16,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: "*",
+                                                style: AppTextStyle.hintStyle
+                                                    .copyWith(
+                                                  color: AppColors.redColorDark,
+                                                  fontSize: 19,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      InkWell(
+                                        onTap:
+                                            (controller.isOnlyReasonEditMode ||
+                                                    shiftCtrl.availableShifts
+                                                            .length ==
+                                                        1)
+                                                ? null
+                                                : () {
+                                                    _showShiftSelectionBottomSheet(
+                                                        context, shiftCtrl);
+                                                  },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 12, vertical: 12),
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            border: Border.all(
+                                                    color: controller.selectedShiftError != null
+                                                        ? AppColors.redColor
+                                                        : AppColors.textGreyColor.withOpacity(0.4),
+                                                    width: controller.selectedShiftError != null ? 1.5 : 1,
+                                                ),                                                  
+                                          ),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                selectedShift?.shiftType ??
+                                                    'Select Shift',
+                                                style: AppTextStyle
+                                                    .mediumNormalText
+                                                    .copyWith(
+                                                  color: selectedShift != null
+                                                      ? AppColors.white
+                                                      : AppColors.textGreyColor,
+                                                  fontSize: 16,
+                                                ),
+                                              ),
+                                              if (shiftCtrl.availableShifts
+                                                          .length >
+                                                      1 &&
+                                                  !controller
+                                                      .isOnlyReasonEditMode)
+                                                Icon(
+                                                  Icons.keyboard_arrow_down,
+                                                  color:
+                                                      AppColors.textGreyColor,
+                                                ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      10.height,
+                                      if (controller.selectedShiftTiming !=
+                                          null) ...[
+                                        8.height,
+                                        Text(
+                                          "Shift Timing: ${controller.selectedShiftTiming!}",
+                                          style: AppTextStyle.mediumNormalText
+                                              .copyWith(
+                                            color: AppColors.parentBgColor,
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                      if (controller.selectedShiftError != null)
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 2),
+                                          child: Text(
+                                            controller.selectedShiftError!,
+                                            style: AppTextStyle.hintStyle
+                                                .copyWith(
+                                                    color: AppColors.redColorDark,
+                                                    fontSize: 12),
+                                          ),
+                                        ),
+                                    ],
+                                  );
+                                },
+                              ),
+                              8.height,
 
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 7),
@@ -163,13 +304,13 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                               GetBuilder<LeaveController>(
                                 id: LeaveController.uiUpdate,
                                 builder: (controller) {
-                                    return DatePickerField(
-                                      id: 'startDate',
-                                      hint: 'Leave Start Date',
-                                      controller: controller,
-                                      disabled: controller.isOnlyReasonEditMode,
-                                      allowFutureDates: true,
-                                    );
+                                  return DatePickerField(
+                                    id: 'startDate',
+                                    hint: 'Leave Start Date',
+                                    controller: controller,
+                                    disabled: controller.isOnlyReasonEditMode,
+                                    allowFutureDates: true,
+                                  );
                                 },
                               ),
                               10.height,
@@ -634,7 +775,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                               //         color: AppColors.parentBgColor, fontSize: 12),
                               //     ),
                               //   ),
-                              
+
                               15.height,
                               SafeArea(
                                 bottom: true,
@@ -705,6 +846,93 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
           ],
         ),
       ),
+    );
+  }
+
+  void _showShiftSelectionBottomSheet(
+      BuildContext context, ShiftController shiftCtrl) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (BuildContext context) {
+        return Container(
+          decoration: BoxDecoration(
+            color: AppColors.bottomBarBackColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              16.height,
+              Text(
+                'Select Shift',
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.white,
+                ),
+              ),
+              Divider(color: AppColors.textGreyColor),
+              ListView.builder(
+                shrinkWrap: true,
+                itemCount: shiftCtrl.availableShifts.length,
+                itemBuilder: (context, index) {
+                  final shift = shiftCtrl.availableShifts[index];
+                  final isSelected =
+                      shift.id?.toString() == controller.selectedShiftId;
+                  return InkWell(
+                    onTap: () {
+                      controller.selectedShiftId = shift.id?.toString();
+                      controller.validateShift();
+                      controller.update(['shiftSelection']);
+                      Navigator.pop(context);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 16),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? AppColors.parentBgColor.withOpacity(0.2)
+                            : Colors.transparent,
+                        border: Border(
+                          bottom: BorderSide(
+                            color: AppColors.textGreyColor.withOpacity(0.3),
+                            width: 0.5,
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            shift.shiftType ?? 'Unknown',
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              color: isSelected
+                                  ? AppColors.parentBgColor
+                                  : AppColors.white,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                          if (isSelected)
+                            const Icon(
+                              Icons.check,
+                              color: AppColors.parentBgColor,
+                              size: 20,
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+              20.height,
+            ],
+          ),
+        );
+      },
     );
   }
 }

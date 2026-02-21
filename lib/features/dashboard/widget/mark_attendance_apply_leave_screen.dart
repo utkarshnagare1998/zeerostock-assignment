@@ -14,8 +14,10 @@ import '../../leave/controller/leave_controller.dart';
 import '../../leave/widget/custom_datepicked_filed_widget.dart';
 import '../../leave/widget/custom_dropdown_widget.dart';
 import '../../profile/controller/profile_controller.dart';
+import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import '../controller/dashboard_controller.dart';
+import 'package:collection/collection.dart';
 import '../../../utils/widgets/hc_app_bar_widget.dart';
 
 class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
@@ -57,7 +59,6 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                       webHeight: 0.2,
                       imagePath: AppImages.dashboardScreenBgImage,
                     ),
-                  
                     Expanded(
                       child: GetBuilder<LeaveController>(
                         id: LeaveController.leaveCountWidgetKey,
@@ -65,11 +66,12 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                           if (controller.leaveTypeNames.isEmpty) {
                             return Center(
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 20,vertical: 10),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 10),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                   const Icon(
+                                    const Icon(
                                       Icons.block,
                                       size: 80,
                                       color: AppColors.textGreyColor,
@@ -115,13 +117,16 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                             CrossAxisAlignment.start,
                                         children: [
                                           CustomTextField(
-                                            onFieldTap: () { 
-                                             dashboardController.isUserListVisible =
-                                                !dashboardController.isUserListVisible;
-                                             dashboardController.update([
-                                               dashboardController.dashboardUiChangeKey
-                                             ]);
-                                          },
+                                            onFieldTap: () {
+                                              dashboardController
+                                                      .isUserListVisible =
+                                                  !dashboardController
+                                                      .isUserListVisible;
+                                              dashboardController.update([
+                                                dashboardController
+                                                    .dashboardUiChangeKey
+                                              ]);
+                                            },
                                             labelText: "Select User",
                                             controller: dashboardController
                                                 .userSearchController,
@@ -170,54 +175,91 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                               return null;
                                             },
                                           ),
-                                          if (dashboardController.isUserListVisible)
+                                          if (dashboardController
+                                              .isUserListVisible)
                                             Container(
-                                              padding: const EdgeInsets.symmetric(vertical: 8),
-                                              constraints: const BoxConstraints(maxHeight: 200),
-                                              margin: const EdgeInsets.only(top: 4),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 8),
+                                              constraints: const BoxConstraints(
+                                                  maxHeight: 200),
+                                              margin:
+                                                  const EdgeInsets.only(top: 4),
                                               decoration: BoxDecoration(
-                                                color: AppColors.cardBackgroundColor,
-                                                borderRadius: BorderRadius.circular(8),
+                                                color: AppColors
+                                                    .cardBackgroundColor,
+                                                borderRadius:
+                                                    BorderRadius.circular(8),
                                                 border: Border.all(
-                                                    color: AppColors.parentBgColor.withOpacity(0.3)),
+                                                    color: AppColors
+                                                        .parentBgColor
+                                                        .withOpacity(0.3)),
                                               ),
-                                              child: profileController.isUsersLoading
+                                              child: profileController
+                                                      .isUsersLoading
                                                   ? const Center(
                                                       child: Padding(
-                                                        padding: EdgeInsets.all(16.0),
-                                                        child: CircularProgressIndicator(
-                                                          color: AppColors.parentBgColor,
+                                                        padding: EdgeInsets.all(
+                                                            16.0),
+                                                        child:
+                                                            CircularProgressIndicator(
+                                                          color: AppColors
+                                                              .parentBgColor,
                                                           strokeWidth: 2,
                                                         ),
                                                       ),
                                                     )
-                                                  : profileController.allUsers.isEmpty
+                                                  : profileController
+                                                          .allUsers.isEmpty
                                                       ? const Center(
                                                           child: Padding(
-                                                            padding: EdgeInsets.all(16.0),
+                                                            padding:
+                                                                EdgeInsets.all(
+                                                                    16.0),
                                                             child: Text(
                                                               "No users found",
-                                                              style: TextStyle(color: Colors.white70),
+                                                              style: TextStyle(
+                                                                  color: Colors
+                                                                      .white70),
                                                             ),
                                                           ),
                                                         )
                                                       : ListView.builder(
                                                           shrinkWrap: true,
-                                                          padding: EdgeInsets.zero,
-                                                          itemCount: profileController.allUsers.length,
-                                                          itemBuilder: (context, index) {
-                                                            final user = profileController.allUsers[index];
-                                                            final name = '${user.user.firstName ?? ''} ${user.user.middleName ?? ''} ${user.user.lastName ?? ''}'.trim();
+                                                          padding:
+                                                              EdgeInsets.zero,
+                                                          itemCount:
+                                                              profileController
+                                                                  .allUsers
+                                                                  .length,
+                                                          itemBuilder:
+                                                              (context, index) {
+                                                            final user =
+                                                                profileController
+                                                                        .allUsers[
+                                                                    index];
+                                                            final name =
+                                                                '${user.user.firstName ?? ''} ${user.user.middleName ?? ''} ${user.user.lastName ?? ''}'
+                                                                    .trim();
                                                             return InkWell(
                                                               onTap: () => dashboardController
-                                                                  .onUserSelected(name, userId: user.user.id),
+                                                                  .onUserSelected(
+                                                                      name,
+                                                                      userId: user
+                                                                          .user
+                                                                          .id),
                                                               child: Padding(
-                                                                padding: const EdgeInsets.symmetric(
-                                                                    horizontal: 16, vertical: 12),
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        16,
+                                                                    vertical:
+                                                                        12),
                                                                 child: Text(
                                                                   name,
                                                                   style: const TextStyle(
-                                                                      color: Colors.white),
+                                                                      color: Colors
+                                                                          .white),
                                                                 ),
                                                               ),
                                                             );
@@ -225,6 +267,180 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                         ),
                                             ),
                                         ],
+                                      );
+                                    },
+                                  ),
+                                  GetBuilder<LeaveController>(
+                                    id: 'shiftSelection',
+                                    builder: (controller) {
+                                      if (controller.selectedTargetUserId ==
+                                              null ||
+                                          controller
+                                              .selectedTargetUserId!.isEmpty) {
+                                        return const SizedBox.shrink();
+                                      }
+                                      return GetBuilder<ShiftController>(
+                                        id: ShiftController.shiftDropdownKey,
+                                        builder: (shiftCtrl) {
+                                          final selectedShift = shiftCtrl
+                                              .availableShifts
+                                              .firstWhereOrNull((s) =>
+                                                  s.id?.toString() ==
+                                                  controller.selectedShiftId);
+                                          return Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              10.height,
+                                              RichText(
+                                                text: TextSpan(
+                                                  children: [
+                                                    TextSpan(
+                                                      text: "Select Shift ",
+                                                      style: AppTextStyle
+                                                          .hintStyle
+                                                          .copyWith(
+                                                        color: AppColors
+                                                            .textGreyColor,
+                                                        fontSize: 16,
+                                                      ),
+                                                    ),
+                                                    TextSpan(
+                                                      text: "*",
+                                                      style: AppTextStyle
+                                                          .hintStyle
+                                                          .copyWith(
+                                                        color: AppColors
+                                                            .redColorDark,
+                                                        fontSize: 19,
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              5.height,
+                                              GestureDetector(
+                                                onTap: () {
+                                                  if (!shiftCtrl
+                                                          .isShiftsLoading &&
+                                                      shiftCtrl.availableShifts
+                                                              .length >
+                                                          1) {
+                                                    _showShiftSelectionBottomSheet(
+                                                        context, shiftCtrl);
+                                                  }
+                                                },
+                                                child: Container(
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 14,
+                                                      vertical: 12),
+                                                  decoration: BoxDecoration(
+                                                    color: AppColors
+                                                        .backgroundColor,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            10),
+                                                    border: Border.all(
+                                                      color: controller
+                                                                      .selectedShiftError !=
+                                                                  null &&
+                                                              controller
+                                                                  .selectedShiftError!
+                                                                  .isNotEmpty
+                                                          ? AppColors.redColor
+                                                          : AppColors
+                                                              .textGreyColor
+                                                              .withOpacity(0.4),
+                                                    ),
+                                                  ),
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceBetween,
+                                                    children: [
+                                                      Expanded(
+                                                        child: Text(
+                                                          shiftCtrl
+                                                                  .isShiftsLoading
+                                                              ? 'Loading shifts...'
+                                                              : (selectedShift
+                                                                      ?.shiftType ??
+                                                                  'Select Shift'),
+                                                          style: AppTextStyle
+                                                              .mediumNormalText
+                                                              .copyWith(
+                                                            color: selectedShift !=
+                                                                        null ||
+                                                                    shiftCtrl
+                                                                        .isShiftsLoading
+                                                                ? AppColors
+                                                                    .white
+                                                                : AppColors
+                                                                    .textGreyColor,
+                                                            fontSize: 14,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      if (!shiftCtrl
+                                                              .isShiftsLoading &&
+                                                          shiftCtrl
+                                                                  .availableShifts
+                                                                  .length >
+                                                              1)
+                                                        const Icon(
+                                                            Icons
+                                                                .keyboard_arrow_down,
+                                                            color: AppColors
+                                                                .white),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                              if (controller.selectedShiftId !=
+                                                      null &&
+                                                  controller
+                                                          .selectedShiftTiming !=
+                                                      null)
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          top: 6, left: 4),
+                                                  child: Text(
+                                                    "Shift Timing: ${controller.selectedShiftTiming!}",
+                                                    style: AppTextStyle
+                                                        .mediumNormalText
+                                                        .copyWith(
+                                                      color: AppColors
+                                                          .parentBgColor,
+                                                      fontSize: 12,
+                                                    ),
+                                                  ),
+                                                ),
+                                              if (controller
+                                                          .selectedShiftError !=
+                                                      null &&
+                                                  controller.selectedShiftError!
+                                                      .isNotEmpty)
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          top: 6.0, left: 4),
+                                                  child: Text(
+                                                    controller
+                                                        .selectedShiftError!,
+                                                    style: AppTextStyle
+                                                        .hintStyle
+                                                        .copyWith(
+                                                      color: AppColors
+                                                          .redColorDark,
+                                                      fontSize: 12,
+                                                    ),
+                                                  ),
+                                                ),
+                                            ],
+                                          );
+                                        },
                                       );
                                     },
                                   ),
@@ -257,13 +473,13 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                   GetBuilder<LeaveController>(
                                     id: LeaveController.uiUpdate,
                                     builder: (controller) {
-                                        return DatePickerField(
-                                          id: 'startDate',
-                                          hint: 'Leave Start Date',
-                                          controller: controller,
-                                          disabled: false,
-                                          allowFutureDates: false,
-                                        );
+                                      return DatePickerField(
+                                        id: 'startDate',
+                                        hint: 'Leave Start Date',
+                                        controller: controller,
+                                        disabled: false,
+                                        allowFutureDates: false,
+                                      );
                                     },
                                   ),
                                   10.height,
@@ -295,13 +511,13 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                   GetBuilder<LeaveController>(
                                     id: LeaveController.uiUpdate,
                                     builder: (controller) {
-                                        return DatePickerField(
-                                          id: 'endDate',
-                                          hint: 'Leave End Date',
-                                          controller: controller,
-                                          disabled: false,
-                                          allowFutureDates: false,
-                                        );
+                                      return DatePickerField(
+                                        id: 'endDate',
+                                        hint: 'Leave End Date',
+                                        controller: controller,
+                                        disabled: false,
+                                        allowFutureDates: false,
+                                      );
                                     },
                                   ),
                                   10.height,
@@ -348,10 +564,10 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                         onChanged: controller.selectLeaveType,
                                         controller: controller,
                                         border: true,
-                                        errorText: controller
-                                                .leaveTypeError.isNotEmpty
-                                            ? controller.leaveTypeError
-                                            : null,
+                                        errorText:
+                                            controller.leaveTypeError.isNotEmpty
+                                                ? controller.leaveTypeError
+                                                : null,
                                         disabled: false,
                                       );
                                     },
@@ -419,8 +635,9 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                               children: List.generate(
                                                 c.attachmentFileNames.length,
                                                 (index) {
-                                                  final fileName = c
-                                                      .attachmentFileNames[index];
+                                                  final fileName =
+                                                      c.attachmentFileNames[
+                                                          index];
                                                   return Container(
                                                     padding: const EdgeInsets
                                                         .symmetric(
@@ -490,7 +707,8 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                 valueColor:
                                                     AlwaysStoppedAnimation<
                                                             Color>(
-                                                        AppColors.parentBgColor),
+                                                        AppColors
+                                                            .parentBgColor),
                                               ),
                                             ),
                                           if (c.attachmentError.isNotEmpty)
@@ -547,11 +765,11 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                         children: [
                                           const SizedBox(height: 12),
                                           Builder(builder: (_) {
-                                            final sameDay = c.startDate !=
-                                                    null &&
-                                                c.endDate != null &&
-                                                DateUtils.isSameDay(
-                                                    c.startDate, c.endDate);
+                                            final sameDay =
+                                                c.startDate != null &&
+                                                    c.endDate != null &&
+                                                    DateUtils.isSameDay(
+                                                        c.startDate, c.endDate);
                                             if (sameDay) {
                                               return Row(
                                                 children: [
@@ -559,10 +777,11 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                     child: _HalfDropdown(
                                                       label:
                                                           'On (${DateTimeConversion.formatBackendDateWithIST(fromDate.toString())})',
-                                                      value: c.startHalfDayType ==
-                                                              'F'
-                                                          ? 'First Half'
-                                                          : 'Second Half',
+                                                      value:
+                                                          c.startHalfDayType ==
+                                                                  'F'
+                                                              ? 'First Half'
+                                                              : 'Second Half',
                                                       onChanged: (val) => c
                                                           .setStartHalfFromLabel(
                                                               val),
@@ -582,8 +801,8 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                             'F'
                                                         ? 'First Half'
                                                         : 'Second Half',
-                                                    onChanged: (val) => c
-                                                        .setStartHalfFromLabel(
+                                                    onChanged: (val) =>
+                                                        c.setStartHalfFromLabel(
                                                             val),
                                                     disabled: false,
                                                   ),
@@ -593,12 +812,12 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                   child: _HalfDropdown(
                                                     label:
                                                         'To ${DateTimeConversion.formatBackendDateWithIST(toDate.toString())}',
-                                                    value: c.endHalfDayType ==
-                                                            'F'
-                                                        ? 'First Half'
-                                                        : 'Second Half',
-                                                    onChanged: (val) => c
-                                                        .setEndHalfFromLabel(
+                                                    value:
+                                                        c.endHalfDayType == 'F'
+                                                            ? 'First Half'
+                                                            : 'Second Half',
+                                                    onChanged: (val) =>
+                                                        c.setEndHalfFromLabel(
                                                             val),
                                                     disabled: false,
                                                   ),
@@ -608,8 +827,8 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                           }),
                                           GetBuilder<LeaveController>(
                                             id: 'customHalfError',
-                                            builder: (_) => c.customHalfError
-                                                    .isNotEmpty
+                                            builder: (_) => c
+                                                    .customHalfError.isNotEmpty
                                                 ? Padding(
                                                     padding:
                                                         const EdgeInsets.only(
@@ -639,10 +858,10 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                       hintText: 'Reason for leave',
                                       controller: controller.reasonController,
                                       onChanged: controller.setReason,
-                                      errorText: controller
-                                              .reasonError.isNotEmpty
-                                          ? controller.reasonError
-                                          : null,
+                                      errorText:
+                                          controller.reasonError.isNotEmpty
+                                              ? controller.reasonError
+                                              : null,
                                       maxLines: 3,
                                     ),
                                   ),
@@ -710,6 +929,95 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showShiftSelectionBottomSheet(
+      BuildContext context, ShiftController shiftCtrl) {
+    final controller = Get.find<LeaveController>();
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (BuildContext context) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: AppColors.bottomBarBackColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              16.height,
+              Text(
+                'Select Shift',
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.white,
+                ),
+              ),
+              const Divider(color: AppColors.textGreyColor),
+              ListView.builder(
+                shrinkWrap: true,
+                itemCount: shiftCtrl.availableShifts.length,
+                itemBuilder: (context, index) {
+                  final shift = shiftCtrl.availableShifts[index];
+                  final isSelected =
+                      shift.id?.toString() == controller.selectedShiftId;
+                  return InkWell(
+                    onTap: () {
+                      controller.selectedShiftId = shift.id?.toString();
+                      controller.validateShift();
+                      controller
+                          .update(['shiftSelection', 'leaveRequestWidgetKey']);
+                      LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 16),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? AppColors.parentBgColor.withOpacity(0.2)
+                            : Colors.transparent,
+                        border: Border(
+                          bottom: BorderSide(
+                            color: AppColors.textGreyColor.withOpacity(0.3),
+                            width: 0.5,
+                          ),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            shift.shiftType ?? 'Unknown',
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              color: isSelected
+                                  ? AppColors.parentBgColor
+                                  : AppColors.white,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                          ),
+                          if (isSelected)
+                            const Icon(
+                              Icons.check,
+                              color: AppColors.parentBgColor,
+                              size: 20,
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+              20.height,
+            ],
           ),
         );
       },

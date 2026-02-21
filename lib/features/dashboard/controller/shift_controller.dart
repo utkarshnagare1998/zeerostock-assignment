@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -11,6 +13,7 @@ import '../../../utils/date_conversion.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../model/shift_response_model.dart';
 import '../repo/dashboard_repo.dart';
+import 'package:collection/collection.dart';
 
 class ShiftController extends GetxController {
   static const String shiftDropdownKey = "shiftDropdownKey";
@@ -29,60 +32,80 @@ class ShiftController extends GetxController {
 
   final IDashboardRepo dashboardRepo = DashboardRepo();
 
- Future<void> fetchShifts() async {
-  try {
-    isShiftsLoading = true;
-    update([shiftDropdownKey]);
-    final String? clientId =
-        GetStorage().read(LocalStorageKeyStrings.clientId)?.toString();
-    final String? userId =
-        GetStorage().read(LocalStorageKeyStrings.loggedInUserId)?.toString();
-    if (clientId == null || userId == null) return;
+  Future<void> fetchShifts({String? targetUserId}) async {
+    try {
+      isShiftsLoading = true;
+      update([shiftDropdownKey]);
+      final String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId)?.toString();
+      final String? loggedInUserId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId)?.toString();
+      
+      final String? userId = targetUserId ?? loggedInUserId;
+      
+      if (clientId == null || userId == null) return;
 
-    final ShiftResponseModel? response =
-        await dashboardRepo.getShiftData(clientId: clientId, userId: userId);
-    availableShifts = response?.shifts ?? [];
+      final ShiftResponseModel? response =
+          await dashboardRepo.getShiftData(clientId: clientId, userId: userId);
+      availableShifts = response?.shifts ?? [];
 
-    final Shift? current = availableShifts.firstWhereOrNull((s) => s.isCurrent == true);
-    if (current != null) {
-      final String? currentId = current.id?.toString();
-      final String? currentName = current.shiftType?.toString();
-      if (currentId != null && currentId.isNotEmpty) {
-        selectShift = currentId;
-        GetStorage().write(LocalStorageKeyStrings.shiftId.toString(), currentId);
-      }
-      if (currentName != null && currentName.isNotEmpty) {
-        GetStorage().write(LocalStorageKeyStrings.shiftName.toString(), currentName);
-      }
-    } else if (availableShifts.length == 1) {
-      final Shift onlyShift = availableShifts.first;
-      final String? shiftId = onlyShift.id?.toString();
-      final String? shiftName = onlyShift.shiftType?.toString();
+      final bool isSelf = targetUserId == null || targetUserId == loggedInUserId;
 
-      if (shiftId != null && shiftId.isNotEmpty) {
-        selectShift = shiftId;
-        GetStorage().write(LocalStorageKeyStrings.shiftId.toString(), shiftId);
-      }
+      final Shift? current =
+          availableShifts.firstWhereOrNull((s) => s.isCurrent == true);
+      if (current != null) {
+        final String? currentId = current.id?.toString();
+        final String? currentName = current.shiftType?.toString();
+        if (currentId != null && currentId.isNotEmpty) {
+          selectShift = currentId;
+          if (isSelf) {
+            GetStorage()
+                .write(LocalStorageKeyStrings.shiftId.toString(), currentId);
+          }
+        }
+        if (currentName != null && currentName.isNotEmpty) {
+          if (isSelf) {
+            GetStorage()
+                .write(LocalStorageKeyStrings.shiftName.toString(), currentName);
+          }
+        }
+      } else if (availableShifts.length == 1) {
+        final Shift onlyShift = availableShifts.first;
+        final String? shiftId = onlyShift.id?.toString();
+        final String? shiftName = onlyShift.shiftType?.toString();
 
-      if (shiftName != null && shiftName.isNotEmpty) {
-        GetStorage().write(LocalStorageKeyStrings.shiftName.toString(), shiftName);
-      }
-    } else {
-      final storedShiftId = GetStorage().read(LocalStorageKeyStrings.shiftId.toString());
+        if (shiftId != null && shiftId.isNotEmpty) {
+          selectShift = shiftId;
+          if (isSelf) {
+            GetStorage()
+                .write(LocalStorageKeyStrings.shiftId.toString(), shiftId);
+          }
+        }
 
-      if (storedShiftId != null && storedShiftId.isNotEmpty) {
-        final exists = availableShifts.any((s) => s.id?.toString() == storedShiftId);
-        if (exists) {
-          selectShift = storedShiftId;
+        if (shiftName != null && shiftName.isNotEmpty) {
+          if (isSelf) {
+            GetStorage()
+                .write(LocalStorageKeyStrings.shiftName.toString(), shiftName);
+          }
+        }
+      } else {
+        final storedShiftId =
+            GetStorage().read(LocalStorageKeyStrings.shiftId.toString());
+
+        if (storedShiftId != null && storedShiftId.isNotEmpty) {
+          final exists =
+              availableShifts.any((s) => s.id?.toString() == storedShiftId);
+          if (exists) {
+            selectShift = storedShiftId;
+          }
         }
       }
+    } catch (_) {
+    } finally {
+      isShiftsLoading = false;
+      update([shiftDropdownKey]);
     }
-  } catch (_) {
-  } finally {
-    isShiftsLoading = false;
-    update([shiftDropdownKey]);
   }
-}
   String formatToHoursMinutess(String time) {
     try {
       final t = time.trim();
@@ -261,13 +284,18 @@ class ShiftController extends GetxController {
    void initializeShiftForRegularization() {
     selectedShiftForRegularization = null;
     hasCurrentShifts = false;   
-    final Shift? currentShift = availableShifts.firstWhere(
+    final Shift? currentShift = availableShifts.firstWhereOrNull(
       (s) => s.isCurrent == true,
-      orElse: () => Shift(),
     );
     if (currentShift?.id != null && currentShift!.id!.isNotEmpty) {
       selectedShiftForRegularization = currentShift.id.toString();
       hasCurrentShifts = true;
+    } else if (availableShifts.length == 1) {
+      final singleShift = availableShifts.first;
+      if (singleShift.id != null && singleShift.id!.isNotEmpty) {
+        selectedShiftForRegularization = singleShift.id.toString();
+        hasCurrentShifts = true;
+      }
     } else {
       hasCurrentShifts = false;
     }
