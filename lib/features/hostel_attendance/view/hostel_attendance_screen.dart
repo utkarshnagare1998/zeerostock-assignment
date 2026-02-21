@@ -351,6 +351,16 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
   Future<void> _showAttendanceTabBottomSheet(
       {required bool isPresentTab}) async {
     final controller = Get.find<HostelAttendanceController>();
+
+    if (isPresentTab) {
+      controller.presentBottomSheetSearchController.clear();
+      controller.presentBottomSheetSearchQuery = '';
+    } else {
+      controller.absentBottomSheetSearchController.clear();
+      controller.absentBottomSheetSearchQuery = '';
+    }
+    controller.fetchBottomSheetAttendance(isPresentTab: isPresentTab);
+
     final Set<int> expandedNameIndexes = <int>{};
 
     await showModalBottomSheet<void>(
