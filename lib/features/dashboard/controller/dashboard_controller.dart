@@ -23,6 +23,8 @@ import '../repo/dashboard_repo.dart';
 import '../model/shift_response_model.dart';
 import 'calendar_controller.dart';
 import '../../profile/controller/profile_controller.dart';
+import '../../employeepip/repo/employee_pip_repo.dart';
+import '../../../utils/logger_service.dart';
 
 class DashboardController extends GetxController {
   final IDashboardRepo dashboardRepo = DashboardRepo();
@@ -349,6 +351,20 @@ void onInit() {
     isLoading = false;
     update([dashboardUiChangeKey]);
   });
+  
+  fetchPipAndHostelPermission();
+}
+
+Future<void> fetchPipAndHostelPermission() async {
+  try {
+    String? clientId = storage.read(LocalStorageKeyStrings.clientId)?.toString();
+    if (clientId != null) {
+      final pipRepo = EmployeePipRepo();
+    final pipPermission = await pipRepo.checkPipPermission(clientId: clientId);
+    }
+  } catch (e) {
+    LoggerService.log("Dashboard Error fetching permissions: $e");
+  }
 }
 
   Future<void> enforceLocationPermission() async {

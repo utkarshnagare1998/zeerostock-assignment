@@ -1,8 +1,8 @@
 import '../../../../utils/dependency_locator.dart';
-import '../../../../utils/logger_service.dart';
 import '../../../../utils/networks/end_point.dart';
 import '../../../../utils/networks/network_service.dart';
 import '../model/employee_pip_model.dart';
+import '../model/get_pip_permission_model.dart';
 
 abstract class IPipRepo {
   Future<Welcome?> getAllPip({
@@ -11,6 +11,7 @@ abstract class IPipRepo {
     int limit,
     String? searchQuery,
   });
+  Future<GetPipPermissionModel?> checkPipPermission({required String clientId});
 }
 
 class EmployeePipRepo implements IPipRepo {
@@ -45,6 +46,21 @@ class EmployeePipRepo implements IPipRepo {
       final parsed = Welcome.fromJson(response);
 
       return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<GetPipPermissionModel?> checkPipPermission(
+      {required String clientId}) async {
+    try {
+      final response = await _service.getRequest(
+          '${EndPoint.getPipPermissonUrl}$clientId/check-hostel-permission');
+
+      if (response == null) return null;
+
+      return GetPipPermissionModel.fromJson(response);
     } catch (e) {
       return null;
     }

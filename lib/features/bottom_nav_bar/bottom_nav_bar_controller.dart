@@ -26,6 +26,7 @@ import 'model/app_version_model_response.dart';
 import 'model/get_user_model_repsponse.dart';
 import 'model/get_user_permission_response.dart';
 import 'repo/bottom_bar_repo.dart';
+import '../../features/employeepip/repo/employee_pip_repo.dart';
 
 class BottomNavBarController extends GetxController {
   final String bottomBarWidgetKey = 'bottomBarWidgetKey';
@@ -39,6 +40,8 @@ class BottomNavBarController extends GetxController {
   bool _hasNoPermissions = false;
   bool _hasApiError = false;
   bool _usingCachedData = false; // Track if we're using cached data
+  bool _hasPipPermission = false; 
+  bool _hasHostelPermission = false; 
 
   // Storage keys for caching
   static const String _cachedUserModelKey = 'cached_user_model';
@@ -46,6 +49,8 @@ class BottomNavBarController extends GetxController {
   static const String _cacheTimestampKey = 'cache_timestamp';
   static const String _cachedClientIdKey = 'cached_client_id';
   static const String _cachedRoleIdKey = 'cached_role_id';
+  static const String _cachedPipPermissionKey = 'cached_pip_permission';
+  static const String _cachedHostelPermissionKey = 'cached_hostel_permission';
 
   // Cache validity period (24 hours)
   static const Duration _cacheValidityDuration = Duration(hours: 24);
@@ -186,6 +191,7 @@ class BottomNavBarController extends GetxController {
       iconIndex: 18,
       route: AppRoutes.hostelAttendanceDetailScreen,
       permissionCode: 'HLA',
+      isHostel: true,
     ),
     NavigationItem(
         moduleName: 'Exam',
@@ -198,12 +204,7 @@ class BottomNavBarController extends GetxController {
       iconIndex: 19,
       route: AppRoutes.myNewTabScreen,
       permissionCode: 'LM',
-    ),
-    NavigationItem(
-      moduleName: 'My HRMS',
-      iconIndex: 19,
-      route: AppRoutes.myNewTabScreen,
-      permissionCode: 'LM',
+      isPip: true,
     ),
   ];
 
@@ -373,6 +374,9 @@ class BottomNavBarController extends GetxController {
             "Loaded cached permissions with ${_userPermissionResponseModel?.permissions?.length ?? 0} permissions");
       }
 
+      _hasPipPermission = box.read<bool>(_cachedPipPermissionKey) ?? false;
+      _hasHostelPermission = box.read<bool>(_cachedHostelPermissionKey) ?? false;
+
       // Return true if we have at least some data
       bool hasData =
           _getUserModelResponse != null || _userPermissionResponseModel != null;
@@ -414,9 +418,11 @@ class BottomNavBarController extends GetxController {
       box.write(_cacheTimestampKey, now.millisecondsSinceEpoch);
       box.write(_cachedClientIdKey, clientId);
       box.write(_cachedRoleIdKey, roleId);
+      box.write(_cachedPipPermissionKey, _hasPipPermission);
+      box.write(_cachedHostelPermissionKey, _hasHostelPermission);
 
       LoggerService.log(
-          "Saved cache metadata - Timestamp: ${now.toIso8601String()}");
+          "Saved cache metadata - Timestamp: ${now.toIso8601String()}, PIP: $_hasPipPermission, Hostel: $_hasHostelPermission");
     } catch (e) {
       LoggerService.log("Error saving cached data: $e");
     }
@@ -431,6 +437,8 @@ class BottomNavBarController extends GetxController {
       box.remove(_cacheTimestampKey);
       box.remove(_cachedClientIdKey);
       box.remove(_cachedRoleIdKey);
+      box.remove(_cachedPipPermissionKey);
+      box.remove(_cachedHostelPermissionKey);
       LoggerService.log("Cleared cached permissions data");
     } catch (e) {
       LoggerService.log("Error clearing cached data: $e");
@@ -515,6 +523,19 @@ class BottomNavBarController extends GetxController {
         LoggerService.log("Error fetching permissions: $e");
         _userPermissionResponseModel = null;
         _hasApiError = true;
+      }
+
+      try {
+        final pipRepo = EmployeePipRepo();
+        final pipPermission =
+            await pipRepo.checkPipPermission(clientId: clientId);
+        _hasPipPermission = pipPermission?.pip.hasPermission ?? false;
+        _hasHostelPermission = pipPermission?.hostel.hasPermission ?? false;
+        LoggerService.log("PIP Permission: $_hasPipPermission, Hostel Permission: $_hasHostelPermission");
+      } catch (e) {
+        LoggerService.log("Error fetching permissions: $e");
+        _hasPipPermission = false;
+        _hasHostelPermission = false;
       }
 
       // If API failed, try to use cached data as fallback
@@ -692,8 +713,15 @@ class BottomNavBarController extends GetxController {
     LoggerService.log("Has no modules: $hasNoModules");
     LoggerService.log("Has no permissions: $hasNoPermissions");
     LoggerService.log("Has minimal access: $hasMinimalAccess");
+    LoggerService.log("Has PIP Permission: $_hasPipPermission");
+    LoggerService.log("Has Hostel Permission: $_hasHostelPermission");
     LoggerService.log("API Error: $_hasApiError");
     LoggerService.log("Using cached data: $_usingCachedData");
+    
+    if (_hasPipPermission || _hasHostelPermission) {
+      return false;
+    }
+
     LoggerService.log(
         "Should navigate to no permission: ${hasNoModules || hasNoPermissions || hasMinimalAccess}");
     LoggerService.log("========================");
@@ -794,12 +822,23 @@ class BottomNavBarController extends GetxController {
   }
 
   bool _shouldShowNavigationItem(NavigationItem navItem) {
+    if (navItem.isPip && !_hasPipPermission) {
+      return false;
+    }
+
+    if (navItem.isHostel && !_hasHostelPermission) {
+      return false;
+    }
+
     // If using cached data or API error, be more permissive
     if (_usingCachedData || _hasApiError) {
       // If we have cached data, use it; otherwise only show items without permissions
       if (_usingCachedData) {
         return _checkNavigationItemWithData(navItem);
       } else {
+        if (navItem.isPip && _hasPipPermission) return true;
+        if (navItem.isHostel && _hasHostelPermission) return true;
+
         return navItem.permissionCode == null;
       }
     }
@@ -808,6 +847,18 @@ class BottomNavBarController extends GetxController {
   }
 
   bool _checkNavigationItemWithData(NavigationItem navItem) {
+    if (navItem.isPip && _hasPipPermission) {
+      return true;
+    }
+    
+    if (navItem.isHostel && _hasHostelPermission) {
+      return true;
+    }
+    
+    if (navItem.isHostel && _hasHostelPermission) {
+      return true;
+    }
+    
     // Check if module exists
     bool moduleExists = _moduleExists(navItem.moduleName);
     if (!moduleExists) {
@@ -1373,6 +1424,8 @@ class NavigationItem {
   final String? permissionCode;
   final List<String>? additionalPermissionCodes;
   final String? permissionAction;
+  final bool isPip;
+  final bool isHostel;
 
   NavigationItem({
     required this.moduleName,
@@ -1381,5 +1434,7 @@ class NavigationItem {
     this.permissionCode,
     this.additionalPermissionCodes,
     this.permissionAction,
+    this.isPip = false,
+    this.isHostel = false,
   });
 }

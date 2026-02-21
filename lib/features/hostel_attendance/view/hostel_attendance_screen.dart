@@ -224,8 +224,43 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                 },
               ),
               8.width,
-              _buildFilterActionButton(
-                onTap: () => _showFilterBottomSheet(context, controller),
+              GetBuilder<HostelAttendanceController>(
+                id: 'filter_badge',
+                builder: (ctrl) {
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      _buildFilterActionButton(
+                        onTap: () => _showFilterBottomSheet(context, ctrl),
+                      ),
+                      if (ctrl.appliedFilterCount > 0)
+                        Positioned(
+                          right: -5,
+                          top: -5,
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: const BoxDecoration(
+                              color: AppColors.parentBgColor,
+                              shape: BoxShape.circle,
+                            ),
+                            constraints: const BoxConstraints(
+                              minWidth: 16,
+                              minHeight: 16,
+                            ),
+                            child: Text(
+                              '${ctrl.appliedFilterCount}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
             ],
           ),
@@ -360,11 +395,24 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                       ),
                       10.height,
                       TextFormField(
+                        controller: TextEditingController(
+                          text: isPresentTab
+                              ? controller.presentBottomSheetSearchQuery
+                              : controller.absentBottomSheetSearchQuery,
+                        )..selection = TextSelection.fromPosition(
+                            TextPosition(
+                              offset: (isPresentTab
+                                      ? controller.presentBottomSheetSearchQuery
+                                      : controller.absentBottomSheetSearchQuery)
+                                  .length,
+                            ),
+                          ),
                         onChanged: (value) {
                           controller.fetchBottomSheetAttendance(
                             isPresentTab: isPresentTab,
                             search: value.trim(),
                           );
+                          setModalState(() {});
                         },
                         style: AppTextStyle.mediumHeader.copyWith(
                           color: AppColors.white,
@@ -381,6 +429,25 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                             color: AppColors.hintTextColor,
                             size: 18,
                           ),
+                          suffixIcon: ((isPresentTab
+                                      ? controller.presentBottomSheetSearchQuery
+                                      : controller.absentBottomSheetSearchQuery)
+                                  .isNotEmpty)
+                              ? IconButton(
+                                  icon: const Icon(
+                                    Icons.clear,
+                                    color: AppColors.hintTextColor,
+                                    size: 18,
+                                  ),
+                                  onPressed: () {
+                                    controller.fetchBottomSheetAttendance(
+                                      isPresentTab: isPresentTab,
+                                      search: '',
+                                    );
+                                    setModalState(() {});
+                                  },
+                                )
+                              : null,
                           filled: true,
                           fillColor: AppColors.backgroundColor.withOpacity(0.45),
                           border: OutlineInputBorder(
@@ -669,14 +736,26 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                     hintText: "Select gender",
                                     border: true,
                                     readOnly: true,
-                                    suffixIcon: GestureDetector(
-                                      onTap: () => ctrl.toggleGenderList(),
-                                      child: Icon(
-                                        ctrl.isGenderListVisible
-                                            ? Icons.keyboard_arrow_up
-                                            : Icons.keyboard_arrow_down,
-                                        color: AppColors.white,
-                                      ),
+                                    suffixIcon: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (ctrl.selectedGender != null)
+                                          IconButton(
+                                            icon: const Icon(Icons.clear, color: AppColors.white, size: 18),
+                                            onPressed: () => ctrl.clearGender(),
+                                          )
+                                        else
+                                          GestureDetector(
+                                            onTap: () => ctrl.toggleGenderList(),
+                                            child: Icon(
+                                              ctrl.isGenderListVisible
+                                                  ? Icons.keyboard_arrow_up
+                                                  : Icons.keyboard_arrow_down,
+                                              color: AppColors.white,
+                                            ),
+                                          ),
+                                        8.width,
+                                      ],
                                     ),
                                   ),
                                   if (ctrl.isGenderListVisible)
@@ -734,14 +813,26 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                     border: true,
                                     onChanged: (val) =>
                                         ctrl.onCourseSearchChanged(val),
-                                    suffixIcon: GestureDetector(
-                                      onTap: () => ctrl.toggleCourseList(),
-                                      child: Icon(
-                                        ctrl.isCourseListVisible
-                                            ? Icons.keyboard_arrow_up
-                                            : Icons.keyboard_arrow_down,
-                                        color: AppColors.white,
-                                      ),
+                                    suffixIcon: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (ctrl.selectedCourseId != null)
+                                          IconButton(
+                                            icon: const Icon(Icons.clear, color: AppColors.white, size: 18),
+                                            onPressed: () => ctrl.clearCourse(),
+                                          )
+                                        else
+                                          GestureDetector(
+                                            onTap: () => ctrl.toggleCourseList(),
+                                            child: Icon(
+                                              ctrl.isCourseListVisible
+                                                  ? Icons.keyboard_arrow_up
+                                                  : Icons.keyboard_arrow_down,
+                                              color: AppColors.white,
+                                            ),
+                                          ),
+                                        8.width,
+                                      ],
                                     ),
                                   ),
                                   if (ctrl.isCourseListVisible)
@@ -833,14 +924,26 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                     border: true,
                                     onChanged: (val) =>
                                         ctrl.onClassSearchChanged(val),
-                                    suffixIcon: GestureDetector(
-                                      onTap: () => ctrl.toggleClassList(),
-                                      child: Icon(
-                                        ctrl.isClassListVisible
-                                            ? Icons.keyboard_arrow_up
-                                            : Icons.keyboard_arrow_down,
-                                        color: AppColors.white,
-                                      ),
+                                    suffixIcon: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (ctrl.selectedClassId != null)
+                                          IconButton(
+                                            icon: const Icon(Icons.clear, color: AppColors.white, size: 18),
+                                            onPressed: () => ctrl.clearClass(),
+                                          )
+                                        else
+                                          GestureDetector(
+                                            onTap: () => ctrl.toggleClassList(),
+                                            child: Icon(
+                                              ctrl.isClassListVisible
+                                                  ? Icons.keyboard_arrow_up
+                                                  : Icons.keyboard_arrow_down,
+                                              color: AppColors.white,
+                                            ),
+                                          ),
+                                        8.width,
+                                      ],
                                     ),
                                   ),
                                   if (ctrl.isClassListVisible)
@@ -933,14 +1036,26 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                     border: true,
                                     onChanged: (val) =>
                                         ctrl.onDivisionSearchChanged(val),
-                                    suffixIcon: GestureDetector(
-                                      onTap: () => ctrl.toggleDivisionList(),
-                                      child: Icon(
-                                        ctrl.isDivisionListVisible
-                                            ? Icons.keyboard_arrow_up
-                                            : Icons.keyboard_arrow_down,
-                                        color: AppColors.white,
-                                      ),
+                                    suffixIcon: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        if (ctrl.selectedDivisionId != null)
+                                          IconButton(
+                                            icon: const Icon(Icons.clear, color: AppColors.white, size: 18),
+                                            onPressed: () => ctrl.clearDivision(),
+                                          )
+                                        else
+                                          GestureDetector(
+                                            onTap: () => ctrl.toggleDivisionList(),
+                                            child: Icon(
+                                              ctrl.isDivisionListVisible
+                                                  ? Icons.keyboard_arrow_up
+                                                  : Icons.keyboard_arrow_down,
+                                              color: AppColors.white,
+                                            ),
+                                          ),
+                                        8.width,
+                                      ],
                                     ),
                                   ),
                                   if (ctrl.isDivisionListVisible)
