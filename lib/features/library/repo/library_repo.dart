@@ -50,7 +50,7 @@ class LibraryRepo implements ILibraryRepo {
   @override
   Future<ReserveBookModel?> getAllReserveBooks({required Map<String, dynamic> data, String? clientId}) async {
     try {
-      final response = await _service.getRequest("${EndPoint.libraryGetAllReserveBookUrl}/$clientId/myown", queryParameters: data);
+      final response = await _service.getRequest("${EndPoint.libraryGetAllReserveBookUrl}$clientId/myown", queryParameters: data);
       return ReserveBookModel.fromJson(response);
     } catch (e) {
       return null;
@@ -60,7 +60,7 @@ class LibraryRepo implements ILibraryRepo {
   @override
   Future<ReserveBookModel?> searchReservedBooks({required Map<String, dynamic> data, String? clientId}) async {
     try {
-      final response = await _service.getRequest("${EndPoint.libraryGetAllReserveBookUrl}/$clientId/myown", queryParameters: data);
+      final response = await _service.getRequest("${EndPoint.libraryGetAllReserveBookUrl}$clientId/myown", queryParameters: data);
       return ReserveBookModel.fromJson(response);
     } catch (e) {
       return null;
@@ -70,7 +70,7 @@ class LibraryRepo implements ILibraryRepo {
   @override
   Future<IssuedBookModelResponse?> getAllIshuBooks({required Map<String, dynamic> mydata, String? clientId}) async {
     try {
-      final response = await _service.getRequest("${EndPoint.libraryGetAllReserveBookUrl}/$clientId/myown", queryParameters: mydata);
+      final response = await _service.getRequest("${EndPoint.libraryGetAllReserveBookUrl}$clientId/myown", queryParameters: mydata);
       return IssuedBookModelResponse.fromJson(response);
     } catch (e) {
       return null;

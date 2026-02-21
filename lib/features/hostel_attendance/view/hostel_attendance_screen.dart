@@ -395,22 +395,16 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                       ),
                       10.height,
                       TextFormField(
-                        controller: TextEditingController(
-                          text: isPresentTab
-                              ? controller.presentBottomSheetSearchQuery
-                              : controller.absentBottomSheetSearchQuery,
-                        )..selection = TextSelection.fromPosition(
-                            TextPosition(
-                              offset: (isPresentTab
-                                      ? controller.presentBottomSheetSearchQuery
-                                      : controller.absentBottomSheetSearchQuery)
-                                  .length,
-                            ),
-                          ),
+                        controller: isPresentTab
+                            ? controller.presentBottomSheetSearchController
+                            : controller.absentBottomSheetSearchController,
+                        autocorrect: false,
+                        enableSuggestions: false,
+                        textCapitalization: TextCapitalization.none,
                         onChanged: (value) {
                           controller.fetchBottomSheetAttendance(
                             isPresentTab: isPresentTab,
-                            search: value.trim(),
+                            search: value,
                           );
                           setModalState(() {});
                         },
@@ -440,6 +434,11 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                     size: 18,
                                   ),
                                   onPressed: () {
+                                    if (isPresentTab) {
+                                      controller.presentBottomSheetSearchController.clear();
+                                    } else {
+                                      controller.absentBottomSheetSearchController.clear();
+                                    }
                                     controller.fetchBottomSheetAttendance(
                                       isPresentTab: isPresentTab,
                                       search: '',

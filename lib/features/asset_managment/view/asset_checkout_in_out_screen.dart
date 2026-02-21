@@ -19,6 +19,7 @@ import '../widget/asset_log_card.dart';
 import '../widget/asset_check_in_out_filter_widget.dart';
 import '../widget/asset_draggable_filter_fad.dart';
 import '../controller/asset_draaggable_fab_controller.dart';
+import 'package:office_book_app/features/leave/widget/table_calender_range_widget.dart';
 
 class AssetCheckoutInOutScreen extends StatelessWidget {
   const AssetCheckoutInOutScreen({super.key});
@@ -191,6 +192,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
 
                 return AssetDraggableFilterFab(
                   onTap: () {
+                    FocusScope.of(context).requestFocus(FocusNode());
                     ctrl.initCheckInOutTempFilters();
                     ctrl.fetchFilterDropdownData();
                     showModalBottomSheet(
@@ -275,50 +277,76 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (context) => CustomCalendarWidget(
-                            initialDate: ctrl.selectedLogDate ?? DateTime.now(),
-                            firstDate: DateTime(2000),
-                            lastDate: DateTime(2101),
-                            onDateSelected: (picked) {
-                              if (picked != ctrl.selectedLogDate) {
-                                ctrl.onLogDateChanged(picked);
-                              }
-                            },
-                          ),
-                        );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: AppColors.bottomBarBackColor,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.1),
-                          ),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.bottomBarBackColor,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.1),
                         ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.calendar_today, color: AppColors.textGreyColor, size: 20),
-                            10.width,
-                            Text(
-                              ctrl.logDateController.text.isNotEmpty
-                                  ? ctrl.logDateController.text
-                                  : "Filter by Date",
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                color: AppColors.textGreyColor,
-                                fontSize: 14,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () {
+                                FocusScope.of(context).requestFocus(FocusNode());
+                                ShowCalenderRageSheet.showCalenderRangeBottomSheet(
+                                  startDate: ctrl.selectedLogDate,
+                                  endDate: ctrl.selectedLogEndDate,
+                                  onDateRangeSelected: (start, end) {
+                                    ctrl.onLogRangeSelected(start, end);
+                                  },
+                                );
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                color: Colors.transparent,
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.calendar_today, color: AppColors.textGreyColor, size: 20),
+                                    10.width,
+                                    Expanded(
+                                      child: Text(
+                                        ctrl.logDateController.text.isNotEmpty
+                                            ? ctrl.logDateController.text
+                                            : "Filter by Date Range",
+                                        style: AppTextStyle.mediumNormalText.copyWith(
+                                          color: AppColors.textGreyColor,
+                                          fontSize: 14,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                            const Spacer(),
-                            const Icon(Icons.arrow_drop_down, color: AppColors.textGreyColor),
-                          ],
-                        ),
+                          ),
+                          if (ctrl.logDateController.text.isNotEmpty)
+                            IconButton(
+                              onPressed: ctrl.clearLogDate,
+                              icon: const Icon(Icons.close, color: AppColors.textGreyColor, size: 18),
+                              visualDensity: VisualDensity.compact,
+                              padding: EdgeInsets.zero,
+                            ),
+                          GestureDetector(
+                            onTap: () {
+                              FocusScope.of(context).requestFocus(FocusNode());
+                              ShowCalenderRageSheet.showCalenderRangeBottomSheet(
+                                startDate: ctrl.selectedLogDate,
+                                endDate: ctrl.selectedLogEndDate,
+                                onDateRangeSelected: (start, end) {
+                                  ctrl.onLogRangeSelected(start, end);
+                                },
+                              );
+                            },
+                            child: const Padding(
+                              padding: EdgeInsets.only(right: 12.0),
+                              child: Icon(Icons.arrow_drop_down, color: AppColors.textGreyColor),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
