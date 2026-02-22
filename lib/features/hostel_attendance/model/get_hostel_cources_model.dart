@@ -37,7 +37,7 @@ class Course {
     String clientId;
     bool enabled;
     String createdBy;
-    String updatedBy;
+    String? updatedBy;
     DateTime createdAt;
     DateTime updatedAt;
     dynamic departments;
