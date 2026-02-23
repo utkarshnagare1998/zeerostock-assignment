@@ -39,7 +39,7 @@ class AttendanceBottomSheetWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "${user.user.firstName} ${user.user.middleName} ${user.user.lastName}",
+                          "${user.user!.firstName} ${user.user!.middleName} ${user.user!.lastName}",
                           style: AppTextStyle.largeHeader.copyWith(
                             color: Colors.white,
                             fontSize: 20,

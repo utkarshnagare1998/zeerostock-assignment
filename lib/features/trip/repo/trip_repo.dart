@@ -266,7 +266,7 @@ class TripRepo implements ITripRepo {
   Future<TripParticepentsModule?> getTripParticepents({String? clientId, String? tripId}) async{
     try {
       final response = await _service.getRequest(
-        "${EndPoint.onboardTripStatusParticipents}$clientId/trip/$tripId",
+        "${EndPoint.onboardTripStatusParticipents}/$clientId/trip/$tripId",
       );
       return TripParticepentsModule.fromJson(response);
     } catch (e) {

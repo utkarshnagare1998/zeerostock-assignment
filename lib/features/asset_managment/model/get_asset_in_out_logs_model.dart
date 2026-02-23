@@ -1,149 +1,188 @@
+
 class GetAssetInOutLogsModel {
-  bool? success;
-  String? message;
-  List<Datum>? data;
+    bool success;
+    String message;
+    List<Datum> data;
+    int totalRecord;
+    int totalPages;
+    int page;
+    int limit;
 
-  GetAssetInOutLogsModel({this.success, this.message, this.data});
+    GetAssetInOutLogsModel({
+        required this.success,
+        required this.message,
+        required this.data,
+        required this.totalRecord,
+        required this.totalPages,
+        required this.page,
+        required this.limit,
+    });
 
-  GetAssetInOutLogsModel.fromJson(Map<String, dynamic> json) {
-    success = json['success'];
-    message = json['message'];
-    if (json['data'] != null) {
-      if (json['data'] is List) {
-        data = <Datum>[];
-        json['data'].forEach((v) {
-          data!.add(Datum.fromJson(v));
-        });
-      }
-    }
-  }
+    factory GetAssetInOutLogsModel.fromJson(Map<String, dynamic> json) => GetAssetInOutLogsModel(
+        success: json["success"] ?? false,
+        message: json["message"] ?? "",
+        data: json["data"] != null ? List<Datum>.from(json["data"].map((x) => Datum.fromJson(x))) : [],
+        totalRecord: json["total_record"] ?? 0,
+        totalPages: json["total_pages"] ?? 0,
+        page: json["page"] ?? 1,
+        limit: json["limit"] ?? 10,
+    );
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['success'] = success;
-    data['message'] = message;
-    if (this.data != null) {
-      data['data'] = this.data!.map((v) => v.toJson()).toList();
-    }
-    return data;
-  }
+    Map<String, dynamic> toJson() => {
+        "success": success,
+        "message": message,
+        "data": List<dynamic>.from(data.map((x) => x.toJson())),
+        "total_record": totalRecord,
+        "total_pages": totalPages,
+        "page": page,
+        "limit": limit,
+    };
 }
 
 class Datum {
-  String? id;
-  String? assetId;
-  String? userId;
-  String? action;
-  String? checkInTime;
-  String? checkOutTime;
-  Asset? asset;
-  User? user;
+    String id;
+    String assetId;
+    String? checkoutId;
+    String userId;
+    String clientId;
+    String? action;
+    DateTime? checkInTime;
+    DateTime? checkOutTime;
+    String? status;
+    dynamic remarks;
+    bool isDeleted;
+    String? createdBy;
+    String? updatedBy;
+    DateTime? createdAt;
+    DateTime? updatedAt;
+    Asset? asset;
+    User? user;
 
-  Datum(
-      {this.id,
-      this.assetId,
-      this.userId,
-      this.action,
-      this.checkInTime,
-      this.checkOutTime,
-      this.asset,
-      this.user});
+    Datum({
+        required this.id,
+        required this.assetId,
+        this.checkoutId,
+        required this.userId,
+        required this.clientId,
+        this.action,
+        this.checkInTime,
+        this.checkOutTime,
+        this.status,
+        this.remarks,
+        required this.isDeleted,
+        this.createdBy,
+        this.updatedBy,
+        this.createdAt,
+        this.updatedAt,
+        this.asset,
+        this.user,
+    });
 
-  Datum.fromJson(Map<String, dynamic> json) {
-    id = json['_id'] ?? json['id'];
-    assetId = json['asset_id'];
-    userId = json['user_id'];
-    action = json['action'];
-    checkInTime = json['check_in_time'];
-    checkOutTime = json['check_out_time'];
-    asset = json['asset'] != null ? Asset.fromJson(json['asset']) : null;
-    user = json['user'] != null ? User.fromJson(json['user']) : null;
-  }
+    factory Datum.fromJson(Map<String, dynamic> json) => Datum(
+        id: json["id"]?.toString() ?? "",
+        assetId: json["asset_id"]?.toString() ?? "",
+        checkoutId: json["checkout_id"]?.toString(),
+        userId: json["user_id"]?.toString() ?? "",
+        clientId: json["client_id"]?.toString() ?? "",
+        action: json["action"],
+        checkInTime: json["check_in_time"] != null ? DateTime.tryParse(json["check_in_time"]) : null,
+        checkOutTime: json["check_out_time"] != null ? DateTime.tryParse(json["check_out_time"]) : null,
+        status: json["status"],
+        remarks: json["remarks"],
+        isDeleted: json["is_deleted"] ?? false,
+        createdBy: json["created_by"]?.toString(),
+        updatedBy: json["updated_by"]?.toString(),
+        createdAt: json["created_at"] != null ? DateTime.tryParse(json["created_at"]) : null,
+        updatedAt: json["updated_at"] != null ? DateTime.tryParse(json["updated_at"]) : null,
+        asset: json["asset"] != null ? Asset.fromJson(json["asset"]) : null,
+        user: json["user"] != null ? User.fromJson(json["user"]) : null,
+    );
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['_id'] = id;
-    data['asset_id'] = assetId;
-    data['user_id'] = userId;
-    data['action'] = action;
-    data['check_in_time'] = checkInTime;
-    data['check_out_time'] = checkOutTime;
-    if (asset != null) {
-      data['asset'] = asset!.toJson();
-    }
-    if (user != null) {
-      data['user'] = user!.toJson();
-    }
-    return data;
-  }
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "asset_id": assetId,
+        "checkout_id": checkoutId,
+        "user_id": userId,
+        "client_id": clientId,
+        "action": action,
+        "check_in_time": checkInTime?.toIso8601String(),
+        "check_out_time": checkOutTime?.toIso8601String(),
+        "status": status,
+        "remarks": remarks,
+        "is_deleted": isDeleted,
+        "created_by": createdBy,
+        "updated_by": updatedBy,
+        "created_at": createdAt?.toIso8601String(),
+        "updated_at": updatedAt?.toIso8601String(),
+        "asset": asset?.toJson(),
+        "user": user?.toJson(),
+    };
 }
 
 class Asset {
-  String? id;
-  String? uniqueIdentifier;
-  AssetCategory? assetCategory;
+    String? serialNumber;
+    String? uniqueIdentifier;
+    AssetCategory? assetCategory;
 
-  Asset({this.id, this.uniqueIdentifier, this.assetCategory});
+    Asset({
+        this.serialNumber,
+        this.uniqueIdentifier,
+        this.assetCategory,
+    });
 
-  Asset.fromJson(Map<String, dynamic> json) {
-    id = json['_id'] ?? json['id'];
-    uniqueIdentifier = json['unique_identifier'];
-    assetCategory = json['asset_category'] != null
-        ? AssetCategory.fromJson(json['asset_category'])
-        : null;
-  }
+    factory Asset.fromJson(Map<String, dynamic> json) => Asset(
+        serialNumber: json["serial_number"],
+        uniqueIdentifier: json["unique_identifier"],
+        assetCategory: json["asset_category"] != null ? AssetCategory.fromJson(json["asset_category"]) : null,
+    );
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['_id'] = id;
-    data['unique_identifier'] = uniqueIdentifier;
-    if (assetCategory != null) {
-      data['asset_category'] = assetCategory!.toJson();
-    }
-    return data;
-  }
+    Map<String, dynamic> toJson() => {
+        "serial_number": serialNumber,
+        "unique_identifier": uniqueIdentifier,
+        "asset_category": assetCategory?.toJson(),
+    };
 }
 
 class AssetCategory {
-  String? id;
-  String? name;
-  String? subType;
+    String? name;
+    String? subType;
 
-  AssetCategory({this.id, this.name, this.subType});
+    AssetCategory({
+        this.name,
+        this.subType,
+    });
 
-  AssetCategory.fromJson(Map<String, dynamic> json) {
-    id = json['_id'] ?? json['id'] ?? json['asset_category_id'];
-    name = json['name'];
-    subType = json['sub_type'];
-  }
+    factory AssetCategory.fromJson(Map<String, dynamic> json) => AssetCategory(
+        name: json["name"],
+        subType: json["sub_type"],
+    );
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['_id'] = id;
-    data['name'] = name;
-    data['sub_type'] = subType;
-    return data;
-  }
+    Map<String, dynamic> toJson() => {
+        "name": name,
+        "sub_type": subType,
+    };
 }
 
 class User {
-  String? id;
-  String? firstName;
-  String? lastName;
+    String? firstName;
+    String? lastName;
+    String? email;
 
-  User({this.id, this.firstName, this.lastName});
+    User({
+        this.firstName,
+        this.lastName,
+        this.email,
+    });
 
-  User.fromJson(Map<String, dynamic> json) {
-    id = json['_id'] ?? json['id'];
-    firstName = json['first_name'];
-    lastName = json['last_name'];
-  }
+    factory User.fromJson(Map<String, dynamic> json) => User(
+        firstName: json["first_name"],
+        lastName: json["last_name"],
+        email: json["email"],
+    );
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['_id'] = id;
-    data['first_name'] = firstName;
-    data['last_name'] = lastName;
-    return data;
-  }
+    Map<String, dynamic> toJson() => {
+        "first_name": firstName,
+        "last_name": lastName,
+        "email": email,
+    };
 }

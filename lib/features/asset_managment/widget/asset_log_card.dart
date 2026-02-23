@@ -19,8 +19,8 @@ class AssetLogCard extends StatelessWidget {
     final bool isCheckOutExpanded = controller.istime;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.cardBackgroundColor, 
         borderRadius: BorderRadius.circular(12),
@@ -77,22 +77,9 @@ class AssetLogCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildInfoRow(
-                "Check In",
-                DateTimeConversion.formatBackendDateTimeWithIST(item.checkInTime) ?? "-",
-                expandable: true,
-                isExpanded: isCheckInExpanded,
-                onToggle: controller.dateFun,
-              ),
-                            Spacer(),
-
-              _buildInfoRow(
-                "Check Out",
-                DateTimeConversion.formatBackendDateTimeWithIST(item.checkOutTime) ?? "-",
-                expandable: true,
-                isExpanded: isCheckOutExpanded,
-                onToggle: controller.timeFun,
-              ),
+              _buildInfoRow("Check In", DateTimeConversion.formatBackendDateTimeWithIST(item.checkInTime?.toIso8601String()) ?? "-"),
+              const Spacer(),
+              _buildInfoRow("Check Out", DateTimeConversion.formatBackendDateTimeWithIST(item.checkOutTime?.toIso8601String()) ?? "-"),
             ],
           ),
         ],
@@ -132,6 +119,7 @@ class AssetLogCard extends StatelessWidget {
             style: AppTextStyle.smallNormalText.copyWith(
               color: AppColors.white, 
               fontWeight: FontWeight.w500,
+              fontSize: 16
             ),
           ),
           Row(
@@ -148,6 +136,7 @@ class AssetLogCard extends StatelessWidget {
                     style: AppTextStyle.smallNormalText.copyWith(
                       color: AppColors.textGreyColor,
                       fontWeight: FontWeight.w600,
+                      fontSize: 15
                     ),
                   ),
                 ),

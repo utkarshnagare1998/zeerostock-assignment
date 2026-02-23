@@ -65,7 +65,7 @@ class PipTaskController extends GetxController {
 
     final response = await _repo.getPipById(clientId: clientId, pipId: pip.id);
     if (response != null) {
-      pipDetail = response;
+      pipDetail = response as Pip?;
     }
 
     isLoading = false;

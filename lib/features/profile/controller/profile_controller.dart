@@ -434,8 +434,7 @@ class ProfileController extends GetxController {
         update([profileUserDataWidgetKey, imageUploadWidgetKey]);
         await getAllProfileUserData();
 
-        final message =
-            response['message']?.toString() ?? "Profile photo removed";
+        final message = "Profile photo removed successfully";
         ToastServices.success("Success", message);
       } else {
         ToastServices.error("Error", "Failed to remove profile photo.");
@@ -603,6 +602,30 @@ class ProfileController extends GetxController {
     } catch (e) {}
   }
 
+  void _normalizeUserData(dynamic res) {
+    if (res is! Map<String, dynamic> || res['data'] is! List) return;
+    for (var i in res['data']) {
+      final uId = i['user_id'] ??= "";
+      i['date_in_iso_format'] = (i['date_in_iso_format']?.isEmpty ?? true) ? DateTime.now().toIso8601String() : i['date_in_iso_format'];
+      i['status'] ??= "";
+      i['is_late'] ??= false;
+      i['total_break'] ??= "00:00:00";
+      i['total_break_count'] ??= 0;
+
+      final u = i['user'] ??= {};
+      u['id'] ??= uId;
+      u['first_name'] ??= "Unknown";
+      u['last_name'] ??= "";
+
+      i['leave'] ??= {"id": null};
+      if (i['attendance_shift'] is Map) {
+        i['attendance_shift']['id'] ??= "default";
+        i['attendance_shift']['name'] ??= "Default";
+      }
+    }
+    res['pagination'] ??= {"limit": 20, "totalPages": 1, "totalCount": 0};
+  }
+
   Future<void> getAllUsers(int page, int limit) async {
     final int currentRequest = ++_searchRequestCount;
     try {
@@ -629,44 +652,66 @@ class ProfileController extends GetxController {
         queryParams["k"] = searchQuery;
       }
 
-      final response = await _profileRepo.getHierarchyUsers(
-        clientId: clientId,
-        page: page,
-        limit: limit,
-        data: queryParams,
-      );
+      final raw = await _profileRepo.getHierarchyUsers(clientId: clientId, page: page, limit: limit, data: queryParams);
+      if (currentRequest != _searchRequestCount || raw == null) return;
+      _normalizeUserData(raw);
+      final response = userModel.GetAllUsersResponseModel.fromJson(raw);
 
-      if (currentRequest != _searchRequestCount) return;
+      if (response != null && response.data != null) {
+        for (final u in response.data!) {
+          final String? uid = u.user?.id ?? u.userId;
+          if (uid == null) {
+            continue;
+          }
 
-      if (response != null) {
-        for (final u in response.data) {
-          final String uid = u.user.id;
-          final List<userModel.Shift> shifts = u.user.shifts ?? [];
+          final List<userModel.Shift> shifts =
+              List<userModel.Shift>.from(u.user?.shifts ?? []);
+
+          if (u.attendanceShift != null && u.attendanceShift?.id != null) {
+            if (!shifts.any((s) => s.id == u.attendanceShift!.id)) {
+              shifts.add(userModel.Shift(
+                id: u.attendanceShift!.id!,
+                shiftType: u.attendanceShift!.name ?? "",
+                isCurrent: false,
+              ));
+            }
+          }
           userShiftsByUser[uid] = shifts;
 
           if (shifts.isNotEmpty && !userShiftSelection.containsKey(uid)) {
-            final currentShift = shifts.firstWhereOrNull((s) => s.isCurrent);
-            final String shiftId = currentShift?.id ?? shifts.first.id;
-            userShiftSelection[uid] = shiftId;
-            initialUserShiftSelection[uid] = shiftId;
+            final String? shiftId = (u.attendanceShift != null &&
+                    shifts.any((s) => s.id == u.attendanceShift!.id))
+                ? u.attendanceShift!.id
+                : (shifts.firstWhereOrNull((s) => s.isCurrent == true)?.id ??
+                    (shifts.isNotEmpty ? shifts.first.id : null));
+
+            if (shiftId != null) {
+              userShiftSelection[uid] = shiftId;
+              initialUserShiftSelection[uid] = shiftId;
+            }
           } else if (userShiftSelection[uid] != null &&
               !shifts.any((s) => s.id == userShiftSelection[uid])) {
-            final currentShift = shifts.firstWhereOrNull((s) => s.isCurrent);
-            final String? shiftId = shifts.isNotEmpty ? (currentShift?.id ?? shifts.first.id) : null;
+            final String? shiftId = (u.attendanceShift != null &&
+                    shifts.any((s) => s.id == u.attendanceShift!.id))
+                ? u.attendanceShift!.id
+                : (shifts.firstWhereOrNull((s) => s.isCurrent == true)?.id ??
+                    (shifts.isNotEmpty ? shifts.first.id : null));
+
             userShiftSelection[uid] = shiftId;
             initialUserShiftSelection[uid] = shiftId;
-          } else if (shifts.isNotEmpty && !initialUserShiftSelection.containsKey(uid)) {
-             initialUserShiftSelection[uid] = userShiftSelection[uid];
+          } else if (shifts.isNotEmpty &&
+              !initialUserShiftSelection.containsKey(uid)) {
+            initialUserShiftSelection[uid] = userShiftSelection[uid];
           }
         }
 
         if (page == 1) {
-          allUsers = response.data;
+          allUsers = response.data!;
         } else {
-          allUsers.addAll(response.data);
+          allUsers.addAll(response.data!);
         }
-        totalPages = response.pagination.totalPages;
-        totalUsers = response.pagination.totalCount;
+        totalPages = response.pagination?.totalPages ?? 1;
+        totalUsers = response.pagination?.totalCount ?? 0;
       }
 
       isUsersLoading = false;
@@ -711,15 +756,13 @@ class ProfileController extends GetxController {
         queryParams["k"] = selectionSearchQuery;
       }
 
-      final response = await _profileRepo.getHierarchyUsers(
-        clientId: clientId,
-        page: 1,
-        limit: 20,
-        data: queryParams,
-      );
+      final raw = await _profileRepo.getHierarchyUsers(clientId: clientId, page: 1, limit: 20, data: queryParams);
+      if (raw == null) return;
+      _normalizeUserData(raw);
+      final response = userModel.GetAllUsersResponseModel.fromJson(raw);
 
       if (response != null && response.data != null) {
-        usersForSelection = response.data;
+        usersForSelection = response.data!;
         LoggerService.log("Fetched ${usersForSelection.length} users for selection");
       } else {
         usersForSelection = [];
@@ -748,25 +791,27 @@ class ProfileController extends GetxController {
   }
 
   String _getOriginalEffectiveStatus(userModel.Datum user) {
-    final String originalStatus = user.status;
+    final String originalStatus = user.status ?? "";
     final String originalStatusUpper = originalStatus.trim().toUpperCase();
 
     String? originalHalfDayType;
-    if (user.leave.id != null) {
+    if (user.leave?.id != null) {
       final date = user.dateInIsoFormat;
-      final from = user.leave.leaveFrom;
-      final till = user.leave.leaveTill;
+      final from = user.leave?.leaveFrom;
+      final till = user.leave?.leaveTill;
 
       if (from != null &&
+          date != null &&
           date.year == from.year &&
           date.month == from.month &&
           date.day == from.day) {
-        originalHalfDayType = user.leave.startHalfDayType;
+        originalHalfDayType = user.leave?.startHalfDayType;
       } else if (till != null &&
+          date != null &&
           date.year == till.year &&
           date.month == till.month &&
           date.day == till.day) {
-        originalHalfDayType = user.leave.endHalfDayType?.toString();
+        originalHalfDayType = user.leave?.endHalfDayType?.toString();
       }
     }
 
@@ -783,13 +828,13 @@ class ProfileController extends GetxController {
 
   void onShiftChanged(String userId, String shiftId, userModel.Datum user) {
     if (userShiftSelection[userId] == shiftId) return;
-    
+
     final String? initialShift = initialUserShiftSelection[userId];
     userShiftSelection[userId] = shiftId;
-    
+
     final String originalEff = _getOriginalEffectiveStatus(user);
     final String? localStatus = bulkAttendance[userId]?["status"];
-    
+
     final String effectiveStatus = localStatus ?? originalEff;
 
     final List<String> validAttendanceStatuses = ["P", "A", "FH", "SH", "HUL"];
@@ -798,8 +843,8 @@ class ProfileController extends GetxController {
       _markForUpdate(userId, effectiveStatus);
     } else if (shiftId == initialShift) {
        if (localStatus != null && (localStatus == originalEff || (originalEff.isEmpty && localStatus == "A"))) {
-          bulkAttendance.remove(userId);
-       }
+        bulkAttendance.remove(userId);
+      }
     }
     update([allUsersWidgetKey]);
   }
@@ -817,16 +862,16 @@ class ProfileController extends GetxController {
     final String originalStatus = _getOriginalEffectiveStatus(user);
     final String? initialShift = initialUserShiftSelection[userId];
     final String? currentShift = userShiftSelection[userId];
-    
+
     final bool shiftChanged = initialShift != currentShift;
-    
+
     if (status == originalStatus && !shiftChanged) {
       bulkAttendance.remove(userId);
     } else {
       if (status.isEmpty && shiftChanged) {
-         bulkAttendance.remove(userId);
+        bulkAttendance.remove(userId);
       } else {
-         _markForUpdate(userId, status);
+        _markForUpdate(userId, status);
       }
     }
     update([allUsersWidgetKey]);
@@ -1056,7 +1101,7 @@ class ProfileController extends GetxController {
         "client_id": clientId,
         "month": month,
         "year": year,
-        "user_id": selectedUserForAttendance!.userId,
+        "user_id": selectedUserForAttendance?.userId ?? "",
       };
 
       final response = await _profileRepo.getUserAttendance(params);
@@ -1102,9 +1147,10 @@ class ProfileController extends GetxController {
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();
 
       final List<Map<String, String>> recordsList = [];
-      final String uid = selectedUserForAttendance!.userId;
+      final String? uid = selectedUserForAttendance?.userId;
+      if (uid == null) return;
       final List<userModel.Shift> shiftsForUser =
-          userShiftsByUser[uid] ?? (selectedUserForAttendance!.user.shifts ?? []);
+          userShiftsByUser[uid] ?? (selectedUserForAttendance?.user?.shifts ?? []);
       final String? shiftIdForUser = userShiftSelection[uid];
 
       if (shiftsForUser.isNotEmpty &&
@@ -1133,7 +1179,7 @@ class ProfileController extends GetxController {
       final Map<String, dynamic> payload = {
         "attendance": [
           {
-            "user_id": selectedUserForAttendance!.userId,
+            "user_id": selectedUserForAttendance?.userId ?? "",
             "records": recordsList,
           }
         ],

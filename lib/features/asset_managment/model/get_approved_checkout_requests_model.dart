@@ -53,6 +53,8 @@ class Datum {
     DateTime updatedAt;
     Asset asset;
     User user;
+      bool assetInFlag;
+    bool assetOutFlag;
 
     Datum({
         required this.id,
@@ -68,6 +70,8 @@ class Datum {
         required this.updatedAt,
         required this.asset,
         required this.user,
+         required this.assetInFlag,
+        required this.assetOutFlag,
     });
 
     factory Datum.fromJson(Map<String, dynamic> json) => Datum(
@@ -84,6 +88,8 @@ class Datum {
         updatedAt: DateTime.parse(json["updated_at"]),
         asset: Asset.fromJson(json["asset"]),
         user: User.fromJson(json["user"]),
+         assetInFlag: json["asset_in_flag"],
+        assetOutFlag: json["asset_out_flag"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -100,6 +106,8 @@ class Datum {
         "updated_at": updatedAt.toIso8601String(),
         "asset": asset.toJson(),
         "user": user.toJson(),
+        "asset_in_flag": assetInFlag,
+        "asset_out_flag": assetOutFlag,
     };
 }
 

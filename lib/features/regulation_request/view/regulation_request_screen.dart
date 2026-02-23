@@ -797,6 +797,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         controller.setSelectedType('comp-off');
       } else if (index == 2) {
         controller.setSelectedType('leaves');
+        leaveController.getAllLeaveRequest(searchQuery: controller.searchQuery);
       } else if (index == 3 && hasBreakAdjustmentPermission) {
           controller.setSelectedType('break-adjustment');
       }
@@ -1562,7 +1563,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
           builder: (_) {
             final currentStatus = leaveCtrl.selectedStatus;
             if (currentStatus.toLowerCase() == 'all') return const SizedBox.shrink();
-            final pendingExists = leaveCtrl.allLeaveRequests.any((r) => (r.status ?? '').toLowerCase() == 'pending');
+            final pendingExists = leaveCtrl.allLeaveRequests.any((r) => (r.status?.name ?? '').toLowerCase() == 'pending');
             if (!pendingExists) return const SizedBox.shrink();
             if (currentStatus.toLowerCase() != 'pending') return const SizedBox.shrink();
 
@@ -1623,6 +1624,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                   await controller.getAllLeaveRequest();
                 },
                 child: PaginationWidget(
+                  key: ValueKey('leave_status_${controller.selectedStatus}_count_${controller.allLeaveRequests.length}'),
                   totalRecords: controller.totalLeaveRequests,
                   itemCount: controller.allLeaveRequests.length,
                   pageSize: controller.pageSize,
@@ -1643,7 +1645,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         ? DateTimeConversion.formatDateString(request.leaveTill.toString())
                         : "-";
 
-                    final String statusName = request.status?.toLowerCase() ?? "";
+                    final String statusName = request.status?.name.toLowerCase() ?? "";
                     final bool isApproved = statusName == "approved";
                     final bool showApprovalButtons = statusName == "pending" &&
                         controller.shouldShowAnyActionButtons(request);
@@ -1658,7 +1660,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                     final isCancelExpanded = controller.isSectionExpanded(index, 'cancel');
                     final isLeaveTypeExpanded = controller.isSectionExpanded(index, 'leaveType');
 
-                    final String statusLower = (request.status ?? '').toLowerCase();
+                    final String statusLower = (request.status?.name ?? '').toLowerCase();
                     final bool isPending = statusLower == 'pending';
                     final bool hasCancelReason = (request.cancelReason != null && request.cancelReason!.isNotEmpty);
                     final currentStatus = controller.selectedStatus;
@@ -1680,7 +1682,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         firstname: request.user?.firstName ?? "Unknown User",
                         lastname: request.user?.lastName ?? "Unknown User",
                         leaveType: _formatLeaveType(request.leaveType),
-                        status: request.status ?? "",
+                        status: request.status?.name.toLowerCase() ?? "",
                         fromDate: fromDate,
                         toDate: toDate,
                         reason: request.leaveReason ?? "No reason provided",

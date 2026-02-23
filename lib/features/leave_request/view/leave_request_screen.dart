@@ -177,7 +177,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                         : "-";
 
                                     final String statusName =
-                                        request.status?.toLowerCase() ?? "";
+                                        request.status.toString() ?? "";
                                     final bool isApproved =
                                         statusName == "approved";
                                     final bool showApprovalButtons =
@@ -220,7 +220,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                         lastname: request.user?.lastName ??
                                             "Unknown User",
                                         leaveType: _formatLeaveType(request.leaveType),
-                                        status: request.status ?? "",
+                                        status: request.status?.name.toLowerCase() ?? "",
                                         fromDate: fromDate,
                                         toDate: toDate,
                                         reason: request.leaveReason ??
