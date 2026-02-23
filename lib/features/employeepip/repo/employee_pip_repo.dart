@@ -11,6 +11,11 @@ abstract class IPipRepo {
     int limit,
     String? searchQuery,
   });
+
+  Future<Pip?> getPipById({
+    required String clientId,
+    required String pipId,
+  });
 }
 
 class EmployeePipRepo implements IPipRepo {
@@ -45,6 +50,21 @@ class EmployeePipRepo implements IPipRepo {
       final parsed = Welcome.fromJson(response);
 
       return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<Pip?> getPipById({
+    required String clientId,
+    required String pipId,
+  }) async {
+    try {
+      final response = await _service.getRequest(
+        "${EndPoint.getAllNotic}$clientId/pip/$pipId",
+      );
+      return Pip.fromJson(response);
     } catch (e) {
       return null;
     }
