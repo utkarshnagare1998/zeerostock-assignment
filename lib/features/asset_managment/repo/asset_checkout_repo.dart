@@ -116,7 +116,7 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
     try {
       Map<String, dynamic> data = {'page': page, 'limit': limit , 'user_id': userId , 'status':status};
       final response = await _service
-          .postRequest("/auth/api/asset/client/$clientId/asset-mapping", body: data);
+          .postRequest("/auth/api/asset/client/$clientId/asset-allocations", body: data);
       return GetCheckoutRequestNames.fromJson(response);
     } catch (e) {
       ToastServices.error("error", "Error to Fetching asset Checkout Names");

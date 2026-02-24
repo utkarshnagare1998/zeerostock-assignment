@@ -282,7 +282,10 @@ class InformationContainerWidget extends StatelessWidget {
     final bool canReadResignationRequests =
         bottomNavController.hasPermissionAction('MA', 'read');
 
-        
+    final bool canViewMyAssets =
+        bottomNavController.hasPermissionAction('MAR', 'read') ||
+        bottomNavController.hasPermissionAction('ASCH', 'read');
+
   final bool markAttendancePermission =
     bottomNavController.hasPermissionAction('HMA', 'all') ||
     bottomNavController.hasPermissionAction('HMA', 'my_hierarchy') ||
@@ -420,11 +423,12 @@ class InformationContainerWidget extends StatelessWidget {
                 5.height,
 
                 // My Asset Requests
-                _buildMenuItem("My Asset", () {
-                  CommonBottomSheet.show(
-                    body:const MyAssetRequestList(),
-                  );
-                }),
+                if (canViewMyAssets)
+                  _buildMenuItem("My Asset", () {
+                    CommonBottomSheet.show(
+                      body: const MyAssetRequestList(),
+                    );
+                  }),
 
                
 

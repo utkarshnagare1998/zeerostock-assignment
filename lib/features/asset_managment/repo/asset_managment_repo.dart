@@ -203,19 +203,17 @@ class AssetRepo implements IAssetRepo {
       };
 
       final response = await _service.postRequest(
-        "/auth/api/asset/client/$clientId/asset-mapping",
+        "/auth/api/asset/client/$clientId/asset-allocations",
         body: data,
       );
 
       if (response == null) {
-        ToastServices.error("Error", "No response from server");
         return null;
-      }      
+      }
       return  MyAssetResponseModel.fromJson(response);
       
     } catch (e) {
-      ToastServices.error("Error", "Failed to fetch assets: ${e.toString()}");
-      return null;
+      rethrow;
     }
   }
 }
