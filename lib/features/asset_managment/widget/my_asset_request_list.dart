@@ -22,13 +22,13 @@ class _MyAssetRequestSheetState extends State<MyAssetRequestList> {
   @override
   void initState() {
     super.initState();
+    controller.resetSearch();
     controller.myAssetList();
   }
 
   @override
   void dispose() {
     controller.debounce?.cancel();
-    controller.searchController.dispose();
     super.dispose();
   }
 
@@ -102,6 +102,35 @@ class _MyAssetRequestSheetState extends State<MyAssetRequestList> {
                     return const Center(
                         child: CircularProgressIndicator(
                       color: AppColors.parentBgColor,
+                    ));
+                  }
+                  if (controller.isError) {
+                    return Center(
+                        child: Padding(
+                      padding: const EdgeInsets.all(20.0),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                           
+                            Text(
+                              controller.errorMessage ?? "An error occurred",
+                              textAlign: TextAlign.center,
+                              style: AppTextStyle.mediumNormalText
+                                  .copyWith(color: AppColors.white),
+                            ),
+                            16.height,
+                            ElevatedButton(
+                              onPressed: () => controller.myAssetList(),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.parentBgColor,
+                                foregroundColor: AppColors.white,
+                              ),
+                              child: const Text("Retry"),
+                            ),
+                          ],
+                        ),
+                      ),
                     ));
                   }
                   if (controller.myAssetsList.isEmpty) {

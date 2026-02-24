@@ -428,20 +428,8 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
         children: [
           canManageAssets
               ? Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    PrimaryElevatedButton(
-                      label: "Check In/Out",
-                      onPressed: () async {
-                        context.push(AppRoutes.assetCheckoutInOutScreen);
-                        await checkoutController.getApprovedCheckoutsDetails();
-                      },
-                      buttonColor: AppColors.parentBgColor,
-                      fontSize: 14,
-                      borderRadius: 12,
-                      iconPath: AppImages.coreArrowRight,
-                      showIcon: false,
-                    ),
                     PrimaryElevatedButton(
                       label: "Add Checkout",
                       onPressed: () async {
