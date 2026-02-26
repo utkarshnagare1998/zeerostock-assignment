@@ -271,6 +271,10 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                                 return _StatusHalf('Half Unpaid Leave', red);
                               case 'HR':
                                 return _StatusHalf('Half Regularize', green);
+                                 case 'HCO':
+                              return _StatusHalf('Half Comp Off', Color(0xff7c4dff));
+                              case 'HP':                             
+                                     return _StatusHalf('Half Present', green);
                               default:
                                 return null;
                             }
@@ -279,12 +283,18 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                           String? first;
                           String? second;
                           if (s.startsWith('HPL') || s.startsWith('HUL')) {
-                            first = s.substring(0, 3);
-                            second = s.substring(3);
-                          } else if (s.startsWith('HR')) {
-                            first = 'HR';
-                            second = s.substring(2);
-                          }
+                       first = s.substring(0, 3);
+                       second = s.substring(3);
+                     } else if (s.startsWith('HCO')) {        
+                       first = 'HCO';
+                       second = s.substring(3);
+                     } else if (s.startsWith('HR')) {
+                       first = 'HR';
+                       second = s.substring(2);
+                     } else if (s.startsWith('HP')) {
+                       first = 'HP';
+                       second = s.substring(2);
+                     }
                           if (first == null || second == null) return null;
                           final left = mapHalf(first);
                           final right = mapHalf(second);
