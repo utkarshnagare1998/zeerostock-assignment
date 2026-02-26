@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/utils/mic/office_book_webluncher.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/extension/sized_box_extension.dart';
-import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
-import '../../leave/repo/leave_repo.dart';
 import '../controller/employee_pip_card_controller.dart';
 import '../model/employee_pip_model.dart';
-import '../view/employee_pip_task_screen.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../leave/repo/leave_repo.dart';
+import 'package:office_book_app/utils/mic/office_book_webluncher.dart';
+
 
 class PipCustomCard extends StatelessWidget {
   final Pip pip;
@@ -49,7 +50,7 @@ class PipCustomCard extends StatelessWidget {
     );
   }
 
-  Widget _pill(String text, Color color) {
+  Widget _statusPill(String text, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
       decoration: BoxDecoration(
@@ -159,36 +160,7 @@ class PipCustomCard extends StatelessWidget {
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        if (pip.id.isEmpty) {
-                          ToastServices.error("Error", "Task not available");
-                          return;
-                        }
-                       
-                      },
-                      child: Text(
-                        "Task",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.parentBgColor,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
-                  ),
-                  10.width,
-                  _pill(statusText, statusColor),
-                ],
-              ),
-              12.height,
-              Row(
+            children: [              Row(
                 children: [
                   Expanded(
                     child: _pairItem(
@@ -239,32 +211,56 @@ class PipCustomCard extends StatelessWidget {
                 ],
               ),
               10.height,
-              Align(
-                alignment: Alignment.centerRight,
-                child: ElevatedButton(
-                  onPressed: () async {
-                    await _onViewAttachmentTap();
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.parentBgColor,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    minimumSize: Size.zero,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _statusPill(statusText, statusColor),
+                  100.width,
+                  if (pip.attachments.isNotEmpty)
+                    ElevatedButton(
+                      onPressed: () async {
+                        await _onViewAttachmentTap();
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.parentBgColor,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 8),
+                        minimumSize: Size.zero,
+                        elevation: 0,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        "View",
+                        style: AppTextStyle.largeHeader.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  10.width,
+                  InkWell(
+                    onTap: () => LocalStorageKeyStrings
+                        .appNavKey.currentContext
+                        ?.push(AppRoutes.employeePipTaskScreen, extra: pip),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Text(
+                      "Tasks",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.parentBgColor,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
                     ),
                   ),
-                  child: Text(
-                    "View",
-                    style: AppTextStyle.largeHeader.copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
+                ],
               ),
+              10.height,
             ],
           ),
         );

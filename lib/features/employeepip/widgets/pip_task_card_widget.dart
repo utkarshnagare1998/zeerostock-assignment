@@ -9,6 +9,14 @@ class PipTaskCardWidget extends StatelessWidget {
   final Task task;
   final TextEditingController? responseController;
   final String statusText;
+  final Color statusColor;
+  final bool isResponseEnabled;
+  final bool isSubmitting;
+  final bool showResponseInput;
+  final String feedbackText;
+  final bool isTitleExpanded;
+  final VoidCallback? onTitleTap;
+  final VoidCallback? onSendTap;
   final String daysText;
 
   const PipTaskCardWidget({
@@ -16,11 +24,33 @@ class PipTaskCardWidget extends StatelessWidget {
     required this.task,
      this.responseController,
     required this.statusText,
+    required this.statusColor,
+    required this.isResponseEnabled,
+    required this.isSubmitting,
+    required this.showResponseInput,
+    required this.feedbackText,
+    required this.isTitleExpanded,
+    this.onTitleTap,
+    this.onSendTap,
     required this.daysText,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isInProgress = isResponseEnabled;
+    final isCompleted = statusText.trim().toLowerCase().contains('complete');
+    final normalizedFeedbackText = feedbackText.trim();
+    final hasFeedback = normalizedFeedbackText.isNotEmpty;
+    final hasControllerText = responseController?.text.trim().isNotEmpty ?? false;
+    final showInputRow =
+        showResponseInput || hasFeedback || hasControllerText || isCompleted;
+
+    if ((hasFeedback || isCompleted) &&
+        responseController != null &&
+        responseController!.text.trim().isEmpty) {
+      responseController!.text = normalizedFeedbackText;
+    }
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -37,14 +67,19 @@ class PipTaskCardWidget extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  task.title.isNotEmpty ? task.title : "Task",
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.largeHeader.copyWith(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
+                child: GestureDetector(
+                  onTap: onTitleTap,
+                  behavior: HitTestBehavior.opaque,
+                  child: Text(
+                    task.title.isNotEmpty ? task.title : "Task",
+                    maxLines: isTitleExpanded ? null : 1,
+                    overflow:
+                        isTitleExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+                    style: AppTextStyle.largeHeader.copyWith(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
@@ -52,17 +87,28 @@ class PipTaskCardWidget extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  
+                  color: statusColor.withValues(alpha: 0.12),
+                  border: Border.all(color: statusColor),
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Text(
-                  statusText,
+                  statusText.toUpperCase(),
                   style: AppTextStyle.mediumNormalText.copyWith(
+                    color: statusColor,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
             ],
+          ),
+          8.height,
+          Text(
+            task.taskDetails.isNotEmpty ? task.taskDetails : "-",
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.textGreyColor,
+            ),
           ),
           10.height,
           Row(
@@ -85,64 +131,91 @@ class PipTaskCardWidget extends StatelessWidget {
           Text(
             "YOUR RESPONSE",
             style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.textGreyColor.withOpacity(0.9),
+              color: AppColors.textGreyColor.withOpacity(
+                isInProgress ? 0.9 : 0.45,
+              ),
               fontWeight: FontWeight.w600,
             ),
           ),
           10.height,
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.bottomBarBackColor,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.textGreyColor.withOpacity(0.2),
-                      width: 1,
-                    ),
-                  ),
-                  child: TextFormField(
-                    controller: responseController,
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: Colors.white,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: "Add your response here...",
-                      hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                        color: AppColors.textGreyColor,
+          if (showInputRow)
+            Opacity(
+              opacity: isInProgress ? 1 : 0.5,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: AppColors.bottomBarBackColor,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.textGreyColor.withOpacity(0.2),
+                          width: 1,
+                        ),
                       ),
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
+                      child: TextFormField(
+                        controller: responseController,
+                        enabled: isInProgress &&
+                            !isSubmitting &&
+                            !hasFeedback &&
+                            !isCompleted,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: Colors.white,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: "Add your response here...",
+                          hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.textGreyColor,
+                          ),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
-              10.width,
-              Container(
-                decoration: BoxDecoration(
-                  color: AppColors.bottomBarBackColor,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: InkWell(
-                  onTap: null,
-                  borderRadius: BorderRadius.circular(12),
-                  child: const SizedBox(
-                    width: 52,
-                    height: 52,
-                    child: Icon(
-                      Icons.send_outlined,
-                      color: Colors.white,
-                      size: 22,
+                  10.width,
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.bottomBarBackColor,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: InkWell(
+                      onTap: (isInProgress &&
+                              !isSubmitting &&
+                              !hasFeedback &&
+                              !isCompleted)
+                          ? onSendTap
+                          : null,
+                      borderRadius: BorderRadius.circular(12),
+                      child: SizedBox(
+                        width: 52,
+                        height: 52,
+                        child: isSubmitting
+                            ? const Padding(
+                                padding: EdgeInsets.all(14),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Icon(
+                                Icons.send_outlined,
+                                color: (isInProgress && !isCompleted)
+                                    ? Colors.white
+                                    : Colors.white.withOpacity(0.5),
+                                size: 22,
+                              ),
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
-          ),
+            )
+          else
+            const SizedBox.shrink(),
         ],
       ),
     );
