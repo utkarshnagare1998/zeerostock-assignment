@@ -706,6 +706,7 @@ Widget _buildLeaveContent(LeaveController controller, ProfileController profileC
                     ? DateTimeConversion.formatTimeWithIST(breakAdjustment.resumedTime) 
                     : "-",
                 reason: breakAdjustment.reason,
+                rejectionReason: breakAdjustment.rejectedReason?.toString(),
                 index: index,
                 isExpanded: isExpanded,
                 onToggle: () => controller.toggleCardExpansion(index),

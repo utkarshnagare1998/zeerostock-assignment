@@ -448,9 +448,10 @@ Row(
             final bool isMachinePunch =
                 machine == true || machine == "true" || machine == 1;
 
-            final nightShift = (userMappings != null && userMappings.isNotEmpty)
-                ? userMappings.first.shift
-                : null;
+            final bool isOvernight = shiftController.availableShifts
+                .firstWhereOrNull((s) => s.id == shiftController.selectShift)
+                ?.isOvernight ?? false;
+                
                 final bool isRemote = (userMappings != null &&
     userMappings.isNotEmpty &&
     (userMappings.first.isRemote == true ||
@@ -486,7 +487,7 @@ Row(
               }
             }
             bool shouldShowUnifiedPunchOutButton() {
-              if (nightShift?.isOvernight == true) {
+              if (isOvernight) {
                 final now = DateTime.now();
                 final today = DateTime(now.year, now.month, now.day);
                 final selected = DateTime(
@@ -714,7 +715,7 @@ Row(
                             PrimaryElevatedButton(
                               label: ButtonStrings.punchOutText,
                               onPressed: () async {
-                                if (nightShift?.isOvernight == true) {
+                                if (isOvernight) {
                                   final today = DateTime.now();
                                     final yesterday = today.subtract(const Duration(days: 1));
                                     final yesterdayAttendance = _getAttendanceForDate(yesterday);
