@@ -299,8 +299,8 @@ class AssetCheckoutController extends GetxController {
         'limit': limit,
         'k': checkInOutSearch,
         if (selectedCheckInOutAssetCategoryId != null) 'asset_ids': [selectedCheckInOutAssetCategoryId],
-        if (selectedCheckInOutStartDate != null) 'valid_from': DateTimeConversion.formatBackendDateWithIST(selectedCheckInOutStartDate.toString()),
-        if (selectedCheckInOutEndDate != null) 'valid_till': DateTimeConversion.formatBackendDateWithIST(selectedCheckInOutEndDate.toString()),
+        if (selectedCheckInOutStartDate != null) 'valid_from': DateFormat('yyyy/MM/dd').format(selectedCheckInOutStartDate!),
+        if (selectedCheckInOutEndDate != null) 'valid_till': DateFormat('yyyy/MM/dd').format(selectedCheckInOutEndDate!),
       };
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
