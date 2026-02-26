@@ -204,35 +204,35 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
             ],
           ),
 
-          if (rejectionReason != null && rejectionReason!.isNotEmpty) ...[
-            8.height,
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Rejected Reason: ",
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 13,
-                    color: Colors.red[300],
-                  ),
-                ),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: onToggle,
-                    child: Text(
-                      rejectionReason!,
-                      maxLines: isExpanded ? null : 1,
-                      overflow: isExpanded ? null : TextOverflow.ellipsis,
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        fontSize: 14,
-                        color: AppColors.white,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+         8.height,
+Row(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    Text(
+      "Rejected Reason: ",
+      style: AppTextStyle.mediumNormalText.copyWith(
+        fontSize: 13,
+        color: AppColors.textGreyColor,
+      ),
+    ),
+    Expanded(
+      child: GestureDetector(
+        onTap: onToggle,
+        child: Text(
+          (rejectionReason != null && rejectionReason!.isNotEmpty)
+              ? rejectionReason!
+              : "-",
+          maxLines: isExpanded ? null : 1,
+          overflow: isExpanded ? null : TextOverflow.ellipsis,
+          style: AppTextStyle.mediumNormalText.copyWith(
+            fontSize: 14,
+            color: AppColors.white,
+          ),
+        ),
+      ),
+    ),
+  ],
+),
 
           15.height,
 
