@@ -1,0 +1,22 @@
+image: ghcr.io/cirruslabs/flutter:3.41.2
+
+stages:
+  - build
+
+before_script:
+  - git config --global --add safe.directory '*'
+  - flutter --version
+  - flutter clean
+  - flutter pub get
+
+build_qa:
+  stage: build
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "qa"'
+  script:
+    - echo "Building QA APK..."
+    - flutter build apk --release -t lib/main.dart --split-per-abi
+  artifacts:
+    paths:
+      - build/app/outputs/flutter-apk/
+    expire_in: 1 week
