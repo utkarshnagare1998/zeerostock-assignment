@@ -105,7 +105,11 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
           ),
         ),
         IconButton(
-          onPressed: () => LocalStorageKeyStrings.appNavKey.currentContext!.pop(),
+          onPressed: () {
+            controller.clearCheckInOutFilters();
+            controller.getApprovedCheckoutsDetails();
+            LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+          },
           icon: const Icon(Icons.cancel, color: AppColors.white, size: 28),
         ),
       ],
