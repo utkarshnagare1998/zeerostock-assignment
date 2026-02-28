@@ -35,30 +35,20 @@ class EmployeePipTaskScreen extends StatelessWidget {
               ),
             ],
           ),
-          Positioned(
-            top: 146,
-            left: 16,
-            child: Text(
-              "Task",
-              style: AppTextStyle.largeHeader.copyWith(
-                color: AppColors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
           GetBuilder<PipTaskController>(
             id: "assetWidgetKey",
             global: false,
             init: PipTaskController(pip: pip)..fetchTaskDetails(),
             builder: (controller) {
+              final taskHeader =
+                  "PIP Tasks (${controller.completedTasks}/${controller.totalTasks})";
               if (controller.isLoading) {
                 return const Center(
-                  child: CircularProgressIndicator(
-                      color: AppColors.parentBgColor),
+                  child:
+                      CircularProgressIndicator(color: AppColors.parentBgColor),
                 );
               }
-      
+
               if (controller.tasks.isEmpty) {
                 return const Center(
                   child: DataNotFoundButtonWidget(
@@ -68,20 +58,58 @@ class EmployeePipTaskScreen extends StatelessWidget {
                   ),
                 );
               }
-      
-              return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 182, 16, 16),
-                itemCount: controller.tasks.length,
-                separatorBuilder: (_, __) => 14.height,
-                itemBuilder: (context, index) {
-                  final task = controller.tasks[index];
-                  return PipTaskCardWidget(
-                    task: task,
-                    responseController:controller.responseControllers ,
-                    statusText: controller.taskStatusText(task),
-                    daysText: controller.taskDaysText(task),
-                  );
-                },
+
+              return Stack(
+                children: [
+                  Positioned(
+                    top: 160,
+                    left: 16,
+                    child: Text(
+                      taskHeader,
+                      style: AppTextStyle.largeHeader.copyWith(
+                        color: AppColors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(
+                    top: 220,
+                    child: RefreshIndicator.adaptive(
+                      onRefresh: controller.fetchTaskDetails,
+                      child: ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        itemCount: controller.tasks.length,
+                        separatorBuilder: (_, __) => 14.height,
+                        itemBuilder: (context, index) {
+                          final task = controller.tasks[index];
+                          return PipTaskCardWidget(
+                            task: task,
+                            responseController:
+                                controller.responseControllerForTask(task),
+                            statusText: controller.displayStatusForTask(task),
+                            statusColor: controller.statusColorForTask(task),
+                            isResponseEnabled:
+                                controller.isResponseEnabledForTask(task),
+                            isSubmitting: controller.isSubmittingTask(task),
+                            showResponseInput:
+                                controller.shouldShowResponseInput(task),
+                            feedbackText: controller.feedbackForTask(task),
+
+
+                            isTitleExpanded:
+                                controller.isTaskTitleExpanded(task),
+                            onTitleTap: () => controller.toggleTaskTitle(task),
+                            onSendTap: () =>
+                                controller.submitTaskResponse(task),
+
+                            daysText: controller.taskDaysText(task),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
               );
             },
           ),
@@ -92,7 +120,8 @@ class EmployeePipTaskScreen extends StatelessWidget {
             child: Row(
               children: [
                 InkWell(
-                  onTap: () => LocalStorageKeyStrings.appNavKey.currentState?.pop(),
+                  onTap: () =>
+                      LocalStorageKeyStrings.appNavKey.currentState?.pop(),
                   borderRadius: BorderRadius.circular(18),
                   child: const Padding(
                     padding: EdgeInsets.all(4),
@@ -105,7 +134,7 @@ class EmployeePipTaskScreen extends StatelessWidget {
                 ),
                 8.width,
                 Text(
-                  "Task Requests",
+                  "PIP Tasks Requests",
                   style: AppTextStyle.largeHeader.copyWith(
                     color: AppColors.black,
                     fontSize: 20,
