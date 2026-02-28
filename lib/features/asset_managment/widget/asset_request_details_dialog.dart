@@ -225,8 +225,9 @@ class _DetailsDialog extends StatelessWidget {
       final raw = await repo.getRequestApprovers(clientId: clientId, requestId: requestId!);
       return raw.map((m) {
         final firstName = (m['user']?['first_name'] ?? m['approver']?['first_name'] ?? m['first_name'] ?? m['approver_id'] ?? '-').toString();
+        final middleName = (m['user']?['middle_name'] ?? m['approver']?['middle_name'] ?? m['middle_name'] ?? '').toString();
         final lastName = (m['user']?['last_name'] ?? m['approver']?['last_name'] ?? m['last_name'] ?? '').toString();
-        final name = (firstName + ' ' + lastName).trim();
+        final name = [firstName, middleName, lastName].where((e) => e.isNotEmpty && e != '-').join(' ');
         final status = (m['status'] ?? '-').toString();
         final note = (m['remarks'] ?? m['note'] ?? '').toString();
         final date = (m['updated_at'] ?? m['created_at'] ?? '').toString();

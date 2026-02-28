@@ -29,6 +29,9 @@ class AssetLogCard extends StatelessWidget {
             controller.isCheckOutExpandedForCard(cardId);
         final bool isUniqueIdExpanded =
             controller.isUniqueIdExpandedForCard(cardId);
+        final bool isUserNameExpanded = controller.expandedUserNameCardId == cardId;
+        final String userNameValue = [item.user?.firstName, item.user?.middleName?.toString(), item.user?.lastName].where((e) => e != null && e!.isNotEmpty).cast<String>().join(' ');
+
         return Container(
           margin: const EdgeInsets.fromLTRB(8, 0, 8, 12),
           padding: const EdgeInsets.all(18),
@@ -79,7 +82,13 @@ class AssetLogCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-              _buildInfoRow("User", "${item.user?.firstName ?? ''} ${item.user?.lastName ?? ''}"),
+                   _buildInfoRow(
+                    "User",
+                    userNameValue,
+                    expandable: true,
+                    isExpanded: isUserNameExpanded,
+                    onToggle: () => controller.userName(cardId),
+                  ),
                   Spacer(),
                   _buildInfoRow(
                     "Unique ID",
