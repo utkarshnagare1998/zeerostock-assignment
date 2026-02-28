@@ -54,6 +54,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
           canPop: true,
           onPopInvoked: (didPop) {
             if (!didPop) return;
+            controller.clearExpansionStates();
             controller.clearCheckInOutFilters();
             controller.getApprovedCheckoutsDetails();
           },
@@ -108,8 +109,11 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                                 DefaultTabController.of(context);
 
                             return TabBar(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                          labelPadding: const EdgeInsets.symmetric(horizontal: 5),
+                              onTap: (index) => controller.changeCheckInOutTab(index),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 5, vertical: 3),
+                              labelPadding:
+                                  const EdgeInsets.symmetric(horizontal: 5),
                               isScrollable: false,
                               indicatorSize: TabBarIndicatorSize.tab,
                               indicator: BoxDecoration(
@@ -263,7 +267,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                 onTap: () async {
                   await context.push(AppRoutes.userAssetCheckInOutLogs, extra: {
                     'userId': item.userId,
-                    'userName': "${item.user.firstName} ${item.user.lastName}",
+                    'userName': [item.user.firstName ?? '', item.user.middleName?.toString() ?? '', item.user.lastName ?? ''].where((e) => e.isNotEmpty).join(' '),
                   });
                   ctrl.clearCheckInOutFilters();
                   await ctrl.getApprovedCheckoutsDetails();

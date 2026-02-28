@@ -142,6 +142,7 @@ class AssetManagementScreen extends StatelessWidget with BackNavigationHandler {
                                         assignedDate: assetMapping.assignedDate ?? '',
                                         returnDate: assetMapping.returnDate,
                                         firstName: assetMapping.user?.firstName ?? '',
+                                        middleName: assetMapping.user?.middleName,
                                         lastName: assetMapping.user?.lastName,
                                         email: assetMapping.user?.email ?? '',
                                         createdAt: assetMapping.createdAt?.toIso8601String() ?? '',

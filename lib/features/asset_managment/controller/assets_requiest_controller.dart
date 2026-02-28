@@ -516,7 +516,7 @@ class AssetsController extends GetxController {
                       (req.approvers != null && req.approvers!.isNotEmpty)
                           ? (req.approvers!.first.id ?? '')
                           : '',
-                  memberName: "$firstNameStr $lastNameStr".trim(),
+                  memberName: [firstNameStr, _extractEnumValue(req.user?.middleName), lastNameStr].where((e) => e.isNotEmpty).join(' '),
                   assetType: _extractEnumValue(req.assetCategory?.name),
                   status: statusStr,
                   priority: priorityStr,
@@ -582,7 +582,7 @@ class AssetsController extends GetxController {
                     (req.approvers != null && req.approvers!.isNotEmpty)
                 ? (req.approvers!.first.id ?? '')
                 : '',
-            memberName: "$firstNameStr $lastNameStr".trim(),
+            memberName: [firstNameStr, _extractEnumValue(req.user?.middleName), lastNameStr].where((e) => e.isNotEmpty).join(' '),
             assetType: _extractEnumValue(req.assetCategory?.name),
             status: statusStr,
             priority: priorityStr,
@@ -664,6 +664,7 @@ class AssetsController extends GetxController {
           String statusStr = _extractEnumValue(req.status);
           String priorityStr = _extractEnumValue(req.priority);
           String firstNameStr = _extractEnumValue(req.user?.firstName);
+          String middleNameStr = _extractEnumValue(req.user?.middleName);
           String lastNameStr = _extractEnumValue(req.user?.lastName);
 
           String assetTypeName = '';
@@ -673,7 +674,7 @@ class AssetsController extends GetxController {
 
           return AllocatedAsset(
             assetType: assetTypeName.isNotEmpty ? assetTypeName : 'Unknown',
-            memberName: "$firstNameStr $lastNameStr".trim(),
+            memberName: [firstNameStr, middleNameStr, lastNameStr].where((e) => e.isNotEmpty).join(' '),
             status: statusStr,
             priority: priorityStr,
             id: req.assetCategoryId ?? "",
@@ -741,6 +742,7 @@ class AssetsController extends GetxController {
           String statusStr = _extractEnumValue(req.status);
           String priorityStr = _extractEnumValue(req.priority);
           String firstNameStr = _extractEnumValue(req.user?.firstName);
+          String middleNameStr = _extractEnumValue(req.user?.middleName);
           String lastNameStr = _extractEnumValue(req.user?.lastName);
 
           String assetTypeName = '';
@@ -750,7 +752,7 @@ class AssetsController extends GetxController {
 
           return AllocatedAsset(
             assetType: assetTypeName.isNotEmpty ? assetTypeName : 'Unknown',
-            memberName: "$firstNameStr $lastNameStr".trim(),
+            memberName: [firstNameStr, middleNameStr, lastNameStr].where((e) => e.isNotEmpty).join(' '),
             status: statusStr,
             priority: priorityStr,
             id: req.assetCategoryId ?? "",
@@ -859,8 +861,9 @@ class AssetsController extends GetxController {
         try {
           if (req.user != null) {
             String firstName = _extractEnumValue(req.user.firstName);
+            String middleName = _extractEnumValue(req.user.middleName);
             String lastName = _extractEnumValue(req.user.lastName);
-            memberName = "$firstName $lastName".trim();
+            memberName = [firstName, middleName, lastName].where((e) => e.isNotEmpty).join(' ');
           }
         } catch (e) {}
 
@@ -988,8 +991,9 @@ class AssetsController extends GetxController {
           try {
             if (req.user != null) {
               String firstName = _extractEnumValue(req.user.firstName);
+              String middleName = _extractEnumValue(req.user.middleName);
               String lastName = _extractEnumValue(req.user.lastName);
-              memberName = "$firstName $lastName".trim();
+              memberName = [firstName, middleName, lastName].where((e) => e.isNotEmpty).join(' ');
             }
           } catch (e) {
             LoggerService.log("Error getting user name: $e");
@@ -1092,8 +1096,9 @@ class AssetsController extends GetxController {
             try {
               if (req.user != null) {
                 String firstName = _extractEnumValue(req.user.firstName);
+                String middleName = _extractEnumValue(req.user.middleName);
                 String lastName = _extractEnumValue(req.user.lastName);
-                memberName = "$firstName $lastName".trim();
+                memberName = [firstName, middleName, lastName].where((e) => e.isNotEmpty).join(' ');
               }
             } catch (e) {
               LoggerService.log("Error getting user name: $e");

@@ -19,67 +19,125 @@ class AssetInOutDetailCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(8, 0, 8, 12),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackgroundColor,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final controller = Get.find<AssetCheckoutController>();
+    final cardId = item.id.isNotEmpty
+        ? item.id
+        : "${item.asset?.uniqueIdentifier ?? ''}_${item.checkInTime?.millisecondsSinceEpoch ?? 0}_$index";
+
+    return GetBuilder<AssetCheckoutController>(
+      id: controller.assetCheckoutKey,
+      builder: (controller) {
+        final bool isUserNameExpanded =
+            controller.expandedUserNameCardId == cardId;
+        final bool isCheckInExpanded =
+            controller.isCheckInExpandedForCard(cardId);
+        final bool isCheckOutExpanded =
+            controller.isCheckOutExpandedForCard(cardId);
+        final bool isUniqueIdExpanded =
+            controller.isUniqueIdExpandedForCard(cardId);
+
+        final String userNameValue = [
+          item.user?.firstName,
+          item.user?.middleName?.toString(),
+          item.user?.lastName
+        ].where((e) => e != null && e!.isNotEmpty).cast<String>().join(' ');
+
+        return Container(
+          margin: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: AppColors.cardBackgroundColor,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  item.asset?.assetCategory?.subType != null &&
-                          item.asset!.assetCategory!.subType!.isNotEmpty
-                      ? "${item.asset?.assetCategory?.name} - ${item.asset?.assetCategory?.subType}"
-                      : item.asset?.assetCategory?.name ?? "-",
-                  style: AppTextStyle.mediumHeader.copyWith(
-                    fontSize: 18,
-                    color: AppColors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              if (item.action != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: _getActionColor(item.action).withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: _getActionColor(item.action)),
-                  ),
-                  child: Text(
-                    item.action!.replaceAll('_', ' ').toUpperCase(),
-                    style: AppTextStyle.smallNormalText.copyWith(
-                      color: _getActionColor(item.action),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 10,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Text(
+                      item.asset?.assetCategory?.subType != null &&
+                              item.asset!.assetCategory!.subType!.isNotEmpty
+                          ? "${item.asset?.assetCategory?.name} - ${item.asset?.assetCategory?.subType}"
+                          : item.asset?.assetCategory?.name ?? "-",
+                      style: AppTextStyle.mediumHeader.copyWith(
+                        fontSize: 18,
+                        color: AppColors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                ),
+                  if (item.action != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: _getActionColor(item.action).withOpacity(0.2),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: _getActionColor(item.action)),
+                      ),
+                      child: Text(
+                        item.action!.replaceAll('_', ' ').toUpperCase(),
+                        style: AppTextStyle.smallNormalText.copyWith(
+                          color: _getActionColor(item.action),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 10,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              12.height,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                   _buildInfoRow(
+                    "User",
+                    userNameValue,
+                    isExpandable: true,
+                    isExpanded: isUserNameExpanded,
+                    onTap: () => controller.userName(cardId),
+                  ),
+                  16.width,
+                   _buildInfoRow(
+                    "Unique ID",
+                    item.asset?.uniqueIdentifier ?? "-",
+                    isExpandable: true,
+                    isExpanded: isUniqueIdExpanded,
+                    onTap: () => controller.uniqueIdFun(cardId),
+                  ),
+                ],
+              ),
+              12.height,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                   _buildInfoRow(
+                    "Check In",
+                    DateTimeConversion.formatBackendDateTimeWithIST(
+                            item.checkInTime?.toIso8601String()) ??
+                        "-",
+                    isExpandable: true,
+                    isExpanded: isCheckInExpanded,
+                    onTap: () => controller.checkInFun(cardId),
+                  ),
+                  16.width,
+                   _buildInfoRow(
+                    "Check Out",
+                    DateTimeConversion.formatBackendDateTimeWithIST(
+                            item.checkOutTime?.toIso8601String()) ??
+                        "-",
+                    isExpandable: true,
+                    isExpanded: isCheckOutExpanded,
+                    onTap: () => controller.checkOutFun(cardId),
+                  ),
+                ],
+              ),
             ],
           ),
-          12.height,
-          Row(
-            children: [
-              _buildInfoRow("User", "${item.user?.firstName ?? ''} ${item.user?.lastName ?? ''}"),
-              _buildInfoRow("Unique ID", item.asset?.uniqueIdentifier ?? "-"),
-            ],
-          ),
-          12.height,
-          Row(
-            children: [
-              _buildInfoRow("Check In", DateTimeConversion.formatBackendDateTimeWithIST(item.checkInTime?.toIso8601String()) ?? "-"),
-              _buildInfoRow("Check Out", DateTimeConversion.formatBackendDateTimeWithIST(item.checkOutTime?.toIso8601String()) ?? "-"),
-            ],
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -99,7 +157,10 @@ class AssetInOutDetailCard extends StatelessWidget {
     }
   }
 
-  Widget _buildInfoRow(String label, String value) {
+  Widget _buildInfoRow(String label, String value,
+      {bool isExpandable = false,
+      bool isExpanded = false,
+      VoidCallback? onTap}) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -109,15 +170,20 @@ class AssetInOutDetailCard extends StatelessWidget {
             style: AppTextStyle.smallNormalText.copyWith(
               color: AppColors.white,
               fontWeight: FontWeight.w500,
+              fontSize: 16,
             ),
           ),
-          Text(
-            value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyle.smallNormalText.copyWith(
-              color: AppColors.textGreyColor,
-              fontWeight: FontWeight.w600,
+          InkWell(
+            onTap: isExpandable ? onTap : null,
+            child: Text(
+              value,
+              maxLines: isExpanded ? null : 1,
+              overflow: isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+              style: AppTextStyle.smallNormalText.copyWith(
+                color: AppColors.textGreyColor,
+                fontWeight: FontWeight.w600,
+                fontSize: 15,
+              ),
             ),
           ),
         ],

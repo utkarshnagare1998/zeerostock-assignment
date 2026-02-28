@@ -75,6 +75,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
         controller.searchController.clear();
         controller.searchQuery = '';
         checkoutController.searchController.clear();
+        checkoutController.clearExpansionStates();
       }
       _previousTabIndex = _tabController.index;
       setState(() {});
@@ -452,8 +453,13 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                         validTill: request.validTill,
                         validFrom: request.validFrom,
                         userName: (request.user?.firstName != null)
-                            ? "${request.user!.firstName} ${request.user!.lastName ?? ''}".trim()
+                            ? [
+                                request.user!.firstName,
+                                request.user!.middleName?.toString(),
+                                '${request.user!.lastName}'
+                              ].where((e) => e != null && e.isNotEmpty).join(' ')
                             : '-',
+                        checkoutRequest: request,
                         showEditDeleteButtons: false,
                       ),
                     ));
@@ -637,7 +643,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     final AssetRequest assetRequest = AssetRequest(
       id: request.assetRequestId ?? '',
       approverId: approverId,
-      memberName: "${_getFirstNameAsString(request.user?.firstName ?? '')} ${_getLastNameAsString(request.user?.lastName ?? '')}".trim(),
+      memberName: [_getFirstNameAsString(request.user?.firstName ?? ''), _getLastNameAsString(request.user?.middleName ?? ''), _getLastNameAsString(request.user?.lastName ?? '')].where((e) => e.isNotEmpty).join(' '),
       assetType: assetType.isEmpty ? 'N/A' : assetType,
       status: _getStatusAsString(request.status),
       priority: _getPriorityAsString(request.priority),
@@ -777,6 +783,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       allocatedAsset = AllocatedAsset(
         memberName: [
           _getFirstNameAsString(request.user?.firstName),
+          _getLastNameAsString(request.user?.middleName),
           _getLastNameAsString(request.user?.lastName)
         ].where((e) => e.isNotEmpty).join(' '),
         assetType: getAssetTypeName(),
@@ -870,7 +877,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     }
 
     final asset = GetAllocatedAsset(
-      memberName: "${_getFirstNameAsString(request.user?.firstName)} ${_getLastNameAsString(request.user?.lastName)}".trim(),
+      memberName: [_getFirstNameAsString(request.user?.firstName), _getLastNameAsString(request.user?.middleName), _getLastNameAsString(request.user?.lastName)].where((e) => e.isNotEmpty).join(' '),
       assetType: getAssetTypeName(),
       status: _getStatusAsString(request.status),
       priority: _getPriorityAsString(request.priority),
