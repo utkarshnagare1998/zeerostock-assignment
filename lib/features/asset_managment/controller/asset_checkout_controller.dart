@@ -54,7 +54,7 @@ class AssetCheckoutController extends GetxController {
   String? tempSelectedStatus;
   DateTime? tempSelectedValidFrom;
   DateTime? tempSelectedValidTill;
-  
+
   String? selectedCheckInOutAssetCategoryId;
   DateTime? selectedCheckInOutStartDate;
   DateTime? selectedCheckInOutEndDate;
@@ -70,19 +70,26 @@ class AssetCheckoutController extends GetxController {
   bool isLoadingFilters = false;
   String? selectedUniqueIdentifier;
   String? selectedAssetIdForIdentifier;
-  
+
   bool isAssetTypeListVisible = false;
   bool isUniqueIdentifierListVisible = false;
+  bool isCheckIn = false;
+  bool ischeckout = false;
+  bool uniqueid = false;
   bool isdate = false;
-  bool istime= false;
-  
+  bool istime = false;
+  String? expandedCheckInCardId;
+  String? expandedCheckOutCardId;
+  String? expandedUniqueIdCardId;
+  String? expandedUserNameCardId;
+
   DateTime? selectedLogDate;
   DateTime? selectedLogEndDate;
-  
+
   Timer? _debounce;
   Timer? _checkInOutDebounce;
   Timer? _logDebounce;
-  
+
   final GlobalKey<ScaffoldState> checkInOutScaffoldKey = GlobalKey<ScaffoldState>();
   int checkInOutTabIndex = 0;
 
@@ -90,13 +97,17 @@ class AssetCheckoutController extends GetxController {
     checkInOutTabIndex = index;
     checkInOutSearchController.clear();
     logSearchController.clear();
-    
+
     if (index == 0) {
+      clearCheckInOutFilters();
+      clearExpansionStates();
       logDateController.clear();
       selectedLogDate = null;
       selectedLogEndDate = null;
       getApprovedCheckoutsDetails();
     } else if (index == 1) {
+      clearCheckInOutFilters();
+      clearExpansionStates();
       selectedLogDate = DateTime.now();
       logDateController.text = DateTimeConversion.formatBackendDateWithIST(selectedLogDate!.toString());
       getAssetInOutLogs(date: logDateController.text);
@@ -104,11 +115,22 @@ class AssetCheckoutController extends GetxController {
     update([assetCheckoutKey]);
   }
 
+  void clearExpansionStates() {
+    expandedCheckInCardId = null;
+    expandedCheckOutCardId = null;
+    expandedUniqueIdCardId = null;
+    expandedUserNameCardId = null;
+    isCheckIn = false;
+    ischeckout = false;
+    uniqueid = false;
+    update([assetWidgetKey, assetCheckoutKey]);
+  }
+
   @override
   void onInit() {
     super.onInit();
     resetAllFilters();
-    
+
     selectedLogDate = DateTime.now();
     logDateController.text = DateTimeConversion.formatBackendDateWithIST(selectedLogDate!.toString());
 
@@ -166,7 +188,7 @@ class AssetCheckoutController extends GetxController {
   void onLogRangeSelected(DateTime? start, DateTime? end) {
     selectedLogDate = start;
     selectedLogEndDate = end;
-    
+
     if (start != null && end != null && start != end) {
       String startStr = DateTimeConversion.formatBackendDateWithIST(start.toString());
       String endStr = DateTimeConversion.formatBackendDateWithIST(end.toString());
@@ -176,7 +198,7 @@ class AssetCheckoutController extends GetxController {
     } else {
       logDateController.clear();
     }
-    
+
     update([assetCheckoutKey]);
     getAssetInOutLogs();
   }
@@ -205,14 +227,21 @@ class AssetCheckoutController extends GetxController {
       if (page == 1) {
         isLoadingAssetLogs = true;
         assetLogsList = [];
+        isCheckIn = false;
+        ischeckout = false;
+        uniqueid = false;
+
+        expandedCheckInCardId = null;
+        expandedCheckOutCardId = null;
+        expandedUniqueIdCardId = null;
         update([assetCheckoutKey]);
       }
 
       String logSearch = search ?? logSearchController.text;
-      
+
       String logStartDate = "";
       String logEndDate = "";
-      
+
       if (selectedLogDate != null) {
         logStartDate = DateFormat('yyyy/MM/dd').format(DateTimeConversion.convertUTCToIST(selectedLogDate!));
       }
@@ -299,8 +328,8 @@ class AssetCheckoutController extends GetxController {
         'limit': limit,
         'k': checkInOutSearch,
         if (selectedCheckInOutAssetCategoryId != null) 'asset_ids': [selectedCheckInOutAssetCategoryId],
-        if (selectedCheckInOutStartDate != null) 'valid_from': DateTimeConversion.formatBackendDateWithIST(selectedCheckInOutStartDate.toString()),
-        if (selectedCheckInOutEndDate != null) 'valid_till': DateTimeConversion.formatBackendDateWithIST(selectedCheckInOutEndDate.toString()),
+        if (selectedCheckInOutStartDate != null) 'valid_from': DateFormat('yyyy/MM/dd').format(selectedCheckInOutStartDate!),
+        if (selectedCheckInOutEndDate != null) 'valid_till': DateFormat('yyyy/MM/dd').format(selectedCheckInOutEndDate!),
       };
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
@@ -347,8 +376,8 @@ class AssetCheckoutController extends GetxController {
   }
 
   Map<String, String> checkoutIdByName = {};
-  Map<String, AllRequests.Datum> checkoutDataById = {}; 
-  Map<String, CheckoutNames.Datum> checkoutNamesDataById = {}; 
+  Map<String, AllRequests.Datum> checkoutDataById = {};
+  Map<String, CheckoutNames.Datum> checkoutNamesDataById = {};
   List<AllRequests.Datum> checkoutList = [];
 
   String? selectedCheckoutId;
@@ -386,22 +415,22 @@ class AssetCheckoutController extends GetxController {
     }
 
     List<Map<String, dynamic>> identifiers = [];
-    
+
     checkoutNamesDataById.forEach((assetId, assetData) {
       String assetName = assetData.asset.assetCategory.name;
-      
-      if (assetData.asset.assetCategory.subType != null && 
+
+      if (assetData.asset.assetCategory.subType != null &&
           assetData.asset.assetCategory.subType!.isNotEmpty) {
         assetName += ' - ${assetData.asset.assetCategory.subType}';
       }
-      
+
       if (assetName == selectedCheckoutName) {
         String uniqueId = assetData.asset.uniqueIdentifier ?? "N/A";
         if (uniqueId.isNotEmpty && uniqueId != "N/A") {
           identifiers.add({
             "id": uniqueId,
             "name": uniqueId,
-            "assetId": assetId, 
+            "assetId": assetId,
           });
         }
       }
@@ -418,29 +447,29 @@ class AssetCheckoutController extends GetxController {
 
 
   List<Map<String, dynamic>> get getAssetCheckoutList {
-  if (checkoutIdByName.isEmpty) {
-    return [
-      {"id": "NA", "name": "No assets available", "enable": false}
-    ];
-  }
-  
-  Map<String, String> uniqueAssets = {};
-  
-  checkoutIdByName.forEach((id, name) {
-    if (!uniqueAssets.containsValue(name)) {
-      uniqueAssets[id] = name;
+    if (checkoutIdByName.isEmpty) {
+      return [
+        {"id": "NA", "name": "No assets available", "enable": false}
+      ];
     }
-  });
-  
-  return uniqueAssets.entries
-      .map((e) => {'id': e.key, 'name': e.value})
-      .toList();
-}
+
+    Map<String, String> uniqueAssets = {};
+
+    checkoutIdByName.forEach((id, name) {
+      if (!uniqueAssets.containsValue(name)) {
+        uniqueAssets[id] = name;
+      }
+    });
+
+    return uniqueAssets.entries
+        .map((e) => {'id': e.key, 'name': e.value})
+        .toList();
+  }
 
   void selectAssetCheckout(String? assetId) {
     selectedCheckoutId = assetId;
     selectedCheckoutName = assetId != null ? checkoutIdByName[assetId] : null;
-    
+
     selectedUniqueIdentifier = null;
     selectedAssetIdForIdentifier = null;
     uniqueIdentifierController.clear();
@@ -449,7 +478,7 @@ class AssetCheckoutController extends GetxController {
     if (selectedCheckoutName != null) {
       assetTypeSearchController.text = selectedCheckoutName!;
     }
-    
+
     isAssetTypeListVisible = false;
     isUniqueIdentifierListVisible = false;
     update([assetCheckoutKey, listKey, uniqueIdentifierKey]);
@@ -468,7 +497,7 @@ class AssetCheckoutController extends GetxController {
   void selectUniqueIdentifier(String? uniqueId, String? assetId) {
     selectedUniqueIdentifier = uniqueId;
     selectedAssetIdForIdentifier = assetId;
-    
+
     if (uniqueId != null) {
       uniqueIdentifierController.text = uniqueId;
       uniqueIdentifierSearchController.text = uniqueId;
@@ -476,7 +505,7 @@ class AssetCheckoutController extends GetxController {
       uniqueIdentifierController.clear();
       uniqueIdentifierSearchController.clear();
     }
-    
+
     isUniqueIdentifierListVisible = false;
     update([uniqueIdentifierKey, createFormKey, assetCheckoutKey]);
   }
@@ -586,7 +615,7 @@ class AssetCheckoutController extends GetxController {
   }
 
   Future<void> fetchCheckoutRequests(int page, int pageSize) async {
-   if (isPaginating || !hasMoreData) return;
+    if (isPaginating || !hasMoreData) return;
     try {
       isPaginating = true;
       update([assetCheckoutKey]);
@@ -597,11 +626,11 @@ class AssetCheckoutController extends GetxController {
 
       final Map<String, dynamic> activeFilters = getCheckoutFilters();
       final Map<String, dynamic> requestData = {};
-      
+
       if (searchController.text.isNotEmpty) {
         requestData['k'] = searchController.text;
       }
-      
+
       if (activeFilters['user_id_filter'] != null) {
         requestData['user_id_filter'] = activeFilters['user_id_filter'];
       }
@@ -667,7 +696,7 @@ class AssetCheckoutController extends GetxController {
   Future<void> createCheckoutRequest() async {
     try {
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-     if (selectedAssetIdForIdentifier == null) {
+      if (selectedAssetIdForIdentifier == null) {
         ToastServices.error('Error', 'Please select a unique identifier');
         return;
       }
@@ -722,10 +751,10 @@ class AssetCheckoutController extends GetxController {
       }
       isLoading = true;
       update([listKey, assetCheckoutKey]);
-      
+
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       String userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-      
+
       final response = await checkoutRepo.getAssetCheckoutNames(
         clientId: clientId,
         page: page,
@@ -737,16 +766,16 @@ class AssetCheckoutController extends GetxController {
       if (response != null && response.data != null) {
         for (var asset in response.data) {
           String assetName = asset.asset.assetCategory.name;
-          
-          if (asset.asset.assetCategory.subType != null && 
+
+          if (asset.asset.assetCategory.subType != null &&
               asset.asset.assetCategory.subType!.isNotEmpty) {
             assetName += ' - ${asset.asset.assetCategory.subType}';
           }
           checkoutIdByName[asset.assetId] = assetName;
-          
+
           checkoutNamesDataById[asset.assetId] = asset;
         }
-              }
+      }
 
       isLoading = false;
       update([listKey, assetCheckoutKey]);
@@ -765,20 +794,20 @@ class AssetCheckoutController extends GetxController {
 
       final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       if (clientId == null) {
-         isLoadingDetails = false;
-         update([assetCheckoutKey]);
-         return;
+        isLoadingDetails = false;
+        update([assetCheckoutKey]);
+        return;
       }
 
       final response = await checkoutRepo.getCheckoutbyCheckoutId(
         clientId: clientId,
         checkoutId: requestId,
       );
-      
+
       if (response != null && response.success!) {
         selectedCheckoutDetails = response.data;
       }
-      
+
       isLoadingDetails = false;
       update([assetCheckoutKey]);
       
@@ -806,7 +835,7 @@ class AssetCheckoutController extends GetxController {
     isUniqueIdentifierListVisible = false;
   }
 
-    Color getStatusColor(String? status) {
+  Color getStatusColor(String? status) {
     if (status == null) return Colors.grey;
 
     switch (status.toLowerCase()) {
@@ -830,9 +859,9 @@ class AssetCheckoutController extends GetxController {
         return Color(0xfffacc15);
       case 'disallocated':
         return Color(0xfffb923c);
-        case 'resolved':
+      case 'resolved':
         return Color(0xff22c55e);
-        case 'repaired':
+      case 'repaired':
         return Color(0xff2dd4bf);
 
       default:
@@ -865,7 +894,7 @@ class AssetCheckoutController extends GetxController {
       case 'returned':
         return 'Returned';
       case 'pending_approval':
-      case 'pendingapproval': 
+      case 'pendingapproval':
         return 'Pending Approval';
       case 'resolved':
         return 'Resolved';
@@ -884,12 +913,12 @@ class AssetCheckoutController extends GetxController {
   Future<bool> updateCheckoutRequest(String checkoutId, Map<String, dynamic> data) async {
     try {
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-         bool success = await checkoutRepo.updateCheckoutRequest(
+      bool success = await checkoutRepo.updateCheckoutRequest(
         requestId: checkoutId,
         clientId: clientId,
         data: data,
       );
-      
+
       if (success) {
         await getAllAssetCheckoutRequest();
         ToastServices.success("Success", "Checkout request updated successfully");
@@ -903,16 +932,16 @@ class AssetCheckoutController extends GetxController {
       return false;
     }
   }
-  
+
   Future<bool> deleteCheckoutRequest(String requestId) async {
     try {
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-          
+
       bool success = await checkoutRepo.deleteCheckoutRequest(
         clientId: clientId,
         requestId: requestId,
       );
-      
+
       if (success) {
         await getAllAssetCheckoutRequest();
         ToastServices.success("Success", "Checkout request deleted successfully");
@@ -933,7 +962,7 @@ class AssetCheckoutController extends GetxController {
     tempSelectedStatus = selectedStatus;
     tempSelectedValidFrom = selectedValidFrom;
     tempSelectedValidTill = selectedValidTill;
-    
+
     // Sync shared AssetFilterController for the user dropdown UI
     try {
       if (Get.isRegistered<AssetFilterController>()) {
@@ -946,7 +975,7 @@ class AssetCheckoutController extends GetxController {
         }
       }
     } catch (e) {}
-    
+
     update(['checkout_filter_update', 'date_filter_update', 'filter_key']);
   }
 
@@ -954,27 +983,27 @@ class AssetCheckoutController extends GetxController {
     tempSelectedUserId = userId;
     update(['checkout_filter_update', 'filter_key']);
   }
-  
+
   void setAssetType(String? assetType) {
     tempSelectAssetCategoryId = assetType;
     update(['checkout_filter_update']);
   }
-  
+
   void setStatus(String? status) {
     tempSelectedStatus = status;
     update(['checkout_filter_update']);
   }
-  
+
   void setValidFrom(DateTime? date) {
     tempSelectedValidFrom = date;
     update(['date_filter_update']);
   }
-  
+
   void setValidTill(DateTime? date) {
     tempSelectedValidTill = date;
     update(['date_filter_update']);
   }
-  
+
   void resetAllFilters() {
     selectedUserId = null;
     selectAssetCategoryId = null;
@@ -1000,13 +1029,12 @@ class AssetCheckoutController extends GetxController {
   }
 
   void initCheckInOutTempFilters() {
-    tempCheckInOutAssetCategoryId = selectedCheckInOutAssetCategoryId;
-    tempCheckInOutStartDate = selectedCheckInOutStartDate;
-    tempCheckInOutEndDate = selectedCheckInOutEndDate;
+    tempCheckInOutAssetCategoryId = null;
+    tempCheckInOutStartDate = null;
+    tempCheckInOutEndDate = null;
     isCheckInOutAssetCategoryListVisible = false;
     checkInOutAssetCategorySearchQuery = '';
-    checkInOutAssetCategorySearchController.text =
-        _getCheckInOutAssetCategoryNameById(tempCheckInOutAssetCategoryId) ?? '';
+    checkInOutAssetCategorySearchController.clear();
     update([checkInOutFilterUpdateKey]);
   }
 
@@ -1088,11 +1116,25 @@ class AssetCheckoutController extends GetxController {
     return null;
   }
 
+  void _syncCheckInOutAssetCategoryLabel() {
+    final String? categoryId = tempCheckInOutAssetCategoryId;
+    if (categoryId == null) {
+      checkInOutAssetCategorySearchController.clear();
+      return;
+    }
+
+    final String? categoryName =
+        _getCheckInOutAssetCategoryNameById(categoryId);
+    if (categoryName != null && categoryName.isNotEmpty) {
+      checkInOutAssetCategorySearchController.text = categoryName;
+    }
+  }
+
   Future<void> applyCheckInOutFilters() async {
     selectedCheckInOutAssetCategoryId = tempCheckInOutAssetCategoryId;
     selectedCheckInOutStartDate = tempCheckInOutStartDate;
     selectedCheckInOutEndDate = tempCheckInOutEndDate;
-    
+
     await getApprovedCheckoutsDetails();
   }
 
@@ -1116,10 +1158,10 @@ class AssetCheckoutController extends GetxController {
     } catch (e) {}
     update(['date_filter_update', 'checkout_filter_update', 'filter_key']);
   }
-  
+
   Map<String, dynamic> getCheckoutFilters() {
     Map<String, dynamic> filters = {};
-    
+
     // Use staging variables for the filter sheet
     final userId = tempSelectedUserId;
     final categoryId = tempSelectAssetCategoryId;
@@ -1142,16 +1184,16 @@ class AssetCheckoutController extends GetxController {
     if (validTill != null) {
       filters['validTill'] = DateFormat('yyyy-MM-dd').format(validTill);
     }
-    
+
     return filters;
   }
   
 
-  
+
   Future<void> applyCheckoutFilters({Map<String, dynamic>? filters}) async {
     try {
       isLoading = true;
-      
+
       // Finalize filters from staging
       selectedUserId = tempSelectedUserId;
       selectAssetCategoryId = tempSelectAssetCategoryId;
@@ -1160,16 +1202,16 @@ class AssetCheckoutController extends GetxController {
       selectedValidTill = tempSelectedValidTill;
 
       update([assetCheckoutKey]);
-      
+
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      
+
       Map<String, dynamic> activeFilters = filters ?? getCheckoutFilters();
-      
+
       Map<String, dynamic> requestData = {};
       if (searchController.text.isNotEmpty) {
         requestData['k'] = searchController.text;
       }
-      
+
       if (activeFilters['user_id_filter'] != null) {
         requestData['user_id_filter'] = activeFilters['user_id_filter'];
       }
@@ -1185,7 +1227,7 @@ class AssetCheckoutController extends GetxController {
       if (activeFilters['validTill'] != null) {
         requestData['valid_till'] = activeFilters['validTill'];
       }
-      
+
       final response = await checkoutRepo.getAllCheckoutRequest(
         clientId: clientId,
         page: 1, // Reset to page 1 when applying filters
@@ -1217,14 +1259,14 @@ class AssetCheckoutController extends GetxController {
 
   Future<void> fetchFilterDropdownData() async {
     if (isLoadingFilters) return;
-    
+
     try {
       bool showLoading = filterAssetTypes.isEmpty || filterStatuses.isEmpty;
       if (showLoading) {
         isLoadingFilters = true;
         update([checkInOutFilterUpdateKey]);
       }
-      
+
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       if (clientId.isEmpty) return;
 
@@ -1235,12 +1277,12 @@ class AssetCheckoutController extends GetxController {
 
       if (response != null && response.data != null) {
         Map<String, String> typesMap = {};
-        
+
         for (var item in response.data) {
           if (item.asset != null && item.asset.assetCategory != null) {
             String categoryId = item.asset.assetCategory.assetCategoryId?.toString() ?? '';
             String categoryName = item.asset.assetCategory.name ?? '';
-            
+
             if (categoryId.isNotEmpty && categoryName.isNotEmpty) {
               if (item.asset.assetCategory.subType != null && item.asset.assetCategory.subType!.isNotEmpty) {
                 categoryName += ' - ${item.asset.assetCategory.subType}';
@@ -1249,16 +1291,17 @@ class AssetCheckoutController extends GetxController {
             }
           }
         }
-        
+
         if (typesMap.isNotEmpty) {
           filterAssetTypes = typesMap.entries
               .map((e) => {'id': e.key, 'name': e.value})
               .toList();
-          
+
           LoggerService.log("Extracted ${filterAssetTypes.length} asset types from approved checkouts");
         }
       }
-      
+
+      _syncCheckInOutAssetCategoryLabel();
       isLoadingFilters = false;
       update([checkInOutFilterUpdateKey]);
     } catch (e) {
@@ -1268,14 +1311,81 @@ class AssetCheckoutController extends GetxController {
     }
   }
 
-  void dateFun() {
+  bool isCheckInExpandedForCard(String cardId) =>
+      expandedCheckInCardId == cardId;
+
+  bool isCheckOutExpandedForCard(String cardId) =>
+      expandedCheckOutCardId == cardId;
+
+  bool isUniqueIdExpandedForCard(String cardId) =>
+      expandedUniqueIdCardId == cardId;
+
+  void checkInFun(String cardId) {
+    if (expandedCheckInCardId == cardId) {
+      expandedCheckInCardId = null;
+      isCheckIn = false;
+    } else {
+      expandedCheckInCardId = cardId;
+      expandedCheckOutCardId = null;
+      expandedUniqueIdCardId = null;
+      expandedUserNameCardId = null;
+      isCheckIn = true;
+      ischeckout = false;
+      uniqueid = false;
+    }
+    update([assetWidgetKey, assetCheckoutKey]);
+  }
+
+  void checkOutFun(String cardId) {
+    if (expandedCheckOutCardId == cardId) {
+      expandedCheckOutCardId = null;
+      ischeckout = false;
+    } else {
+      expandedCheckOutCardId = cardId;
+      expandedCheckInCardId = null;
+      expandedUniqueIdCardId = null;
+      expandedUserNameCardId = null;
+      ischeckout = true;
+      isCheckIn = false;
+      uniqueid = false;
+    }
+    update([assetWidgetKey, assetCheckoutKey]);
+  }
+
+  void uniqueIdFun(String cardId) {
+    if (expandedUniqueIdCardId == cardId) {
+      expandedUniqueIdCardId = null;
+      uniqueid = false;
+    } else {
+      expandedUniqueIdCardId = cardId;
+      expandedCheckInCardId = null;
+      expandedCheckOutCardId = null;
+      expandedUserNameCardId = null;
+      uniqueid = true;
+      isCheckIn = false;
+      ischeckout = false;
+    }
+    update([assetWidgetKey, assetCheckoutKey]);
+
     isdate = !isdate;
     if (isdate) {
       istime = false;
     }
-    update([assetWidgetKey]);
+    update([assetWidgetKey, assetCheckoutKey]);
   }
- 
+
+  void userName(String cardId) {
+    if (expandedUserNameCardId == cardId) {
+      expandedUserNameCardId = null;
+    } else {
+      expandedUserNameCardId = cardId;
+      expandedCheckInCardId = null;
+      expandedCheckOutCardId = null;
+      expandedUniqueIdCardId = null;
+    }
+    update([assetWidgetKey, assetCheckoutKey]);
+  }
+
   void timeFun() {
     istime = !istime;
     if (istime) {

@@ -448,9 +448,10 @@ Row(
             final bool isMachinePunch =
                 machine == true || machine == "true" || machine == 1;
 
-            final nightShift = (userMappings != null && userMappings.isNotEmpty)
-                ? userMappings.first.shift
-                : null;
+            final bool isOvernight = shiftController.availableShifts
+                .firstWhereOrNull((s) => s.id == shiftController.selectShift)
+                ?.isOvernight ?? false;
+                
                 final bool isRemote = (userMappings != null &&
     userMappings.isNotEmpty &&
     (userMappings.first.isRemote == true ||
@@ -486,7 +487,7 @@ Row(
               }
             }
             bool shouldShowUnifiedPunchOutButton() {
-              if (nightShift?.isOvernight == true) {
+              if (isOvernight) {
                 final now = DateTime.now();
                 final today = DateTime(now.year, now.month, now.day);
                 final selected = DateTime(
@@ -576,6 +577,10 @@ Row(
                               return _StatusHalf('Half Unpaid Leave', red);
                             case 'HR':
                               return _StatusHalf('Half Regularize', green);
+                              case 'HCO':
+                              return _StatusHalf('Half Comp Off', Color(0xff7c4dff));
+                              case 'HP':                             
+                                     return _StatusHalf('Half Present', green);
                             default:
                               return null;
                           }
@@ -584,12 +589,18 @@ Row(
                         String? first;
                         String? second;
                         if (s.startsWith('HPL') || s.startsWith('HUL')) {
-                          first = s.substring(0, 3);
-                          second = s.substring(3);
-                        } else if (s.startsWith('HR')) {
-                          first = 'HR';
-                          second = s.substring(2);
-                        }
+                       first = s.substring(0, 3);
+                       second = s.substring(3);
+                     } else if (s.startsWith('HCO')) {        
+                       first = 'HCO';
+                       second = s.substring(3);
+                     } else if (s.startsWith('HR')) {
+                       first = 'HR';
+                       second = s.substring(2);
+                     } else if (s.startsWith('HP')) {
+                       first = 'HP';
+                       second = s.substring(2);
+                     }
                         if (first == null || second == null) return null;
                         final left = mapHalf(first);
                         final right = mapHalf(second);
@@ -714,7 +725,7 @@ Row(
                             PrimaryElevatedButton(
                               label: ButtonStrings.punchOutText,
                               onPressed: () async {
-                                if (nightShift?.isOvernight == true) {
+                                if (isOvernight) {
                                   final today = DateTime.now();
                                     final yesterday = today.subtract(const Duration(days: 1));
                                     final yesterdayAttendance = _getAttendanceForDate(yesterday);

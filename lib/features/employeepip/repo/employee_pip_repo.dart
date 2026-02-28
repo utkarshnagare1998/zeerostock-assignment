@@ -1,7 +1,7 @@
 import '../../../../utils/dependency_locator.dart';
 import '../../../../utils/networks/end_point.dart';
-import '../../../../utils/networks/network_service.dart';
-import '../model/employee_pip_model.dart';
+import '../../../utils/networks/network_service.dart';
+import '../model/employee_pip_model.dart' hide Pip;
 import '../model/get_pip_permission_model.dart';
 
 abstract class IPipRepo {
@@ -12,6 +12,18 @@ abstract class IPipRepo {
     String? searchQuery,
   });
   Future<GetPipPermissionModel?> checkPipPermission({required String clientId});
+
+  Future<Pip?> getPipById({
+    required String clientId,
+    required String pipId,
+  });
+
+  Future<bool> submitTaskFeedback({
+    required String clientId,
+    required String taskId,
+    required String feedback,
+    required String date,
+  });
 }
 
 class EmployeePipRepo implements IPipRepo {
@@ -35,7 +47,7 @@ class EmployeePipRepo implements IPipRepo {
         if (searchQuery != null && searchQuery.isNotEmpty) "k": searchQuery,
       };
 
-      final endpoint = "${EndPoint.getAllNotic}$clientId/myown";
+      final endpoint = "${EndPoint.getAllEmployeePIP}$clientId/myown";
       final response = await _service.getRequest(
         endpoint,
         queryParameters: queryParams,
@@ -65,4 +77,44 @@ class EmployeePipRepo implements IPipRepo {
       return null;
     }
   }
+
+  @override
+  Future<Pip?> getPipById({
+    required String clientId,
+    required String pipId,
+  }) async {
+    try {
+      final response = await _service.getRequest(
+        "${EndPoint.getAllEmployeePIP}$clientId/pip/$pipId",
+      );
+      return Pip.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+  @override
+  Future<bool> submitTaskFeedback({
+    required String clientId,
+    required String taskId,
+    required String feedback,
+    required String date,
+  }) async {
+      final response = await _service.putRequest(
+        "${EndPoint.getAllEmployeePIP}$clientId/task/$taskId",
+        body: {
+          "feedback": feedback,
+          "date": date,
+        },
+      );
+
+      if (response is Map<String, dynamic>) {
+        if (response["success"] == false) return false;
+        return true;
+      }
+      // Some APIs return empty body (204/200 with null) on successful PUT.
+      return true;
+    } 
 }
+
+  
+

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -16,12 +17,24 @@ class MyAssetsController extends GetxController {
 
   List<Datum> myAssetsList = [];
   bool isMyAssetsLoading = false;
+  String? errorMessage;
+  bool isError = false;
 
   String formatDate(DateTime date) {
     return DateFormat('yyyy-MM-dd').format(date);
   }
-    final TextEditingController searchController = TextEditingController();
+  final TextEditingController searchController = TextEditingController();
   Timer? debounce;
+
+  @override
+  void onClose() {
+    try {
+      searchController.dispose();
+    } catch (e) {
+    }
+    debounce?.cancel();
+    super.onClose();
+  }
 
 
   void onSearchChanged(String query) {
@@ -34,6 +47,8 @@ class MyAssetsController extends GetxController {
   Future<void> myAssetList({String? query}) async {
     try {
       isMyAssetsLoading = true;
+      isError = false;
+      errorMessage = null;
       update(['myAssetsKey']);
       
       final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
@@ -56,14 +71,39 @@ class MyAssetsController extends GetxController {
       if (response != null) {
         myAssetsList = response.data;
       } else {
+        isError = true;
+        errorMessage = "No response from server";
         myAssetsList = [];
       }
     } catch (e) {
       LoggerService.error("Error fetching my assets: $e");
+      isError = true;
+      errorMessage = _getErrorMessage(e);
       myAssetsList = [];
     } finally {
       isMyAssetsLoading = false;
-      update(['myAssetsKey']);
+      if (!isClosed) {
+        update(['myAssetsKey']);
+      }
     }
+  }
+
+  String _getErrorMessage(dynamic e) {
+    if (e is DioException && e.response?.data is Map) {
+      final data = e.response!.data as Map;
+      final apiMsg = data['message'] ?? data['error'] ?? data['detail'];
+      if (apiMsg != null && apiMsg.toString().trim().isNotEmpty) {
+        return apiMsg.toString();
+      }
+    }
+    return e.toString();
+  }
+
+  void resetSearch() {
+    debounce?.cancel();
+    debounce = null;
+    searchController.clear();
+    isError = false;
+    errorMessage = null;
   }
 }

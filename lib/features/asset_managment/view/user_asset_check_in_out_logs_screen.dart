@@ -24,83 +24,91 @@ class UserAssetCheckInOutLogsScreen extends StatelessWidget {
     final controller = Get.find<AssetCheckoutController>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.clearExpansionStates();
       controller.getUserAssetInOutLogs(userId: userId);
     });
 
     final double screenHeight = MediaQuery.of(context).size.height;
     final double headerHeight = screenHeight * 0.17;
 
-    return Scaffold(
-      backgroundColor: AppColors.backgroundColor,
-      body: Stack(
-        children: [
-          const Column(
-            children: [
-              BackgroundImageWidget(
-                mobileHeightFactor: 0.25,
-                webHeight: 0.2,
-                imagePath: AppImages.dashboardScreenBgImage,
-              ),
-            ],
-          ),
-          Padding(
-              padding: const EdgeInsets.only(top: 45, right: 10, left: 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return PopScope(
+      canPop: true,
+      onPopInvoked: (didPop) {
+        if (!didPop) return;
+        controller.clearExpansionStates();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.backgroundColor,
+        body: Stack(
+          children: [
+            const Column(
               children: [
-                HcNormalAppbarWidget(
-                  title: "User Check In/Out View",
-                  textColor: AppColors.white,
-                ),
-                SizedBox(height: headerHeight - 20),
-                Expanded(
-                  child: GetBuilder<AssetCheckoutController>(
-                    id: controller.assetCheckoutKey,
-                    builder: (ctrl) {
-                      if (ctrl.isLoadingUserAssetLogs && ctrl.userAssetLogsList.isEmpty) {
-                        return const Center(
-                          child: CircularProgressIndicator(color: AppColors.parentBgColor),
-                        );
-                      }
-
-                      return PaginationWidget(
-                        totalRecords: ctrl.totalUserAssetLogs,
-                        itemCount: ctrl.userAssetLogsList.length,
-                        pageSize: 10,
-                        fetchData: (page, pageSize) => ctrl.getUserAssetInOutLogs(
-                          userId: userId,
-                          page: page,
-                          limit: pageSize,
-                        ),
-                        noResultFound: const SingleChildScrollView(
-                          child: DataNotFoundButtonWidget(
-                            title: "No logs found for this user",
-                            buttonActive: false,
-                          ),
-                        ),
-                        shimmer: const Center(
-                          child: SizedBox(
-                            height: 60,
-                            child: Padding(
-                              padding: EdgeInsets.all(16.0),
-                              child: CircularProgressIndicator(color: AppColors.parentBgColor),
-                            ),
-                          ),
-                        ),
-                        itemBuilder: (context, index) {
-                          return AssetInOutDetailCard(
-                            item: ctrl.userAssetLogsList[index],
-                            index: index,
-                          );
-                        },
-                      );
-                    },
-                  ),
+                BackgroundImageWidget(
+                  mobileHeightFactor: 0.25,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
                 ),
               ],
             ),
-          ),
-        ],
+            Padding(
+                padding: const EdgeInsets.only(top: 45, right: 10, left: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  HcNormalAppbarWidget(
+                    title: "User Check In/Out View",
+                    textColor: AppColors.white,
+                  ),
+                  SizedBox(height: headerHeight - 20),
+                  Expanded(
+                    child: GetBuilder<AssetCheckoutController>(
+                      id: controller.assetCheckoutKey,
+                      builder: (ctrl) {
+                        if (ctrl.isLoadingUserAssetLogs && ctrl.userAssetLogsList.isEmpty) {
+                          return const Center(
+                            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                          );
+                        }
+  
+                        return PaginationWidget(
+                          totalRecords: ctrl.totalUserAssetLogs,
+                          itemCount: ctrl.userAssetLogsList.length,
+                          pageSize: 10,
+                          fetchData: (page, pageSize) => ctrl.getUserAssetInOutLogs(
+                            userId: userId,
+                            page: page,
+                            limit: pageSize,
+                          ),
+                          noResultFound: const SingleChildScrollView(
+                            child: DataNotFoundButtonWidget(
+                              title: "No logs found for this user",
+                              buttonActive: false,
+                            ),
+                          ),
+                          shimmer: const Center(
+                            child: SizedBox(
+                              height: 60,
+                              child: Padding(
+                                padding: EdgeInsets.all(16.0),
+                                child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                              ),
+                            ),
+                          ),
+                          itemBuilder: (context, index) {
+                            return AssetInOutDetailCard(
+                              item: ctrl.userAssetLogsList[index],
+                              index: index,
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

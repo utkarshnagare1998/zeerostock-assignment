@@ -13,23 +13,24 @@ class PipCardController extends GetxController {
 
   final Pip pip;
 
-  static const String titleText = "";
-
   String get statusText => formatStatus(pip.status);
-  String get reasonValue => pip.reason.isNotEmpty ? pip.reason : "-";
-  String get planValue =>
-      pip.improvementPlan.isNotEmpty ? pip.improvementPlan : "-";
 
   String formatStatus(String status) {
+    final normalized = status.trim().toLowerCase();
+    if (normalized == 'done') return 'COMPLETED';
+    if (normalized == 'todo') return 'PENDING';
     return status.replaceAll('_', ' ').toUpperCase();
   }
 
   Color getStatusColor() {
-    switch (pip.status.toLowerCase()) {
+    switch (pip.status.trim().toLowerCase()) {
+      case "todo":
       case "pending":
         return AppColors.orangeColor;
+      case "done":
+        return AppColors.parentBgColor;
       case "in_progress":
-        return AppColors.yellowColor;
+        return AppColors.blueColor;
       case "active":
         return AppColors.outButtonColor;
       case "completed":
@@ -42,11 +43,6 @@ class PipCardController extends GetxController {
   }
 
   String formatDate(DateTime? date) {
-    if (date == null) return "-";
-    return DateTimeConversion.formatBackendDateWithIST(date.toString());
-  }
-
-  String formatTopDate(DateTime? date) {
     if (date == null) return "-";
     return DateTimeConversion.formatBackendDateWithIST(date.toString());
   }

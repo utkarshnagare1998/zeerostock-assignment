@@ -90,6 +90,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
 
         controller.searchController.clear();
         checkoutController.searchController.clear();
+        checkoutController.clearExpansionStates();
 
         int currentIndex = _tabController.index;
         if (assetPermissions && checkoutPermissions) {
@@ -428,20 +429,8 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
         children: [
           canManageAssets
               ? Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    PrimaryElevatedButton(
-                      label: "Check In/Out",
-                      onPressed: () async {
-                        context.push(AppRoutes.assetCheckoutInOutScreen);
-                        await checkoutController.getApprovedCheckoutsDetails();
-                      },
-                      buttonColor: AppColors.parentBgColor,
-                      fontSize: 14,
-                      borderRadius: 12,
-                      iconPath: AppImages.coreArrowRight,
-                      showIcon: false,
-                    ),
                     PrimaryElevatedButton(
                       label: "Add Checkout",
                       onPressed: () async {
@@ -531,7 +520,9 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                             validFrom: checkout.validFrom,
                             validTill: checkout.validTill,
                             userName: checkout.user.firstName != null
-                          ? "${checkout.user.firstName} ${checkout.user.lastName ?? ''}".trim()
+                                ? [checkout.user.firstName, checkout.user.middleName?.toString(), checkout.user.lastName]
+                                    .where((e) => e != null && e.isNotEmpty)
+                                    .join(' ')
                                 : '-',
                             checkoutRequest: checkout,
                           

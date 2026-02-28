@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/employee_pip_card_controller.dart';
 import '../model/employee_pip_model.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../leave/repo/leave_repo.dart';
+import 'package:office_book_app/utils/mic/office_book_webluncher.dart';
+
 
 class PipCustomCard extends StatelessWidget {
   final Pip pip;
@@ -43,7 +50,7 @@ class PipCustomCard extends StatelessWidget {
     );
   }
 
-  Widget _pill(String text, Color color) {
+  Widget _statusPill(String text, Color color) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
       decoration: BoxDecoration(
@@ -60,6 +67,38 @@ class PipCustomCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _onViewAttachmentTap() async {
+    try {
+      if (pip.attachments.isEmpty) {
+        ToastServices.error("Error", "No attachments available");
+        return;
+      }
+
+      final firstAttachment = pip.attachments.first;
+      String finalUrl = firstAttachment.presignedUrl;
+
+      if (finalUrl.isEmpty) {
+        final key = firstAttachment.key;
+        if (key.isEmpty) {
+          ToastServices.error("Error", "No attachments available");
+          return;
+        }
+
+        final presignedUrl =
+            await LeaveRepo().getPresignedUrl(leaveDocumentUrl: key);
+        if (presignedUrl == null || presignedUrl.isEmpty) {
+          ToastServices.error("Error", "Unable to load attachment");
+          return;
+        }
+        finalUrl = presignedUrl;
+      }
+
+      await launchWebUrl(finalUrl);
+    } catch (_) {
+      ToastServices.error("Error", "Failed to open attachment");
+    }
   }
 
   Widget _detailItem(
@@ -121,28 +160,20 @@ class PipCustomCard extends StatelessWidget {
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  const Spacer(),
-                  _pill(statusText, statusColor),
-                ],
-              ),
-              12.height,
-              Row(
+            children: [              Row(
                 children: [
                   Expanded(
                     child: _pairItem(
-                      "Date",
-                      controller.formatTopDate(pip.startDate),
+                      "Start",
+                      controller.formatDate(pip.startDate),
                       valueColor: AppColors.white,
                     ),
                   ),
                   8.width,
                   Expanded(
                     child: _pairItem(
-                      "Start",
-                      controller.formatDate(pip.startDate),
+                      "End",
+                      controller.formatDate(pip.endDate),
                       valueColor: AppColors.white,
                     ),
                   ),
@@ -155,14 +186,6 @@ class PipCustomCard extends StatelessWidget {
                     child: _pairItem(
                       "Duration",
                       controller.formatDuration(pip.pipDurationDays),
-                      valueColor: AppColors.white,
-                    ),
-                  ),
-                  8.width,
-                  Expanded(
-                    child: _pairItem(
-                      "End",
-                      controller.formatDate(pip.endDate),
                       valueColor: AppColors.white,
                     ),
                   ),
@@ -187,6 +210,57 @@ class PipCustomCard extends StatelessWidget {
                   ),
                 ],
               ),
+              10.height,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _statusPill(statusText, statusColor),
+                  100.width,
+                  if (pip.attachments.isNotEmpty)
+                    ElevatedButton(
+                      onPressed: () async {
+                        await _onViewAttachmentTap();
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.parentBgColor,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 8),
+                        minimumSize: Size.zero,
+                        elevation: 0,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        "View",
+                        style: AppTextStyle.largeHeader.copyWith(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  10.width,
+                  InkWell(
+                    onTap: () => LocalStorageKeyStrings
+                        .appNavKey.currentContext
+                        ?.push(AppRoutes.employeePipTaskScreen, extra: pip),
+                    borderRadius: BorderRadius.circular(8),
+                    child: Text(
+                      "Tasks",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.parentBgColor,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              10.height,
             ],
           ),
         );

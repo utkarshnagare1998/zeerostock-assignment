@@ -359,11 +359,15 @@ class _AssetRequestDetailWithTabsScreenState
                   children: [
                     _buildDetailRow(
                         'Name',
-                        '${checkout.user?.firstName ?? ''} ${checkout.user?.lastName ?? ''}'
+                        [checkout.user?.firstName ?? '', checkout.user?.middleName?.toString() ?? '', checkout.user?.lastName ?? '']
+                                .where((e) => e.isNotEmpty)
+                                .join(' ')
                                 .trim()
                                 .isEmpty
                             ? 'N/A'
-                            : '${checkout.user?.firstName ?? ''} ${checkout.user?.lastName ?? ''}'
+                            : [checkout.user?.firstName ?? '', checkout.user?.middleName?.toString() ?? '', checkout.user?.lastName ?? '']
+                                .where((e) => e.isNotEmpty)
+                                .join(' ')
                                 .trim()),
                     _buildDetailRow('Email', checkout.user?.email ?? 'N/A'),
                     _buildDetailRow('Phone', checkout.user?.phone ?? 'N/A'),

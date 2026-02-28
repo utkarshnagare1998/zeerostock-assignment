@@ -29,11 +29,11 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
     final controller = Get.find<AssetCheckoutController>();
     final bottomNavBarController = Get.find<BottomNavBarController>();
     final bool hasCheckInOutPermission = bottomNavBarController.hasPermissionAction('ASCH', 'check_in_out') || 
-                                         bottomNavBarController.hasPermissionAction('ASCH', 'daily_checkout');
+        bottomNavBarController.hasPermissionAction('ASCH', 'daily_checkout');
     final bool hasActivityLogPermission = bottomNavBarController.hasPermissionAction('ASCH', 'activity_logs');
-    
+
     final int tabCount = (hasCheckInOutPermission ? 1 : 0) + (hasActivityLogPermission ? 1 : 0);
-    
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (hasCheckInOutPermission && controller.approvedCheckoutList.isEmpty) {
         controller.getApprovedCheckoutsDetails();
@@ -49,166 +49,179 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
     final double headerHeight = screenHeight * 0.17;
 
     return DefaultTabController(
-      length: tabCount,
-      child: Scaffold(
-        backgroundColor: AppColors.backgroundColor,
-        body: Stack(
-          children: [
-            const Column(
+        length: tabCount,
+        child: PopScope(
+          canPop: true,
+          onPopInvoked: (didPop) {
+            if (!didPop) return;
+            controller.clearExpansionStates();
+            controller.clearCheckInOutFilters();
+            controller.getApprovedCheckoutsDetails();
+          },
+          child: Scaffold(
+            backgroundColor: AppColors.backgroundColor,
+            body: Stack(
               children: [
-                BackgroundImageWidget(
-                  mobileHeightFactor: 0.25,
-                  webHeight: 0.2,
-                  imagePath: AppImages.dashboardScreenBgImage,
+                const Column(
+                  children: [
+                    BackgroundImageWidget(
+                      mobileHeightFactor: 0.25,
+                      webHeight: 0.2,
+                      imagePath: AppImages.dashboardScreenBgImage,
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 45, right: 10, left: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  HcNormalAppbarWidget(
-                    title: "Daily Asset Check In/Out",
-                    textColor: AppColors.white,
-                  ),
-                  SizedBox(height: headerHeight - 20),
-                  GetBuilder<AssetCheckoutController>(
-                    id: controller.assetCheckoutKey,
-                    builder: (ctrl) {
-                      return Padding(
+                Padding(
+                  padding: const EdgeInsets.only(top: 45, right: 10, left: 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      HcNormalAppbarWidget(
+                        title: "Daily Asset Check In/Out",
+                        textColor: AppColors.white,
+                      ),
+                      SizedBox(height: headerHeight - 20),
+                      GetBuilder<AssetCheckoutController>(
+                        id: controller.assetCheckoutKey,
+                        builder: (ctrl) {
+                          return Padding(
                         
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        child: SearchTextField(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: SearchTextField(
                           controller: (hasCheckInOutPermission && ctrl.checkInOutTabIndex == 0) 
-                              ? ctrl.checkInOutSearchController 
-                              : ctrl.logSearchController,
+                                  ? ctrl.checkInOutSearchController
+                                  : ctrl.logSearchController,
                           hintText: (hasCheckInOutPermission && ctrl.checkInOutTabIndex == 0) 
-                              ? 'Search Check In/Out...' 
-                              : 'Search Logs...',
+                                  ? 'Search Check In/Out...'
+                                  : 'Search Logs...',
                           onChanged: (hasCheckInOutPermission && ctrl.checkInOutTabIndex == 0) 
-                              ? ctrl.onCheckInOutSearchChanged 
-                              : ctrl.onLogSearchChanged,
-                        ),
-                      );
-                    },
-                  ),
-                  10.height,
-                  if (tabCount > 1)
-                    Builder(
-                      builder: (context) {
-                        final tabController = DefaultTabController.of(context);
-                        tabController.addListener(() {
-                          if (!tabController.indexIsChanging) {
-                            controller.changeCheckInOutTab(tabController.index);
-                          }
-                        });
+                                  ? ctrl.onCheckInOutSearchChanged
+                                  : ctrl.onLogSearchChanged,
+                            ),
+                          );
+                        },
+                      ),
+                      10.height,
+                      if (tabCount > 1)
+                        Builder(
+                          builder: (context) {
+                            final tabController =
+                                DefaultTabController.of(context);
 
-                        return TabBar(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                          labelPadding: const EdgeInsets.symmetric(horizontal: 5),
-                          isScrollable: false,
-                          indicatorSize: TabBarIndicatorSize.tab,
-                          indicator: BoxDecoration(
-                            color: AppColors.parentBgColor,
-                            borderRadius: BorderRadius.circular(22),
-                          ),
+                            return TabBar(
+                              onTap: (index) => controller.changeCheckInOutTab(index),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 5, vertical: 3),
+                              labelPadding:
+                                  const EdgeInsets.symmetric(horizontal: 5),
+                              isScrollable: false,
+                              indicatorSize: TabBarIndicatorSize.tab,
+                              indicator: BoxDecoration(
+                                color: AppColors.parentBgColor,
+                                borderRadius: BorderRadius.circular(22),
+                              ),
                           indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
-                          labelColor: AppColors.white,
+                              labelColor: AppColors.white,
                           unselectedLabelColor: AppColors.white.withOpacity(0.75),
                           labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                           unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                          dividerColor: Colors.transparent,
+                              dividerColor: Colors.transparent,
                           overlayColor: const MaterialStatePropertyAll(Colors.transparent),
-                          tabs: [
-                            if (hasCheckInOutPermission)
-                              Tab(
-                                child: AnimatedBuilder(
-                                  animation: tabController.animation!,
-                                  builder: (context, child) {
+                              tabs: [
+                                if (hasCheckInOutPermission)
+                                  Tab(
+                                    child: AnimatedBuilder(
+                                      animation: tabController.animation!,
+                                      builder: (context, child) {
                                     final isSelected = tabController.index == 0;
-                                    return Container(
+                                        return Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                       margin: const EdgeInsets.symmetric(horizontal: 3),
-                                      decoration: BoxDecoration(
+                                          decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(22),
-                                        border: Border.all(
-                                          width: 1.5,
+                                            border: Border.all(
+                                              width: 1.5,
                                           color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-                                        ),
-                                      ),
+                                            ),
+                                          ),
                                       child: const Center(child: Text("Check In/Out")),
-                                    );
-                                  },
-                                ),
-                              ),
-                            if (hasActivityLogPermission)
-                              Tab(
-                                child: AnimatedBuilder(
-                                  animation: tabController.animation!,
-                                  builder: (context, child) {
-                                    final isSelected = (hasCheckInOutPermission && tabController.index == 1) || (!hasCheckInOutPermission && tabController.index == 0);
-                                    return Container(
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                if (hasActivityLogPermission)
+                                  Tab(
+                                    child: AnimatedBuilder(
+                                      animation: tabController.animation!,
+                                      builder: (context, child) {
+                                        final isSelected =
+                                            (hasCheckInOutPermission &&
+                                                    tabController.index == 1) ||
+                                                (!hasCheckInOutPermission &&
+                                                    tabController.index == 0);
+                                        return Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                       margin: const EdgeInsets.symmetric(horizontal: 3),
-                                      decoration: BoxDecoration(
+                                          decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(22),
-                                        border: Border.all(
-                                          width: 1.5,
+                                            border: Border.all(
+                                              width: 1.5,
                                           color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-                                        ),
-                                      ),
+                                            ),
+                                          ),
                                       child: const Center(child: Text("Activity Logs")),
-                                    );
-                                  },
-                                ),
-                              ),
+                                        );
+                                      },
+                                    ),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
+                      10.height,
+                      Expanded(
+                        child: TabBarView(
+                          children: [
+                            if (hasCheckInOutPermission)
+                              _buildCheckInOutTab(controller),
+                            if (hasActivityLogPermission)
+                              _buildAssetLogsTab(context, controller),
                           ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                GetBuilder<AssetCheckoutController>(
+                  id: controller.assetCheckoutKey,
+                  builder: (ctrl) {
+                    if (!hasCheckInOutPermission ||
+                        ctrl.checkInOutTabIndex != 0)
+                      return const SizedBox.shrink();
+
+                    if (!Get.isRegistered<AssetDraggableFabController>()) {
+                      Get.put(AssetDraggableFabController());
+                    }
+
+                    return AssetDraggableFilterFab(
+                      onTap: () {
+                        FocusScope.of(context).requestFocus(FocusNode());
+                        ctrl.initCheckInOutTempFilters();
+                        ctrl.fetchFilterDropdownData();
+                        showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                      builder: (context) => const AssetCheckInOutFilterWidget(),
                         );
                       },
-                    ),
-                  10.height,
-                  Expanded(
-                    child: TabBarView(
-                      children: [
-                        if (hasCheckInOutPermission)
-                          _buildCheckInOutTab(controller),
-                        if (hasActivityLogPermission)
-                          _buildAssetLogsTab(context, controller),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            GetBuilder<AssetCheckoutController>(
-              id: controller.assetCheckoutKey,
-              builder: (ctrl) {
-                if (!hasCheckInOutPermission || ctrl.checkInOutTabIndex != 0) return const SizedBox.shrink();
-                
-                if (!Get.isRegistered<AssetDraggableFabController>()) {
-                  Get.put(AssetDraggableFabController());
-                }
-
-                return AssetDraggableFilterFab(
-                  onTap: () {
-                    FocusScope.of(context).requestFocus(FocusNode());
-                    ctrl.initCheckInOutTempFilters();
-                    ctrl.fetchFilterDropdownData();
-                    showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (context) => const AssetCheckInOutFilterWidget(),
                     );
                   },
-                );
-              },
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-    );
+          ),
+        ));
   }
   
 
@@ -251,11 +264,13 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
             itemBuilder: (context, index) {
               final item = ctrl.approvedCheckoutList[index];
               return InkWell(
-                onTap: () {
-                  context.push(AppRoutes.userAssetCheckInOutLogs, extra: {
+                onTap: () async {
+                  await context.push(AppRoutes.userAssetCheckInOutLogs, extra: {
                     'userId': item.userId,
-                    'userName': "${item.user.firstName} ${item.user.lastName}",
+                    'userName': [item.user.firstName ?? '', item.user.middleName?.toString() ?? '', item.user.lastName ?? ''].where((e) => e.isNotEmpty).join(' '),
                   });
+                  ctrl.clearCheckInOutFilters();
+                  await ctrl.getApprovedCheckoutsDetails();
                 },
                 child: AssetCheckInOutCard(item: item),
               );
@@ -343,7 +358,8 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                             },
                             child: const Padding(
                               padding: EdgeInsets.only(right: 12.0),
-                              child: Icon(Icons.arrow_drop_down, color: AppColors.textGreyColor),
+                              child: Icon(Icons.arrow_drop_down,
+                                  color: AppColors.textGreyColor),
                             ),
                           ),
                         ],
@@ -355,6 +371,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
             );
           },
         ),
+        11.height,
         Expanded(
           child: GetBuilder<AssetCheckoutController>(
             id: controller.assetCheckoutKey,

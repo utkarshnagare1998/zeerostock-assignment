@@ -119,11 +119,13 @@ class Asset {
 
 class User {
   final String? firstName;
+  final String? middleName;
   final String? lastName;
   final String? email;
 
   User({
     this.firstName,
+    this.middleName,
     this.lastName,
     this.email,
   });
@@ -131,6 +133,7 @@ class User {
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
       firstName: json['first_name'],
+      middleName: json['middle_name'],
       lastName: json['last_name'],
       email: json['email'],
     );

@@ -16,6 +16,7 @@ class AssetCardWidget extends StatelessWidget {
   final String assignedDate;
   final String? returnDate;
   final String firstName;
+  final String? middleName;
   final String? lastName;
   final String email;
   final String createdAt;
@@ -30,6 +31,7 @@ class AssetCardWidget extends StatelessWidget {
     required this.assignedDate,
     this.returnDate,
     required this.firstName,
+    this.middleName,
     this.lastName,
     required this.email,
     required this.createdAt,
@@ -177,7 +179,7 @@ class AssetCardWidget extends StatelessWidget {
                   ),
                   4.height,
                   Text(
-                    '$firstName ${lastName ?? ''}',
+                    [firstName, middleName ?? '', lastName ?? ''].where((e) => e.isNotEmpty).join(' '),
                     style: AppTextStyle.mediumNormalText.copyWith(
                       fontSize: 14,
                       color: AppColors.textGreyColor,

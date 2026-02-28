@@ -191,6 +191,7 @@ class AssetCategory {
 class User {
     String? id;
     String? firstName;
+    String? middleName;
     String? lastName;
     String? email;
     String? phone;
@@ -198,6 +199,7 @@ class User {
     User({
         this.id,
         this.firstName,
+        this.middleName,
         this.lastName,
         this.email,
         this.phone,
@@ -206,6 +208,7 @@ class User {
     factory User.fromJson(Map<String, dynamic> json) => User(
         id: json["id"],
         firstName: json["first_name"],
+        middleName: json["middle_name"],
         lastName: json["last_name"],
         email: json["email"],
         phone: json["phone"],
@@ -214,6 +217,7 @@ class User {
     Map<String, dynamic> toJson() => {
         "id": id,
         "first_name": firstName,
+        "middle_name": middleName,
         "last_name": lastName,
         "email": email,
         "phone": phone,
