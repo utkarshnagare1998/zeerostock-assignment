@@ -515,24 +515,27 @@ class ProfileController extends GetxController {
     _tooltipOverlay = null;
     activeTooltipValue = null;
   }
-  String getAttendanceType(UserMapping? userMapping) {
-    if (userMapping == null) return '-';
+  String getAttendanceType(UserHrmsConfiguration? config) {
+    if (config == null) return '-';
 
     List<String> activeTypes = [];
 
-    if (userMapping.isGeofencing == true) {
+    if (config.isGeofencing == true) {
       activeTypes.add('Geofencing');
     }
-    if (userMapping.isRemote == true) {
+    if (config.isRemote == true) {
       activeTypes.add('Remote');
     }
-    if (userMapping.isMachinePunch == true) {
+    if (config.isMachinePunch == true) {
       activeTypes.add('Machine Punch');
     }
-    if (userMapping.isIpAddressBased == true) {
+    if (config.isIpAddressBased == true) {
       activeTypes.add('IP Based');
     }
-    if (userMapping.isRemoteTracker == true) {
+    if (config.isOfficeIpAddressBased == true) {
+      activeTypes.add('Office IP Based');
+    }
+    if (config.isRemoteTracker == true) {
       activeTypes.add('Remote Tracker');
     }
 
@@ -652,7 +655,7 @@ class ProfileController extends GetxController {
         queryParams["k"] = searchQuery;
       }
 
-      final raw = await _profileRepo.getHierarchyUsers(clientId: clientId, page: page, limit: limit, data: queryParams);
+      final   raw = await _profileRepo.getHierarchyUsers(clientId: clientId, page: page, limit: limit, data: queryParams);
       if (currentRequest != _searchRequestCount || raw == null) return;
       _normalizeUserData(raw);
       final response = userModel.GetAllUsersResponseModel.fromJson(raw);
