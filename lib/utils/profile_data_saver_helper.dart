@@ -236,6 +236,25 @@ class ProfileDataSaverHelper {
     }
   }
 
+  void saveHrmsConfigurationData(Map<String, dynamic> userData) {
+    if (!userData.containsKey('user_hrms_configuration') ||
+        userData['user_hrms_configuration'] is! Map<String, dynamic>) {
+      LoggerService.log("No user_hrms_configuration found");
+      return;
+    }
+
+    final hrmsConfig = userData['user_hrms_configuration'] as Map<String, dynamic>;
+
+    if (hrmsConfig.containsKey('is_remote')) {
+      final isRemote = hrmsConfig['is_remote'] == true || 
+                       hrmsConfig['is_remote'].toString().toLowerCase() == 'true' ||
+                       hrmsConfig['is_remote'] == 1;
+      _storage.write(LocalStorageKeyStrings.isRemoteLocation, isRemote);
+      LoggerService.log("Stored isRemote from HRMS config: $isRemote");
+    }
+    
+  }
+
   /// Save admission details
   void saveAdmissionDetails(Map<String, dynamic> admissionData) {
     if (admissionData['admission_id'] != null) {
@@ -265,6 +284,9 @@ class ProfileDataSaverHelper {
     
     // Save user mappings data
     saveUserMappingsData(userData);
+
+    // Save HRMS configuration data
+    saveHrmsConfigurationData(userData);
     
     LoggerService.log("Profile data processing completed successfully");
   }
