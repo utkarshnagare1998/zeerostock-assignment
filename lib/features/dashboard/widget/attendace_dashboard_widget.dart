@@ -438,12 +438,10 @@ Row(
               isLate: attendance?.isLate ?? false,
             );
 
-           final userMappings = profileController
-    .profileUserDataResponse?.user?.userMappings;
+            final userHrmsConfiguration = profileController
+                .profileUserDataResponse?.user?.userHrmsConfiguration;
 
-            final machine = (userMappings != null && userMappings.isNotEmpty)
-                ? userMappings.first.isMachinePunch
-                : null;
+            final machine = userHrmsConfiguration?.isMachinePunch;
 
             final bool isMachinePunch =
                 machine == true || machine == "true" || machine == 1;
@@ -451,24 +449,24 @@ Row(
             final bool isOvernight = shiftController.availableShifts
                 .firstWhereOrNull((s) => s.id == shiftController.selectShift)
                 ?.isOvernight ?? false;
-                
-                final bool isRemote = (userMappings != null &&
-    userMappings.isNotEmpty &&
-    (userMappings.first.isRemote == true ||
-        userMappings.first.isRemote == "true" ||
-        userMappings.first.isRemote == 1));
 
-        final bool isRemoteTracker = (userMappings != null &&
-    userMappings.isNotEmpty &&
-    (userMappings.first.isRemoteTracker == true ||
-        userMappings.first.isRemoteTracker == "true" ||
-        userMappings.first.isRemoteTracker == 1));
+            final bool isRemote = (userHrmsConfiguration != null &&
+                (userHrmsConfiguration.isRemote == true ||
+                    userHrmsConfiguration.isRemote == "true" ||
+                    userHrmsConfiguration.isRemote == 1));
 
-         final bool isIpAddressBased = (userMappings != null &&
-    userMappings.isNotEmpty &&
-    (userMappings.first.isIpAddressBased == true ||
-        userMappings.first.isIpAddressBased == "true" ||
-        userMappings.first.isIpAddressBased == 1));
+            final bool isRemoteTracker = (userHrmsConfiguration != null &&
+                (userHrmsConfiguration.isRemoteTracker == true ||
+                    userHrmsConfiguration.isRemoteTracker == "true" ||
+                    userHrmsConfiguration.isRemoteTracker == 1));
+
+            final bool isIpAddressBased =
+                userHrmsConfiguration?.isIpAddressBased ?? false;
+
+            final bool isOfficeIpAddressBased = (userHrmsConfiguration != null &&
+                (userHrmsConfiguration.isOfficeIpAddressBased == true ||
+                    userHrmsConfiguration.isOfficeIpAddressBased == "true" ||
+                    userHrmsConfiguration.isOfficeIpAddressBased == 1));
 
             Attendance? _getAttendanceForDate(DateTime date) {
   String monthKey = "${date.year}-${date.month.toString().padLeft(2, '0')}";
@@ -528,25 +526,24 @@ Row(
               return controller.isPunchIn;
             }
 
-            final bool isGeoFencing = (userMappings != null &&
-    userMappings.isNotEmpty &&
-    (userMappings.first.isGeofencing == true ||
-        userMappings.first.isGeofencing == "true" ||
-        userMappings.first.isGeofencing == 1));
+            final bool isGeoFencing = (userHrmsConfiguration != null &&
+                (userHrmsConfiguration.isGeofencing == true ||
+                    userHrmsConfiguration.isGeofencing == "true" ||
+                    userHrmsConfiguration.isGeofencing == 1));
 
         bool shouldShowButtons() {
-  if (isIpAddressBased && !isRemoteTracker && !isMachinePunch && !isRemote && !isGeoFencing) {
+  if (isOfficeIpAddressBased && !isRemoteTracker && !isMachinePunch && !isRemote && !isGeoFencing) {
     return false;
   }
-    if (isRemoteTracker && !isIpAddressBased && !isMachinePunch && !isRemote && !isGeoFencing) {
+    if (isRemoteTracker && !isOfficeIpAddressBased && !isMachinePunch && !isRemote && !isGeoFencing) {
     return false;
   }
   
-  if (isGeoFencing && isIpAddressBased) return true;
+  if (isGeoFencing && isOfficeIpAddressBased) return true;
     if (isGeoFencing && isRemoteTracker) return true;
-    if (isRemote && isIpAddressBased) return true;
+    if (isRemote && isOfficeIpAddressBased) return true;
     if (isRemote && isRemoteTracker) return true;
-    if (!isRemoteTracker && !isIpAddressBased && (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing)))) {
+    if (!isRemoteTracker && !isOfficeIpAddressBased && (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing)))) {
     return true;
   }
   

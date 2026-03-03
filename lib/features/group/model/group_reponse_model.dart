@@ -30,7 +30,6 @@ class Client {
     List<PrimaryContact>? primaryContact;
     List<LegalInfo>? legalInfo;
     List<AdminDetail>? adminDetails;
-    List<CustomField>? customFields;
     String? status;
     String? createdBy;
     DateTime? createdAt;
@@ -45,7 +44,6 @@ class Client {
         this.primaryContact,
         this.legalInfo,
         this.adminDetails,
-        this.customFields,
         this.status,
         this.createdBy,
         this.createdAt,
@@ -61,8 +59,7 @@ class Client {
         primaryContact: json["primary_contact"] == null ? [] : List<PrimaryContact>.from(json["primary_contact"]!.map((x) => PrimaryContact.fromJson(x))),
         legalInfo: json["legal_info"] == null ? [] : List<LegalInfo>.from(json["legal_info"]!.map((x) => LegalInfo.fromJson(x))),
         adminDetails: json["admin_details"] == null ? [] : List<AdminDetail>.from(json["admin_details"]!.map((x) => AdminDetail.fromJson(x))),
-        customFields: json["custom_fields"] == null ? [] : List<CustomField>.from(json["custom_fields"]!.map((x) => CustomField.fromJson(x))),
-        status: json["status"],
+         status: json["status"],
         createdBy: json["created_by"],
         createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
@@ -77,8 +74,7 @@ class Client {
         "primary_contact": primaryContact == null ? [] : List<dynamic>.from(primaryContact!.map((x) => x.toJson())),
         "legal_info": legalInfo == null ? [] : List<dynamic>.from(legalInfo!.map((x) => x.toJson())),
         "admin_details": adminDetails == null ? [] : List<dynamic>.from(adminDetails!.map((x) => x.toJson())),
-        "custom_fields": customFields == null ? [] : List<dynamic>.from(customFields!.map((x) => x.toJson())),
-        "status": status,
+         "status": status,
         "created_by": createdBy,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),

@@ -32,6 +32,7 @@ class User {
   List<UserEmergencyContact>? userEmergencyContacts;
   List<UserLocationDepartment>? userLocationDepartment;
   bool? isManager;
+   UserHrmsConfiguration userHrmsConfiguration;
 
   User({
     this.id,
@@ -47,6 +48,7 @@ class User {
     this.userEmergencyContacts,
     this.userLocationDepartment,
     this.isManager,
+     required this.userHrmsConfiguration,
   });
 
   factory User.fromJson(Map<String, dynamic> json) => User(
@@ -74,6 +76,7 @@ class User {
             : List<UserLocationDepartment>.from(json["user_location_department"]!
                 .map((x) => UserLocationDepartment.fromJson(x))),
         isManager: json["is_manager"] ?? false,
+        userHrmsConfiguration: UserHrmsConfiguration.fromJson(json["user_hrms_configuration"]),
       );
 
   Map<String, dynamic> toJson() => {
@@ -98,7 +101,55 @@ class User {
             : List<dynamic>.from(
                 userLocationDepartment!.map((x) => x.toJson())),
         "is_manager": isManager,
+         "user_hrms_configuration": userHrmsConfiguration.toJson(),
       };
+}
+class UserHrmsConfiguration {
+    String id;
+    String userId;
+    String clientId;
+    bool isMachinePunch;
+    bool isGeofencing;
+    bool isIpAddressBased;
+    bool isOfficeIpAddressBased;
+    bool isRemote;
+    bool isRemoteTracker;
+
+    UserHrmsConfiguration({
+        required this.id,
+        required this.userId,
+        required this.clientId,
+        required this.isMachinePunch,
+        required this.isGeofencing,
+        required this.isIpAddressBased,
+        required this.isOfficeIpAddressBased,
+        required this.isRemote,
+        required this.isRemoteTracker,
+    });
+
+    factory UserHrmsConfiguration.fromJson(Map<String, dynamic> json) => UserHrmsConfiguration(
+        id: json["id"],
+        userId: json["user_id"],
+        clientId: json["client_id"],
+        isMachinePunch: json["is_machine_punch"],
+        isGeofencing: json["is_geofencing"],
+        isIpAddressBased: json["is_ip_address_based"],
+        isOfficeIpAddressBased: json["is_office_ip_address_based"],
+        isRemote: json["is_remote"],
+        isRemoteTracker: json["is_remote_tracker"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "user_id": userId,
+        "client_id": clientId,
+        "is_machine_punch": isMachinePunch,
+        "is_geofencing": isGeofencing,
+        "is_ip_address_based": isIpAddressBased,
+        "is_office_ip_address_based": isOfficeIpAddressBased,
+        "is_remote": isRemote,
+        "is_remote_tracker": isRemoteTracker,
+    };
 }
 
 class UserEmergencyContact {

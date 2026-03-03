@@ -564,12 +564,14 @@ Future<void> fetchPipAndHostelPermission() async {
       ProfileController? profileController = Get.isRegistered<ProfileController>()
           ? Get.find<ProfileController>()
           : null;
-      final mappings = profileController?.profileUserDataResponse?.user?.userMappings;
+      final user = profileController?.profileUserDataResponse?.user;
+      final mappings = user?.userMappings;
+      final userHrmsConfiguration = user?.userHrmsConfiguration;
       final userMapping = (mappings != null && mappings.isNotEmpty) ? mappings.first : null;
-      final bool isRemote =
-          (userMapping?.isRemote == true || userMapping?.isRemote == "true" || userMapping?.isRemote == 1) ||
+
+      final bool isRemote = (userHrmsConfiguration?.isRemote == true || userMapping?.isRemote == "true" || userMapping?.isRemote == 1) ||
           (GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true);
-      final bool isGeofencing = (userMapping?.isGeofencing == true);
+      final bool isGeofencing = (userHrmsConfiguration?.isGeofencing ?? false);
       final bool shouldRequireLocation = isGeofencing && !isRemote;
       final mappingLocation = userMapping?.location;
       if (mappingLocation?.latitude != null && mappingLocation?.longitude != null) {
@@ -714,12 +716,14 @@ Future<void> fetchPipAndHostelPermission() async {
       ProfileController? profileController = Get.isRegistered<ProfileController>()
           ? Get.find<ProfileController>()
           : null;
-      final mappings = profileController?.profileUserDataResponse?.user?.userMappings;
+      final user = profileController?.profileUserDataResponse?.user;
+      final mappings = user?.userMappings;
+      final userHrmsConfiguration = user?.userHrmsConfiguration;
       final userMapping = (mappings != null && mappings.isNotEmpty) ? mappings.first : null;
-      final bool isRemote =
-          (userMapping?.isRemote == true || userMapping?.isRemote == "true" || userMapping?.isRemote == 1) ||
+
+      final bool isRemote = (userHrmsConfiguration?.isRemote == true  || userMapping?.isRemote == "true" || userMapping?.isRemote == 1) ||
           (GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true);
-      final bool isGeofencing = (userMapping?.isGeofencing == true);
+      final bool isGeofencing = (userHrmsConfiguration?.isGeofencing ?? false);
       final bool shouldRequireLocation = isGeofencing && !isRemote;
 
       if (shouldRequireLocation) {
