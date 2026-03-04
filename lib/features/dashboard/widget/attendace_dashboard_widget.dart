@@ -532,6 +532,7 @@ Row(
                     userHrmsConfiguration.isGeofencing == 1));
 
         bool shouldShowButtons() {
+  if (isIpAddressBased) return true;
   if (isOfficeIpAddressBased && !isRemoteTracker && !isMachinePunch && !isRemote && !isGeoFencing) {
     return false;
   }
@@ -543,7 +544,7 @@ Row(
     if (isGeoFencing && isRemoteTracker) return true;
     if (isRemote && isOfficeIpAddressBased) return true;
     if (isRemote && isRemoteTracker) return true;
-    if (!isRemoteTracker && !isOfficeIpAddressBased && (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing)))) {
+    if (!isRemoteTracker && !isOfficeIpAddressBased && (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing || isIpAddressBased)))) {
     return true;
   }
   
