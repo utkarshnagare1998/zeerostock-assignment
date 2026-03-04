@@ -114,7 +114,7 @@ Widget build(BuildContext context) {
                                replacementStatus == 'inprogress';
 
             final hasReplacementData = ctrl.hasExistingData;
-final isReadOnly = isReplaced;
+            final isReadOnly = isReplaced || isInProgress; 
 
             return SingleChildScrollView(
               padding: const EdgeInsets.all(20.0),
@@ -183,7 +183,7 @@ final isReadOnly = isReplaced;
                       },
                     ),
                     30.height,
-                    if (!isReplaced)
+                    if (!isReplaced && !isInProgress)
                       _buildSaveButton(ctrl, item.quantity),
                   ],
                 ),
@@ -494,47 +494,48 @@ Widget _buildUniqueIdentifierDropdown(
           ),
         ),
         8.height,
-        Container(
-          constraints: const BoxConstraints(
-            minHeight: 100,
-            maxHeight: 200,
+        TextFormField(
+          key: ValueKey('reason_${controller.dataLoadKey}'),
+          controller: controller.reasonController,
+          maxLines: 5,
+          minLines: 4,
+          readOnly: isReadOnly,
+          textAlign: TextAlign.start,
+          style: AppTextStyle.mediumNormalText.copyWith(
+            color: AppColors.white,
+            fontSize: 14,
           ),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: AppColors.greyTextColor,
-              width: 1.2,
-            ),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: TextFormField(
-            key: ValueKey('reason_${controller.dataLoadKey}'),
-            controller: controller.reasonController,
-            maxLines: null,
-            readOnly: isReadOnly,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
+          decoration: InputDecoration(
+            hintText: 'Reason',
+            hintStyle: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.textGreyColor,
               fontSize: 14,
             ),
-            decoration: InputDecoration(
-              hintText: 'Reason',
-              hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor,
-                fontSize: 14,
-              ),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              errorBorder: InputBorder.none,
-              focusedErrorBorder: InputBorder.none,
-              contentPadding: const EdgeInsets.all(12),
+            enabledBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: AppColors.greyTextColor, width: 1.2),
+              borderRadius: BorderRadius.circular(8),
             ),
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return "Reason is required";
-              }
-              return null;
-            },
+            focusedBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: AppColors.greyTextColor, width: 1.5),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderSide:  BorderSide(color:AppColors.redColor, width: 1.2),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: AppColors.redColor, width: 1.5),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            contentPadding: const EdgeInsets.all(12),
           ),
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return "Reason is required";
+            }
+            return null;
+          },
+          autovalidateMode: AutovalidateMode.onUserInteraction,
         ),
       ],
     );
@@ -552,41 +553,42 @@ Widget _buildUniqueIdentifierDropdown(
           ),
         ),
         8.height,
-        Container(
-          constraints: const BoxConstraints(
-            minHeight: 100,
-            maxHeight: 200,
+        TextFormField(
+          key: ValueKey('condition_${controller.dataLoadKey}'),
+          controller: controller.assetConditionController,
+          maxLines: 5,
+          minLines: 4,
+          readOnly: isReadOnly,
+          textAlign: TextAlign.start,
+          style: AppTextStyle.mediumNormalText.copyWith(
+            color: AppColors.white,
+            fontSize: 14,
           ),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: AppColors.greyTextColor,
-              width: 1.2,
-            ),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: TextFormField(
-            key: ValueKey('condition_${controller.dataLoadKey}'),
-            controller: controller.assetConditionController,
-            maxLines: null,
-            readOnly: isReadOnly,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white,
+          decoration: InputDecoration(
+            hintText: 'Asset Condition',
+            hintStyle: AppTextStyle.mediumNormalText.copyWith(
+              color: AppColors.textGreyColor,
               fontSize: 14,
             ),
-            decoration: InputDecoration(
-              hintText: 'Asset Condition',
-              hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor,
-                fontSize: 14,
-              ),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              errorBorder: InputBorder.none,
-              focusedErrorBorder: InputBorder.none,
-              contentPadding: const EdgeInsets.all(12),
+            enabledBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: AppColors.greyTextColor, width: 1.2),
+              borderRadius: BorderRadius.circular(8),
             ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: AppColors.greyTextColor, width: 1.5),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: Colors.red, width: 1.2),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: Colors.red, width: 1.5),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            contentPadding: const EdgeInsets.all(12),
           ),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
         ),
       ],
     );
@@ -720,7 +722,7 @@ Widget _buildAllocationSection(
         ),
         20.height,
 
-        _buildAssetImageSection(controller),
+        _buildAssetImageSection(controller, isReadOnly),
         20.height,
 
         _buildUserField(userName),
@@ -951,30 +953,6 @@ Widget _buildAllocationAssetsField(
                 ),
               )
             
-            else if (controller.allocationAssetDropdownItems.isEmpty)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      size: 16,
-                      color: AppColors.textGreyColor,
-                    ),
-                    8.width,
-                    Expanded(
-                      child: Text(
-                        'No assets available for this asset type',
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          fontSize: 14,
-                          color: AppColors.textGreyColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            
             else
               ...controller.allocationSelectedAssetIds.asMap().entries.map((entry) {
                 final index = entry.key;
@@ -994,6 +972,7 @@ Widget _buildAllocationAssetsField(
                           index,
                           selectedAssetId,
                           quantity,
+                          isReadOnly,
                         ),
                       ),
                       
@@ -1052,6 +1031,7 @@ Widget _buildAllocationAssetDropdown(
   int index,
   String? selectedAssetId,
   int quantity,
+  bool isReadOnly,
 ) {
   final availableItems = controller.allocationAssetDropdownItems.where((item) {
     final itemId = item['id']?.toString();
@@ -1078,11 +1058,15 @@ Widget _buildAllocationAssetDropdown(
       ),
       items: availableItems,
       selectedValue: validSelectedValue,
-      onChanged: (value) {
+      onChanged: isReadOnly ? null : (value) {
         controller.selectAllocationAsset(index, value, quantity);
       },
-      hintTextColor: AppColors.white,
-      hintText: "Select Unique Identifier",
+      hintTextColor: controller.allocationAssetDropdownItems.isEmpty 
+          ? AppColors.redColor 
+          : AppColors.white,
+      hintText: controller.allocationAssetDropdownItems.isEmpty 
+          ? "No assets available for this asset type" 
+          : "Select Unique Identifier",
       validator: (value) {
         if (value == null || value.toString().isEmpty) {
           return "Asset Selection is required";
@@ -1140,6 +1124,13 @@ Widget _buildAllocationAssetDropdown(
       hintText: 'Select date',
       readOnly: true,
       border: true,
+      validator: (value) {
+        if (value == null || value.isEmpty) {
+          return "Assigned Date is required";
+        }
+        return null;
+      },
+      autovalidateMode: AutovalidateMode.onUserInteraction,
       suffixIcon: const Icon(
         Icons.calendar_today,
         color: AppColors.textGreyColor,
@@ -1178,47 +1169,48 @@ Widget _buildAllocationAssetDropdown(
         ),
       ),
       8.height,
-      Container(
-        constraints: const BoxConstraints(
-          minHeight: 100,
-          maxHeight: 200,
+      TextFormField(
+        key: ValueKey('notes_${controller.dataLoadKey}'),
+        controller: controller.notesController, 
+        maxLines: 5,
+        minLines: 4,
+        readOnly: isReadOnly,
+        textAlign: TextAlign.start,
+        style: AppTextStyle.mediumNormalText.copyWith(
+          color: AppColors.white,
+          fontSize: 14,
         ),
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: AppColors.greyTextColor,
-            width: 1.2,
-          ),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: TextFormField(
-          key: ValueKey('notes_${controller.dataLoadKey}'),
-          controller: controller.notesController, 
-          maxLines: null,
-          readOnly: isReadOnly,
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white,
+        decoration: InputDecoration(
+          hintText: 'Notes',
+          hintStyle: AppTextStyle.mediumNormalText.copyWith(
+            color: AppColors.textGreyColor,
             fontSize: 14,
           ),
-          decoration: InputDecoration(
-            hintText: 'Notes',
-            hintStyle: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.textGreyColor,
-              fontSize: 14,
-            ),
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            errorBorder: InputBorder.none,
-            focusedErrorBorder: InputBorder.none,
-            contentPadding: const EdgeInsets.all(12),
+           enabledBorder: OutlineInputBorder(
+            borderSide: const BorderSide(color: AppColors.greyTextColor, width: 1.2),
+            borderRadius: BorderRadius.circular(8),
           ),
+          focusedBorder: OutlineInputBorder(
+            borderSide: const BorderSide(color: AppColors.greyTextColor, width: 1.5),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderSide: const BorderSide(color: Colors.red, width: 1.2),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderSide: const BorderSide(color: Colors.red, width: 1.5),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          contentPadding: const EdgeInsets.all(12),
         ),
+        autovalidateMode: AutovalidateMode.onUserInteraction,
       ),
     ],
   );
 }
 
- Widget _buildAssetImageSection(ReplacementManagerActionController controller) {
+ Widget _buildAssetImageSection(ReplacementManagerActionController controller, bool isReadOnly) {
   final hasExistingImage = controller.allocationImageUrl != null && 
                            controller.allocationImageUrl!.isNotEmpty;
   final hasNewImage = controller.selectedImageFile != null;
@@ -1235,7 +1227,7 @@ Widget _buildAllocationAssetDropdown(
       ),
       8.height,
       GestureDetector(
-        onTap: () async {
+        onTap: isReadOnly ? null : () async {
           await controller.pickImage(context);
         },
         child: Container(

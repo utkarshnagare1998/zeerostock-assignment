@@ -64,6 +64,36 @@ List<Map<String, String>> get requestTypeDropdownItems =>
   final TextEditingController searchController = TextEditingController();
   Timer? _debounce;
 
+  bool isAssetListVisible = false;
+  bool isPriorityListVisible = false;
+  bool isRequestTypeListVisible = false;
+
+  void toggleVisibility(String field) {
+    if (field == 'asset') {
+      isAssetListVisible = !isAssetListVisible;
+    } else if (field == 'priority') {
+      isPriorityListVisible = !isPriorityListVisible;
+    } else if (field == 'requestType') {
+      isRequestTypeListVisible = !isRequestTypeListVisible;
+    }
+    update([listKey]);
+  }
+
+  void setVisibility(String field, bool visible) {
+    bool changed = false;
+    if (field == 'asset' && isAssetListVisible != visible) {
+      isAssetListVisible = visible;
+      changed = true;
+    } else if (field == 'priority' && isPriorityListVisible != visible) {
+      isPriorityListVisible = visible;
+      changed = true;
+    } else if (field == 'requestType' && isRequestTypeListVisible != visible) {
+      isRequestTypeListVisible = visible;
+      changed = true;
+    }
+    if (changed) update([listKey]);
+  }
+
   void onSearchChanged(String query) {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () {

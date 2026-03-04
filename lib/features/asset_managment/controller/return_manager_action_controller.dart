@@ -108,7 +108,7 @@ class ReturnManagerActionController extends GetxController {
         
         
         if (detail.asset.isNotEmpty) {
-          selectedAssetIds = detail.asset.map((asset) => asset.id).toList();
+          selectedAssetIds = detail.asset.map((asset) => asset.id.toString()).toList();
           
           final Map<String, Map<String, dynamic>> uniqueAssets = {};
           

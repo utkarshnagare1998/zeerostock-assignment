@@ -151,23 +151,27 @@ class AssetCategory {
     String? assetCategoryId;
     String? name;
     String? code;
+    String? subType;
 
     AssetCategory({
         this.assetCategoryId,
         this.name,
         this.code,
+        this.subType,
     });
 
     factory AssetCategory.fromJson(Map<String, dynamic> json) => AssetCategory(
         assetCategoryId: json["asset_category_id"],
         name: json["name"],
         code: json["code"],
+        subType: json["sub_type"],
     );
 
     Map<String, dynamic> toJson() => {
         "asset_category_id": assetCategoryId,
         "name": name,
         "code": code,
+        "sub_type": subType,
     };
 }
 
