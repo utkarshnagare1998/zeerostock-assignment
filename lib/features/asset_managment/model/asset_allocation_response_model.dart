@@ -50,7 +50,7 @@ class Datum {
     bool isActive;
     bool isDeleted;
     dynamic metadata;
-    String? notes;
+    String notes;
     String? imageUrl;
     String status;
     String createdBy;
@@ -95,7 +95,7 @@ class Datum {
         isActive: json["is_active"],
         isDeleted: json["is_deleted"],
         metadata: json["metadata"],
-        notes: json["notes"],
+            notes: json["notes"],
         imageUrl: json["image_url"],
         status: json["status"],
         createdBy: json["created_by"],

@@ -97,6 +97,7 @@ class CustomTextField extends StatelessWidget {
 
         TextFormField(
           readOnly: readOnly ?? false,
+          textAlign: TextAlign.start,
           inputFormatters: inputFormatters ??
               [FilteringTextInputFormatter.deny(RegExp(r'^\s+'))],
           autovalidateMode: autovalidateMode,

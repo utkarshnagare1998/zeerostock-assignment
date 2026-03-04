@@ -18,6 +18,7 @@ class AssetRequestDetailsDialog {
     required String requestType,
     required String status,
     required String description,
+    String? assetSubtype,
     String? requestId,
     DateTime? createdAt,
     DateTime? assignedAt,
@@ -28,6 +29,7 @@ class AssetRequestDetailsDialog {
         title: 'Asset Request Details',
         mode: _DetailsMode.all,
         assetName: assetName,
+        assetSubtype: assetSubtype ?? '-',
         priority: priority,
         requestType: requestType,
         description: description,
@@ -47,6 +49,7 @@ class AssetRequestDetailsDialog {
         title: 'Asset Request Details',
         mode: _DetailsMode.pending,
         assetName: req.assetCategory?.name ?? '-',
+        assetSubtype: req.assetCategory?.subType?.toString() ?? '-',
         priority: req.priority ?? '-',
         requestType: req.requestType ?? '-',
         description: (req.description?.toString().isNotEmpty == true)
@@ -68,6 +71,7 @@ class AssetRequestDetailsDialog {
         title: 'Asset Request Details',
         mode: _DetailsMode.approved,
         assetName: req.assetCategory?.name ?? '-',
+        assetSubtype: req.assetCategory?.subType ?? '-',
         priority: req.priority ?? '-',
         requestType: req.requestType ?? '-',
         description: (req.description?.toString().isNotEmpty == true)
@@ -89,6 +93,7 @@ class AssetRequestDetailsDialog {
         title: 'Asset Request Details',
         mode: _DetailsMode.all,
         assetName: req.items.first.assetCategory.name ?? '-',
+        assetSubtype: req.items.first.assetCategory.subType ?? '-',
         priority: req.priority.toString() ?? '-',
         requestType: req.requestType.toString() ?? '-',
         description: (req.description?.toString().isNotEmpty == true)
@@ -119,6 +124,7 @@ class _DetailsDialog extends StatelessWidget {
   final String title;
   final _DetailsMode mode;
   final String assetName;
+  final String assetSubtype;
   final String priority;
   final String requestType;
   final String description;
@@ -133,6 +139,7 @@ class _DetailsDialog extends StatelessWidget {
     required this.title,
     required this.mode,
     required this.assetName,
+    required this.assetSubtype,
     required this.priority,
     required this.requestType,
     required this.description,
@@ -192,6 +199,7 @@ class _DetailsDialog extends StatelessWidget {
       case _DetailsMode.pending:
         return [
           _kv('Asset Name', assetName),
+          _kv('Asset Subtype', assetSubtype),
           _kvColored('Priority', _capitalizeFirst(priority), _getPriorityColor(priority)),
           _kv('Request Type', _capitalizeFirst(requestType)),
           _kvColored('Status', _capitalizeFirst(status), _getStatusColor(status)),
@@ -200,6 +208,7 @@ class _DetailsDialog extends StatelessWidget {
       case _DetailsMode.approved:
         return [
           _kv('Asset Name', assetName),
+          _kv('Asset Subtype', assetSubtype),
           _kvColored('Priority', _capitalizeFirst(priority), _getPriorityColor(priority)),
           _kv('Request Type', _capitalizeFirst(requestType)),
           _kvColored('Status', _capitalizeFirst(status), _getStatusColor(status)),
@@ -210,6 +219,7 @@ class _DetailsDialog extends StatelessWidget {
           _kvColored('Status', _capitalizeFirst(status), _getStatusColor(status)),
           _kv('Requested Type', _capitalizeFirst(requestType)),
           _kv('Asset Category', assetName),
+          _kv('Asset Subtype', assetSubtype),
           _kv('Created Date', createdAt),
           _kv('Allocated Date', assignedAt.isNotEmpty ? assignedAt : '-'),
           _kv('Description', description),
