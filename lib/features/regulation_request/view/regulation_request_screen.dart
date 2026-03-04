@@ -1681,7 +1681,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         index: index,
                         firstname: request.user?.firstName ?? "Unknown User",
                         lastname: request.user?.lastName ?? "Unknown User",
-                        leaveType: _formatLeaveType(request.leaveType),
+                        leaveType: _formatLeaveType(request.leaveTypeDetails.name),
                         status: request.status?.name.toLowerCase() ?? "",
                         fromDate: fromDate,
                         toDate: toDate,
@@ -1699,6 +1699,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                 builder: (context) => LeaveWorkflowScreen(
                                   triggerId: request.id!,
                                   title: 'Leave Approval Workflow',
+                                  leaveRequest: request,
                                 ),
                               ),
                             );
@@ -1712,7 +1713,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                             ? () {
                                 final DateTime safeDate = request.leaveFrom ?? request.leaveTill ?? DateTime.now();
                                 EnhancedCancelReasonSheet.showCancelSheet(
-                                  leaveType: _formatLeaveType(request.leaveType),
+                                  leaveType: _formatLeaveType(request.leaveTypeDetails.name),
                                   leaveDate: safeDate,
                                   leaveFrom: request.leaveFrom ?? safeDate,
                                   leaveTill: request.leaveTill ?? safeDate,
