@@ -421,7 +421,7 @@ void onInit() {
     } catch (e) {
       isCreating = false;
       update([applyButtonKey]);
-      ToastServices.error("error", "Failed to create asset request");
+      ToastServices.error("Error", "Failed to create asset request: ${e.toString()}");
     } finally {
       hideLoadingDialog();
       isCreating = false;
@@ -663,23 +663,23 @@ void onInit() {
       data['client_id'] = clientId;
       data['requester_id'] = userId;
       
-      bool success = await _assetRepo.updateAssetRequest(
+      final response = await _assetRepo.updateAssetRequest(
         requestId: requestId,
         clientId: clientId,
         data: data,
       );
       
-      if (success) {
+      if (response["success"] == true) {
         await refreshData();
-        ToastServices.success("Success", "Asset request updated successfully");
+        ToastServices.success("Success", response["message"] ?? "Asset request updated successfully");
         return true;
       } else {
-        ToastServices.error("Error", "Failed to update asset request");
+        ToastServices.error("Error", response["message"] ?? "Failed to update asset request");
         return false;
       }
     } catch (e) {
       LoggerService.log("Error updating asset request: $e");
-      ToastServices.error("Error", "Failed to update asset request");
+      ToastServices.error("Error", "Failed to update asset request: ${e.toString()}");
       return false;
     }
   }
@@ -693,21 +693,21 @@ void onInit() {
         return false;
       }
       
-      bool success = await _assetRepo.deleteAssetRequest(
+      final response = await _assetRepo.deleteAssetRequest(
         clientId: clientId,
         requestId: requestId,
       );
       
-      if (success) {
+      if (response["success"] == true) {
         await refreshData();
-        ToastServices.success("Success", "Asset request deleted successfully");
+        ToastServices.success("Success", response["message"] ?? "Asset request deleted successfully");
         return true;
       } else {
-        ToastServices.error("Error", "Failed to delete asset request");
+        ToastServices.error("Error", response["message"] ?? "Failed to delete asset request");
         return false;
       }
     } catch (e) {
-      ToastServices.error("Error", "Failed to delete asset request");
+      ToastServices.error("Error", "Failed to delete asset request: ${e.toString()}");
       return false;
     }
   }

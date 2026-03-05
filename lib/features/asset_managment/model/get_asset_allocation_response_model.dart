@@ -159,8 +159,8 @@ class Category {
     String assetCategoryId;
     String name;
     String code;
-    String description;
-    String subType;
+    dynamic description;
+    dynamic subType;
 
     Category({
         required this.assetCategoryId,

@@ -180,8 +180,8 @@ Future<dynamic> postFormDataRequest(
       String errorMsg = 'Request failed with status ${response.statusCode}';
       
       if (response.data is Map) {
-        errorMsg = response.data['error'] ?? 
-                   response.data['message'] ?? 
+        errorMsg = response.data['message'] ??
+                   response.data['error'] ??
                    response.data['detail'] ??
                    errorMsg;
       } else if (response.data is String) {
@@ -194,7 +194,7 @@ Future<dynamic> postFormDataRequest(
     if (response.data is Map) {
       final map = response.data as Map<String, dynamic>;
       if (map['success'] == false || (map['error'] != null && map['error'].toString().isNotEmpty)) {
-        final errorMsg = map['error'] ?? map['message'] ?? 'Request failed';
+        final errorMsg = map['message'] ?? map['error'] ?? 'Request failed';
         throw Exception(errorMsg);
       }
     }
@@ -352,8 +352,8 @@ Future<dynamic> postFormDataRequest(
 
       String errorMsg = 'Network error occurred';
       if (e.response?.data is Map) {
-        errorMsg = e.response!.data['error'] ??
-            e.response!.data['message'] ??
+        errorMsg = e.response!.data['message'] ??
+            e.response!.data['error'] ??
             e.response!.data['detail'] ??
             errorMsg;
       } else if (e.response?.data is String) {
