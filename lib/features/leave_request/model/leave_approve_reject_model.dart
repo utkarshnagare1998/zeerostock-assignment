@@ -48,6 +48,7 @@ class LeaveRequest {
     DateTime? updatedAt;
     Status? workflowStatus;
     User? user;
+    LeaveTypeDetails leaveTypeDetails;
     List<LeaveAttachmentMapping>? leaveAttachmentMapping;
 
     LeaveRequest({
@@ -72,6 +73,7 @@ class LeaveRequest {
         this.updatedAt,
         this.workflowStatus,
         this.user,
+        required this.leaveTypeDetails,
         this.leaveAttachmentMapping,
     });
 
@@ -97,6 +99,7 @@ class LeaveRequest {
         updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
         workflowStatus: json["workflow_status"] == null ? Status.PENDING : (statusValues.map[json["workflow_status"].toString().toLowerCase()] ?? Status.PENDING),
         user: json["user"] == null ? null : User.fromJson(json["user"]),
+        leaveTypeDetails: LeaveTypeDetails.fromJson(json["leave_type_details"]),
         leaveAttachmentMapping: json["leave_attachment_mapping"] == null 
             ? null 
             : List<LeaveAttachmentMapping>.from(json["leave_attachment_mapping"].map((x) => LeaveAttachmentMapping.fromJson(x))),
@@ -128,6 +131,7 @@ class LeaveRequest {
         "updated_at": updatedAt?.toIso8601String(),
         "workflow_status": workflowStatus != null ? statusValues.reverse[workflowStatus!] : null,
         "user": user?.toJson(),
+        "leave_type_details": leaveTypeDetails.toJson(),
         "leave_attachment_mapping": leaveAttachmentMapping != null 
             ? List<dynamic>.from(leaveAttachmentMapping!.map((x) => x.toJson()))
             : null,
@@ -159,6 +163,25 @@ class LeaveAttachmentMapping {
         "leave_id": leaveId,
         "leave_attachment": leaveAttachment,
         "s3_key": s3Key,
+    };
+}
+class LeaveTypeDetails {
+    String id;
+    String name;
+
+    LeaveTypeDetails({
+        required this.id,
+        required this.name,
+    });
+
+    factory LeaveTypeDetails.fromJson(Map<String, dynamic> json) => LeaveTypeDetails(
+        id: json["id"],
+        name: json["name"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "name": name,
     };
 }
 

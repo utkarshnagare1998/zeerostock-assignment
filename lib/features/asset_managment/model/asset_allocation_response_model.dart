@@ -44,14 +44,14 @@ class Datum {
     String assetId;
     String clientId;
     String userId;
-    String? assetRequestId;
+    String assetRequestId;
     DateTime assignedDate;
     dynamic returnDate;
     bool isActive;
     bool isDeleted;
     dynamic metadata;
-    String? notes;
-    String? imageUrl;
+    String notes;
+    dynamic imageUrl;
     String status;
     String createdBy;
     String updatedBy;
@@ -59,7 +59,7 @@ class Datum {
     DateTime updatedAt;
     Asset asset;
     User user;
-    String? presignedImageUrl;
+    dynamic presignedImageUrl;
 
     Datum({
         required this.id,
@@ -133,7 +133,7 @@ class Datum {
 
 class Asset {
     String status;
-    String? serialNumber;
+    dynamic serialNumber;
     String uniqueIdentifier;
     DateTime createdAt;
     DateTime updatedAt;
@@ -172,7 +172,8 @@ class AssetCategory {
     String name;
     String code;
     bool isActive;
-    String subType;
+    dynamic subType;
+    bool allowAssetCheckout;
 
     AssetCategory({
         required this.assetCategoryId,
@@ -180,6 +181,7 @@ class AssetCategory {
         required this.code,
         required this.isActive,
         required this.subType,
+        required this.allowAssetCheckout,
     });
 
     factory AssetCategory.fromJson(Map<String, dynamic> json) => AssetCategory(
@@ -188,6 +190,7 @@ class AssetCategory {
         code: json["code"],
         isActive: json["is_active"],
         subType: json["sub_type"],
+        allowAssetCheckout: json["allow_asset_checkout"],
     );
 
     Map<String, dynamic> toJson() => {
@@ -196,28 +199,33 @@ class AssetCategory {
         "code": code,
         "is_active": isActive,
         "sub_type": subType,
+        "allow_asset_checkout": allowAssetCheckout,
     };
 }
 
 class User {
     String firstName;
+    dynamic middleName;
     String lastName;
     String email;
 
     User({
         required this.firstName,
+        required this.middleName,
         required this.lastName,
         required this.email,
     });
 
     factory User.fromJson(Map<String, dynamic> json) => User(
         firstName: json["first_name"],
+        middleName: json["middle_name"],
         lastName: json["last_name"],
         email: json["email"],
     );
 
     Map<String, dynamic> toJson() => {
         "first_name": firstName,
+        "middle_name": middleName,
         "last_name": lastName,
         "email": email,
     };

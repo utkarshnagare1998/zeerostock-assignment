@@ -682,14 +682,25 @@ Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allo
   final selectedAssets =
       selectedAssetIds.where((id) => id != null && id.toString().isNotEmpty).toList();
 
+  if (selectedAssets.isEmpty) {
+    ToastServices.error('Error', 'Please select asset for replacement');
+    return false;
+  }
+
   if (reasonController.text.trim().isEmpty) {
     ToastServices.error('Error', 'Please enter reason');
     return false;
   }
 
   final hasAllocationAssets = allocationSelectedAssetIds
-      .any((id) => id != null && id.toString().isNotEmpty);
-  if (hasAllocationAssets && selectedAssignedDate == null) {
+      .where((id) => id != null && id.toString().trim().isNotEmpty).toList();
+  
+  if (hasAllocationAssets.isEmpty) {
+    ToastServices.error('Error', 'Please select asset for allocation');
+    return false;
+  }
+
+  if (selectedAssignedDate == null) {
     ToastServices.error('Error', 'Please select assigned date for allocation');
     return false;
   }

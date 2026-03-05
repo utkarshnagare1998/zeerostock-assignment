@@ -112,7 +112,7 @@ class Asset {
     dynamic serialNumber;
     String uniqueIdentifier;
     String categoryName;
-    String categorySubType;
+    dynamic categorySubType;
     List<dynamic> media;
 
     Asset({

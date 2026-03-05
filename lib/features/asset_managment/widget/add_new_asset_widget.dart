@@ -40,9 +40,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
   final FocusNode priorityFocusNode = FocusNode();
   final FocusNode requestTypeFocusNode = FocusNode();
 
-  bool isAssetListVisible = false;
-  bool isPriorityListVisible = false;
-  bool isRequestTypeListVisible = false;
+
 
   @override
   void initState() {
@@ -65,29 +63,29 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
 
     assetFocusNode.addListener(() {
       if (assetFocusNode.hasFocus) {
-        setState(() => isAssetListVisible = true);
+        controller.setVisibility('asset', true);
       } else {
         Future.delayed(const Duration(milliseconds: 200), () {
-          if (mounted) setState(() => isAssetListVisible = false);
+          if (mounted) controller.setVisibility('asset', false);
         });
       }
     });
     priorityFocusNode.addListener(() {
       if (priorityFocusNode.hasFocus) {
-        setState(() => isPriorityListVisible = true);
+        controller.setVisibility('priority', true);
       } else {
         Future.delayed(const Duration(milliseconds: 200), () {
-          if (mounted) setState(() => isPriorityListVisible = false);
+          if (mounted) controller.setVisibility('priority', false);
         });
       }
     });
 
     requestTypeFocusNode.addListener(() {
       if (requestTypeFocusNode.hasFocus) {
-        setState(() => isRequestTypeListVisible = true);
+        controller.setVisibility('requestType', true);
       } else {
         Future.delayed(const Duration(milliseconds: 200), () {
-          if (mounted) setState(() => isRequestTypeListVisible = false);
+          if (mounted) controller.setVisibility('requestType', false);
         });
       }
     });
@@ -166,14 +164,14 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                   border: true,
                                   focusNode: assetFocusNode,
                                   onChanged: (val) {
-                                    setState(() => isAssetListVisible = true);
+                                    controller.setVisibility('asset', true);
                                   },
                                   suffixIcon: GestureDetector(
                                     onTap: () {
-                                      setState(() => isAssetListVisible = !isAssetListVisible);
+                                      controller.toggleVisibility('asset');
                                     },
                                     child: Icon(
-                                      isAssetListVisible ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                                      controller.isAssetListVisible ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                                       color: AppColors.white,
                                     ),
                                   ),
@@ -184,7 +182,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     return null;
                                   },
                                 ),
-                                if (isAssetListVisible)
+                                if (controller.isAssetListVisible)
                                   Container(
                                     constraints: const BoxConstraints(maxHeight: 200),
                                     margin: const EdgeInsets.only(top: 4),
@@ -214,7 +212,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                                 controller.selectedAssetId != null) {
                                               controller.getAllocationQuantityDetails(controller.selectedAssetId!);
                                             }
-                                            setState(() => isAssetListVisible = false);
+                                            controller.setVisibility('asset', false);
                                             assetFocusNode.unfocus();
                                           },
                                           child: Padding(
@@ -250,17 +248,17 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                   hintText: "Select priority",
                                   border: true,
                                   focusNode: priorityFocusNode,
-                                     readOnly: true,
-
-                                  onChanged: (val) {
-                                    setState(() => isPriorityListVisible = true);
+                                  readOnly: true,
+                                  onFieldTap: () {
+                                    controller.toggleVisibility('priority');
                                   },
+                                  onChanged: null,
                                   suffixIcon: GestureDetector(
                                     onTap: () {
-                                      setState(() => isPriorityListVisible = !isPriorityListVisible);
+                                      controller.toggleVisibility('priority');
                                     },
                                     child: Icon(
-                                      isPriorityListVisible ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                                      controller.isPriorityListVisible ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                                       color: AppColors.white,
                                     ),
                                   ),
@@ -271,7 +269,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     return null;
                                   },
                                 ),
-                                if (isPriorityListVisible)
+                                if (controller.isPriorityListVisible)
                                   Container(
                                     constraints: const BoxConstraints(maxHeight: 200),
                                     margin: const EdgeInsets.only(top: 4),
@@ -299,8 +297,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                                 item['id']!;
                                             controller
                                                 .update([controller.listKey]);
-                                            setState(() =>
-                                                isPriorityListVisible = false);
+                                            controller.setVisibility('priority', false);
                                             priorityFocusNode.unfocus();
                                           },
                                           child: Container(
@@ -343,17 +340,17 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                   hintText: "Select request type",
                                   border: true,
                                   focusNode: requestTypeFocusNode,
-                                   readOnly: true,
-
-                                  onChanged: (val) {
-                                    setState(() => isRequestTypeListVisible = true);
+                                  readOnly: true,
+                                  onFieldTap: () {
+                                    controller.toggleVisibility('requestType');
                                   },
+                                  onChanged: null,
                                   suffixIcon: GestureDetector(
                                     onTap: () {
-                                      setState(() => isRequestTypeListVisible = !isRequestTypeListVisible);
+                                      controller.toggleVisibility('requestType');
                                     },
                                     child: Icon(
-                                      isRequestTypeListVisible
+                                      controller.isRequestTypeListVisible
                                           ? Icons.keyboard_arrow_up
                                           : Icons.keyboard_arrow_down,
                                       color: AppColors.white,
@@ -367,7 +364,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     return null;
                                   },
                                 ),
-                                if (isRequestTypeListVisible)
+                                if (controller.isRequestTypeListVisible)
                                   Container(
                                     constraints:
                                         const BoxConstraints(maxHeight: 200),
@@ -413,6 +410,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                                   null;
                                               controller.quantityController
                                                   .text = "1";
+                                              controller.selectedQuantity = 1;
                                               controller.fetchedQuantity = null;
                                               if (controller.selectedAssetId !=
                                                   null) {
@@ -430,9 +428,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                                           .selectedAssetId!);
                                             }
 
-                                            setState(() =>
-                                                isRequestTypeListVisible =
-                                                    false);
+                                            controller.setVisibility('requestType', false);
                                             requestTypeFocusNode.unfocus();
                                           },
                                           child: Container(
@@ -534,10 +530,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                 TextFormField(
                                   controller: controller.quantityController,
                                   keyboardType: TextInputType.number,
-                                  enabled: controller.selectedRequestType !=
-                                          'retired' &&
-                                      controller.fetchedQuantity == null,
-                                  readOnly: controller.fetchedQuantity != null,
+                                  enabled: controller.selectedRequestType != 'retired',
                                   style: AppTextStyle.smallNormalText.copyWith(
                                     color: AppColors.white,
                                     fontSize: 16,
@@ -616,8 +609,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     }
 
                                     if (controller.fetchedQuantity != null &&
-                                        quantity !=
-                                            controller.fetchedQuantity) {
+                                        quantity >
+                                            controller.fetchedQuantity!) {
                                       return 'Quantity cannot exceed allocated quantity of ${controller.fetchedQuantity}';
                                     }
 

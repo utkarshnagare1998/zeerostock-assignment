@@ -108,41 +108,67 @@ class ReturnManagerActionController extends GetxController {
         
         
         if (detail.asset.isNotEmpty) {
-          selectedAssetIds = detail.asset.map((asset) => asset.id).toList();
-          
+          selectedAssetIds = detail.asset.map((asset) {
+            if (asset is Map) {
+              return asset.id.toString() ?? '';
+            }
+            try {
+              return asset.id.toString();
+            } catch (e) {
+              return '';
+            }
+          }).where((id) => id.isNotEmpty).toList();
+
           final Map<String, Map<String, dynamic>> uniqueAssets = {};
-          
+
           for (var item in uniqueIdentifierDropdownItems) {
             final id = item['id']?.toString();
             if (id != null) {
               uniqueAssets[id] = item;
             }
           }
-          
+
           for (var asset in detail.asset) {
-            final assetId = asset.id;
-            if (!uniqueAssets.containsKey(assetId)) {
-              String uniqueIdentifier;
-              if (asset.uniqueIdentifier.isNotEmpty) {
-                uniqueIdentifier = asset.uniqueIdentifier.trim();
-              } else if (asset.serialNumber != null &&
-                  asset.serialNumber.toString().trim().isNotEmpty &&
-                  asset.serialNumber.toString().trim() != 'null') {
-                uniqueIdentifier = asset.serialNumber.toString().trim();
-              } else {
+            String assetId;
+            String uniqueIdentifier = '';
+            String categoryName = '';
+
+            if (asset is Map) {
+              assetId = asset.id.toString() ?? '';
+              uniqueIdentifier = asset.uniqueIdentifier?.toString() ??
+                  asset.serialNumber ??
+                  assetId;
+              categoryName = asset.categoryName?.toString() ?? '';
+            } else {
+              assetId = asset.id.toString();
+              try {
+                if (asset.uniqueIdentifier != null &&
+                    asset.uniqueIdentifier.toString().isNotEmpty) {
+                  uniqueIdentifier = asset.uniqueIdentifier.trim();
+                } else if (asset.serialNumber != null &&
+                    asset.serialNumber.toString().trim().isNotEmpty &&
+                    asset.serialNumber.toString().trim() != 'null') {
+                  uniqueIdentifier = asset.serialNumber.toString().trim();
+                } else {
+                  uniqueIdentifier = assetId;
+                }
+                categoryName = asset.categoryName ?? '';
+              } catch (e) {
                 uniqueIdentifier = assetId;
               }
-              
+            }
+
+            if (assetId.isNotEmpty && !uniqueAssets.containsKey(assetId)) {
               uniqueAssets[assetId] = {
                 "id": assetId,
                 "name": uniqueIdentifier,
                 "enable": true,
                 "categoryId": "",
-                "assetName": asset.categoryName ?? '',
+                "assetName": categoryName,
               };
             }
           }
-          
+
           uniqueIdentifierDropdownItems = uniqueAssets.values.toList();
         }
         

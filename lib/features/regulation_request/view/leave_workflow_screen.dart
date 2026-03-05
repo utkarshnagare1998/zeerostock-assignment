@@ -14,15 +14,18 @@ import '../../../utils/themes/app_text_style.dart';
 import '../controller/leave_workflow_controller.dart';
 import '../model/leave_work_flow_model.dart';
 import '../../leave_request/controller/leave_request_controller.dart';
+import '../../leave_request/model/leave_approve_reject_model.dart';
 
 class LeaveWorkflowScreen extends StatefulWidget {
   final String triggerId;
   final String title;
+  final LeaveRequest? leaveRequest;
 
   const LeaveWorkflowScreen({
     super.key,
     required this.triggerId,
     this.title = 'Approval Workflow',
+    this.leaveRequest,
   });
 
   @override
@@ -31,14 +34,15 @@ class LeaveWorkflowScreen extends StatefulWidget {
 
 class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
   late LeaveWorkflowController controller;
-  Set<int> expandedLevels = {}; 
-  int _lastPendingIndex = -1;
 
   @override
   void initState() {
     super.initState();
     controller = Get.put(LeaveWorkflowController());
     controller.fetchWorkflowDetails(widget.triggerId);
+    if (widget.leaveRequest?.id != null) {
+      controller.fetchLeaveDetails(widget.leaveRequest!.id!);
+    }
   }
 
   @override
@@ -92,14 +96,8 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                 ],
               ),
             ),
-            GetBuilder<LeaveWorkflowController>(
-              builder: (ctrl) {
-                if (!ctrl.isLoading && ctrl.levels.isNotEmpty) {
-                  return _buildProgressHeader(ctrl);
-                }
-                return const SizedBox.shrink();
-              },
-            ),
+            if (widget.leaveRequest != null)
+              _buildLeaveDetailsCard(widget.leaveRequest!),
             Expanded(
               child: GetBuilder<LeaveWorkflowController>(
                 builder: (ctrl) {
@@ -127,47 +125,12 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                     );
                   }
 
-                  // Calculate current pending index
-                  int currentPendingIndex = -1;
-                  for (int i = 0; i < ctrl.levels.length; i++) {
-                    final l = ctrl.levels[i];
-                    final status = l.status?.toLowerCase() ?? '';
-                    final approvers = l.approvers ?? [];
-                    
-                    final bool isRejected = status == 'rejected' || approvers.any((a) => a.status?.toLowerCase() == 'rejected');
-                    final bool isCancelled = status == 'cancelled' || approvers.any((a) => a.status?.toLowerCase() == 'cancelled');
-                    
-                    if (isRejected || isCancelled) {
-                       currentPendingIndex = -1; 
-                       break;
-                    }
-
-                    bool lAllApproved = approvers.isNotEmpty && approvers.every((a) {
-                      final as = a.status?.toLowerCase() ?? '';
-                      return as == 'approved' || as == 'completed';
-                    });
-
-                    if (!lAllApproved) {
-                      currentPendingIndex = i;
-                      break;
-                    }
-                  }
-
-                  // If the pending level has changed (e.g. data loaded, or level approved/rejected)
-                  if (currentPendingIndex != _lastPendingIndex) {
-                     _lastPendingIndex = currentPendingIndex;
-                     expandedLevels.clear();
-                     if (currentPendingIndex != -1) {
-                       expandedLevels.add(currentPendingIndex);
-                     }
-                  }
-
                   return ListView.builder(
                     padding: const EdgeInsets.all(16),
                     itemCount: ctrl.levels.length,
                     itemBuilder: (context, index) {
                       final level = ctrl.levels[index];
-                      return _buildLevelCard(level, index);
+                      return _buildLevelCard(level, index, ctrl);
                     },
                   );
                 },
@@ -179,122 +142,156 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
     );
   }
 
-  Widget _buildProgressHeader(LeaveWorkflowController ctrl) {
-    int approvedCount = 0;
-    bool hasRejected = false;
-    bool hasPending = false;
+  String _formatLeaveType(String raw) {
+    return raw
+        .split('_')
+        .map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
+        .join(' ');
+  }
 
-    for (var level in ctrl.levels) {
-      final status = level.status?.toLowerCase() ?? '';
-      final approvers = level.approvers ?? [];
-      
-      bool levelAllApproved = approvers.isNotEmpty && approvers.every((a) {
-        final as = a.status?.toLowerCase() ?? '';
-        return as == 'approved' || as == 'completed';
-      });
-      bool levelAnyRejected = status == 'rejected' || approvers.any((a) => a.status?.toLowerCase() == 'rejected');
-      
-      if (levelAnyRejected) {
-        hasRejected = true;
-      } else if (levelAllApproved) {
-        approvedCount++;
-      } else {
-        hasPending = true;
+  String _formatNoOfDays(String? days) {
+    if (days == null || days == '-') return '-';
+    try {
+      double d = double.parse(days);
+      if (d % 1 == 0) {
+        return d.toInt().toString();
       }
+      return d.toString();
+    } catch (e) {
+      return days;
     }
+  }
 
-    String globalStatus;
-    Color statusColor;
-    if (hasRejected) {
-      globalStatus = "Completed";
-      statusColor = Colors.red;
-    } else if (hasPending || (ctrl.levels.isNotEmpty && approvedCount < ctrl.levels.length)) {
-      globalStatus = "Pending";
-      statusColor = Colors.orange;
-    } else if (ctrl.levels.isNotEmpty && approvedCount == ctrl.levels.length) {
-      globalStatus = "Completed";
-      statusColor = Colors.green;
-    } else {
-      globalStatus = "Unknown";
-      statusColor = Colors.grey;
-    }
+  Widget _buildLeaveDetailsCard(LeaveRequest leaveRequest) {
+    final leaveTypeName = _formatLeaveType(leaveRequest.leaveTypeDetails.name);
+    final fromDate = leaveRequest.leaveFrom != null
+        ? DateTimeConversion.formatBackendDateWithIST(leaveRequest.leaveFrom.toString())
+        : '-';
+    final toDate = leaveRequest.leaveTill != null
+        ? DateTimeConversion.formatBackendDateWithIST(leaveRequest.leaveTill.toString())
+        : '-';
+    final noOfDays = _formatNoOfDays(leaveRequest.noOfDays);
+    final reason = leaveRequest.leaveReason ?? '-';
 
-    return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackgroundColor,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.1)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return GetBuilder<LeaveWorkflowController>(
+      id: LeaveWorkflowController.shiftUpdate,
+      builder: (ctrl) {
+        final shiftDisplay = ctrl.shiftName ?? leaveRequest.shiftId ?? '-';
+        return Container(
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: AppColors.cardBackgroundColor,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.white.withOpacity(0.1)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Text(
+                'Leave Details',
+                style: AppTextStyle.mediumHeader.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+              ),
+              12.height,
+              Row(
                 children: [
-                  Text(
-                    "Approval Progress",
-                    style: AppTextStyle.mediumHeader.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 15,
-                    ),
-                  ),
-                  4.height,
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: statusColor.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(4),
-                      border: Border.all(color: statusColor.withOpacity(0.3)),
-                    ),
-                    child: Text(
-                      "Status: $globalStatus",
-                      style: AppTextStyle.smallNormalText.copyWith(
-                        color: statusColor,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 11,
-                      ),
-                    ),
-                  ),
+                  Expanded(child: _buildDetailSection('Leave Type', leaveTypeName)),
+                  16.width,
+                  Expanded(child: _buildDetailSection('From Date', fromDate)),
                 ],
               ),
-              Text(
-                "$approvedCount / ${ctrl.levels.length} Approved",
-                style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.parentBgColor,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
+              12.height,
+              Row(
+                children: [
+                  Expanded(child: _buildDetailSection('To Date', toDate)),
+                  16.width,
+                  Expanded(child: _buildDetailSection('No. of Days', noOfDays)),
+                ],
+              ),
+              12.height,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _buildDetailSection('Shift', shiftDisplay)),
+                  16.width,
+                  Expanded(child: _buildExpandableReason('Reason', reason, ctrl)),
+                ],
               ),
             ],
           ),
-          12.height,
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: ctrl.levels.isEmpty ? 0 : approvedCount / ctrl.levels.length,
-              backgroundColor: Colors.white.withOpacity(0.1),
-              color: AppColors.parentBgColor,
-              minHeight: 8,
+        );
+      },
+    );
+  }
+
+  Widget _buildDetailSection(String label, String value) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppTextStyle.smallNormalText.copyWith(
+            color: Colors.white.withOpacity(0.5),
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        4.height,
+        Text(
+          value,
+          style: AppTextStyle.smallNormalText.copyWith(
+            color: Colors.white,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildExpandableReason(String label, String value, LeaveWorkflowController ctrl) {
+    return GestureDetector(
+      onTap: () => ctrl.toggleReasonExpand(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppTextStyle.smallNormalText.copyWith(
+              color: Colors.white.withOpacity(0.5),
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
             ),
+          ),
+          4.height,
+          Text(
+            value,
+            style: AppTextStyle.smallNormalText.copyWith(
+              color: Colors.white,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+            maxLines: ctrl.isReasonExpanded ? null : 2,
+            overflow: ctrl.isReasonExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildLevelCard(Level level, int index) {
+  Widget _buildLevelCard(Level level, int index, LeaveWorkflowController ctrl) {
     int firstPendingIndex = -1;
     // ignore: unused_local_variable
     bool isWorkflowTerminated = false;
     
-    for (int i = 0; i < controller.levels.length; i++) {
-        final l = controller.levels[i];
+    for (int i = 0; i < ctrl.levels.length; i++) {
+        final l = ctrl.levels[i];
         final s = l.status?.toLowerCase() ?? '';
         final approvers = l.approvers ?? [];
         
@@ -333,7 +330,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
     
     bool isPreviousTerminated = false;
     for(int j=0; j<index; j++) {
-       final l = controller.levels[j];
+       final l = ctrl.levels[j];
        final ls = l.status?.toLowerCase() ?? '';
        final lApprovers = l.approvers ?? [];
        bool lAnyTerminated = ls == 'rejected' || ls == 'cancelled' || lApprovers.any((a) {
@@ -355,7 +352,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
     final isPending = !isRejected && !isCancelled && !isApproved && (rawStatus == 'pending' || approvers.any((a) => a.status?.toLowerCase() == 'pending'));
     
     bool isActiveLevel = (index == firstPendingIndex) && !isPreviousTerminated;
-    bool isExpanded = expandedLevels.contains(index);
+    bool isExpanded = ctrl.expandedLevels.contains(index);
 
     Color statusColor;
     String statusText;
@@ -417,15 +414,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
       child: Column(
         children: [
           InkWell(
-            onTap: () {
-              setState(() {
-                if (isExpanded) {
-                  expandedLevels.remove(index);
-                } else {
-                  expandedLevels.add(index);
-                }
-              });
-            },
+            onTap: () => ctrl.toggleLevelExpand(index),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
             child: Container(
               padding: const EdgeInsets.all(16),
