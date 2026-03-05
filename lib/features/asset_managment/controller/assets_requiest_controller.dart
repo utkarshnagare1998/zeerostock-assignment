@@ -1204,19 +1204,19 @@ void clearAllFiltersFromWidget() {
         data: data,
         approverId: approvedId,
       );
-      if (response != null &&
-          response['message'] != null &&
-          response['message'].toString().isNotEmpty) {
-        ToastServices.success("Success", response['message']);
+      
+      if (response["success"] == true) {
+        ToastServices.success("Success", response["message"] ?? "Approval request successful!");
         await getFilteredAssetRequests();
       } else {
-        ToastServices.error("Error", "Approval request failed!");
+        ToastServices.error("Error", response["message"] ?? "Approval request failed!");
       }
 
     } catch (e) {
+      final displayMessage = e.toString().replaceAll("Exception:", "").trim();
       ToastServices.error(
         "Error",
-        "Something went wrong. Please try again later!",
+        displayMessage.isEmpty ? "Something went wrong. Please try again later!" : displayMessage,
       );
     } finally {
       isLoaddingCount = false;
@@ -1252,19 +1252,9 @@ void clearAllFiltersFromWidget() {
         approverId: approverId,
         data: data,
       );
-
-      bool isSuccess = true;
-      if (response != null) {
-        if (response['success'] == true ||
-            response['success'] == "true" ||
-            response['success'] == 1 ||
-            response['success'] == "1") {
-          isSuccess = true;
-        }
-      }
-
-      if (isSuccess) {
-      ToastServices.success("Success", response?['message'] ?? "Request approved successfully");
+      
+      if (response["success"] == true) {
+        ToastServices.success("Success", response["message"] ?? "Request approved successfully");
 
         _workflowTriggerResponseModel = null;
         expandedLevels.clear();
@@ -1281,11 +1271,12 @@ void clearAllFiltersFromWidget() {
 
         update([assetsKey]);
       } else {
-      ToastServices.error("Error", response?['message'] ?? "Failed to approve request");
+        ToastServices.error("Error", response["message"] ?? "Failed to approve request");
       }
     } catch (e) {
       LoggerService.log("Error approving workflow request: $e");
-      ToastServices.error("Error", "Failed to approve request");
+      final displayMessage = e.toString().replaceAll("Exception:", "").trim();
+      ToastServices.error("Error", displayMessage.isEmpty ? "Failed to approve request" : displayMessage);
     } finally {
       hideLoadingDialog();
     }
@@ -1316,18 +1307,8 @@ void clearAllFiltersFromWidget() {
         data: data,
       );
 
-      bool isSuccess = true;
-      if (response != null) {
-        if (response['success'] == true ||
-            response['success'] == "true" ||
-            response['success'] == 1 ||
-            response['success'] == "1") {
-          isSuccess = true;
-        }
-      }
-
-      if (isSuccess) {
-      ToastServices.success("Success", response?['message'] ?? "Request rejected successfully");
+      if (response["success"] == true) {
+        ToastServices.success("Success", response["message"] ?? "Request rejected successfully");
         rejectReasonController.clear();
 
         _workflowTriggerResponseModel = null;
@@ -1344,11 +1325,12 @@ void clearAllFiltersFromWidget() {
 
         update([assetsKey]);
       } else {
-      ToastServices.error("Error", response?['message'] ?? "Failed to reject request");
+        ToastServices.error("Error", response["message"] ?? "Failed to reject request");
       }
     } catch (e) {
       LoggerService.log("Error rejecting workflow request: $e");
-      ToastServices.error("Error", "Failed to reject request");
+      final displayMessage = e.toString().replaceAll("Exception:", "").trim();
+      ToastServices.error("Error", displayMessage.isEmpty ? "Failed to reject request" : displayMessage);
     } finally {
       hideLoadingDialog();
     }

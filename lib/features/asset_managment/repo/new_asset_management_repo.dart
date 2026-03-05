@@ -20,9 +20,9 @@ abstract class INewAssetManagementRepo {
       {required String clientId,required int page ,required int limit });
   Future<Map<String, dynamic>> createRequest(
       {Map<String, dynamic> data, required String clientId});
-  Future<bool> updateAssetRequest(
+  Future<Map<String, dynamic>> updateAssetRequest(
       {String? requestId, String? clientId, Map<String, dynamic>? data});
-  Future<bool> deleteAssetRequest(
+  Future<Map<String, dynamic>> deleteAssetRequest(
       {required String clientId, required String requestId});
 }
 
@@ -91,48 +91,68 @@ class NewAssetManagementRepo implements INewAssetManagementRepo {
         body: data,
       );
       LoggerService.log("Create Request API Response: $response");
+      
+      String? message;
+      if (response is Map) {
+        message = response["message"]?.toString();
+      }
+      
       return {
         "success": true,
-        "message": response["message"] ?? "Request created successfully",
+        "message": message ?? "Request created successfully",
       };
-    } on DioException catch (e) {
-      final errorMessage =
-          e.response?.data["message"] ?? e.message ?? 'Something went wrong';
-      LoggerService.error("API Error: $errorMessage");
-      return {"success": false, "message": errorMessage};
     } catch (e) {
-      LoggerService.error("Unexpected Error: $e");
-      return {"success": false, "message": e.toString()};
+       final displayMessage = e.toString().replaceAll("Exception:", "").trim();
+       return {"success": false, "message": displayMessage.isEmpty ? "Failed to process request" : displayMessage};
     }
   }
 
   @override
-  Future<bool> updateAssetRequest(
+  Future<Map<String, dynamic>> updateAssetRequest(
       {String? requestId, String? clientId, Map<String, dynamic>? data}) async {
     try {
-      await _service.putRequest(
+      final response = await _service.putRequest(
           "/auth/api/asset-request/client/$clientId/request/$requestId",
           body: data);
-      return true;
+          
+      String? message;
+      if (response is Map) {
+        message = response["message"]?.toString();
+      }
+      
+      return {
+        "success": true,
+        "message": message ?? "Asset request updated successfully"
+      };
     } catch (e) {
-      return false;
+      final displayMessage = e.toString().replaceAll("Exception:", "").trim();
+      return {"success": false, "message": displayMessage.isEmpty ? "Failed to update asset request" : displayMessage};
     }
   }
 
   @override
-  Future<bool> deleteAssetRequest(
+  Future<Map<String, dynamic>> deleteAssetRequest(
       {required String clientId, required String requestId}) async {
     try {
-      await _service.deleteRequest(
+      final response = await _service.deleteRequest(
           "/auth/api/asset-request/client/$clientId/request/$requestId");
-      return true;
+          
+      String? message;
+      if (response is Map) {
+        message = response["message"]?.toString();
+      }
+      
+      return {
+        "success": true,
+        "message": message ?? "Asset request deleted successfully"
+      };
     } on DioException catch (e) {
       final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
       LoggerService.error("API Error: $errorMessage");
       throw errorMessage;
     } catch (e) {
-      LoggerService.error("Unexpected Error: $e");
-      throw 'Failed to delete gatepass';
+      final displayMessage = e.toString().replaceAll("Exception:", "").trim();
+      return {"success": false, "message": displayMessage};
     }
   }
 }
