@@ -62,18 +62,14 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
     }
 
     assetFocusNode.addListener(() {
-      if (assetFocusNode.hasFocus) {
-        controller.setVisibility('asset', true);
-      } else {
+      if (!assetFocusNode.hasFocus) {
         Future.delayed(const Duration(milliseconds: 200), () {
           if (mounted) controller.setVisibility('asset', false);
         });
       }
     });
     priorityFocusNode.addListener(() {
-      if (priorityFocusNode.hasFocus) {
-        controller.setVisibility('priority', true);
-      } else {
+      if (!priorityFocusNode.hasFocus) {
         Future.delayed(const Duration(milliseconds: 200), () {
           if (mounted) controller.setVisibility('priority', false);
         });
@@ -81,9 +77,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
     });
 
     requestTypeFocusNode.addListener(() {
-      if (requestTypeFocusNode.hasFocus) {
-        controller.setVisibility('requestType', true);
-      } else {
+      if (!requestTypeFocusNode.hasFocus) {
         Future.delayed(const Duration(milliseconds: 200), () {
           if (mounted) controller.setVisibility('requestType', false);
         });
@@ -163,18 +157,36 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                   hintText: "Select asset",
                                   border: true,
                                   focusNode: assetFocusNode,
+                                  onFieldTap: () {
+                                    controller.toggleVisibility('asset');
+                                  },
                                   onChanged: (val) {
                                     controller.setVisibility('asset', true);
                                   },
-                                  suffixIcon: GestureDetector(
-                                    onTap: () {
-                                      controller.toggleVisibility('asset');
-                                    },
-                                    child: Icon(
-                                      controller.isAssetListVisible ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                                      color: AppColors.white,
-                                    ),
-                                  ),
+                                  suffixIcon: controller.selectedAssetId != null
+                                      ? GestureDetector(
+                                          onTap: () {
+                                            assetSearchController.clear();
+                                            controller.selectAsset(null);
+                                            controller.update([controller.listKey]);
+                                          },
+                                          child: const Icon(
+                                            Icons.close,
+                                            color: AppColors.white,
+                                            size: 20,
+                                          ),
+                                        )
+                                      : GestureDetector(
+                                          onTap: () {
+                                            controller.toggleVisibility('asset');
+                                          },
+                                          child: Icon(
+                                            controller.isAssetListVisible
+                                                ? Icons.keyboard_arrow_up
+                                                : Icons.keyboard_arrow_down,
+                                            color: AppColors.white,
+                                          ),
+                                        ),
                                   validator: (value) {
                                     if (controller.selectedAssetId == null) {
                                       return "Asset Selection is required";

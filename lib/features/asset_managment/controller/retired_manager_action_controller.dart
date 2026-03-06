@@ -247,7 +247,7 @@ Future<void> loadExistingRetiredData(String clientId) async {
     try {
       final Map<String, dynamic> data = {
         "asset_request_id": requestId,
-        "asset_ids": assetIds,
+        "asset_id": assetIds,
         "description": "",
         "estimate_time": "",
         "estimate_cost": "0",

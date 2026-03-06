@@ -1068,11 +1068,18 @@ Widget _buildAllocationAssetDropdown(
           ? "No assets available for this asset type" 
           : "Select Unique Identifier",
       validator: (value) {
-        if (value == null || value.toString().isEmpty) {
-          return "Asset Selection is required";
-        }
-        return null;
-      },
+  if (value == null || value.toString().isEmpty) {
+    final filledCount = controller.allocationSelectedAssetIds
+        .where((id) => id != null && id.toString().trim().isNotEmpty)
+        .length;
+    final totalRequired = quantity; 
+    if (filledCount < totalRequired) {
+      return "Please select all requested assets before saving";
+    }
+    return "Asset Selection is required";
+  }
+  return null;
+},
       autovalidateMode: AutovalidateMode.onUserInteraction,
     ),
   );

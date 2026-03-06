@@ -181,15 +181,27 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
                                         controller: controller.assetTypeSearchController,
                                         hintText: 'Search asset type',
                                         onChanged: controller.onAssetTypeSearchChanged,
-                                        suffixIcon: GestureDetector(
-                                          onTap: controller.toggleAssetTypeList,
-                                          child: Icon(
-                                            controller.isAssetTypeListVisible
-                                                ? Icons.keyboard_arrow_up
-                                                : Icons.keyboard_arrow_down,
-                                            color: AppColors.white,
-                                          ),
-                                        ),
+                                        onFieldTap: controller.toggleAssetTypeList,
+                                        suffixIcon: controller.selectedCheckoutId != null
+                                            ? GestureDetector(
+                                                onTap: () {
+                                                  controller.selectAssetCheckout(null);
+                                                },
+                                                child: const Icon(
+                                                  Icons.close,
+                                                  color: AppColors.white,
+                                                  size: 20,
+                                                ),
+                                              )
+                                            : GestureDetector(
+                                                onTap: controller.toggleAssetTypeList,
+                                                child: Icon(
+                                                  controller.isAssetTypeListVisible
+                                                      ? Icons.keyboard_arrow_up
+                                                      : Icons.keyboard_arrow_down,
+                                                  color: AppColors.white,
+                                                ),
+                                              ),
                                         validator: (value) {
                                           if (controller.selectedCheckoutId == null) {
                                             return 'Please select an asset type';
@@ -284,18 +296,32 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
                                             ? 'Select asset type first'
                                             : 'Search unique identifier',
                                         onChanged: controller.onUniqueIdentifierSearchChanged,
+                                        onFieldTap: controller.selectedCheckoutName != null ? controller.toggleUniqueIdentifierList : null,
                                         readOnly: controller.selectedCheckoutName == null,
-                                        suffixIcon: GestureDetector(
-                                          onTap: controller.selectedCheckoutName != null ? controller.toggleUniqueIdentifierList : null,
-                                          child: Icon(
-                                            controller.isUniqueIdentifierListVisible
-                                                ? Icons.keyboard_arrow_up
-                                                : Icons.keyboard_arrow_down,
-                                            color: controller.selectedCheckoutName == null
-                                                ? AppColors.textGreyColor
-                                                : AppColors.white,
-                                          ),
-                                        ),
+                                        suffixIcon: controller.selectedUniqueIdentifier != null
+                                            ? GestureDetector(
+                                                onTap: () {
+                                                  controller.selectUniqueIdentifier(null, null);
+                                                },
+                                                child: const Icon(
+                                                  Icons.close,
+                                                  color: AppColors.white,
+                                                  size: 20,
+                                                ),
+                                              )
+                                            : GestureDetector(
+                                                onTap: controller.selectedCheckoutName != null
+                                                    ? controller.toggleUniqueIdentifierList
+                                                    : null,
+                                                child: Icon(
+                                                  controller.isUniqueIdentifierListVisible
+                                                      ? Icons.keyboard_arrow_up
+                                                      : Icons.keyboard_arrow_down,
+                                                  color: controller.selectedCheckoutName == null
+                                                      ? AppColors.textGreyColor
+                                                      : AppColors.white,
+                                                ),
+                                              ),
                                         validator: (value) {
                                           if (controller.selectedUniqueIdentifier == null) {
                                             return 'Please select a unique identifier';
