@@ -130,7 +130,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+         10.height,
 
           // In & Out Time Row
           _buildInfoRow(
@@ -139,7 +139,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
             DateTimeConversion.formatTimeStringWithIST(
                 regularizationData.outTime),
           ),
-          const SizedBox(height: 10),
+          10.height,
           if (regularizationData.approverNames != null &&
               regularizationData.approverNames!.isNotEmpty)
             Column(
@@ -164,7 +164,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
       ),
     ],
   ),
-           const SizedBox(height: 10),
+           10.height,
           ],
                 Row(
                   children: [
@@ -194,7 +194,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                10.height,
               ],
             ),
           
@@ -211,7 +211,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                   onToggle: onToggleCancelReason ?? onToggle,
                   labelColor: AppColors.white.withOpacity(0.7),
                 ),
-                const SizedBox(height: 10),
+               10.height,
               ],
             ),
           
@@ -226,7 +226,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                   onToggle: onToggle,
                   labelColor: AppColors.white.withOpacity(0.7),
                 ),
-                const SizedBox(height: 10),
+                10.height,
               ],
             ),
         ],
