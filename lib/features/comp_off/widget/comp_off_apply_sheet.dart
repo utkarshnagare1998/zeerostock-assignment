@@ -293,7 +293,7 @@ class _CompOffApplySheetState extends State<CompOffApplySheet> {
         style: ElevatedButton.styleFrom(
           backgroundColor:
               controller.isReasonFilled ? Colors.green : Colors.grey,
-          side:  BorderSide( color:AppColors.textGreyColor.withOpacity(0.7), width: 1),
+          side:  BorderSide( color:AppColors.textGreyColor.withValues(alpha:0.7), width: 1),
           padding: const EdgeInsets.symmetric(horizontal: 19, vertical: 8),
           minimumSize: Size.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,

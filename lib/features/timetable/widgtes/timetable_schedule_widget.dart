@@ -85,7 +85,7 @@ class TimetableScheduleWidget extends StatelessWidget {
           Icon(
             Icons.event_busy,
             size: 60,
-            color: AppColors.textGreyColor.withOpacity(0.5),
+            color: AppColors.textGreyColor.withValues(alpha:0.5),
           ),
           15.height,
           Text(
@@ -101,7 +101,7 @@ class TimetableScheduleWidget extends StatelessWidget {
             "Enjoy your free day!",
             style: AppTextStyle.mediumNormalText.copyWith(
               fontSize: 14,
-              color: AppColors.textGreyColor.withOpacity(0.7),
+              color: AppColors.textGreyColor.withValues(alpha:0.7),
             ),
           ),
         ],

@@ -36,7 +36,7 @@ class NeedAction extends StatelessWidget {
 List notificationData = [
   {
     "notificationType": NotificationType.missed,
-    "bgColor": AppColors.black.withOpacity(0.2),
+    "bgColor": AppColors.black.withValues(alpha:0.2),
     "placeHolderBgColor": AppColors.redColorDark,
     "borderColor": null,
     "clockIn": () {},
@@ -44,7 +44,7 @@ List notificationData = [
   },
   {
     "notificationType": NotificationType.assigned,
-    "bgColor": AppColors.black.withOpacity(0.2),
+    "bgColor": AppColors.black.withValues(alpha:0.2),
     "placeHolderBgColor": AppColors.blueColor,
     "borderColor": null,
     "clockIn": null,
@@ -52,14 +52,14 @@ List notificationData = [
   },
   {
     "notificationType": NotificationType.assigned,
-    "bgColor": AppColors.black.withOpacity(0.2),
+    "bgColor": AppColors.black.withValues(alpha:0.2),
     "placeHolderBgColor": AppColors.blueColor,
     "borderColor": null,
     "clockIn": null,
     "ignore": null,
   },
   {
-    "bgColor": AppColors.black.withOpacity(0.2),
+    "bgColor": AppColors.black.withValues(alpha:0.2),
     "placeHolderBgColor": AppColors.blueColor,
     "borderColor": null,
     "clockIn": null,

@@ -96,7 +96,7 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
+                      color: Colors.black.withValues(alpha:0.2),
                       blurRadius: 20,
                       offset: const Offset(0, 10),
                     ),
@@ -140,7 +140,7 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha:0.2),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -162,7 +162,7 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
           Text(
             "Confirm trip details and select path",
             style: AppTextStyle.mediumNormalText.copyWith(
-              color: Colors.white.withOpacity(0.9),
+              color: Colors.white.withValues(alpha:0.9),
               fontSize: 14,
               fontWeight: FontWeight.w400,
             ),
@@ -202,7 +202,7 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1).withOpacity(0.1),
+                  color: const Color(0xFF6366F1).withValues(alpha:0.1),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: const Icon(
@@ -278,7 +278,7 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: const Color(0xFFEF4444).withOpacity(0.1),
+                color: const Color(0xFFEF4444).withValues(alpha:0.1),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: const Icon(
@@ -355,8 +355,8 @@ class _StartTripConfirmationDialogState extends State<StartTripConfirmationDialo
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
                             color: path == 'Pick-Up' 
-                              ? const Color(0xFF10B981).withOpacity(0.1)
-                              : const Color(0xFFF59E0B).withOpacity(0.1),
+                              ? const Color(0xFF10B981).withValues(alpha:0.1)
+                              : const Color(0xFFF59E0B).withValues(alpha:0.1),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Icon(
@@ -482,7 +482,7 @@ extension StartTripDialogExtension on BuildContext {
     return showDialog<void>(
       context: this,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.5),
+      barrierColor: Colors.black.withValues(alpha:0.5),
       builder: (BuildContext context) {
         return StartTripConfirmationDialog(
           routeNumber: routeNumber,

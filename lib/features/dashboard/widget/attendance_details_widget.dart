@@ -175,9 +175,9 @@ class AttendanceDetailPage extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.2),
+        color: color.withValues(alpha:0.2),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.5), width: 1),
+        border: Border.all(color: color.withValues(alpha:0.5), width: 1),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -242,7 +242,7 @@ class AttendanceDetailPage extends StatelessWidget {
                 width: 50,
                 height: 50,
                 decoration: BoxDecoration(
-                  color: statusColor.withOpacity(0.2),
+                  color: statusColor.withValues(alpha:0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
@@ -275,7 +275,7 @@ class AttendanceDetailPage extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: statusColor.withOpacity(0.2),
+                            color: statusColor.withValues(alpha:0.2),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
@@ -292,7 +292,7 @@ class AttendanceDetailPage extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(
-                              color: const Color(0xffff8c00).withOpacity(0.2),
+                              color: const Color(0xffff8c00).withValues(alpha:0.2),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Row(
@@ -350,7 +350,7 @@ class AttendanceDetailPage extends StatelessWidget {
   Widget _buildDetailedInfo(Attendance attendance, ShiftController controller) {
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
           color: AppColors.backgroundColor,
         borderRadius: BorderRadius.all(Radius.circular(16))
       ),
@@ -390,7 +390,7 @@ class AttendanceDetailPage extends StatelessWidget {
                 GetBuilder<ShiftController>(
                   id: ShiftController.shiftDropdownKey,
                   builder: (_) {
-                    if (_.availableShifts.isEmpty) return SizedBox.shrink();
+                    if (_.availableShifts.isEmpty) return const SizedBox.shrink();
 
                     final String? storedShiftId = GetStorage()
                         .read(LocalStorageKeyStrings.shiftId)
@@ -592,7 +592,7 @@ class AttendanceDetailPage extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: isOpen ? const Color(0xff3fe817).withOpacity(0.2) : Colors.blue.withOpacity(0.2),
+                        color: isOpen ? const Color(0xff3fe817).withValues(alpha:0.2) : Colors.blue.withValues(alpha:0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -608,7 +608,7 @@ class AttendanceDetailPage extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: isOpen ? const Color(0xff3fe817).withOpacity(0.2) : Colors.blue.withOpacity(0.2),
+                        color: isOpen ? const Color(0xff3fe817).withValues(alpha:0.2) : Colors.blue.withValues(alpha:0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -677,7 +677,7 @@ class AttendanceDetailPage extends StatelessWidget {
               ],
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }
@@ -711,7 +711,7 @@ class AttendanceDetailPage extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: const Color(0xffff8c00).withOpacity(0.2),
+                    color: const Color(0xffff8c00).withValues(alpha:0.2),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -774,7 +774,7 @@ class AttendanceDetailPage extends StatelessWidget {
               ],
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }

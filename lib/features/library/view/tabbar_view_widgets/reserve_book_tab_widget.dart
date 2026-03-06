@@ -116,7 +116,7 @@ class ReservedBooksTabWidget extends StatelessWidget {
               Get.snackbar(
                 'Success',
                 'Book allocated successfully',
-                backgroundColor: Colors.green.withOpacity(0.8),
+                backgroundColor: Colors.green.withValues(alpha:0.8),
                 colorText: Colors.white,
                 snackPosition: SnackPosition.BOTTOM,
               );

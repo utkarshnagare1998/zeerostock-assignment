@@ -105,7 +105,7 @@ Future<DateFormatDeviceCheck?> dateformatDeviceCheck(String? clientId) async {
     final response = await _service.putRequest(endpoint, body: requestBody);
     LoggerService.log("dateformatDeviceCheck success");
     return DateFormatDeviceCheck.fromJson(response);
-  } on DioError catch (dioError) {
+  } on DioException catch (dioError) {
     if (dioError.response != null && dioError.response?.data is Map) {
       String? errorMessage;
       if (dioError.response?.data['message'] != null) {

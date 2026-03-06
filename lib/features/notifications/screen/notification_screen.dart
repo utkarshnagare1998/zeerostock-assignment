@@ -84,8 +84,8 @@ class _NotificationScreenState extends State<NotificationScreen>
                               margin: EdgeInsets.only(right: 12),
                               decoration: BoxDecoration(
                                 color: isSelected
-                                    ? AppColors.white.withOpacity(0.6)
-                                    : AppColors.black.withOpacity(0.4),
+                                    ? AppColors.white.withValues(alpha:0.6)
+                                    : AppColors.black.withValues(alpha:0.4),
                                 borderRadius: BorderRadius.circular(25),
                               ),
                               child: Text(

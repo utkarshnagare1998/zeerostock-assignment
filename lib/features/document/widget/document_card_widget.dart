@@ -40,7 +40,7 @@ class DocumentCardWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha:0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -81,7 +81,7 @@ class DocumentCardWidget extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: _getStatusColor(_getStatusText()).withOpacity(0.1),
+                  color: _getStatusColor(_getStatusText()).withValues(alpha:0.1),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
                     color: _getStatusColor(_getStatusText()),
@@ -104,7 +104,7 @@ class DocumentCardWidget extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.backgroundColor.withOpacity(0.3),
+              color: AppColors.backgroundColor.withValues(alpha:0.3),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Column(
@@ -134,9 +134,9 @@ class DocumentCardWidget extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.green.withOpacity(0.05),
+                color: Colors.green.withValues(alpha:0.05),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.green.withOpacity(0.2)),
+                border: Border.all(color: Colors.green.withValues(alpha:0.2)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -420,7 +420,7 @@ class DocumentCardWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: isRequired ? Colors.red.withOpacity(0.1) : Colors.grey.withOpacity(0.1),
+        color: isRequired ? Colors.red.withValues(alpha:0.1) : Colors.grey.withValues(alpha:0.1),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
@@ -438,7 +438,7 @@ class DocumentCardWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: Colors.blue.withOpacity(0.1),
+        color: Colors.blue.withValues(alpha:0.1),
         borderRadius: BorderRadius.circular(4),
       ),
       child:  Text(
@@ -526,7 +526,7 @@ class _DocumentStatsWidgetState extends State<DocumentStatsWidget>
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha:0.05),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -626,7 +626,7 @@ class _DocumentStatsWidgetState extends State<DocumentStatsWidget>
       margin: const EdgeInsets.symmetric(horizontal: 4),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha:0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(

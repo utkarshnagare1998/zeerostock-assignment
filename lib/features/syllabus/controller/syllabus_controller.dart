@@ -264,7 +264,7 @@ class SyllabusController extends GetxController {
                           margin: const EdgeInsets.only(right: 8),
                           child: TextButton(
                             style: TextButton.styleFrom(
-                              backgroundColor: Colors.white.withOpacity(0.2),
+                              backgroundColor: Colors.white.withValues(alpha:0.2),
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 16, vertical: 12),
                               shape: RoundedRectangleBorder(

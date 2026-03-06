@@ -37,7 +37,7 @@ class PrimaryOutlinedButton extends StatelessWidget {
           side: BorderSide(
           color: (onPressed != null)
                 ? borderColor ?? Theme.of(context).primaryColor
-                : borderColor?.withOpacity(0.5) ?? Theme.of(context).primaryColor.withOpacity(0.5),
+                : borderColor?.withValues(alpha:0.5) ?? Theme.of(context).primaryColor.withValues(alpha:0.5),
             width: 1.0,
           ),
           shape: RoundedRectangleBorder(
@@ -49,7 +49,7 @@ class PrimaryOutlinedButton extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-              color: (onPressed != null) ? textColor?.withOpacity(0.5) ?? Theme.of(context).primaryColor : textColor, fontSize: fontSize ?? 16),
+              color: (onPressed != null) ? textColor?.withValues(alpha:0.5) ?? Theme.of(context).primaryColor : textColor, fontSize: fontSize ?? 16),
         ),
       ),
     );

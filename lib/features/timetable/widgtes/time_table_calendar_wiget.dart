@@ -20,7 +20,7 @@ class TimetableCalendarWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha:0.1),
             blurRadius: 15,
             offset: const Offset(0, 5),
           ),
@@ -49,7 +49,7 @@ class TimetableCalendarWidget extends StatelessWidget {
             shape: BoxShape.circle,
           ),
           todayDecoration: BoxDecoration(
-            color: AppColors.parentBgColor.withOpacity(0.6),
+            color: AppColors.parentBgColor.withValues(alpha:0.6),
             shape: BoxShape.circle,
           ),
           markerDecoration: const BoxDecoration(

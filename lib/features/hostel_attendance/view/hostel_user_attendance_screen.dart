@@ -96,7 +96,7 @@ class _HostelUserAttendanceScreenState extends State<HostelUserAttendanceScreen>
       decoration: BoxDecoration(
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.divideColor.withOpacity(0.1)),
+        border: Border.all(color: AppColors.divideColor.withValues(alpha:0.1)),
       ),
       child: Row(
         children: [
@@ -195,7 +195,7 @@ class _HostelUserAttendanceScreenState extends State<HostelUserAttendanceScreen>
           decoration: BoxDecoration(
             color: AppColors.cardBackgroundColor,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.divideColor.withOpacity(0.1)),
+            border: Border.all(color: AppColors.divideColor.withValues(alpha:0.1)),
           ),
           child: Row(
             children: [
@@ -263,7 +263,7 @@ class _HostelUserAttendanceScreenState extends State<HostelUserAttendanceScreen>
             decoration: BoxDecoration(
               color: AppColors.cardBackgroundColor,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.divideColor.withOpacity(0.1)),
+              border: Border.all(color: AppColors.divideColor.withValues(alpha:0.1)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,

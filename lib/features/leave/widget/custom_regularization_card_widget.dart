@@ -16,7 +16,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onCancel;
 
-  CustomRegularizationCardWidget({
+  const CustomRegularizationCardWidget({
     Key? key,
     required this.regularizationData,
     required this.index,
@@ -54,7 +54,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text("Date: ", style: AppTextStyle.mediumNormalText.copyWith(
-                    color: AppColors.white.withOpacity(0.7),
+                    color: AppColors.white.withValues(alpha:0.7),
                     fontSize: 16,
                     fontWeight: FontWeight.bold,)),
               Expanded(
@@ -80,7 +80,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                                 width: 1,
                               ),
                             ),
-                            child: Icon(
+                            child: const Icon(
                               Icons.edit,
                               color: AppColors.textGreyColor,
                               size: 16,
@@ -112,10 +112,10 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: _getStatusColor().withOpacity(0.2),
+                  color: _getStatusColor().withValues(alpha:0.2),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: _getStatusColor().withOpacity(0.5),
+                    color: _getStatusColor().withValues(alpha:0.5),
                     width: 1,
                   ),
                 ),
@@ -150,7 +150,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
       Text(
         "Total Hours : ",
         style: AppTextStyle.smallNormalText.copyWith(
-          color: AppColors.white.withOpacity(0.7),
+          color: AppColors.white.withValues(alpha:0.7),
           fontSize: 15,
           fontWeight: FontWeight.w500,
         ),
@@ -175,7 +175,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                             TextSpan(
                               text: "Approver: ",
                               style: AppTextStyle.smallNormalText.copyWith(
-                                color: AppColors.white.withOpacity(0.7),
+                                color: AppColors.white.withValues(alpha:0.7),
                                 fontSize: 15,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -209,7 +209,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                   text: regularizationData.cancelReason!,
                   isExpanded: isCancelReasonExpanded,
                   onToggle: onToggleCancelReason ?? onToggle,
-                  labelColor: AppColors.white.withOpacity(0.7),
+                  labelColor: AppColors.white.withValues(alpha:0.7),
                 ),
                10.height,
               ],
@@ -224,7 +224,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                   text: regularizationData.reason ?? 'No reason provided',
                   isExpanded: isExpanded,
                   onToggle: onToggle,
-                  labelColor: AppColors.white.withOpacity(0.7),
+                  labelColor: AppColors.white.withValues(alpha:0.7),
                 ),
                 10.height,
               ],
@@ -246,7 +246,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
               Text(
                 "In Time : ",
                 style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.white.withOpacity(0.7),
+                  color: AppColors.white.withValues(alpha:0.7),
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
@@ -268,7 +268,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
               Text(
                 "Out Time : ",
                 style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.white.withOpacity(0.7),
+                  color: AppColors.white.withValues(alpha:0.7),
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
@@ -326,7 +326,7 @@ class ReasonTextWidget extends StatelessWidget {
   final VoidCallback onToggle;
   final Color labelColor;
 
-  ReasonTextWidget({
+  const ReasonTextWidget({
     Key? key,
     required this.label,
     required this.text,

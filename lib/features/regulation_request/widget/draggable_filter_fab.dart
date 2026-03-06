@@ -18,11 +18,11 @@ class DraggableFilterFab extends StatelessWidget {
     final screenHeight = screenSize.height;
     final screenWidth = screenSize.width;
     final headerHeight = screenHeight * 0.17;
-    final tabBarHeight = 60.0;
+    const tabBarHeight = 60.0;
     final minY = headerHeight + tabBarHeight + 20;
     final maxY = screenHeight - 100; 
-    final fabSize = 56.0; 
-    final minX = 10.0;
+    const fabSize = 56.0; 
+    const minX = 10.0;
     final maxX = screenWidth - fabSize - 10;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -64,14 +64,14 @@ class DraggableFilterFab extends StatelessWidget {
                 gradient: LinearGradient(
                   colors: [
                     AppColors.parentBgColor,
-                    AppColors.parentBgColor.withOpacity(0.8),
+                    AppColors.parentBgColor.withValues(alpha:0.8),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.parentBgColor.withOpacity(ctrl.isDragging ? 0.6 : 0.4),
+                    color: AppColors.parentBgColor.withValues(alpha:ctrl.isDragging ? 0.6 : 0.4),
                     blurRadius: ctrl.isDragging ? 16 : 12,
                     offset: Offset(0, ctrl.isDragging ? 6 : 4),
                   ),
@@ -87,7 +87,7 @@ class DraggableFilterFab extends StatelessWidget {
                     child:const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
+                         Icon(
                           Icons.filter_alt_outlined,
                           color: Colors.white,
                           size: 24,

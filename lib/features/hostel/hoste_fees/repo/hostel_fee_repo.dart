@@ -75,7 +75,7 @@ class HostelFeesRepo {
       return response;
     } catch (e) {
       LoggerService.log("Error in initialPayment: $e");
-      throw e;
+      rethrow;
     }
   }
 

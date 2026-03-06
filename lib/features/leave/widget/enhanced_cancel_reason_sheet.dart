@@ -133,7 +133,7 @@ class _EnhancedCancelBottomSheetContentState
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.bottomBarBackColor.withOpacity(0.5),
+                  color: AppColors.bottomBarBackColor.withValues(alpha:0.5),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: AppColors.lightGreyColor),
                 ),
@@ -161,7 +161,7 @@ class _EnhancedCancelBottomSheetContentState
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.bottomBarBackColor.withOpacity(0.5),
+                  color: AppColors.bottomBarBackColor.withValues(alpha:0.5),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: AppColors.lightGreyColor),
                 ),

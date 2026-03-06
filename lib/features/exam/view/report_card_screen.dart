@@ -78,7 +78,7 @@ class ReportCardScreen extends StatelessWidget {
                                             result,
                                             isExpanded,
                                           );
-                                        }).toList(),
+                                        }),
                                       ],
                                     ),
                                   ),
@@ -223,7 +223,7 @@ class ReportCardScreen extends StatelessWidget {
             final index = entry.key;
             final subject = entry.value;
             return _buildSubjectCard(index + 1, subject);
-          }).toList(),
+          }),
           16.height,
           _buildSummaryRow(
             'Total Subjects',

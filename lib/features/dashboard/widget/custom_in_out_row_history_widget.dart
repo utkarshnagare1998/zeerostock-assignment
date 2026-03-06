@@ -57,7 +57,7 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
                     onTap: onAdjustmentTap,
                     child: Container(
                       padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         color: AppColors.parentBgColor,
                         shape: BoxShape.circle,
                       ),

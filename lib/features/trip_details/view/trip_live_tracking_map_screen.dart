@@ -280,7 +280,7 @@ class _TripLiveTrackingMapScreenState
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.green.withOpacity(0.5),
+                            color: Colors.green.withValues(alpha:0.5),
                             blurRadius: 4,
                             spreadRadius: 2,
                           ),
@@ -428,9 +428,9 @@ class _TripLiveTrackingMapScreenState
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: iconColor.withOpacity(0.05),
+        color: iconColor.withValues(alpha:0.05),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: iconColor.withOpacity(0.2), width: 1.5),
+        border: Border.all(color: iconColor.withValues(alpha:0.2), width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -442,7 +442,7 @@ class _TripLiveTrackingMapScreenState
               Text(
                 label,
                 style: TextStyle(
-                  color: iconColor.withOpacity(0.8),
+                  color: iconColor.withValues(alpha:0.8),
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,

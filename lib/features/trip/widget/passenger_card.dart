@@ -36,19 +36,19 @@ class PassengerTileWidget extends StatelessWidget {
           end: Alignment.bottomRight,
           colors: [
             AppColors.bottomBarBackColor,
-            AppColors.bottomBarBackColor.withOpacity(0.8),
+            AppColors.bottomBarBackColor.withValues(alpha:0.8),
           ],
         ),
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha:0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
         ],
         border: Border.all(
-          color: Colors.white.withOpacity(0.1),
+          color: Colors.white.withValues(alpha:0.1),
           width: 1,
         ),
       ),
@@ -63,15 +63,15 @@ class PassengerTileWidget extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: isOnboarded 
-                    ? AppColors.parentBgColor.withOpacity(0.5)
+                    ? AppColors.parentBgColor.withValues(alpha:0.5)
                     : isOffboarded
-                        ? Colors.grey.withOpacity(0.3)
-                        : Colors.white.withOpacity(0.2),
+                        ? Colors.grey.withValues(alpha:0.3)
+                        : Colors.white.withValues(alpha:0.2),
                 width: 2,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
+                  color: Colors.black.withValues(alpha:0.2),
                   blurRadius: 4,
                   offset: const Offset(0, 2),
                 ),
@@ -85,7 +85,7 @@ class PassengerTileWidget extends StatelessWidget {
                       width: 60,
                       height: 60,
                       fit: BoxFit.cover,
-                      color: isOffboarded ? Colors.grey.withOpacity(0.5) : null,
+                      color: isOffboarded ? Colors.grey.withValues(alpha:0.5) : null,
                       colorBlendMode: isOffboarded ? BlendMode.overlay : null,
                       placeholder: (context, url) => Container(
                         color: Colors.grey.shade300,
@@ -148,7 +148,7 @@ class PassengerTileWidget extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.grey.withOpacity(0.3),
+                          color: Colors.grey.withValues(alpha:0.3),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -197,14 +197,14 @@ class PassengerTileWidget extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.access_time,
-                        color: AppColors.parentBgColor.withOpacity(0.7),
+                        color: AppColors.parentBgColor.withValues(alpha:0.7),
                         size: 12,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         "Onboarded at $onboardedTime",
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.parentBgColor.withOpacity(0.8),
+                          color: AppColors.parentBgColor.withValues(alpha:0.8),
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
                         ),
@@ -269,21 +269,21 @@ class PassengerTileWidget extends StatelessWidget {
                               end: Alignment.bottomRight,
                               colors: [
                                 AppColors.parentBgColor,
-                                AppColors.parentBgColor.withOpacity(0.8),
+                                AppColors.parentBgColor.withValues(alpha:0.8),
                               ],
                             ),
                       borderRadius: BorderRadius.circular(25),
                       border: Border.all(
                         color: isOnboarded 
-                            ? Colors.orange.shade400.withOpacity(0.3)
-                            : AppColors.parentBgColor.withOpacity(0.3),
+                            ? Colors.orange.shade400.withValues(alpha:0.3)
+                            : AppColors.parentBgColor.withValues(alpha:0.3),
                         width: 1,
                       ),
                       boxShadow: [
                         BoxShadow(
                           color: isOnboarded 
-                              ? Colors.orange.shade400.withOpacity(0.3)
-                              : AppColors.parentBgColor.withOpacity(0.3),
+                              ? Colors.orange.shade400.withValues(alpha:0.3)
+                              : AppColors.parentBgColor.withValues(alpha:0.3),
                           blurRadius: 6,
                           offset: const Offset(0, 2),
                         ),
