@@ -174,7 +174,7 @@ class NewAssetManagerActionController extends GetxController {
               final uniqueId = asset.uniqueIdentifier;
               final serialNo = asset.serialNumber ?? '';
 
-              if (uniqueId.isNotEmpty && uniqueId != 'null') {
+              if (uniqueId!.isNotEmpty && uniqueId != 'null') {
                 displayName = uniqueId;
               } else if (serialNo.isNotEmpty && serialNo != 'null') {
                 displayName = serialNo;

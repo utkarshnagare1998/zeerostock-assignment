@@ -115,47 +115,6 @@ class RetiredManagerActionController extends GetxController {
           assetCategoryName += ' - ${item.assetCategory.subType}';
         }
         
-        if (uniqueIdentifier.isEmpty && requestDetails!.allocations.isNotEmpty) {
-          try {
-            final allocationData = requestDetails!.allocations.first;
-            
-            if (allocationData is Map<String, dynamic>) {
-              final assetData = allocationData.asset;
-              
-              if (assetData != null && assetData is Map<String, dynamic>) {
-                String? uniqueId = assetData.uniqueIdentifier.toString();
-                String? serialNumber = assetData.serialNumber.toString();
-                String? assetId = assetData.id.toString();
-                
-                if (uniqueId != null && uniqueId.isNotEmpty && uniqueId != 'null') {
-                  uniqueIdentifier = uniqueId;
-                } else if (serialNumber != null && serialNumber.isNotEmpty && serialNumber != 'null') {
-                  uniqueIdentifier = serialNumber;
-                } else if (assetId != null) {
-                  uniqueIdentifier = assetId;
-                }
-              }
-            } else {
-              dynamic asset = allocationData.asset;
-              if (asset != null) {
-                String? uniqueId = asset.uniqueIdentifier;
-                String? serialNumber = asset.serialNumber;
-                String? assetId = asset.id;
-                
-                if (uniqueId != null && uniqueId.isNotEmpty && uniqueId != 'null') {
-                  uniqueIdentifier = uniqueId;
-                } else if (serialNumber != null && serialNumber.isNotEmpty && serialNumber != 'null') {
-                  uniqueIdentifier = serialNumber;
-                } else if (assetId != null) {
-                  uniqueIdentifier = assetId;
-                }
-              }
-            }
-          } catch (e) {
-            LoggerService.error('Error extracting unique identifier from main response: $e');
-          }
-        }
-      
       await loadExistingRetiredData(clientId);
       
       _isInitialized = true;
@@ -201,10 +160,10 @@ Future<void> loadExistingRetiredData(String clientId) async {
           detail.condition.trim() != 'null') {
         assetConditionController.text = detail.condition;
       }
-            if (uniqueIdentifier.isEmpty && detail.asset.isNotEmpty) {
+      if (detail.asset.isNotEmpty) {
         final asset = detail.asset.first;
-        if (asset.uniqueIdentifier.isNotEmpty) {
-          uniqueIdentifier = asset.uniqueIdentifier;
+        if (asset.uniqueIdentifier != null && asset.uniqueIdentifier!.isNotEmpty) {
+          uniqueIdentifier = asset.uniqueIdentifier!;
         } else if (asset.serialNumber != null &&
                    asset.serialNumber.toString().trim().isNotEmpty &&
                    asset.serialNumber.toString().trim() != 'null') {

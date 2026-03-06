@@ -249,6 +249,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                   border: true,
                                   focusNode: priorityFocusNode,
                                   readOnly: true,
+                                  textColor: AppColors.white,
                                   onFieldTap: () {
                                     controller.toggleVisibility('priority');
                                   },
@@ -341,6 +342,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                   border: true,
                                   focusNode: requestTypeFocusNode,
                                   readOnly: true,
+                                  textColor: AppColors.white,
                                   onFieldTap: () {
                                     controller.toggleVisibility('requestType');
                                   },

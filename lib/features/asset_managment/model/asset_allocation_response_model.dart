@@ -50,7 +50,7 @@ class Datum {
     bool isActive;
     bool isDeleted;
     dynamic metadata;
-    String notes;
+    dynamic notes;
     dynamic imageUrl;
     String status;
     String createdBy;

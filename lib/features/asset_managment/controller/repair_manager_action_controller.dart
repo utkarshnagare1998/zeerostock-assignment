@@ -372,8 +372,8 @@ Future<void> loadAssetUsers({bool loadAll = false}) async {
 
             if (!uniqueAssets.containsKey(assetId)) {
               String uniqueIdentifier;
-              if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.isNotEmpty) {
-                uniqueIdentifier = asset.uniqueIdentifier.trim();
+              if (asset.uniqueIdentifier != null && asset.uniqueIdentifier!.isNotEmpty) {
+                uniqueIdentifier = asset.uniqueIdentifier!.trim();
               } else if (asset.serialNumber != null &&
                   asset.serialNumber.toString().trim().isNotEmpty) {
                 uniqueIdentifier = asset.serialNumber.toString().trim();
@@ -444,7 +444,7 @@ Future<void> loadAssetUsers({bool loadAll = false}) async {
                   String uniqueIdentifier;
                   if (asset.uniqueIdentifier != null &&
                       asset.uniqueIdentifier.toString().isNotEmpty) {
-                    uniqueIdentifier = asset.uniqueIdentifier.trim();
+                    uniqueIdentifier = asset.uniqueIdentifier.toString();
                   } else if (asset.serialNumber != null &&
                       asset.serialNumber.toString().isNotEmpty) {
                     uniqueIdentifier = asset.serialNumber.toString().trim();
