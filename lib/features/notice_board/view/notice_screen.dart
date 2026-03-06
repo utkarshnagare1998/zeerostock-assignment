@@ -31,7 +31,7 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
     final bottomController = Get.find<BottomNavBarController>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-         controller.clearSearch();
+      controller.clearSearch();
       if (controller.noticeList.isEmpty) {
         controller.getAllNotices();
       }
@@ -128,10 +128,10 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
         margin: const EdgeInsets.only(bottom: 16),
         child: Row(
           children: [
-              _buildFilterChip('Active', 'active', controller),
-             8.width,
-             _buildFilterChip('All', 'all', controller),
-           
+            _buildFilterChip('Active', 'active', controller),
+            8.width,
+            _buildFilterChip('All', 'all', controller),
+
             // _buildFilterChip('Expired', 'expired', controller),
             const Spacer(),
             // IconButton(
@@ -240,28 +240,18 @@ class NoticeScreen extends StatelessWidget with BackNavigationHandler {
   }
 
   Widget _buildErrorWidget(NoticeController controller) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.error_outline,
-              size: 48, color: Colors.red.withOpacity(0.6)),
-          16.height,
-          Text(
-            controller.errorMessage,
-            style: AppTextStyle.mediumNormalText
-                .copyWith(fontSize: 16, color: AppColors.textGreyColor),
-            textAlign: TextAlign.center,
-          ),
-          20.height,
-          PrimaryElevatedButton(
-            label: "Retry",
-            onPressed: controller.getAllNotices,
-            buttonColor: AppColors.parentBgColor,
-            fontSize: 14,
-            borderRadius: 8,
-          ),
-        ],
+    return SingleChildScrollView(
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            DataNotFoundButtonWidget(
+              title: controller.errorMessage,
+              des: "",
+              buttonActive: false,
+            ),
+          ],
+        ),
       ),
     );
   }
