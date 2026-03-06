@@ -279,6 +279,7 @@ class LeaveDetailsScreen extends StatelessWidget {
                           onReject: null,
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
+                          listPadding: EdgeInsets.zero,
                         )
                       else
                         Center(
