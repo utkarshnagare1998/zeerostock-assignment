@@ -135,18 +135,16 @@ class AssetCheckoutController extends GetxController {
     logDateController.text = DateTimeConversion.formatBackendDateWithIST(selectedLogDate!.toString());
 
     assetTypeFocusNode.addListener(() {
-      if (assetTypeFocusNode.hasFocus) {
-        isAssetTypeListVisible = true;
-        update([assetCheckoutKey]);
+      if (!assetTypeFocusNode.hasFocus) {
+          isAssetTypeListVisible = false;
+          update([assetCheckoutKey]);
       }
     });
 
     uniqueIdentifierFocusNode.addListener(() {
-      if (uniqueIdentifierFocusNode.hasFocus) {
-        if (selectedCheckoutName != null) {
-          isUniqueIdentifierListVisible = true;
+      if (!uniqueIdentifierFocusNode.hasFocus) {
+          isUniqueIdentifierListVisible = false;
           update([assetCheckoutKey]);
-        }
       }
     });
   }
@@ -477,6 +475,8 @@ class AssetCheckoutController extends GetxController {
 
     if (selectedCheckoutName != null) {
       assetTypeSearchController.text = selectedCheckoutName!;
+    } else {
+      assetTypeSearchController.clear();
     }
 
     isAssetTypeListVisible = false;

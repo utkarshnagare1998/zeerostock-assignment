@@ -193,22 +193,34 @@ class AssetRequestRepo implements IAssetRequestRepo {
     }
   }
 
-  @override
-  Future<Map<String, dynamic>> approveWorkflowTriggerRequest(
-      {required String clientId,
-      required String approverId,
-      Map<String, dynamic>? data}) async {
-    try {
-      final response = await _service.putRequest(
-          "/auth/api/workflow-trigger/client/$clientId/approver/$approverId",
-          body: data);
-      return {
-        "success": true,
-        "message": (response is Map ? response['message']?.toString() : null) ?? "Request updated successfully"
-      };
-    } catch (e) {
-      final displayMessage = e.toString().replaceAll("Exception:", "").trim();
-      return {"success": false, "message": displayMessage.isEmpty ? "Failed to update request" : displayMessage};
+ @override
+Future<Map<String, dynamic>> approveWorkflowTriggerRequest({
+  required String clientId,
+  required String approverId,
+  Map<String, dynamic>? data,
+}) async {
+  try {
+    final response = await _service.putRequest(
+        "/auth/api/workflow-trigger/client/$clientId/approver/$approverId",
+        body: data);
+    return {
+      "success": true,
+      "message": (response is Map ? response['message']?.toString() : null) ??
+          "Request updated successfully"
+    };
+  } on DioException catch (e) {
+    final responseData = e.response?.data;
+    String errorMessage = "Failed to update request";
+
+    if (responseData is Map) {
+      errorMessage = responseData['message']?.toString() ??
+          responseData['error']?.toString() ??
+          errorMessage;
     }
+
+    return {"success": false, "message": errorMessage};
+  } catch (e) {
+    return {"success": false, "message": "Failed to update request"};
   }
+}
 }
