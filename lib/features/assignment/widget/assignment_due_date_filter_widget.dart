@@ -133,16 +133,16 @@ class _CustomDueDateCalendarState extends State<CustomDueDateCalendar> {
             },
             headerVisible: false,
             calendarStyle: CalendarStyle(
-              defaultTextStyle: TextStyle(color: Colors.white.withOpacity(0.5)),
-              weekendTextStyle: TextStyle(color: Colors.white.withOpacity(0.5)),
-              outsideTextStyle: TextStyle(color: Colors.white.withOpacity(0.5)),
+              defaultTextStyle: TextStyle(color: Colors.white.withValues(alpha:0.5)),
+              weekendTextStyle: TextStyle(color: Colors.white.withValues(alpha:0.5)),
+              outsideTextStyle: TextStyle(color: Colors.white.withValues(alpha:0.5)),
               selectedDecoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppColors.parentBgColor,
               ),
               todayDecoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppColors.parentBgColor.withOpacity(0.3),
+                color: AppColors.parentBgColor.withValues(alpha:0.3),
               ),
             ),
           ),

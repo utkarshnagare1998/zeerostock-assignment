@@ -56,7 +56,7 @@ class CancelRegularizationBottomsheet extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color: AppColors.textGreyColor.withOpacity(0.3),
+                        color: AppColors.textGreyColor.withValues(alpha:0.3),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -201,7 +201,7 @@ class CancelRegularizationBottomsheet extends StatelessWidget {
           child: Text(
             value,
             style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.white.withOpacity(0.7),
+              color: AppColors.white.withValues(alpha:0.7),
               fontSize: 16,
               fontWeight: FontWeight.w500,
             ),

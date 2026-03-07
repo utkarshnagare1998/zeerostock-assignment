@@ -28,7 +28,7 @@ class TripDetailBottomSheet extends StatelessWidget {
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.2),
+                color: Colors.black.withValues(alpha:0.2),
                 blurRadius: 20,
                 offset: const Offset(0, -5),
               ),
@@ -42,7 +42,7 @@ class TripDetailBottomSheet extends StatelessWidget {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.hintTextColor.withOpacity(0.3),
+                  color: AppColors.hintTextColor.withValues(alpha:0.3),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -55,10 +55,10 @@ class TripDetailBottomSheet extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: AppColors.blueColor.withOpacity(0.15),
+                        color: AppColors.blueColor.withValues(alpha:0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(
+                      child: const Icon(
                         Icons.route,
                         color: AppColors.blueColor,
                         size: 24,
@@ -94,7 +94,7 @@ class TripDetailBottomSheet extends StatelessWidget {
                       icon: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppColors.divideColor.withOpacity(0.2),
+                          color: AppColors.divideColor.withValues(alpha:0.2),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(Icons.close, color: AppColors.white, size: 20),
@@ -185,7 +185,7 @@ class TripDetailBottomSheet extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.15),
+            color: color.withValues(alpha:0.15),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(icon, color: color, size: 18),
@@ -211,7 +211,7 @@ class TripDetailBottomSheet extends StatelessWidget {
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.divideColor.withOpacity(0.2),
+          color: AppColors.divideColor.withValues(alpha:0.2),
         ),
       ),
       child: Column(
@@ -229,7 +229,7 @@ class TripDetailBottomSheet extends StatelessWidget {
               Container(
                 width: 1,
                 height: 40,
-                color: AppColors.divideColor.withOpacity(0.3),
+                color: AppColors.divideColor.withValues(alpha:0.3),
                 margin: const EdgeInsets.symmetric(horizontal: 12),
               ),
               Expanded(
@@ -245,7 +245,7 @@ class TripDetailBottomSheet extends StatelessWidget {
           16.height,
           Container(
             height: 1,
-            color: AppColors.divideColor.withOpacity(0.2),
+            color: AppColors.divideColor.withValues(alpha:0.2),
           ),
           16.height,
           Row(
@@ -261,7 +261,7 @@ class TripDetailBottomSheet extends StatelessWidget {
               Container(
                 width: 1,
                 height: 40,
-                color: AppColors.divideColor.withOpacity(0.3),
+                color: AppColors.divideColor.withValues(alpha:0.3),
                 margin: const EdgeInsets.symmetric(horizontal: 12),
               ),
               Expanded(
@@ -286,7 +286,7 @@ class TripDetailBottomSheet extends StatelessWidget {
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.divideColor.withOpacity(0.2),
+          color: AppColors.divideColor.withValues(alpha:0.2),
         ),
       ),
       child: Column(
@@ -316,14 +316,14 @@ class TripDetailBottomSheet extends StatelessWidget {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        AppColors.greenColor.withOpacity(0.5),
-                        AppColors.redColorDark.withOpacity(0.5),
+                        AppColors.greenColor.withValues(alpha:0.5),
+                        AppColors.redColorDark.withValues(alpha:0.5),
                       ],
                     ),
                   ),
                 ),
                 8.width,
-                Icon(
+                const Icon(
                   Icons.arrow_downward,
                   size: 16,
                   color: AppColors.hintTextColor,
@@ -350,7 +350,7 @@ class TripDetailBottomSheet extends StatelessWidget {
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.divideColor.withOpacity(0.2),
+          color: AppColors.divideColor.withValues(alpha:0.2),
         ),
       ),
       child: Row(
@@ -358,10 +358,10 @@ class TripDetailBottomSheet extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.brushOranageColor.withOpacity(0.15),
+              color: AppColors.brushOranageColor.withValues(alpha:0.15),
               shape: BoxShape.circle,
             ),
-            child: Icon(
+            child: const Icon(
               Icons.person,
               color: AppColors.brushOranageColor,
               size: 32,
@@ -393,7 +393,7 @@ class TripDetailBottomSheet extends StatelessWidget {
                 12.height,
                 Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.phone,
                       size: 16,
                       color: AppColors.hintTextColor,
@@ -402,7 +402,7 @@ class TripDetailBottomSheet extends StatelessWidget {
                     Text(
                       tripDetail.driver?.phone ?? 'Not available',
                       style: AppTextStyle.mediumNormalText.copyWith(
-                        color: AppColors.white.withOpacity(0.9),
+                        color: AppColors.white.withValues(alpha:0.9),
                         fontSize: 14,
                       ),
                     ),
@@ -423,7 +423,7 @@ class TripDetailBottomSheet extends StatelessWidget {
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.divideColor.withOpacity(0.2),
+          color: AppColors.divideColor.withValues(alpha:0.2),
         ),
       ),
       child: Row(
@@ -431,10 +431,10 @@ class TripDetailBottomSheet extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.purple.withOpacity(0.15),
+              color: Colors.purple.withValues(alpha:0.15),
               shape: BoxShape.circle,
             ),
-            child: Icon(
+            child: const Icon(
               Icons.person_outline,
               color: Colors.purple,
               size: 32,
@@ -478,7 +478,7 @@ class TripDetailBottomSheet extends StatelessWidget {
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.divideColor.withOpacity(0.2),
+          color: AppColors.divideColor.withValues(alpha:0.2),
         ),
       ),
       child: Column(
@@ -498,7 +498,7 @@ class TripDetailBottomSheet extends StatelessWidget {
           16.height,
           Container(
             height: 1,
-            color: AppColors.divideColor.withOpacity(0.2),
+            color: AppColors.divideColor.withValues(alpha:0.2),
           ),
           16.height,
           Row(
@@ -514,7 +514,7 @@ class TripDetailBottomSheet extends StatelessWidget {
               Container(
                 width: 1,
                 height: 40,
-                color: AppColors.divideColor.withOpacity(0.3),
+                color: AppColors.divideColor.withValues(alpha:0.3),
                 margin: const EdgeInsets.symmetric(horizontal: 12),
               ),
               Expanded(
@@ -630,7 +630,7 @@ class TripDetailBottomSheet extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: iconColor.withOpacity(0.15),
+            color: iconColor.withValues(alpha:0.15),
             shape: BoxShape.circle,
           ),
           child: Icon(

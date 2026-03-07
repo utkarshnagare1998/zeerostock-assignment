@@ -136,7 +136,7 @@ class ExamScreen extends StatelessWidget with BackNavigationHandler {
           if (isEmpty)
            const Center(
               child: Padding(
-                padding:const EdgeInsets.only(top: 50),
+                padding: EdgeInsets.only(top: 50),
                 child: DataNotFoundButtonWidget(title: 'No Exam Found',buttonActive: false,des: '',)
               ),
             )

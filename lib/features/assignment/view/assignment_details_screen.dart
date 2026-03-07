@@ -283,13 +283,13 @@ class _AssignmentDetailScreenState extends State<AssignmentDetailScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.add, color: AppColors.white.withOpacity(isSubmitted ? 0.5 : 1), size: 16),
+            Icon(Icons.add, color: AppColors.white.withValues(alpha:isSubmitted ? 0.5 : 1), size: 16),
             4.width,
             Text(
               "Add File",
               style: _whiteTextStyle().copyWith(
                 fontSize: 12,
-                color: AppColors.white.withOpacity(isSubmitted ? 0.5 : 1),
+                color: AppColors.white.withValues(alpha:isSubmitted ? 0.5 : 1),
               ),
             ),
           ],

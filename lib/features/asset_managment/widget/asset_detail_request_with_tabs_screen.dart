@@ -380,10 +380,7 @@ class _AssetRequestDetailWithTabsScreenState
                     children: [
                     if(checkout.asset!.assetCategory != null)
                         _buildDetailRow('Asset Category',
-                            checkout.asset!.assetCategory!.name ?? 'N/A'),
-                      if (checkout.asset!.assetCategory?.subType != null)
-                        _buildDetailRow('Sub Type',
-                            checkout.asset!.assetCategory!.subType!),
+                            '${checkout.asset!.assetCategory!.name ?? 'N/A'}${checkout.asset!.assetCategory!.subType != null && checkout.asset!.assetCategory!.subType!.trim().isNotEmpty ? " - ${checkout.asset!.assetCategory!.subType}" : ""}'),
                       _buildDetailRow('Unique Identifier',
                           checkout.asset!.uniqueIdentifier ?? 'N/A'),
                       if (checkout.asset!.serialNumber != null)
@@ -536,7 +533,7 @@ class _AssetRequestDetailWithTabsScreenState
                 children: [
                   if (request.items.isNotEmpty && request.items.first.assetCategory != null)
                     _buildDetailRow('Asset Category',
-                        request.items.first.assetCategory.name ?? 'N/A'),
+                        '${request.items.first.assetCategory.name }${request.items.first.assetCategory.subType != null && request.items.first.assetCategory.subType.toString().trim().isNotEmpty ? " - ${request.items.first.assetCategory.subType}" : ""}'),
                   _buildDetailRow(
                       'Priority',
                       request.priority.toString().isNotEmpty
@@ -808,13 +805,15 @@ class _AssetRequestDetailWithTabsScreenState
                               color: AppColors.white,
                             ),
                           ),
-                          Text(
-                            level.role?.name ?? '',
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                              fontSize: 12,
-                              color: AppColors.textGreyColor,
+                          if (level.role?.name != null &&
+                              level.role!.name!.isNotEmpty)
+                            Text(
+                              level.role?.name ?? '',
+                              style: AppTextStyle.mediumNormalText.copyWith(
+                                fontSize: 12,
+                                color: AppColors.textGreyColor,
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),

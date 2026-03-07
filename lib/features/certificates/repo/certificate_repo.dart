@@ -89,7 +89,7 @@ class CertificateRepo implements ICertificateRepo {
       final response = await _service.postRequest("${EndPoint.createrequestCertificateUrl}$clientId", body: data);
       final message = _extractMessage(response, 'Certificate request submitted successfully');
       return {"success": true, "message": message};
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       final message = _extractMessage(e.response?.data, 'Failed to submit certificate request');
       return {"success": false, "message": message};
     } catch (e) {

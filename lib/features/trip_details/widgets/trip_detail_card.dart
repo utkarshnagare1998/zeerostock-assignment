@@ -40,12 +40,12 @@ class TripDetailCard extends StatelessWidget {
             color: AppColors.cardBackgroundColor,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: AppColors.divideColor.withOpacity(0.2),
+              color: AppColors.divideColor.withValues(alpha:0.2),
               width: 1.5,
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.1),
+                color: Colors.black.withValues(alpha:0.1),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -59,14 +59,14 @@ class TripDetailCard extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
-                  color: _getStatusColor().withOpacity(0.15),
+                  color: _getStatusColor().withValues(alpha:0.15),
                   borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(20),
                     topRight: Radius.circular(20),
                   ),
                   border: Border(
                     bottom: BorderSide(
-                      color: _getStatusColor().withOpacity(0.3),
+                      color: _getStatusColor().withValues(alpha:0.3),
                       width: 1,
                     ),
                   ),
@@ -142,10 +142,10 @@ class TripDetailCard extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: AppColors.greenColor.withOpacity(0.15),
+                            color: AppColors.greenColor.withValues(alpha:0.15),
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(
+                          child: const Icon(
                             Icons.trip_origin,
                             color: AppColors.greenColor,
                             size: 16,
@@ -192,8 +192,8 @@ class TripDetailCard extends StatelessWidget {
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              AppColors.greenColor.withOpacity(0.5),
-                              AppColors.redColorDark.withOpacity(0.5),
+                              AppColors.greenColor.withValues(alpha:0.5),
+                              AppColors.redColorDark.withValues(alpha:0.5),
                             ],
                           ),
                         ),
@@ -206,10 +206,10 @@ class TripDetailCard extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: AppColors.redColorDark.withOpacity(0.15),
+                            color: AppColors.redColorDark.withValues(alpha:0.15),
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(
+                          child: const Icon(
                             Icons.location_on,
                             color: AppColors.redColorDark,
                             size: 16,
@@ -261,10 +261,10 @@ class TripDetailCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: AppColors.blueColor.withOpacity(0.1),
+                        color: AppColors.blueColor.withValues(alpha:0.1),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: AppColors.blueColor.withOpacity(0.3),
+                          color: AppColors.blueColor.withValues(alpha:0.3),
                         ),
                       ),
                       child: Row(
@@ -272,10 +272,10 @@ class TripDetailCard extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.blueColor.withOpacity(0.2),
+                              color: AppColors.blueColor.withValues(alpha:0.2),
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(
+                            child: const Icon(
                               Icons.person,
                               color: AppColors.blueColor,
                               size: 20,
@@ -315,10 +315,10 @@ class TripDetailCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.purple.withOpacity(0.1),
+                          color: Colors.purple.withValues(alpha:0.1),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: Colors.purple.withOpacity(0.3),
+                            color: Colors.purple.withValues(alpha:0.3),
                           ),
                         ),
                         child: Row(
@@ -326,10 +326,10 @@ class TripDetailCard extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: Colors.purple.withOpacity(0.2),
+                                color: Colors.purple.withValues(alpha:0.2),
                                 shape: BoxShape.circle,
                               ),
-                              child: Icon(
+                              child: const Icon(
                                 Icons.person_outline,
                                 color: Colors.purple,
                                 size: 20,
@@ -590,10 +590,10 @@ class _InfoCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.backgroundColor.withOpacity(0.3),
+        color: AppColors.backgroundColor.withValues(alpha:0.3),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppColors.divideColor.withOpacity(0.2),
+          color: AppColors.divideColor.withValues(alpha:0.2),
         ),
       ),
       child: Column(

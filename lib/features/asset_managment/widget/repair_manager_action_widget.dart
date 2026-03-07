@@ -38,6 +38,13 @@ class _RepairManagerActionWidgetState extends State<RepairManagerActionWidget> {
       if (mounted) {
         try {
           final controller = Get.find<RepairManagerActionController>();
+          
+          controller.technicianFocusNode.addListener(() {
+            if (!controller.technicianFocusNode.hasFocus) {
+                if (mounted) controller.setTechnicianVisibility(false);
+            }
+          });
+
           final currentRequestId =
               newAssetsController.selectedAssetDetails?.assetRequestId;
           if (currentRequestId != widget.requestId ||
@@ -232,7 +239,7 @@ Widget _buildTechnicianField(
           ),
           child: Row(
             children: [
-              SizedBox(
+              const SizedBox(
                 width: 16,
                 height: 16,
                 child: CircularProgressIndicator(
@@ -255,73 +262,114 @@ Widget _buildTechnicianField(
     );
   }
 
-  final items = controller.technicianDropdownItems.isEmpty
-      ? [
-          {
-            "id": "",
-            "name": "No technicians available",
-            "enable": false,
-          }
-        ]
-      : controller.technicianDropdownItems;
-
-  String? validSelectedValue = controller.selectedTechnicianId;
-  if (validSelectedValue != null) {
-    final itemExists = items.any(
-      (item) => item['id']?.toString() == validSelectedValue.toString(),
-    );
-    if (!itemExists) {
-      validSelectedValue = null;
-    }
-  }
+  final dropdownItems = controller.allTechnicianItems;
+  final query = controller.technicianSearchController.text.toLowerCase();
+  
+  final filteredItems = dropdownItems.where((item) {
+    if (item['name'] == null) return false;
+    final name = item['name'].toString().toLowerCase();
+    return name.contains(query);
+  }).toList();
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        'Technician',
-        style: AppTextStyle.mediumNormalText.copyWith(
-          fontSize: 14,
-          color: AppColors.textGreyColor,
-        ),
-      ),
-      8.height,
-      isReadOnly
-          ? AbsorbPointer(
-              child: Opacity(
-                opacity: 0.6,
-                child: TitleDropdown(
-                  title: null,
-                  isDence: true,
-                  textStyle: AppTextStyle.largeNormalText.copyWith(
-                    color: AppColors.textGreyColor,
-                    fontSize: 14,
-                  ),
-                  items: items,
-                  selectedValue: validSelectedValue,
-                  onChanged: null,
-                  hintTextColor: AppColors.white,
-                  hintText: "Search name",
+      CustomTextField(
+        labelText: "Technician",
+        controller: controller.technicianSearchController,
+        hintText: "Search name",
+        readOnly: isReadOnly,
+        border: true,
+        focusNode: controller.technicianFocusNode,
+        onFieldTap: isReadOnly ? null : () {
+          controller.toggleTechnicianVisibility();
+        },
+        onChanged: isReadOnly ? null : (val) {
+          controller.setTechnicianVisibility(true);
+          controller.onTechnicianSearchChanged(val);
+        },
+        suffixIcon: controller.selectedTechnicianId != null && !isReadOnly
+            ? GestureDetector(
+                onTap: () {
+                  controller.technicianSearchController.clear();
+                  controller.setTechnician(null);
+                  controller.loadAssetUsers();
+                  controller.update([controller.repairManagerActionKey]);
+                },
+                child: const Icon(
+                  Icons.close,
+                  color: AppColors.white,
+                  size: 20,
+                ),
+              )
+            : GestureDetector(
+                onTap: isReadOnly ? null : () {
+                  controller.toggleTechnicianVisibility();
+                },
+                child: Icon(
+                  controller.isTechnicianListVisible
+                      ? Icons.keyboard_arrow_up
+                      : Icons.keyboard_arrow_down,
+                  color: AppColors.white,
                 ),
               ),
-            )
-          : TitleDropdown(
-              title: null,
-              isDence: true,
-              textStyle: AppTextStyle.largeNormalText.copyWith(
-                color: AppColors.textGreyColor,
-                fontSize: 14,
-              ),
-              items: items,
-              selectedValue: validSelectedValue,
-              onChanged: (value) {
-                if (value != null && controller.technicianDropdownItems.isNotEmpty) {
-                  controller.setTechnician(value);
-                }
-              },
-              hintTextColor: AppColors.white,
-              hintText: "Search name",
-            ),
+      ),
+      if (controller.isTechnicianListVisible && !isReadOnly)
+        Container(
+          constraints: const BoxConstraints(maxHeight: 200),
+          margin: const EdgeInsets.only(top: 4),
+          decoration: BoxDecoration(
+            color: AppColors.cardBackgroundColor,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.parentBgColor.withOpacity(0.3)),
+          ),
+          child: filteredItems.isEmpty
+              ? SizedBox(
+                  width: double.infinity,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Center(
+                      child: Text(
+                        "No technicians found",
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.textGreyColor,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : ListView.builder(
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            itemCount: filteredItems.length,
+            itemBuilder: (context, index) {
+              final item = filteredItems[index];
+              final isSelected = item['id'].toString() == controller.selectedTechnicianId;
+              
+              return InkWell(
+                onTap: () {
+                  controller.setTechnician(
+                    item['id'].toString(),
+                    technicianName: item['name'].toString(),
+                  );
+                  controller.setTechnicianVisibility(false);
+                  controller.technicianFocusNode.unfocus();
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  color: isSelected ? AppColors.parentBgColor.withOpacity(0.1) : Colors.transparent,
+                  child: Text(
+                    item['name'] ?? '',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
     ],
   );
 }
