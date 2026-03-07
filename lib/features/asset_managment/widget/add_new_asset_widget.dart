@@ -477,61 +477,6 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                if (controller.selectedRequestType ==
-                                    'retired') ...[
-                                  TitleDropdown(
-                                    title: "Select Asset to Retire",
-                                    isDence: true,
-                                    textStyle: AppTextStyle.largeNormalText
-                                        .copyWith(color: AppColors.white),
-                                    items: controller
-                                            .retiredAssetDropdownItems.isEmpty
-                                        ? [
-                                            {
-                                              "id": "",
-                                              "name": "No data available",
-                                              "enable": false,
-                                            }
-                                          ]
-                                        : controller.retiredAssetDropdownItems,
-                                    selectedValue: controller
-                                                .retiredAssetDropdownItems
-                                                .isEmpty ||
-                                            controller.selectedRetiredAssetId ==
-                                                null ||
-                                            !controller
-                                                .retiredAssetDropdownItems
-                                                .any((item) =>
-                                                    item['id']?.toString() ==
-                                                    controller
-                                                        .selectedRetiredAssetId
-                                                        .toString())
-                                        ? null
-                                        : controller.selectedRetiredAssetId,
-                                    onChanged: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return;
-                                      }
-                                      controller.selectedRetiredAssetId =
-                                          value.toString();
-                                      controller.update([controller.listKey]);
-                                    },
-                                    isTitleRequired: true,
-                                    hintTextColor: AppColors.white,
-                                    isSearchable: controller
-                                        .retiredAssetDropdownItems.isNotEmpty,
-                                    hintText: "Search and select asset",
-                                    validator: (value) {
-                                      if (value == null) {
-                                        return "Asset selection is required for retire request";
-                                      }
-                                      return null;
-                                    },
-                                    autovalidateMode:
-                                        AutovalidateMode.onUserInteraction,
-                                  ),
-                                  17.height,
-                                ],
                                 Text(
                                   'Quantity',
                                   style: AppTextStyle.smallNormalText.copyWith(
@@ -633,6 +578,61 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                   autovalidateMode:
                                       AutovalidateMode.onUserInteraction,
                                 ),
+                                if (controller.selectedRequestType ==
+                                    'retired') ...[
+                                  17.height,
+                                  TitleDropdown(
+                                    title: "Select Asset to Retire",
+                                    isDence: true,
+                                    textStyle: AppTextStyle.largeNormalText
+                                        .copyWith(color: AppColors.white),
+                                    items: controller
+                                            .retiredAssetDropdownItems.isEmpty
+                                        ? [
+                                            {
+                                              "id": "",
+                                              "name": "No data available",
+                                              "enable": false,
+                                            }
+                                          ]
+                                        : controller.retiredAssetDropdownItems,
+                                    selectedValue: controller
+                                                .retiredAssetDropdownItems
+                                                .isEmpty ||
+                                            controller.selectedRetiredAssetId ==
+                                                null ||
+                                            !controller
+                                                .retiredAssetDropdownItems
+                                                .any((item) =>
+                                                    item['id']?.toString() ==
+                                                    controller
+                                                        .selectedRetiredAssetId
+                                                        .toString())
+                                        ? null
+                                        : controller.selectedRetiredAssetId,
+                                    onChanged: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return;
+                                      }
+                                      controller.selectedRetiredAssetId =
+                                          value.toString();
+                                      controller.update([controller.listKey]);
+                                    },
+                                    isTitleRequired: true,
+                                    hintTextColor: AppColors.white,
+                                    isSearchable: controller
+                                        .retiredAssetDropdownItems.isNotEmpty,
+                                    hintText: "Search and select asset",
+                                    validator: (value) {
+                                      if (value == null) {
+                                        return "Asset selection is required for retire request";
+                                      }
+                                      return null;
+                                    },
+                                    autovalidateMode:
+                                        AutovalidateMode.onUserInteraction,
+                                  ),
+                                ],
                               ],
                             );
                           },
