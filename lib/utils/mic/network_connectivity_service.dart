@@ -94,7 +94,7 @@ class NetworkConnectivityService {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.red.withOpacity(0.1),
+                      color: Colors.red.withValues(alpha:0.1),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -118,7 +118,7 @@ class NetworkConnectivityService {
                     'Please check your internet connection and try again.',
                     style: AppTextStyle.mediumNormalText.copyWith(
                       fontSize: 14,
-                      color: AppColors.white.withOpacity(0.8),
+                      color: AppColors.white.withValues(alpha:0.8),
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -218,9 +218,9 @@ class NetworkConnectivityService {
           SnackBar(
             content:  Row(
               children: [
-                Icon(Icons.wifi, color: Colors.white),
+               const Icon(Icons.wifi, color: Colors.white),
                 8.width,
-                Text('Internet connection restored'),
+               const Text('Internet connection restored'),
               ],
             ),
             backgroundColor: Colors.green,

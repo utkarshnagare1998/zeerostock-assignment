@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
@@ -26,7 +28,6 @@ class SplashController extends GetxController {
       if (isForceUpdate) return;
 
       Future.delayed(const Duration(milliseconds: 1000), () {
-        // ignore: use_build_context_synchronously
         final isLogin = GetStorage().read(LocalStorageKeyStrings.isLogin) ?? false;
         
         if (isLogin) {

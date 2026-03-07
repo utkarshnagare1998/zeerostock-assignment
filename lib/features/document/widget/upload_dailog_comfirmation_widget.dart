@@ -35,7 +35,7 @@ class UploadConfirmationDialog extends StatelessWidget {
               color: AppColors.bottomBarBackColor,
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.black.withOpacity(0.3),
+                  color: AppColors.black.withValues(alpha:0.3),
                   blurRadius: 20,
                   offset: const Offset(0, 10),
                 ),
@@ -64,7 +64,7 @@ class UploadConfirmationDialog extends StatelessWidget {
         gradient: LinearGradient(
           colors: [
             AppColors.parentBgColor,
-            AppColors.parentBgColor.withOpacity(0.8),
+            AppColors.parentBgColor.withValues(alpha:0.8),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -80,10 +80,10 @@ class UploadConfirmationDialog extends StatelessWidget {
             width: 80,
             height: 80,
             decoration: BoxDecoration(
-              color: AppColors.white.withOpacity(0.15),
+              color: AppColors.white.withValues(alpha:0.15),
               shape: BoxShape.circle,
               border: Border.all(
-                color: AppColors.white.withOpacity(0.3),
+                color: AppColors.white.withValues(alpha:0.3),
                 width: 2,
               ),
             ),
@@ -115,7 +115,7 @@ class UploadConfirmationDialog extends StatelessWidget {
             'Review your file before uploading',
             style: AppTextStyle.mediumNormalText.copyWith(
               fontSize: 14,
-              color: AppColors.white.withOpacity(0.8),
+              color: AppColors.white.withValues(alpha:0.8),
             ),
           ),
         ],
@@ -168,10 +168,10 @@ class UploadConfirmationDialog extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: AppColors.parentBgColor.withOpacity(0.1),
+            color: AppColors.parentBgColor.withValues(alpha:0.1),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: AppColors.parentBgColor.withOpacity(0.3),
+              color: AppColors.parentBgColor.withValues(alpha:0.3),
             ),
           ),
           child: Row(
@@ -187,7 +187,7 @@ class UploadConfirmationDialog extends StatelessWidget {
                   'Once uploaded, this document will be processed for verification.',
                   style: AppTextStyle.mediumNormalText.copyWith(
                     fontSize: 13,
-                    color: AppColors.white.withOpacity(0.8),
+                    color: AppColors.white.withValues(alpha:0.8),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -230,7 +230,7 @@ class UploadConfirmationDialog extends StatelessWidget {
     return await showDialog<bool>(
           context: context,
           barrierDismissible: false,
-          barrierColor: AppColors.black.withOpacity(0.6),
+          barrierColor: AppColors.black.withValues(alpha:0.6),
           builder: (context) => UploadConfirmationDialog(
             fileName: fileName,
             documentType: documentType,
@@ -271,13 +271,13 @@ class _FileInfoCard extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: isHighlighted
-                  ? AppColors.parentBgColor.withOpacity(0.1)
-                  : AppColors.black.withOpacity(0.3),
+                  ? AppColors.parentBgColor.withValues(alpha:0.1)
+                  : AppColors.black.withValues(alpha:0.3),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: isHighlighted
-                    ? AppColors.parentBgColor.withOpacity(0.4)
-                    : AppColors.white.withOpacity(0.1),
+                    ? AppColors.parentBgColor.withValues(alpha:0.4)
+                    : AppColors.white.withValues(alpha:0.1),
                 width: 1,
               ),
             ),
@@ -288,13 +288,13 @@ class _FileInfoCard extends StatelessWidget {
                   height: 44,
                   decoration: BoxDecoration(
                     color: isHighlighted
-                        ? AppColors.parentBgColor.withOpacity(0.2)
-                        : AppColors.white.withOpacity(0.05),
+                        ? AppColors.parentBgColor.withValues(alpha:0.2)
+                        : AppColors.white.withValues(alpha:0.05),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
                       color: isHighlighted
-                          ? AppColors.parentBgColor.withOpacity(0.3)
-                          : AppColors.white.withOpacity(0.1),
+                          ? AppColors.parentBgColor.withValues(alpha:0.3)
+                          : AppColors.white.withValues(alpha:0.1),
                     ),
                   ),
                   child: Icon(
@@ -302,7 +302,7 @@ class _FileInfoCard extends StatelessWidget {
                     size: 20,
                     color: isHighlighted
                         ? AppColors.parentBgColor
-                        : AppColors.white.withOpacity(0.8),
+                        : AppColors.white.withValues(alpha:0.8),
                   ),
                 ),
                 12.width,
@@ -313,7 +313,7 @@ class _FileInfoCard extends StatelessWidget {
                       Text(
                         title,
                         style: AppTextStyle.mediumHeader.copyWith(
-                          color: AppColors.white.withOpacity(0.6),
+                          color: AppColors.white.withValues(alpha:0.6),
                           fontWeight: FontWeight.w500,
                           fontSize: 12,
                         ),
@@ -372,7 +372,7 @@ class _ActionButton extends StatelessWidget {
                       borderRadius: BorderRadius.circular(12),
                     ),
                     side: BorderSide(
-                      color: AppColors.white.withOpacity(0.3),
+                      color: AppColors.white.withValues(alpha:0.3),
                       width: 1.5,
                     ),
                   ),
@@ -380,7 +380,7 @@ class _ActionButton extends StatelessWidget {
                     label,
                     style: AppTextStyle.mediumNormalText.copyWith(
                       fontWeight: FontWeight.w600,
-                      color: AppColors.white.withOpacity(0.8),
+                      color: AppColors.white.withValues(alpha:0.8),
                     ),
                   ),
                 )
@@ -390,7 +390,7 @@ class _ActionButton extends StatelessWidget {
                     backgroundColor: AppColors.parentBgColor,
                     foregroundColor: AppColors.white,
                     elevation: 4,
-                    shadowColor: AppColors.parentBgColor.withOpacity(0.3),
+                    shadowColor: AppColors.parentBgColor.withValues(alpha:0.3),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),

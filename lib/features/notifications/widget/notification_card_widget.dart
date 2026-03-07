@@ -69,7 +69,7 @@ class NotificationCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        color: placeholderBgColor?.withOpacity(0.1),
+        color: placeholderBgColor?.withValues(alpha:0.1),
         shape: BoxShape.circle,
       ),
       child: SvgPicture.asset(

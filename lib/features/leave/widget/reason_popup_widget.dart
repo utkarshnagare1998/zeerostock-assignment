@@ -41,10 +41,10 @@ class ReasonPopupWidget {
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: AppColors.textGreyColor.withOpacity(0.2),
+                          color: AppColors.textGreyColor.withValues(alpha:0.2),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Icon(
+                        child: const Icon(
                           Icons.close,
                           color: AppColors.white,
                           size: 20,
@@ -58,7 +58,7 @@ class ReasonPopupWidget {
                 // Divider
                 Container(
                   height: 1,
-                  color: AppColors.textGreyColor.withOpacity(0.3),
+                  color: AppColors.textGreyColor.withValues(alpha:0.3),
                 ),
                 const SizedBox(height: 16),
                 
@@ -68,7 +68,7 @@ class ReasonPopupWidget {
                     child: Text(
                       reason,
                       style: AppTextStyle.mediumNormalText.copyWith(
-                        color: AppColors.white.withOpacity(0.9),
+                        color: AppColors.white.withValues(alpha:0.9),
                         fontSize: 14,
                         height: 1.5,
                       ),

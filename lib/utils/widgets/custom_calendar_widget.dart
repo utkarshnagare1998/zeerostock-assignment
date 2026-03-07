@@ -63,7 +63,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
           end: Alignment.bottomCenter,
           colors: [
             AppColors.bottomBarBackColor,
-            AppColors.bottomBarBackColor.withOpacity(0.9),
+            AppColors.bottomBarBackColor.withValues(alpha:0.9),
           ],
         ),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(25)),
@@ -76,8 +76,8 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  AppColors.parentBgColor.withOpacity(0.1),
-                  AppColors.parentBgColor.withOpacity(0.05),
+                  AppColors.parentBgColor.withValues(alpha:0.1),
+                  AppColors.parentBgColor.withValues(alpha:0.05),
                 ],
               ),
               borderRadius: const BorderRadius.vertical(top: Radius.circular(25)),
@@ -89,7 +89,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.white.withOpacity(0.3),
+                    color: AppColors.white.withValues(alpha:0.3),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -109,7 +109,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                       onPressed: () => Navigator.pop(context),
                       icon: Icon(
                         Icons.close,
-                        color: AppColors.white.withOpacity(0.8),
+                        color: AppColors.white.withValues(alpha:0.8),
                       ),
                     ),
                   ],
@@ -129,7 +129,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                   icon: Container(
                     padding: const EdgeInsets.all(6), // Smaller padding
                     decoration: BoxDecoration(
-                      color: AppColors.white.withOpacity(0.1),
+                      color: AppColors.white.withValues(alpha:0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
@@ -152,7 +152,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                   icon: Container(
                     padding: const EdgeInsets.all(6), // Smaller padding
                     decoration: BoxDecoration(
-                      color: AppColors.white.withOpacity(0.1),
+                      color: AppColors.white.withValues(alpha:0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
@@ -220,10 +220,10 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
           Container(
             padding: const EdgeInsets.all(10), // Reduced padding
             decoration: BoxDecoration(
-              color: AppColors.white.withOpacity(0.05),
+              color: AppColors.white.withValues(alpha:0.05),
               border: Border(
                 top: BorderSide(
-                  color: AppColors.white.withOpacity(0.1),
+                  color: AppColors.white.withValues(alpha:0.1),
                 ),
               ),
             ),
@@ -328,7 +328,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
               color: isSelected
                   ? AppColors.parentBgColor
                   : isToday
-                      ? AppColors.parentBgColor.withOpacity(0.2)
+                      ? AppColors.parentBgColor.withValues(alpha:0.2)
                       : Colors.transparent,
               borderRadius: BorderRadius.circular(8),
               border: isToday && !isSelected
@@ -343,7 +343,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                   fontWeight:
                       isSelected || isToday ? FontWeight.bold : FontWeight.w500,
                   color: isDisabled
-                      ? AppColors.white.withOpacity(0.3)
+                      ? AppColors.white.withValues(alpha:0.3)
                       : isSelected
                           ? Colors.white
                           : AppColors.white,

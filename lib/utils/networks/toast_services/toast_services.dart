@@ -223,7 +223,7 @@ static void showProgressWithPercentage(String title, int percentage) {
                          8.height,
                           LinearProgressIndicator(
                             value: progress / 100,
-                            backgroundColor: Colors.white.withOpacity(0.2),
+                            backgroundColor: Colors.white.withValues(alpha:0.2),
                             valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                             minHeight: 4,
                             borderRadius: BorderRadius.circular(10),
@@ -232,7 +232,7 @@ static void showProgressWithPercentage(String title, int percentage) {
                           Text(
                             progress == 100 ? 'Completing...' : 'Please wait...',
                             style: AppTextStyle.mediumNormalText.copyWith(
-                              color: Colors.white.withOpacity(0.8),
+                              color: Colors.white.withValues(alpha:0.8),
                               fontSize: 12,
                             ),
                           ),

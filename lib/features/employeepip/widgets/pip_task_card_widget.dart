@@ -57,7 +57,7 @@ class PipTaskCardWidget extends StatelessWidget {
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppColors.textGreyColor.withOpacity(0.2),
+          color: AppColors.textGreyColor.withValues(alpha:0.2),
           width: 1,
         ),
       ),
@@ -113,7 +113,7 @@ class PipTaskCardWidget extends StatelessWidget {
           10.height,
           Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.access_time,
                 size: 16,
                 color: AppColors.textGreyColor,
@@ -131,7 +131,7 @@ class PipTaskCardWidget extends StatelessWidget {
           Text(
             "YOUR RESPONSE",
             style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.textGreyColor.withOpacity(
+              color: AppColors.textGreyColor.withValues(alpha:
                 isInProgress ? 0.9 : 0.45,
               ),
               fontWeight: FontWeight.w600,
@@ -149,7 +149,7 @@ class PipTaskCardWidget extends StatelessWidget {
                         color: AppColors.bottomBarBackColor,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: AppColors.textGreyColor.withOpacity(0.2),
+                          color: AppColors.textGreyColor.withValues(alpha:0.2),
                           width: 1,
                         ),
                       ),
@@ -205,7 +205,7 @@ class PipTaskCardWidget extends StatelessWidget {
                                 Icons.send_outlined,
                                 color: (isInProgress && !isCompleted)
                                     ? Colors.white
-                                    : Colors.white.withOpacity(0.5),
+                                    : Colors.white.withValues(alpha:0.5),
                                 size: 22,
                               ),
                       ),

@@ -130,7 +130,7 @@ class HostelFeePaymentScreen extends StatelessWidget {
               Text(
                 "Found ${controller.totalRecords} payment records",
                 style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.white.withOpacity(0.7),
+                  color: AppColors.white.withValues(alpha:0.7),
                 ),
               ),
               12.height,
@@ -186,7 +186,7 @@ class HostelFeePaymentScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: controller
                         .getStatusColor(payment.status)
-                        .withOpacity(0.1),
+                        .withValues(alpha:0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -209,7 +209,7 @@ class HostelFeePaymentScreen extends StatelessWidget {
                       Text(
                         "Amount",
                         style: AppTextStyle.smallNormalText.copyWith(
-                          color: AppColors.white.withOpacity(0.7),
+                          color: AppColors.white.withValues(alpha:0.7),
                         ),
                       ),
                       4.height,
@@ -232,7 +232,7 @@ class HostelFeePaymentScreen extends StatelessWidget {
                       Text(
                         "Mode",
                         style: AppTextStyle.smallNormalText.copyWith(
-                          color: AppColors.white.withOpacity(0.7),
+                          color: AppColors.white.withValues(alpha:0.7),
                         ),
                       ),
                       4.height,
@@ -254,7 +254,7 @@ class HostelFeePaymentScreen extends StatelessWidget {
                       Text(
                         "Received By",
                         style: AppTextStyle.smallNormalText.copyWith(
-                          color: AppColors.white.withOpacity(0.7),
+                          color: AppColors.white.withValues(alpha:0.7),
                         ),
                       ),
                       4.height,
@@ -280,7 +280,7 @@ class HostelFeePaymentScreen extends StatelessWidget {
                   Text(
                     "Remarks",
                     style: AppTextStyle.smallNormalText.copyWith(
-                      color: AppColors.white.withOpacity(0.7),
+                      color: AppColors.white.withValues(alpha:0.7),
                     ),
                   ),
                   4.height,
@@ -324,10 +324,10 @@ class HostelFeePaymentScreen extends StatelessWidget {
                           gradient: LinearGradient(
                             colors: [
                               isDownloading
-                                  ? AppColors.parentBgColor.withOpacity(0.7)
+                                  ? AppColors.parentBgColor.withValues(alpha:0.7)
                                   : AppColors.parentBgColor,
                               isDownloading
-                                  ? AppColors.parentBgColor.withOpacity(0.7)
+                                  ? AppColors.parentBgColor.withValues(alpha:0.7)
                                   : AppColors.parentBgColor,
                             ],
                           ),

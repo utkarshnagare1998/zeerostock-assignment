@@ -73,7 +73,7 @@ class BackgroundServiceHelper {
       
     } catch (e) {
       LoggerService.error("Failed to initialize background service: $e");
-      throw e;
+      rethrow;
     }
   }
 
@@ -146,7 +146,7 @@ class BackgroundServiceHelper {
       }
     } catch (e) {
       LoggerService.error("Error in startService: $e");
-      throw e;
+      rethrow;
     }
   }
 
@@ -175,7 +175,7 @@ class BackgroundServiceHelper {
       
     } catch (e) {
       LoggerService.error("Error in stopService: $e");
-      throw e;
+      rethrow;
     }
   }
 

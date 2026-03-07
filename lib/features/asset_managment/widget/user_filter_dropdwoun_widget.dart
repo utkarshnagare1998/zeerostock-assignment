@@ -55,7 +55,7 @@ class UserFilterDropdownWidget extends StatelessWidget {
                       ? AppColors.white 
                       : AppColors.textGreyColor,
                 ),
-                fillColor: AppColors.parentBgColor.withOpacity(0.15),
+                fillColor: AppColors.parentBgColor.withValues(alpha:0.15),
                 filled: true,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -103,9 +103,9 @@ class UserFilterDropdownWidget extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.cardBackgroundColor,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withOpacity(0.1)),
+                  border: Border.all(color: Colors.white.withValues(alpha:0.1)),
                 ),
-                child: Center(
+                child: const Center(
                   child: CircularProgressIndicator(
                     valueColor: AlwaysStoppedAnimation<Color>(
                       AppColors.parentBgColor,
@@ -123,10 +123,10 @@ class UserFilterDropdownWidget extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.cardBackgroundColor,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withOpacity(0.1)),
+                  border: Border.all(color: Colors.white.withValues(alpha:0.1)),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.2),
+                      color: Colors.black.withValues(alpha:0.2),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -157,7 +157,7 @@ class UserFilterDropdownWidget extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.parentBgColor.withOpacity(0.1)
+                              ? AppColors.parentBgColor.withValues(alpha:0.1)
                               : Colors.transparent,
                         ),
                         child: Row(
@@ -176,7 +176,7 @@ class UserFilterDropdownWidget extends StatelessWidget {
                               ),
                             ),
                             if (isSelected)
-                              Icon(
+                              const Icon(
                                 Icons.check_circle,
                                 color: AppColors.parentBgColor,
                                 size: 20,
@@ -198,7 +198,7 @@ class UserFilterDropdownWidget extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.cardBackgroundColor,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white.withOpacity(0.1)),
+                  border: Border.all(color: Colors.white.withValues(alpha:0.1)),
                 ),
                 child: Center(
                   child: Text(
