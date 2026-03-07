@@ -55,7 +55,7 @@ class Datum {
     dynamic lockedUntil;
     DateTime? lastLoginAt;
     dynamic profileImage;
-    List<PersonalDetail>? personalDetails;
+    PersonalDetails? personalDetails;
     dynamic familyInformation;
     dynamic emergencyContact;
     bool? securitySettings;
@@ -122,7 +122,7 @@ class Datum {
         lockedUntil: json["locked_until"],
         lastLoginAt: json["last_login_at"] == null ? null : DateTime.tryParse(json["last_login_at"].toString()),
         profileImage: json["profile_image"],
-        personalDetails: json["personal_details"] == null ? [] : List<PersonalDetail>.from(json["personal_details"]!.map((x) => PersonalDetail.fromJson(x))),
+        personalDetails: json["personal_details"] == null ? null : PersonalDetails.fromJson(json["personal_details"]),       
         familyInformation: json["family_information"],
         emergencyContact: json["emergency_contact"],
         securitySettings: json["security_settings"],
@@ -156,7 +156,7 @@ class Datum {
         "locked_until": lockedUntil,
         "last_login_at": lastLoginAt?.toIso8601String(),
         "profile_image": profileImage,
-        "personal_details": personalDetails == null ? [] : List<dynamic>.from(personalDetails!.map((x) => x.toJson())),
+        "personal_details": personalDetails?.toJson(),     
         "family_information": familyInformation,
         "emergency_contact": emergencyContact,
         "security_settings": securitySettings,
@@ -175,47 +175,51 @@ class Datum {
     };
 }
 
-class PersonalDetail {
-    String house;
-    String village;
-    String street;
-    String locality;
+class PersonalDetails {
     String city;
     String state;
     String country;
-    String zipcode;
+    String? house;
+    String? village;
+    String? street;
+    String? locality;
+    String? zipcode;
+    String? bloodGroup;
 
-    PersonalDetail({
-        required this.house,
-        required this.village,
-        required this.street,
-        required this.locality,
+    PersonalDetails({
         required this.city,
         required this.state,
         required this.country,
-        required this.zipcode,
+        this.house,
+        this.village,
+        this.street,
+        this.locality,
+        this.zipcode,
+        this.bloodGroup,
     });
 
-    factory PersonalDetail.fromJson(Map<String, dynamic> json) => PersonalDetail(
+    factory PersonalDetails.fromJson(Map<String, dynamic> json) => PersonalDetails(
+        city: json["city"],
+        state: json["state"],
+        country: json["country"],
         house: json["house"],
         village: json["village"],
         street: json["street"],
         locality: json["locality"],
-        city: json["city"],
-        state: json["state"],
-        country: json["country"],
         zipcode: json["zipcode"],
+        bloodGroup: json["blood_group"],
     );
 
     Map<String, dynamic> toJson() => {
+        "city": city,
+        "state": state,
+        "country": country,
         "house": house,
         "village": village,
         "street": street,
         "locality": locality,
-        "city": city,
-        "state": state,
-        "country": country,
         "zipcode": zipcode,
+        "blood_group": bloodGroup,
     };
 }
 

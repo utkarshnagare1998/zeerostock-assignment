@@ -11,6 +11,7 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../model/asset_list_response.dart' as asset_list;
 import '../model/asset_list_response.dart';
 import '../model/asset_request_details_model.dart';
@@ -54,8 +55,27 @@ class NewAssetsController extends GetxController {
   String? editingRequestId; 
 List<String> requestTypeList = ['new', 'return', 'replacement', 'repair', 'retired'];
 
-List<Map<String, String>> get requestTypeDropdownItems =>
-    requestTypeList.map((p) => {"id": p, "name": p}).toList();
+List<Map<String, String>> get requestTypeDropdownItems {
+  try {
+    if (Get.isRegistered<BottomNavBarController>()) {
+      final bottomNavController = Get.find<BottomNavBarController>();
+      bool hasRetirePermission =
+          bottomNavController.hasPermissionAction('MAR', 'retire');
+
+      return requestTypeList
+          .where((p) => p != 'retired' || hasRetirePermission)
+          .map((p) => {"id": p, "name": p})
+          .toList();
+    }
+  } catch (e) {
+    LoggerService.log("Error checking retire permission: $e");
+  }
+  
+  return requestTypeList
+      .where((p) => p != 'retired') 
+      .map((p) => {"id": p, "name": p})
+      .toList();
+}
 
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController resolutionNotesController =
