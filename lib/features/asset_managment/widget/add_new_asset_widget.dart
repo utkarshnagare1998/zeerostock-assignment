@@ -282,9 +282,9 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                                           vertical: 12),
                                                       child: Text(
                                                         item['name'] ?? '',
-                                                        style: const TextStyle(
+                                                        style:  AppTextStyle.hintStyle.copyWith(
                                                             color:
-                                                                Colors.white),
+                                                                AppColors.white),
                                                       ),
                                                     ),
                                                   );
