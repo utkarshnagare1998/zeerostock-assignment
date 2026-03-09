@@ -5,7 +5,6 @@ import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/navigation/app_routes.dart';
 import '../../../utils/constants/app_colors.dart';
-import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/custom_calendar_widget.dart';
@@ -99,7 +98,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                         color: AppColors.bottomBarBackColor,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.1),
+                          color: Colors.white.withValues(alpha:0.1),
                         ),
                       ),
                       child: TextField(
@@ -162,7 +161,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                             color: AppColors.bottomBarBackColor,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: Colors.white.withOpacity(0.1),
+                              color: Colors.white.withValues(alpha:0.1),
                             ),
                           ),
                           child: Row(
@@ -254,10 +253,10 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               color:
-                                  AppColors.bottomBarBackColor.withOpacity(0.5),
+                                  AppColors.bottomBarBackColor,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: Colors.white.withOpacity(0.1),
+                                color: Colors.white.withValues(alpha:0.1),
                               ),
                             ),
                             child: Row(
@@ -288,12 +287,12 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                     children: [
                                       Text(
                                         [
-                                          user.user?.firstName,
-                                          user.user?.middleName?.isNotEmpty ==
+                                          user.user.firstName,
+                                          user.user.middleName?.isNotEmpty ==
                                                   true
-                                              ? user.user?.middleName
+                                              ? user.user.middleName
                                               : null,
-                                          user.user?.lastName,
+                                          user.user.lastName,
                                         ].whereType<String>().join(' '),
                                         style:
                                             AppTextStyle.mediumHeader.copyWith(
@@ -318,7 +317,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                         }
                 
                                         final bulkRecord = controller
-                                            .bulkAttendance[user.user?.id ?? ""];
+                                            .bulkAttendance[user.user.id];
                                         String effectiveDisplayStatus =
                                             apiStatus;
                 
@@ -396,7 +395,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                 _buildAttendanceToggle(
                                   user: user,
                                   context: context,
-                                  currentStatus: user.status ?? '',
+                                  currentStatus: user.status ,
                                   startHalfDayType: _getEffectiveHalfDayType(user),
                                   bulkStatus:
                                       controller.bulkAttendance[user.user?.id ?? ""],
@@ -880,7 +879,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
           color: AppColors.bottomBarBackColor,
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
-            color: Colors.white.withOpacity(0.1),
+            color: Colors.white.withValues(alpha:0.1),
           ),
         ),
         child: Text(
@@ -911,7 +910,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
         color: AppColors.bottomBarBackColor,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: Colors.white.withOpacity(0.1),
+          color: Colors.white.withValues(alpha:0.1),
         ),
       ),
       child: DropdownButtonHideUnderline(
@@ -931,7 +930,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
               return Container(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  shift.shiftType ?? "",
+                  shift.shiftType ,
                   style: AppTextStyle.smallNormalText.copyWith(
                     color: Colors.white70,
                     fontSize: 10,
@@ -946,7 +945,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                 (shift) => DropdownMenuItem<String>(
                   value: shift.id,
                   child: Text(
-                    shift.shiftType ?? "",
+                    shift.shiftType ,
                     style: AppTextStyle.smallNormalText.copyWith(
                       color: Colors.white,
                       fontSize: 11,
@@ -1057,7 +1056,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
             shape: BoxShape.circle,
             color: isSelected ? color : Colors.transparent,
             border: Border.all(
-              color: isSelected ? color : Colors.white.withOpacity(0.3),
+              color: isSelected ? color : Colors.white.withValues(alpha:0.3),
               width: 1.5,
             ),
           ),
@@ -1066,7 +1065,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
               label,
               style: TextStyle(
                 color:
-                    isSelected ? Colors.white : Colors.white.withOpacity(0.6),
+                    isSelected ? Colors.white : Colors.white.withValues(alpha:0.6),
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
               ),

@@ -10,7 +10,6 @@ import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/widgets/backgourn_image_widget.dart';
-import '../../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../../utils/widgets/footer_widget.dart';
 import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';

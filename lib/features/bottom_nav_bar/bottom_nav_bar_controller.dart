@@ -1201,7 +1201,7 @@ class BottomNavBarController extends GetxController {
       }
 
       return permission.actions!.any(
-          (a) => (a ?? '').toLowerCase().trim() == action.toLowerCase().trim());
+          (a) => (a ).toLowerCase().trim() == action.toLowerCase().trim());
     } catch (e) {
       LoggerService.log("Error checking permission action: $e");
       return false;

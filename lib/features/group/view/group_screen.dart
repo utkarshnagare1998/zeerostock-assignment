@@ -17,7 +17,6 @@ import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../bottom_nav_bar/repo/bottom_bar_repo.dart';
 import '../../profile/repo/profile_repo.dart';
-import '../../login/controller/login_controller.dart';
 import '../controller/group_controller.dart';
 import '../widget/custom_group_card_widget.dart';
 
@@ -55,7 +54,7 @@ class GroupScreen extends StatelessWidget {
                           return Container(
                             margin: const EdgeInsets.only(bottom: 10.0),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.1),
+                              color: Colors.white.withValues(alpha:0.1),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: TextField(
