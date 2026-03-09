@@ -17,7 +17,7 @@ abstract class INewAssetManagementRepo {
   });
 
   Future<AssetListResponse?> getAssetNames(
-      {required String clientId,required int page ,required int limit });
+      {required String clientId, required int page, required int limit, String? search});
   Future<Map<String, dynamic>> createRequest(
       {Map<String, dynamic> data, required String clientId});
   Future<Map<String, dynamic>> updateAssetRequest(
@@ -67,12 +67,19 @@ class NewAssetManagementRepo implements INewAssetManagementRepo {
 
   @override
   Future<AssetListResponse?> getAssetNames(
-      {required String clientId,required int page ,required int limit }) async {
+      {required String clientId,
+      required int page,
+      required int limit,
+      String? search}) async {
     try {
-      Map<String, dynamic> data = {'page': page, 'limit': limit};
+      Map<String, dynamic> data = {
+        'page': page,
+        'limit': limit,
+        if (search != null && search.isNotEmpty) 'k': search,
+      };
       final response = await _service.postRequest(
-        '${EndPoint.assetCategories}$clientId/list',body: data
-      );
+          '${EndPoint.assetCategories}$clientId/list',
+          body: data);
       return AssetListResponse.fromJson(response);
     } catch (e) {
       ToastServices.error("error", "Error to Fetching asset Names");
