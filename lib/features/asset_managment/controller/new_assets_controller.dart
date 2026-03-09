@@ -121,6 +121,13 @@ List<Map<String, String>> get requestTypeDropdownItems {
     });
   }
 
+  void onAssetSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      getAssetsNames(1, pageAssetSize, search: query, isRefresh: true);
+    });
+  }
+
   void clearSearch() {
     searchController.clear();
     getAllAssetCategories(); 
@@ -348,7 +355,7 @@ void onInit() {
   }
 
   Future<void> getAssetsNames(int page, int pageSize,
-      {bool isRefresh = false}) async {
+      {bool isRefresh = false, String? search}) async {
     try {
       if (isRefresh) {
         assetsIdByName.clear();
@@ -358,13 +365,16 @@ void onInit() {
       update([listKey]);
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       final response = await _assetRepo.getAssetNames(
-          clientId: clientId, page: page, limit: pageAssetSize);
+          clientId: clientId,
+          page: page,
+          limit: pageAssetSize,
+          search: search);
 
       if (response != null && response.data != null) {
         for (var asset in response.data!) {
           String name = asset.name ?? '';
           if (asset.subType != null && asset.subType!.isNotEmpty) {
-          name = "$name - ${asset.subType}";
+            name = "$name - ${asset.subType}";
           }
           assetsIdByName[asset.assetCategoryId ?? (asset as dynamic).id] = name;
         }

@@ -202,7 +202,7 @@ class BottomNavBarController extends GetxController {
     NavigationItem(
       moduleName: 'My HRMS',
       iconIndex: 20,
-      route: AppRoutes.myNewTabScreen,
+      route: AppRoutes.employeePipScreen,
       permissionCode: 'LM',
       isPip: true,
     ),
