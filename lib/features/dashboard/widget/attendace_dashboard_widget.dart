@@ -531,24 +531,25 @@ Row(
                     userHrmsConfiguration.isGeofencing == 1));
 
         bool shouldShowButtons() {
-  if (isIpAddressBased) return true;
+          if (attendance?.isHybridOverrideApplied ?? false) return true;
+          if (isIpAddressBased) return true;
   if (isOfficeIpAddressBased && !isRemoteTracker && !isMachinePunch && !isRemote && !isGeoFencing) {
-    return false;
-  }
+            return false;
+          }
     if (isRemoteTracker && !isOfficeIpAddressBased && !isMachinePunch && !isRemote && !isGeoFencing) {
-    return false;
-  }
-  
-  if (isGeoFencing && isOfficeIpAddressBased) return true;
-    if (isGeoFencing && isRemoteTracker) return true;
-    if (isRemote && isOfficeIpAddressBased) return true;
-    if (isRemote && isRemoteTracker) return true;
+            return false;
+          }
+
+          if (isGeoFencing && isOfficeIpAddressBased) return true;
+          if (isGeoFencing && isRemoteTracker) return true;
+          if (isRemote && isOfficeIpAddressBased) return true;
+          if (isRemote && isRemoteTracker) return true;
     if (!isRemoteTracker && !isOfficeIpAddressBased && (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing || isIpAddressBased)))) {
-    return true;
-  }
-  
-  return false;
-}
+            return true;
+          }
+
+          return false;
+        }
 
             return SingleChildScrollView(
               child:

@@ -38,18 +38,20 @@ import '../../regulation_request/widget/break_adjustment_card_widget.dart';
 import 'package:intl/intl.dart';
 import '../../../utils/date_conversion.dart';
 import '../../regulation_request/controller/regulation_controller.dart';
+import 'custom_hybrid_work_card_widget.dart';
+import 'delete_confirmation_dialog.dart';
 
 class LeaveDashboardWidget extends StatelessWidget {
   const LeaveDashboardWidget({super.key});
 
   @override
-  Widget build(BuildContext context) { 
+  Widget build(BuildContext context) {
     // Get the controller for permission checking
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
     final ProfileController profileController = Get.put(ProfileController());
     final LeaveController leaveController = Get.find<LeaveController>();
- 
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -97,12 +99,12 @@ class LeaveDashboardWidget extends StatelessWidget {
           builder: (controller) {
              final leaveStatistics = controller.leaveDataResponseCount?.leaveStatistics;
             final filteredList = leaveStatistics?.where((group) {
-              if (group.leaveType == null || group.remaining == null) {
-                return false;
-              }
-              final total = _toDouble(group.total);
-              final taken = _toDouble(group.taken);
-              return total > 0 || taken > 0;
+                  if (group.leaveType == null || group.remaining == null) {
+                    return false;
+                  }
+                  final total = _toDouble(group.total);
+                  final taken = _toDouble(group.taken);
+                  return total > 0 || taken > 0;
             }).toList() ?? [];
 
             return Row(
@@ -110,8 +112,8 @@ class LeaveDashboardWidget extends StatelessWidget {
               children: [
                 if (filteredList.length > 2)
                   GestureDetector(
-                     onTap: () {
-                        if (controller.isLeaveTypesExpanded) {
+                    onTap: () {
+                      if (controller.isLeaveTypesExpanded) {
                         controller.toggleLeaveTypesExpansion();
                       } else {
                         // Navigator.of(context).push(
@@ -121,11 +123,11 @@ class LeaveDashboardWidget extends StatelessWidget {
                         // );
                          LocalStorageKeyStrings.appNavKey.currentContext
                                     ?.push(
-                                  AppRoutes.leaveTypeScreen,
-                                );
+                          AppRoutes.leaveTypeScreen,
+                        );
                       }
                                
-                              },
+                    },
                    
                     child: Text(
                       controller.isLeaveTypesExpanded
@@ -148,7 +150,7 @@ class LeaveDashboardWidget extends StatelessWidget {
           builder: (controller) {
             final leaveStatistics =
                 controller.leaveDataResponseCount?.leaveStatistics;
-             if (leaveStatistics == null || leaveStatistics.isEmpty) {
+            if (leaveStatistics == null || leaveStatistics.isEmpty) {
               return Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -164,13 +166,13 @@ class LeaveDashboardWidget extends StatelessWidget {
               );
             }
             final filteredLeaveStatistics = leaveStatistics?.where((group) {
-              if (group.leaveType == null || group.remaining == null) {
-                return false;
-              }
+                  if (group.leaveType == null || group.remaining == null) {
+                    return false;
+                  }
 
-              final totalValue = _toDouble(group.total);
-              final takenValue = _toDouble(group.taken);
-              return totalValue > 0 || takenValue > 0;
+                  final totalValue = _toDouble(group.total);
+                  final takenValue = _toDouble(group.taken);
+                  return totalValue > 0 || takenValue > 0;
             }).toList() ?? [];
 
             if (filteredLeaveStatistics.isEmpty) {
@@ -230,37 +232,69 @@ class LeaveDashboardWidget extends StatelessWidget {
                 Builder(
                   builder: (context) {
                     final bool hasBAPermission = bottomNavController.hasPermissionAction('BA', 'my_own');
-                    
-                    if (hasBAPermission) {
-                      return SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(
-                          children: [
+
+                  if (hasBAPermission) {
+                    return SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        children: [
                             _buildTabButton("Leaves", 0, controller.selectedTabIndex, controller.selectTab),
-                            const SizedBox(width: 8),
+                           8.width,
                             _buildTabButton("Regularize", 1, controller.selectedTabIndex, controller.selectTab),
-                            const SizedBox(width: 8),
+                           8.width,
                             _buildTabButton("Comp off", 2, controller.selectedTabIndex, controller.selectTab),
-                            const SizedBox(width: 8),
-                            _buildTabButton("Break Adjustment", 3, controller.selectedTabIndex, controller.selectTab),
-                          ],
-                        ),
-                      );
-                    } else {
-                      return Row(
-                         children: [
-                          Expanded(child: _buildTabButton("Leaves", 0, controller.selectedTabIndex, controller.selectTab)),
-                          const SizedBox(width: 8),
-                          Expanded(child: _buildTabButton("Regularize", 1, controller.selectedTabIndex, controller.selectTab)),
-                          const SizedBox(width: 8),
-                          Expanded(child: _buildTabButton("Comp off", 2, controller.selectedTabIndex, controller.selectTab)),
+                           8.width,
+                          _buildTabButton(
+                              "Break Adjustment",
+                              3,
+                              controller.selectedTabIndex,
+                              controller.selectTab),
+                          8.width,
+                          _buildTabButton(
+                              "Hybrid Work Request",
+                              4,
+                              controller.selectedTabIndex,
+                              controller.selectTab),
                         ],
-                      );
-                    }
+                      ),
+                    );
+                  } else {
+                    return SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(
+                        children: [
+                          _buildTabButton(
+                              "Leaves",
+                              0,
+                              controller.selectedTabIndex,
+                              controller.selectTab),
+                           8.width,
+                          _buildTabButton(
+                              "Regularize",
+                              1,
+                              controller.selectedTabIndex,
+                              controller.selectTab),
+                          8.width,
+                          _buildTabButton(
+                              "Comp off",
+                              2,
+                              controller.selectedTabIndex,
+                              controller.selectTab),
+                           8.width,
+                          _buildTabButton(
+                              "Hybrid Work",
+                              4,
+                              controller.selectedTabIndex,
+                              controller.selectTab),
+                        ],
+                      ),
+                    );
                   }
-                ),
+                }),
                 const SizedBox(height: 10),
                 const Divider(color: AppColors.textGreyColor),
               ],
@@ -317,101 +351,233 @@ class LeaveDashboardWidget extends StatelessWidget {
         return _buildCompensatoryOffContent(controller);
       case 3: // Break Adjustment
         return _buildBreakAdjustmentContent(controller);
+      case 4: // Hybrid Work
+        return _buildHybridWorkContent(controller);
       default:
-        return _buildLeaveContent(controller,profileController);
+        return _buildLeaveContent(controller, profileController);
     }
   }
 
-Widget _buildLeaveContent(LeaveController controller, ProfileController profileController) {
-  if (controller.isoading && controller.paginatedLeaveRequests.isEmpty) {
-    return const Center(
-      child: CircularProgressIndicator(color: AppColors.parentBgColor),
-    );
-  }
-  return RefreshIndicator.adaptive(
-    onRefresh: () async {
-      await controller.getAllLeaveRequest(isInitial: true);                           
-      await controller.refreshData();
-      await controller.refreshLeaveData();
-    },
-    child: PaginationWidget(
-      totalRecords: controller.totalItems,
-      itemCount: controller.paginatedLeaveRequests.length,
-      pageSize: controller.pageSize,
-      fetchData: (page, limit) async {
-        await controller.loadMoreLeaveRequests();
-      },
-      itemBuilder: (context, index) {
-        final leave = controller.paginatedLeaveRequests[index];
-        final formattedDateFrom = leave.leaveFrom != null
-            ? DateTimeConversion.formatDateTimeWithIST(leave.leaveFrom)
-            : "";
-        final formattedDateTo = leave.leaveTill != null
-            ? DateTimeConversion.formatDateTimeWithIST(leave.leaveTill)
-            : "";
-        final fromDate = leave.leaveFrom;
-        final toDate = leave.leaveTill;
-        final bool isSameDate = fromDate != null &&
-            toDate != null &&
-            fromDate.year == toDate.year &&
-            fromDate.month == toDate.month &&
-            fromDate.day == toDate.day;
-        final dateRangeDisplay = isSameDate
-            ? formattedDateFrom
-            : '$formattedDateFrom to $formattedDateTo';
-        final isReasonExpanded = controller.isSectionExpanded(index, 'reason');
-        final isCancelExpanded = controller.isSectionExpanded(index, 'cancel');
-        final isExpanded = controller.isCardExpanded(index);
-      
-        return CustomLeaveHistoryCardWidget(
-          title: _displayLeaveType(leave.leaveType),
-          days: _formatDaysLabel(leave.noOfDays),
-          dateRange: dateRangeDisplay.toString(),
-          status: leave.status ?? '',
-          reason: leave.leaveReason ?? '',
-          index: index,
-          isExpanded: isExpanded,
-          leaveRequest: leave,
-          isReasonExpanded: isReasonExpanded,
-          isCancelExpanded: isCancelExpanded,
-          onToggleReason: () => controller.toggleCardSection(index, 'reason'),
-          onToggleCancel: () => controller.toggleCardSection(index, 'cancel'),
-          onCardTap: () {
-            final user = profileController.profileUserDataResponse?.user;
-            final userName = (user?.firstName != null || user?.lastName != null)
-                ? '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim()
-                : 'My Leave';
+  Widget _buildHybridWorkContent(LeaveController controller) {
+    return GetBuilder<LeaveController>(
+      id: LeaveController.hybridWorkWidgetKey,
+      builder: (controller) {
+        if (controller.isLoadingHybridWork && controller.hybridWorkData.isEmpty) {
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+          );
+        }
 
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => LeaveDetailsScreen(
-                  leaveId: leave.id!,
-                  userName: userName,
+        if (controller.hybridWorkData.isEmpty) {
+          return RefreshIndicator.adaptive(
+            onRefresh: () async {
+              await controller.getHybridWorkData(isInitial: true);
+            },
+            color: AppColors.parentBgColor,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  30.height,
+                  const DataNotFoundButtonWidget(
+                    buttonActive: false,
+                    title: "No hybrid work requests available.",
+                    des: "",
+                  ),
+                  20.height,
+                  GestureDetector(
+                    onTap: () {
+                      controller.openApplyHybridWork();
+                    },
+                    child: Text(
+                      "Apply",
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.parentBgColor,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12.0),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: GestureDetector(
+                  onTap: () {
+                    controller.openApplyHybridWork();
+                  },
+                  child: Text(
+                    "Apply",
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.parentBgColor,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ),
-            );
-          },
+            ),
+            Expanded(
+              child: RefreshIndicator.adaptive(
+                onRefresh: () async {
+                  await controller.getHybridWorkData(isInitial: true);
+                },
+                color: AppColors.parentBgColor,
+                child: PaginationWidget(
+                  totalRecords: controller.hybridWorkTotalItems,
+                  itemCount: controller.hybridWorkData.length,
+                  pageSize: 10,
+                  fetchData: (page, limit) async {
+                    await controller.loadMoreHybridRequests();
+                  },
+                  itemBuilder: (context, index) {
+                    final hybridData = controller.hybridWorkData[index];
+                    final isExpanded = controller.isCardExpanded(index);
+
+                    return CustomHybridWorkCardWidget(
+                      hybridData: hybridData,
+                      index: index,
+                      isExpanded: isExpanded,
+                      onToggle: () => controller.toggleCardExpansion(index),
+                      onEdit: () => controller.openUpdateHybridWorkRequest(hybridData),
+                      onDelete: () {
+                        DeleteConfirmationDialog.show(
+                          context: context,
+                          title: "Delete Hybrid Work Request",
+                          message: "Are you sure you want to delete this request?",
+                          onCancel: () {},
+                          onConfirm: () {
+                            controller.deleteHybridWorkRequest(hybridData.id);
+                          },
+                        );
+                      },
+                    );
+                  },
+                  shimmer: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: SizedBox(
+                      height: 90,
+                      child: Center(
+                        child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                      ),
+                    ),
+                  ),
+                  noResultFound: const SingleChildScrollView(
+                    child: DataNotFoundButtonWidget(
+                      buttonActive: false,
+                      title: "No hybrid work requests available.",
+                      des: "",
+                    ),
+                  ),
+                  shrinkWrap: true,
+                ),
+              ),
+            ),
+          ],
         );
       },
-      shimmer: const Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16),
-        child: SizedBox(
-          height: 90,
-          child: Center(
-            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+    );
+  }
+
+  Widget _buildLeaveContent(
+      LeaveController controller, ProfileController profileController) {
+    if (controller.isoading && controller.paginatedLeaveRequests.isEmpty) {
+      return const Center(
+        child: CircularProgressIndicator(color: AppColors.parentBgColor),
+      );
+    }
+    return RefreshIndicator.adaptive(
+      onRefresh: () async {
+        await controller.getAllLeaveRequest(isInitial: true);
+        await controller.refreshData();
+        await controller.refreshLeaveData();
+      },
+      child: PaginationWidget(
+        totalRecords: controller.totalItems,
+        itemCount: controller.paginatedLeaveRequests.length,
+        pageSize: controller.pageSize,
+        fetchData: (page, limit) async {
+          await controller.loadMoreLeaveRequests();
+        },
+        itemBuilder: (context, index) {
+          final leave = controller.paginatedLeaveRequests[index];
+          final formattedDateFrom = leave.leaveFrom != null
+              ? DateTimeConversion.formatDateTimeWithIST(leave.leaveFrom)
+              : "";
+          final formattedDateTo = leave.leaveTill != null
+              ? DateTimeConversion.formatDateTimeWithIST(leave.leaveTill)
+              : "";
+          final fromDate = leave.leaveFrom;
+          final toDate = leave.leaveTill;
+          final bool isSameDate = fromDate != null &&
+              toDate != null &&
+              fromDate.year == toDate.year &&
+              fromDate.month == toDate.month &&
+              fromDate.day == toDate.day;
+          final dateRangeDisplay = isSameDate
+              ? formattedDateFrom
+              : '$formattedDateFrom to $formattedDateTo';
+        final isReasonExpanded = controller.isSectionExpanded(index, 'reason');
+        final isCancelExpanded = controller.isSectionExpanded(index, 'cancel');
+          final isExpanded = controller.isCardExpanded(index);
+
+          return CustomLeaveHistoryCardWidget(
+            title: _displayLeaveType(leave.leaveType),
+            days: _formatDaysLabel(leave.noOfDays),
+            dateRange: dateRangeDisplay.toString(),
+            status: leave.status ?? '',
+            reason: leave.leaveReason ?? '',
+            index: index,
+            isExpanded: isExpanded,
+            leaveRequest: leave,
+            isReasonExpanded: isReasonExpanded,
+            isCancelExpanded: isCancelExpanded,
+            onToggleReason: () => controller.toggleCardSection(index, 'reason'),
+            onToggleCancel: () => controller.toggleCardSection(index, 'cancel'),
+            onCardTap: () {
+              final user = profileController.profileUserDataResponse?.user;
+            final userName = (user?.firstName != null || user?.lastName != null)
+                  ? '${user?.firstName ?? ''} ${user?.lastName ?? ''}'.trim()
+                  : 'My Leave';
+
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (context) => LeaveDetailsScreen(
+                    leaveId: leave.id!,
+                    userName: userName,
+                  ),
+                ),
+              );
+            },
+          );
+        },
+        shimmer: const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          child: SizedBox(
+            height: 90,
+            child: Center(
+              child: CircularProgressIndicator(color: AppColors.parentBgColor),
+            ),
+          ),
+        ),
+        noResultFound: const SingleChildScrollView(
+          child: DataNotFoundButtonWidget(
+            buttonActive: false,
+            title: "No leave requests available.",
+            des: "",
           ),
         ),
       ),
-      noResultFound: const SingleChildScrollView(
-        child: DataNotFoundButtonWidget(
-          buttonActive: false,
-          title: "No leave requests available.",
-          des: "",
-        ),
-      ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildRegularizationContent(LeaveController controller) {
     return GetBuilder<LeaveController>(
@@ -441,8 +607,8 @@ Widget _buildLeaveContent(LeaveController controller, ProfileController profileC
         return RefreshIndicator.adaptive(
           onRefresh: () async {
             await controller.refreshRegularizationData();
-              // await controller.refreshData();
-              // await controller.refreshLeaveData();
+            // await controller.refreshData();
+            // await controller.refreshLeaveData();
           },
           color: AppColors.parentBgColor,
           child: PaginationWidget(
@@ -482,7 +648,7 @@ Widget _buildLeaveContent(LeaveController controller, ProfileController profileC
             shrinkWrap: true,
           ),
         );
-            },
+      },
     );
   }
 
@@ -559,13 +725,13 @@ Widget _buildLeaveContent(LeaveController controller, ProfileController profileC
   void _handleEditRegularization(regularizationData) async {
     try {
       final attendanceController = Get.put(AttendanceRegularizationController());
-      
+
       if (attendanceController.isRegularizeBottomSheetOpen) {
         return;
       }
-      
+
       attendanceController.isRegularizeBottomSheetOpen = true;
-      
+
       final shiftController = Get.put(ShiftController());
       final profileController = Get.put(ProfileController());
       final calendarController = Get.put(CalendarController());
@@ -576,7 +742,7 @@ Widget _buildLeaveContent(LeaveController controller, ProfileController profileC
         attendanceController.isRegularizeBottomSheetOpen = false;
         return;
       }
-      
+
       final details = await leaveRepo.getRegularizationDetails(regularizationId: regId);
       final dataToUse = details ?? regularizationData;
 
@@ -620,14 +786,14 @@ Widget _buildLeaveContent(LeaveController controller, ProfileController profileC
   void _handleCancelRegularization(RegularizationData regularizationData) {
     try {
       final leaveController = Get.find<LeaveController>();
-      
+
       if (leaveController.leaveCancleReason) {
         log("Cancel regularization already in progress, ignoring duplicate click");
         return;
       }
-      
+
       leaveController.leaveCancleReason = true;
-      
+
       CommonBottomSheet.show(
         body: CancelRegularizationBottomsheet(
           regularizationData: regularizationData,
@@ -715,13 +881,13 @@ Widget _buildLeaveContent(LeaveController controller, ProfileController profileC
                 proof: breakAdjustment.proof,
                 onViewProof: breakAdjustment.proof.isNotEmpty
                     ? () {
-                         final List<String> proofUrls = breakAdjustment.proofs
+                        final List<String> proofUrls = breakAdjustment.proofs
                             .map((p) => p.url?.toString() ?? '')
                             .where((url) => url.isNotEmpty)
                             .toList();
                         if (proofUrls.isNotEmpty) {
                           if (!Get.isRegistered<RegulationController>()) {
-                             Get.put(RegulationController());
+                            Get.put(RegulationController());
                           }
                           final regulationController = Get.find<RegulationController>();
                           regulationController.viewProofAttachment(proofUrls, context);

@@ -11,12 +11,14 @@ import '../../../utils/networks/network_service.dart';
 import '../../asset_managment/model/get_manager_id_model.dart';
 import '../model/get_count_response_model.dart';
 import '../model/get_manager_response_model.dart';
+import '../model/hybrid_request_data_model.dart';
 import '../model/leave_master_model.dart';
 import '../model/get_leave_request_details_model.dart';
 import '../model/leave_request_response_model.dart';
 import '../model/regularization_response_model.dart';
 import '../model/compensatory_off_response_model.dart';
 import '../model/update_leave_request_model.dart';
+import '../model/get_hybrid_requests_model.dart';
 
 abstract class ILeaveRepo {
   Future<LeaveMasterResponseModel?> getLeaveData({required Map<String, dynamic> data});
@@ -31,6 +33,15 @@ abstract class ILeaveRepo {
       {required Map<String, dynamic> data});
   Future<CompensatoryOffResponseModel?> getCompensatoryOffData(
       {required Map<String, dynamic> data});
+  Future<GetHybridRequestsModel?> getHybridRequestsData(
+      {required Map<String, dynamic> data});
+  Future<dynamic> submitHybridWorkRequest(
+      {required Map<String, dynamic> data, required String clientId});
+  Future<dynamic> updateHybridWorkRequest(
+      {required Map<String, dynamic> data, required String clientId, required String id});
+  Future<dynamic> deleteHybridWorkRequest(
+      {required String clientId, required String id});
+  Future<HybridrequestDataModel?> getHybridRequestDetails({required String clientId, required String id});
   Future<RegularizationData?> getRegularizationDetails({required String regularizationId});
   Future<bool> updateRegularizationRequest({required Map<String, dynamic> data, required String regularizationId});
   Future<bool> cancelRegularization({required Map<String, dynamic> data});
@@ -181,6 +192,117 @@ class LeaveRepo implements ILeaveRepo {
       return CompensatoryOffResponseModel.fromJson(response);
     } catch (e) {
       LoggerService.log("Error in getCompensatoryOffData: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<GetHybridRequestsModel?> getHybridRequestsData({required Map<String, dynamic> data}) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      final response = await _service.getRequest(
+        "${EndPoint.hybridWorkRequestUrl}$clientId",
+        queryParameters: data,
+      );
+      return GetHybridRequestsModel.fromJson(response);
+    } catch (e) {
+      LoggerService.log("Error in getHybridRequestsData: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<dynamic> submitHybridWorkRequest({required Map<String, dynamic> data, required String clientId}) async {
+    try {
+      final response = await _service.postRequest(
+        "${EndPoint.hybridWorkRequestUrl}$clientId",
+        body: data,
+      );
+      return response;
+    } on DioException catch (e) {
+      String errorMessage = 'Something went wrong';
+      if (e.response?.data != null) {
+        final responseData = e.response!.data;
+        if (responseData is Map<String, dynamic>) {
+          errorMessage = responseData['message'] ?? responseData['error'] ?? 'Something went wrong';
+        } else {
+          errorMessage = responseData.toString();
+        }
+      } else {
+        errorMessage = e.message ?? 'Unknown network error';
+      }
+      throw errorMessage;
+    } catch (e) {
+      throw 'Failed to apply hybrid work request. Please try again.';
+    }
+  }
+
+  @override
+  Future<dynamic> updateHybridWorkRequest({required Map<String, dynamic> data, required String clientId, required String id}) async {
+    try {
+      final response = await _service.putRequest(
+        "${EndPoint.hybridWorkRequestUrl}$clientId/request/$id",
+        body: data,
+      );
+      return response;
+    } on DioException catch (e) {
+      String errorMessage = 'Something went wrong';
+      if (e.response?.data != null) {
+        final responseData = e.response!.data;
+        if (responseData is Map<String, dynamic>) {
+          errorMessage = responseData['message'] ?? responseData['error'] ?? 'Something went wrong';
+        } else {
+          errorMessage = responseData.toString();
+        }
+      } else {
+        errorMessage = e.message ?? 'Unknown network error';
+      }
+      throw errorMessage;
+    } catch (e) {
+      throw 'Failed to update hybrid work request. Please try again.';
+    }
+  }
+
+  @override
+  Future<dynamic> deleteHybridWorkRequest({required String clientId, required String id}) async {
+    try {
+      final response = await _service.deleteRequest(
+        "${EndPoint.hybridWorkRequestUrl}$clientId/request/$id",
+      );
+      return response;
+    } on DioException catch (e) {
+      String errorMessage = 'Something went wrong';
+      if (e.response?.data != null) {
+        final responseData = e.response!.data;
+        if (responseData is Map<String, dynamic>) {
+          errorMessage = responseData['message'] ?? responseData['error'] ?? 'Something went wrong';
+        } else {
+          errorMessage = responseData.toString();
+        }
+      } else {
+        errorMessage = e.message ?? 'Unknown network error';
+      }
+      throw errorMessage;
+    } catch (e) {
+      throw 'Failed to delete hybrid work request. Please try again.';
+    }
+  }
+
+  @override
+  Future<HybridrequestDataModel?> getHybridRequestDetails({required String clientId, required String id}) async {
+    try {
+      final response = await _service.getRequest(
+        "${EndPoint.hybridWorkRequestUrl}$clientId/request/$id",
+      );
+      if (response != null && response['success'] == true && response['data'] != null) {
+        final List<dynamic> dataList = response['data'];
+        if (dataList.isNotEmpty) {
+          return HybridrequestDataModel.fromJson(dataList.first);
+        }
+      }
+      return null;
+    } catch (e) {
+      LoggerService.error(" Error in getHybridRequestDetails: $e");
       return null;
     }
   }
