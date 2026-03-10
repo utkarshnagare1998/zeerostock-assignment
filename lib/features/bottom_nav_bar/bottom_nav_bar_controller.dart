@@ -16,6 +16,7 @@ import '../../utils/navigation/app_routes.dart';
 import '../../utils/networks/end_point.dart';
 import '../../utils/networks/toast_services/toast_services.dart';
 import '../../utils/themes/app_text_style.dart';
+import '../../utils/networks/app_interceptor.dart';
 import '../../features/dashboard/controller/calendar_controller.dart';
 import '../../features/dashboard/controller/shift_controller.dart';
 import '../../features/profile/controller/profile_controller.dart';
@@ -763,22 +764,9 @@ class BottomNavBarController extends GetxController {
     ToastServices.error("Error", errorMessage);
   }
 
-  // Handle unauthorized access
-  void _handleUnauthorizedError() {
-    // Clear user data and cache
-    GetStorage().erase();
-    _clearCachedData();
-
-    // Navigate to login screen
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      try {
-        if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
-          LocalStorageKeyStrings.appNavKey.currentContext!.go(AppRoutes.splash);
-        }
-      } catch (e) {
-        LoggerService.log("Error navigating to splash: $e");
-      }
-    });
+  void _handleUnauthorizedError() async {
+    // Navigate to login screen and clear tokens through centralized logout
+    await logout();
   }
 
   void _setLoading(bool value) {

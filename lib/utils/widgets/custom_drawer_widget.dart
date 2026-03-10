@@ -477,8 +477,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import 'package:office_book_app/features/login/controller/group_helper.dart';
-import 'package:office_book_app/features/login/controller/login_controller.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+  import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../features/profile/controller/profile_controller.dart';
 import '../../features/visitor/controller/image_upload_controller.dart';
 import '../constants/app_colors.dart';
@@ -486,6 +485,7 @@ import '../constants/local_storage_key_strings.dart';
 import '../logger_service.dart';
 import '../navigation/app_routes.dart';
 import '../themes/app_text_style.dart';
+import '../networks/app_interceptor.dart';
 
 class CustomDrawer extends StatelessWidget {
   const CustomDrawer({
@@ -1453,13 +1453,8 @@ class CustomDrawer extends StatelessWidget {
             ),
             ElevatedButton(
               onPressed: () async {
-                await GetStorage().erase();
-                await Get.deleteAll(force: true);
-                // ignore: use_build_context_synchronously
                 Navigator.pop(context);
-                LocalStorageKeyStrings.appNavKey.currentContext
-                    ?.go(AppRoutes.splash);
-                // Add logout logic here
+                await logout();
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
