@@ -3,13 +3,18 @@ import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../features/login/model/login_response.dart';
 import '../constants/local_storage_key_strings.dart';
 import '../logger_service.dart' show LoggerService;
 import 'api_logger.dart';
 import 'end_point.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' as get_x;
+
+import '../dependency_locator.dart';
+import 'network_service.dart';
 import '../../features/profile/controller/profile_controller.dart';
 import '../constants/app_colors.dart';
 import '../themes/app_text_style.dart';
@@ -199,7 +204,34 @@ logout() async {
     LoggerService.log("Failed to update availability during logout: $e");
   }
 
+
+  try {
+    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString();
+    String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId)?.toString();
+    
+    if (clientId != null && userId != null) {
+      final networkService = getIt<NetworkService>();
+      await networkService.deleteRequest(
+        '/auth/api/firebase-tokens/client/$clientId/user/$userId',
+        queryParameters: {'platform': 'app'},
+      );
+      LoggerService.log("Firebase token api deleted successfully for user: $userId");
+    }
+  } catch (e) {
+    LoggerService.log("Error during logout api calls: $e");
+  }
+
+  try {
+    await FirebaseMessaging.instance.deleteToken();
+    LoggerService.log("Firebase messaging token deleted locally");
+  } catch (e) {
+    LoggerService.log("Error deleting Firebase token locally: $e");
+  }
+
   await GetStorage().erase();
+  get_x.Get.delete<BottomNavBarController>(force: true);
+  get_x.Get.deleteAll(force: true);
+  LocalStorageKeyStrings.appNavKey.currentContext!.go('/splash');
   await get_x.Get.deleteAll(force: true);
 
   final context = LocalStorageKeyStrings.appNavKey.currentContext;

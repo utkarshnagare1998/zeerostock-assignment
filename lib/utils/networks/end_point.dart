@@ -88,6 +88,7 @@ class EndPoint {
     static const String getdivisionUrl = '/auth/api/divisions/client/';
       static const String getClassesUrl = '/auth/api/classes/client/';
       static const String getPipPermissonUrl='/auth/api/hostel/admissions/client/';  
+      
   // trips Urls
   static const String getAllRecentTripsUrl =  '/auth/api/transport-trips/client';
   static const String getTripParticipantsUrl = '/auth/api/route-participants/client';
