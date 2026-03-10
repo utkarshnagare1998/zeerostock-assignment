@@ -20,7 +20,6 @@ import '../../visitor/controller/image_upload_controller.dart';
 import '../model/profile_user_model.dart';
 import '../repo/profile_repo.dart';
 import 'package:go_router/go_router.dart';
-import '../model/resignation_configuration_model.dart';
 import 'resignation_controller.dart';
 import '../model/get_all_users_response_model.dart' as userModel;
 import '../../dashboard/controller/calendar_controller.dart' as import_calendar;
@@ -434,7 +433,7 @@ class ProfileController extends GetxController {
         update([profileUserDataWidgetKey, imageUploadWidgetKey]);
         await getAllProfileUserData();
 
-        final message = "Profile photo removed successfully";
+     final message = "Profile photo removed successfully";
         ToastServices.success("Success", message);
       } else {
         ToastServices.error("Error", "Failed to remove profile photo.");
@@ -673,7 +672,7 @@ class ProfileController extends GetxController {
           if (u.attendanceShift != null && u.attendanceShift?.id != null) {
             if (!shifts.any((s) => s.id == u.attendanceShift!.id)) {
               shifts.add(userModel.Shift(
-                id: u.attendanceShift!.id!,
+                id: u.attendanceShift!.id,
                 shiftType: u.attendanceShift!.name ?? "",
                 isCurrent: false,
               ));
@@ -709,7 +708,7 @@ class ProfileController extends GetxController {
         }
 
         if (page == 1) {
-          allUsers = response.data!;
+          allUsers = response.data;
         } else {
           allUsers.addAll(response.data!);
         }
@@ -794,7 +793,7 @@ class ProfileController extends GetxController {
   }
 
   String _getOriginalEffectiveStatus(userModel.Datum user) {
-    final String originalStatus = user.status ?? "";
+    final String originalStatus = user.status;
     final String originalStatusUpper = originalStatus.trim().toUpperCase();
 
     String? originalHalfDayType;

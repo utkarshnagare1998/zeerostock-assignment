@@ -11,7 +11,6 @@ import '../model/fees_details_model.dart';
 import '../model/fees_details_reponse_components_model.dart';
 import '../model/get_academic_session_model.dart';
 import '../repo/fees_repo.dart';
-import '../model/fees_payment_history_model.dart';
 
 class InstallmentModel {
   final String id;

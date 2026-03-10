@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:office_book_app/features/leave_request/controller/leave_request_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -118,7 +116,7 @@ class LeaveRequestContainerWidget extends StatelessWidget {
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: isSelected
-                              ? Icon(
+                              ? const Icon(
                                   Icons.check_rounded,
                                   size: 16,
                                   color: Colors.white,

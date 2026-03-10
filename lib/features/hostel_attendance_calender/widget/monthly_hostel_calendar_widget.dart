@@ -58,7 +58,7 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.backgroundColor,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.divideColor.withOpacity(0.1)),
+              border: Border.all(color: AppColors.divideColor.withValues(alpha:0.1)),
             ),
             child: Row(
               children: [
@@ -115,7 +115,7 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.backgroundColor,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.divideColor.withOpacity(0.1)),
+                border: Border.all(color: AppColors.divideColor.withValues(alpha:0.1)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -225,7 +225,7 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
 
     Color bgColor = AppColors.backgroundColor;
     Color textColor = AppColors.textGreyColor;
-    Color borderColor = AppColors.backgroundColor.withOpacity(0.5);
+    Color borderColor = AppColors.backgroundColor.withValues(alpha:0.5);
     if (isFutureDate) {
       textColor = AppColors.textGreyColor;
     } else {

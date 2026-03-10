@@ -1,7 +1,6 @@
 // fees_payment_history_screen.dart
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -155,7 +154,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                 Text(
                   "Found ${controller.totalRecords} payment records",
                   style: AppTextStyle.smallNormalText.copyWith(
-                    color: AppColors.white.withOpacity(0.7),
+                    color: AppColors.white.withValues(alpha:0.7),
                   ),
                 ),
                 12.height,
@@ -214,7 +213,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: controller
                         .getStatusColor(payment.status)
-                        .withOpacity(0.1),
+                        .withValues(alpha:0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -238,7 +237,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                       Text(
                         "Amount",
                         style: AppTextStyle.smallNormalText.copyWith(
-                          color: AppColors.white.withOpacity(0.7),
+                          color: AppColors.white.withValues(alpha:0.7),
                         ),
                       ),
                       4.height,
@@ -261,7 +260,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                       Text(
                         "Mode",
                         style: AppTextStyle.smallNormalText.copyWith(
-                          color: AppColors.white.withOpacity(0.7),
+                          color: AppColors.white.withValues(alpha:0.7),
                         ),
                       ),
                       4.height,
@@ -286,7 +285,7 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                   Text(
                     "Remarks",
                     style: AppTextStyle.smallNormalText.copyWith(
-                      color: AppColors.white.withOpacity(0.7),
+                      color: AppColors.white.withValues(alpha:0.7),
                     ),
                   ),
                   4.height,
@@ -329,11 +328,11 @@ class FeesPaymentHistoryScreen extends StatelessWidget {
                             colors: [
                               controller.isPaymentDownloading(
                                       payment.id.toString())
-                                  ? AppColors.parentBgColor.withOpacity(0.7)
+                                  ? AppColors.parentBgColor.withValues(alpha:0.7)
                                   : AppColors.parentBgColor,
                               controller.isPaymentDownloading(
                                       payment.id.toString())
-                                  ? AppColors.parentBgColor.withOpacity(0.7)
+                                  ? AppColors.parentBgColor.withValues(alpha:0.7)
                                   : AppColors.parentBgColor,
                             ],
                           ),

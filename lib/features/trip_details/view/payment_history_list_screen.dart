@@ -30,7 +30,7 @@ class PaymentHistoryListScreen extends StatelessWidget {
               icon: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: AppColors.white.withOpacity(0.1),
+                  color: AppColors.white.withValues(alpha:0.1),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.arrow_back, color: AppColors.white, size: 20),
@@ -91,7 +91,7 @@ class PaymentHistoryListScreen extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         border: Border.all(color: AppColors.parentBgColor),
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           colors: [
             AppColors.transparent,
             AppColors.transparent,
@@ -100,7 +100,7 @@ class PaymentHistoryListScreen extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: AppColors.transparent,
             blurRadius: 10,
@@ -144,7 +144,7 @@ class PaymentHistoryListScreen extends StatelessWidget {
         Text(
           label,
           style: AppTextStyle.smallNormalText.copyWith(
-            color: AppColors.white.withOpacity(0.7),
+            color: AppColors.white.withValues(alpha:0.7),
             fontSize: 12,
           ),
         ),
@@ -211,12 +211,12 @@ class _PaymentHistoryCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isPaid 
-              ? AppColors.greenColor.withOpacity(0.3)
-              : AppColors.divideColor.withOpacity(0.3),
+              ? AppColors.greenColor.withValues(alpha:0.3)
+              : AppColors.divideColor.withValues(alpha:0.3),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha:0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -239,8 +239,8 @@ class _PaymentHistoryCard extends StatelessWidget {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: isPaid 
-                            ? AppColors.greenColor.withOpacity(0.15)
-                            : AppColors.orangeColor.withOpacity(0.15),
+                            ? AppColors.greenColor.withValues(alpha:0.15)
+                            : AppColors.orangeColor.withValues(alpha:0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
@@ -282,7 +282,7 @@ class _PaymentHistoryCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.backgroundColor.withOpacity(0.5),
+                    color: AppColors.backgroundColor.withValues(alpha:0.5),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Column(
@@ -412,9 +412,9 @@ class _StatusChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha:0.15),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.5), width: 1.5),
+        border: Border.all(color: color.withValues(alpha:0.5), width: 1.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

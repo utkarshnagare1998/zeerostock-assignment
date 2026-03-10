@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -103,7 +102,7 @@ class ProfileRepo implements IProfileRepo {
 
       Map<String, dynamic> userData = response['user'];
 
-      final String userStatus = userData['status'].toString().trim() ?? "";
+      final String userStatus = userData['status'].toString().trim() ;
 
       if (userStatus.toLowerCase() == "inactive") {
         ToastServices.error("Error !","User is inactive — logging out...");

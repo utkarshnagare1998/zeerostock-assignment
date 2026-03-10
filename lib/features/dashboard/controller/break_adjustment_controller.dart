@@ -19,7 +19,6 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../repo/dashboard_repo.dart';
 import '../../../utils/networks/network_service.dart';
-import '../../../utils/dependency_locator.dart';
 
 class BreakAdjustmentController extends GetxController {
   final IDashboardRepo dashboardRepo = DashboardRepo();

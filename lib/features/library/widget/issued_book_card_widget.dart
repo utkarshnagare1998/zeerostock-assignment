@@ -68,11 +68,11 @@ class IssuedBookCard extends StatelessWidget {
         color: AppColors.bottomBarBackColor,
         borderRadius: BorderRadius.circular(12),
         border: isOverdue && !isReturned
-            ? Border.all(color: Colors.red.withOpacity(0.3), width: 1)
+            ? Border.all(color: Colors.red.withValues(alpha:0.3), width: 1)
             : null,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha:0.1),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, 2),

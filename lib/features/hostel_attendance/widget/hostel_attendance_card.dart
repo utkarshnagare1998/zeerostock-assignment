@@ -45,7 +45,7 @@ class HostelAttendanceCard extends StatelessWidget {
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
+                  color: Colors.black.withValues(alpha:0.1),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -64,10 +64,10 @@ class HostelAttendanceCard extends StatelessWidget {
                             width: 48,
                             height: 48,
                             decoration: BoxDecoration(
-                              color: AppColors.parentBgColor.withOpacity(0.15),
+                              color: AppColors.parentBgColor.withValues(alpha:0.15),
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: AppColors.parentBgColor.withOpacity(0.3),
+                                color: AppColors.parentBgColor.withValues(alpha:0.3),
                                 width: 2,
                               ),
                             ),
@@ -235,7 +235,7 @@ class HostelAttendanceCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: iconColor.withOpacity(0.15),
+                  color: iconColor.withValues(alpha:0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
@@ -283,7 +283,7 @@ class HostelAttendanceCard extends StatelessWidget {
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
               style: TextButton.styleFrom(
-                backgroundColor: AppColors.parentBgColor.withOpacity(0.2),
+                backgroundColor: AppColors.parentBgColor.withValues(alpha:0.2),
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -402,7 +402,7 @@ Widget _buildAttendanceButton({
         gradient: isSelected && !isDisabled
             ? LinearGradient(
                 colors: [
-                  selectedColor.withOpacity(0.8),
+                  selectedColor.withValues(alpha:0.8),
                   selectedColor,
                 ],
                 begin: Alignment.topLeft,
@@ -454,7 +454,7 @@ Widget _buildAttendanceButton({
           gradient: isSelected && !isDisabled
               ? LinearGradient(
                   colors: [
-                    AppColors.greenColor.withOpacity(0.8),
+                    AppColors.greenColor.withValues(alpha:0.8),
                     AppColors.greenColor,
                   ],
                   begin: Alignment.topLeft,
@@ -474,7 +474,7 @@ Widget _buildAttendanceButton({
           boxShadow: isSelected && !isDisabled
               ? [
                   BoxShadow(
-                    color: AppColors.greenColor.withOpacity(0.3),
+                    color: AppColors.greenColor.withValues(alpha:0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -573,7 +573,7 @@ Widget _buildAttendanceButton({
                     Icon(
                       Icons.info_outline,
                       size: 14,
-                      color: iconColor.withOpacity(0.7),
+                      color: iconColor.withValues(alpha:0.7),
                     ),
                   ],
                 ],
@@ -586,7 +586,7 @@ Widget _buildAttendanceButton({
   }
 
   Color _getBorderColor(String? status) {
-    if (status == null) return AppColors.divideColor.withOpacity(0.2);
+    if (status == null) return AppColors.divideColor.withValues(alpha:0.2);
 
     switch (status) {
       case 'P':

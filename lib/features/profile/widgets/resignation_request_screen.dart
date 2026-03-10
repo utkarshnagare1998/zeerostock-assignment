@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:office_book_app/features/profile/controller/resignation_controller.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
@@ -106,7 +105,7 @@ class ResignationRequestScreen extends StatelessWidget {
                           color: AppColors.backgroundColor,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: AppColors.textGreyColor.withOpacity(0.3),
+                            color: AppColors.textGreyColor.withValues(alpha:0.3),
                             width: 1,
                           ),
                         ),
@@ -133,7 +132,7 @@ class ResignationRequestScreen extends StatelessWidget {
                           color: AppColors.backgroundColor,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: AppColors.textGreyColor.withOpacity(0.3),
+                            color: AppColors.textGreyColor.withValues(alpha:0.3),
                             width: 1,
                           ),
                         ),

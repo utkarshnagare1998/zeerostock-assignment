@@ -297,7 +297,7 @@ class LeaveDashboardWidget extends StatelessWidget {
         child: Text(
           title,
           style: AppTextStyle.mediumNormalText.copyWith(
-            color: isSelected ? AppColors.white : AppColors.white.withOpacity(0.7),
+            color: isSelected ? AppColors.white : AppColors.white.withValues(alpha: 0.7),
             fontSize: 14,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
           ),

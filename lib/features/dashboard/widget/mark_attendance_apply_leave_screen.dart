@@ -351,7 +351,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                           ? AppColors.redColor
                                                           : AppColors
                                                               .textGreyColor
-                                                              .withOpacity(0.4),
+                                                              .withValues(alpha:0.4),
                                                     ),
                                                   ),
                                                   child: Row(
@@ -705,7 +705,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                 backgroundColor:
                                                     Colors.grey.shade700,
                                                 valueColor:
-                                                    AlwaysStoppedAnimation<
+                                                const    AlwaysStoppedAnimation<
                                                             Color>(
                                                         AppColors
                                                             .parentBgColor),
@@ -946,7 +946,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
         return Container(
           decoration: const BoxDecoration(
             color: AppColors.bottomBarBackColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            borderRadius:  BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -981,11 +981,11 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                           horizontal: 16, vertical: 16),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppColors.parentBgColor.withOpacity(0.2)
+                            ? AppColors.parentBgColor.withValues(alpha:0.2)
                             : Colors.transparent,
                         border: Border(
                           bottom: BorderSide(
-                            color: AppColors.textGreyColor.withOpacity(0.3),
+                            color: AppColors.textGreyColor.withValues(alpha:0.3),
                             width: 0.5,
                           ),
                         ),
@@ -1062,11 +1062,11 @@ class _HalfModeTab extends StatelessWidget {
             style: AppTextStyle.mediumNormalText.copyWith(
               color: disabled
                   ? (selected
-                      ? AppColors.white.withOpacity(0.7)
-                      : AppColors.white.withOpacity(0.5))
+                      ? AppColors.white.withValues(alpha:0.7)
+                      : AppColors.white.withValues(alpha:0.5))
                   : (selected
                       ? AppColors.white
-                      : AppColors.white.withOpacity(0.8)),
+                      : AppColors.white.withValues(alpha:0.8)),
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -1098,7 +1098,7 @@ class _HalfDropdown extends StatelessWidget {
           label,
           style: AppTextStyle.mediumNormalText.copyWith(
             color: disabled
-                ? AppColors.textGreyColor.withOpacity(0.5)
+                ? AppColors.textGreyColor.withValues(alpha:0.5)
                 : AppColors.textGreyColor,
             fontSize: 12,
             fontWeight: FontWeight.w600,
@@ -1112,13 +1112,13 @@ class _HalfDropdown extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
               color: disabled
-                  ? AppColors.cardBackgroundColor.withOpacity(0.5)
+                  ? AppColors.cardBackgroundColor.withValues(alpha:0.5)
                   : AppColors.cardBackgroundColor,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
                   color: disabled
-                      ? AppColors.textGreyColor.withOpacity(0.3)
-                      : AppColors.textGreyColor.withOpacity(0.4),
+                      ? AppColors.textGreyColor.withValues(alpha:0.3)
+                      : AppColors.textGreyColor.withValues(alpha:0.4),
                   width: 1),
             ),
             child: DropdownButtonHideUnderline(
@@ -1127,13 +1127,13 @@ class _HalfDropdown extends StatelessWidget {
                 isExpanded: true,
                 isDense: true,
                 iconEnabledColor: disabled
-                    ? AppColors.white.withOpacity(0.5)
+                    ? AppColors.white.withValues(alpha:0.5)
                     : AppColors.white,
-                iconDisabledColor: AppColors.white.withOpacity(0.5),
+                iconDisabledColor: AppColors.white.withValues(alpha:0.5),
                 dropdownColor: AppColors.cardBackgroundColor,
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: disabled
-                      ? AppColors.white.withOpacity(0.6)
+                      ? AppColors.white.withValues(alpha:0.6)
                       : AppColors.white,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
