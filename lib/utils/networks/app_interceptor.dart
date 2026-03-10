@@ -9,7 +9,11 @@ import '../constants/local_storage_key_strings.dart';
 import '../logger_service.dart' show LoggerService;
 import 'api_logger.dart';
 import 'end_point.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart' as get_x;
+
+import '../dependency_locator.dart';
+import 'network_service.dart';
 
 enum RefreshTokenStatus { active, expired, fail, pending }
 
@@ -120,9 +124,34 @@ Future<String?> onRequireRefreshAccessToken(Response? response, String refreshTo
 
 logout() async {
   LoggerService.log("logout unauthorize");
+
+  try {
+    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString();
+    String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId)?.toString();
+    
+    if (clientId != null && userId != null) {
+      final networkService = getIt<NetworkService>();
+      await networkService.deleteRequest(
+        '/auth/api/firebase-tokens/client/$clientId/user/$userId',
+        queryParameters: {'platform': 'app'},
+      );
+      LoggerService.log("Firebase token api deleted successfully for user: $userId");
+    }
+  } catch (e) {
+    LoggerService.log("Error during logout api calls: $e");
+  }
+
+  try {
+    await FirebaseMessaging.instance.deleteToken();
+    LoggerService.log("Firebase messaging token deleted locally");
+  } catch (e) {
+    LoggerService.log("Error deleting Firebase token locally: $e");
+  }
+
   await GetStorage().erase();
-  get_x.Get.delete<BottomNavBarController>(force: true);  
-  LocalStorageKeyStrings.appNavKey.currentContext!.go('/');
+  get_x.Get.delete<BottomNavBarController>(force: true);
+  get_x.Get.deleteAll(force: true);
+  LocalStorageKeyStrings.appNavKey.currentContext!.go('/splash');
 }
 
 class Logging extends Interceptor {

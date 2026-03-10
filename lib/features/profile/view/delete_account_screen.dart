@@ -9,6 +9,7 @@ import '../../../utils/constants/regex_strings.dart';
 import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
+import '../../../utils/networks/app_interceptor.dart';
 
 class DeleteAccountScreen extends StatefulWidget {
   const DeleteAccountScreen({super.key});
@@ -297,8 +298,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       await Future.delayed(const Duration(seconds: 2));
       
       // Clear all local storage
-      await GetStorage().erase();
-      await Get.deleteAll(force: true);
+      await logout();
       
       // Show success message
       if (mounted) {
