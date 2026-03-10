@@ -76,6 +76,8 @@ class EndPoint {
   static const String shiftGetUrl = 'auth/api/shifts/client/';
   static const String updateLeave = '/auth/api/leave-management/';
   static const String breakAttachmentUrl='/auth/api/attendance-adjustment/client/';
+   static const String hybridWorkRequestUrl =
+      '/auth/api/hybrid-overide-request/client/';
   // hostel urls
   static const String getAllGatepassesUrl = '/auth/api/hostel/gatepass/client/';
   static const String getAllHostelFeesUrl = '/auth/api/fees-installment/getalldetails';

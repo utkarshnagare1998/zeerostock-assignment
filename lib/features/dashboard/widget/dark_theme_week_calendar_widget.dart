@@ -121,7 +121,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
         'label': 'Absent',
         'color': const Color(0xffDC3545),
       },
-      {'label': 'Late mark', 'color': Color(0xffff8c00)},
+      {'label': 'Late mark', 'color': const Color(0xffff8c00)},
       {
         'label': 'Holiday',
         'color': const Color(0xff4fc3f7),
@@ -147,6 +147,11 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
         'label': 'Working',
         'color': const Color(0xFFB85AFF),
       },
+      {
+        'label': 'Invalid attendance',
+        'color': const Color(0xffDC3545),
+        'isSquare': true,
+      },
     ];
 
     return Container(
@@ -161,17 +166,22 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
         child: Row(crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: statusList.map((status) {
+            final bool isSquare = status['isSquare'] ?? false;
             return Container(
               margin: const EdgeInsets.symmetric(horizontal: 4),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 12,
-                    height: 12,
+                    width: isSquare ? 11 : 12,
+                    height: isSquare ? 11 : 12,
                     decoration: BoxDecoration(
-                      color: status['color'],
-                      shape: BoxShape.circle,
+                      color: isSquare ? Colors.transparent : status['color'],
+                      shape: isSquare ? BoxShape.rectangle : BoxShape.circle,
+                      border: isSquare
+                          ? Border.all(color: status['color']!, width: 1.5)
+                          : null,
+                      borderRadius: isSquare ? BorderRadius.circular(2) : null,
                     ),
                   ),
                   4.width,
@@ -240,6 +250,8 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
               final attendanceStatus = controller.getShiftStatus(date);
               final attendanceData = controller.getAttendanceForDate(date);
               final isLate = attendanceData?.isLate ?? false;
+              final isInvalidAttendance =
+                  attendanceData?.isInvalidAttendance ?? false;
 
               final selectedDate = DateTime(date.year, date.month, date.day);
               final now = DateTime.now();
@@ -256,24 +268,24 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
 
            bool hasNoValidStatus = 
     normalizedStatus.isEmpty ||
-    normalizedStatus.trim().isEmpty ||
-    normalizedStatus.toLowerCase() == "unavailable" ||
-    normalizedStatus.toLowerCase() == "null" ||
-    normalizedStatus == "N/A" ||
-    normalizedStatus == "-" ||
-    normalizedStatus == "--" ||
-    normalizedStatus.toLowerCase().contains("error") ||
-    normalizedStatus.toLowerCase().contains("fail") ||
-    normalizedStatus.toLowerCase().contains("exception") ||
-    attendanceData == null;
+                  normalizedStatus.trim().isEmpty ||
+                  normalizedStatus.toLowerCase() == "unavailable" ||
+                  normalizedStatus.toLowerCase() == "null" ||
+                  normalizedStatus == "N/A" ||
+                  normalizedStatus == "-" ||
+                  normalizedStatus == "--" ||
+                  normalizedStatus.toLowerCase().contains("error") ||
+                  normalizedStatus.toLowerCase().contains("fail") ||
+                  normalizedStatus.toLowerCase().contains("exception") ||
+                  attendanceData == null;
 
-if (hasNoValidStatus) {
-  if (selectedDate.isBefore(today)) {
-    normalizedStatus = "A";
-  } else {
-    normalizedStatus = "-";
-  }
-}
+              if (hasNoValidStatus) {
+                if (selectedDate.isBefore(today)) {
+                  normalizedStatus = "A";
+                } else {
+                  normalizedStatus = "-";
+                }
+              }
 
               final status = normalizedStatus;
               Color textColor;
@@ -310,11 +322,11 @@ if (hasNoValidStatus) {
               else if (isLate && status.toUpperCase() == "A") {
                 textColor = const Color(0xffDC3545);
               } else if (hasNoValidStatus) {
-  if (selectedDate.isBefore(today)) {
-    textColor = const Color(0xffDC3545); 
-  } else {
-    textColor = AppColors.textGreyColor; 
-  }
+                if (selectedDate.isBefore(today)) {
+                  textColor = const Color(0xffDC3545);
+                } else {
+                  textColor = AppColors.textGreyColor;
+                }
 }else if (isLate) {
                 textColor = const Color(0xffff8c00);
               } else {
@@ -380,9 +392,12 @@ if (hasNoValidStatus) {
                           ? AppColors.parentBgColor
                           : AppColors.backgroundColor,
                       borderRadius: BorderRadius.circular(12),
-                      border: isToday
-                          ? Border.all(color: AppColors.parentBgColor, width: 2)
-                          : null,
+                      border: isInvalidAttendance
+                          ? Border.all(color: const Color(0xffDC3545), width: 2)
+                          : isToday
+                              ? Border.all(
+                                  color: AppColors.parentBgColor, width: 2)
+                              : null,
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
