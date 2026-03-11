@@ -627,8 +627,8 @@ class LeaveController extends GetxController {
 
       final Map<String, dynamic> data = {
         "reason": hybridReasonController.text.trim(),
-        "work_end_date": DateTimeConversion.formatBackendDateWithIST(hybridEndDate.toString()),
-        "work_start_date": DateTimeConversion.formatBackendDateWithIST(hybridStartDate.toString()),
+        "work_end_date": DateFormat('yyyy-MM-dd').format(DateTime.parse(hybridEndDate.toString())),
+        "work_start_date": DateFormat('yyyy-MM-dd').format(DateTime.parse(hybridStartDate.toString())),
       };
 
       if (isHybridEditMode && editingHybridId != null) {
@@ -2834,9 +2834,7 @@ class LeaveController extends GetxController {
         getBreakAdjustmentData(isInitial: true);
         break;
       case 4: // Hybrid Work
-        if (hybridWorkData.isEmpty) {
-          getHybridWorkData(isInitial: true);
-        }
+        getHybridWorkData(isInitial: true);
         break;
     }
   }

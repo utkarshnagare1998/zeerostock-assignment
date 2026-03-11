@@ -73,6 +73,7 @@ class CustomToastWidget extends StatelessWidget {
                           ),
                           Text(
                             message,
+                           
                             style: AppTextStyle.mediumHeader.copyWith(
                               color: textColor,
                               fontSize: 14,

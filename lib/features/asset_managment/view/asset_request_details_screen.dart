@@ -247,7 +247,7 @@ class AssetRequestDetailsScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          itemMap['assetCategory'] ?? 'Unknown',
+                          '${itemMap['assetCategory'] ?? 'Unknown'}${itemMap['assetSubtype'] != null && itemMap['assetSubtype'].toString().trim().isNotEmpty ? " - ${itemMap['assetSubtype']}" : ""}',
                           style: AppTextStyle.mediumNormalText.copyWith(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -261,7 +261,7 @@ class AssetRequestDetailsScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: _getStatusColor(
                                   itemMap['allocationStatus'] ?? 'unknown')
-                              .withOpacity(0.2),
+                              .withValues(alpha:0.2),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(

@@ -35,11 +35,10 @@ import 'cancel_regularization_bottomsheet.dart';
 import '../view/leave_details_screen.dart';
 import '../model/get_my_own_break_attachment_model.dart' as break_model;
 import '../../regulation_request/widget/break_adjustment_card_widget.dart';
-import 'package:intl/intl.dart';
-import '../../../utils/date_conversion.dart';
-import '../../regulation_request/controller/regulation_controller.dart';
+import '../../regulation_request/controller/regularization_controller.dart';
 import 'custom_hybrid_work_card_widget.dart';
 import 'delete_confirmation_dialog.dart';
+import '../../regulation_request/view/hybrid_workflow_screen.dart';
 
 class LeaveDashboardWidget extends StatelessWidget {
   const LeaveDashboardWidget({super.key});
@@ -253,7 +252,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                               controller.selectTab),
                           8.width,
                           _buildTabButton(
-                              "Hybrid Work Request",
+                              "Hybrid Work",
                               4,
                               controller.selectedTabIndex,
                               controller.selectTab),
@@ -458,6 +457,21 @@ class LeaveDashboardWidget extends StatelessWidget {
                             controller.deleteHybridWorkRequest(hybridData.id);
                           },
                         );
+                      },
+                      onTap: () async {
+                        if (hybridData.id.isNotEmpty) {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => HybridWorkflowScreen(
+                                triggerId: hybridData.id,
+                                title: 'Hybrid Approval Workflow',
+                                isReadOnly: true,
+                              ),
+                            ),
+                          );
+                          controller.getHybridWorkData(isInitial: true);
+                        }
                       },
                     );
                   },
@@ -886,10 +900,10 @@ class LeaveDashboardWidget extends StatelessWidget {
                             .where((url) => url.isNotEmpty)
                             .toList();
                         if (proofUrls.isNotEmpty) {
-                          if (!Get.isRegistered<RegulationController>()) {
-                            Get.put(RegulationController());
+                          if (!Get.isRegistered<RegularizationController>()) {
+                            Get.put(RegularizationController());
                           }
-                          final regulationController = Get.find<RegulationController>();
+                          final regulationController = Get.find<RegularizationController>();
                           regulationController.viewProofAttachment(proofUrls, context);
                         } else {
                           ToastServices.error("Error", "No valid attachments available");
