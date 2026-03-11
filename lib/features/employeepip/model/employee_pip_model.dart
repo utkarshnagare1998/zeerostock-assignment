@@ -1,17 +1,17 @@
-class Welcome {
+class EmployeePip {
   final bool success;
   final String message;
   final List<Pip> pip;
   final Pagination? pagination;
 
-  Welcome({
+  EmployeePip({
     required this.success,
     required this.message,
     required this.pip,
     this.pagination,
   });
 
-  factory Welcome.fromJson(Map<String, dynamic> json) => Welcome(
+  factory EmployeePip.fromJson(Map<String, dynamic> json) => EmployeePip(
         success: json["success"] ?? false,
         message: json["message"] ?? "",
         pip: (json["pip"] as List? ?? []).map((x) => Pip.fromJson(x)).toList(),
@@ -142,6 +142,7 @@ class Task {
   final String validatorId;
   final dynamic feedback;
   final dynamic feedbackStatus;
+  final List<dynamic> attachments;
   final TaskType? taskType;
   final dynamic taskStatus;
 
@@ -156,6 +157,7 @@ class Task {
     required this.validatorId,
     required this.feedback,
     required this.feedbackStatus,
+    required this.attachments,
     required this.taskType,
     required this.taskStatus,
   });
@@ -175,6 +177,7 @@ class Task {
         validatorId: json["validator_id"] ?? "",
         feedback: json["feedback"],
         feedbackStatus: json["feedback_status"],
+        attachments: (json["attachments"] as List? ?? []).toList(),
         taskType: json["task_type"] != null
             ? TaskType.fromJson(json["task_type"])
             : null,

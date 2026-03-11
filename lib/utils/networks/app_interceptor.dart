@@ -213,7 +213,10 @@ logout() async {
       final networkService = getIt<NetworkService>();
       await networkService.deleteRequest(
         '/auth/api/firebase-tokens/client/$clientId/user/$userId',
-        queryParameters: {'platform': 'app'},
+        queryParameters: {
+          'platform': 'app',
+          'app_id': EndPoint.appId,
+        },
       );
       LoggerService.log("Firebase token api deleted successfully for user: $userId");
     }

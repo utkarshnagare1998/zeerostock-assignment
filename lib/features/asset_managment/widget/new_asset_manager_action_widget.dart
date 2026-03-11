@@ -5,7 +5,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:office_book_app/features/asset_managment/widget/retired_manager_action_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/extension/sized_box_extension.dart';
-import '../../../utils/logger_service.dart';
 import '../../../utils/mic/calenadar_helper.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
@@ -18,6 +17,9 @@ import '../controller/new_assets_controller.dart';
 import 'repair_manager_action_widget.dart';
 import 'return_manager_action_widget.dart';
 import 'replacement_manager_action_widget.dart';
+import '../repo/asset_checkout_repo.dart';
+import 'package:get_storage/get_storage.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 
 class NewAssetManagerActionWidget extends StatefulWidget {
   final String requestId;
@@ -44,7 +46,26 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
   void initState() {
     super.initState();
     managerController = Get.find<NewAssetManagerActionController>();
-    managerController.initializeData(widget.requestId);
+    _fetchAssetDetails();
+  }
+
+  Future<void> _fetchAssetDetails() async {
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    final repo = NewAssetCheckoutRepo();
+    final response = await repo.getAssetDetailsData(
+      clientId: clientId ?? '',
+      requestId: widget.requestId,
+    );
+
+    if (response != null && response.request != null) {
+      newAssetsController.selectedAssetDetails = response.request;
+      newAssetsController.update([newAssetsController.assetDetailsKey]);
+      managerController.initializeData(widget.requestId);
+      managerController.update([managerController.managerActionKey]);
+    } else {
+      managerController.initializeData(widget.requestId);
+      managerController.update([managerController.managerActionKey]);
+    }
   }
 
   @override
@@ -123,16 +144,18 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
           );
         }
 
-        final bool isReadOnly = (controller.allocationData != null &&
-                              controller.allocationData!.success) || (requestDetails.status?.toLowerCase() == 'allocated');
+        final bool isReadOnly =
+            (requestDetails.status?.toLowerCase() == 'allocated');
 
         final item = requestDetails.items.first;
         final quantity = item.quantity;
 
         String userName;
-        if (isReadOnly && controller.allocationData != null) {
-          final allocationUser = controller.allocationData!.data.user;
-        userName = '${allocationUser.firstName ?? ''} ${allocationUser.lastName ?? ''}'.trim();
+        if (isReadOnly && requestDetails.allocations.isNotEmpty) {
+          final allocationUser = requestDetails.allocations.first.user;
+          userName =
+              '${allocationUser?.firstName ?? ''} ${allocationUser?.lastName ?? ''}'
+                  .trim();
           if (userName.isEmpty) userName = 'Unknown User';
         } else {
           final user = requestDetails.user;

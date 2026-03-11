@@ -110,9 +110,9 @@ import '../../features/profile/view/delete_account_screen.dart';
 import '../../features/profile/view/edit_profile_screen.dart';
 import '../../features/profile/view/my_approval_resignation_request_screen.dart';
 import '../../features/profile/view/profile_screen.dart';
-import '../../features/regulation_request/controller/regulation_controller.dart';
+import '../../features/regulation_request/controller/regularization_controller.dart';
 import '../../features/regulation_request/view/leave_workflow_screen.dart';
-import '../../features/regulation_request/view/regulation_request_screen.dart';
+import '../../features/regulation_request/view/regularization_request_screen.dart';
 import '../../features/scanner/controller/scanner_controller.dart';
 import '../../features/scanner/view/scanner_data_show_screen.dart';
 import '../../features/scanner/view/scanner_screen.dart';
@@ -449,10 +449,10 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.regularizationRequestScreen,
         pageBuilder: (context, state) {
-          Get.lazyPut<RegulationController>(() => RegulationController());
+          Get.lazyPut<RegularizationController>(() => RegularizationController());
           Get.lazyPut<LeaveRequestController>(() => LeaveRequestController());
           return hcCustomTransitionPage(
-            const RegulationRequestScreen(),
+            const RegularizationRequestScreen(),
           );
         },
       ),
