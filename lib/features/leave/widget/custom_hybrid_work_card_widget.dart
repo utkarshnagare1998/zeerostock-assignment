@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -62,8 +63,11 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
  
   @override
   Widget build(BuildContext context) {
-    final statusColor = _getStatusColor(hybridData.status);
- 
+    final effectiveStatus = (hybridData.workflowLevelStatus != null && hybridData.workflowLevelStatus!.trim().isNotEmpty)
+        ? hybridData.workflowLevelStatus!
+        : hybridData.status;
+
+    final statusColor = _getStatusColor(effectiveStatus);
     final startStr = DateTimeConversion.formatDateTimeWithIST(hybridData.workStartDate);
     final endStr = DateTimeConversion.formatDateTimeWithIST(hybridData.workEndDate);
  
@@ -73,6 +77,7 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         margin: const EdgeInsets.only(bottom: 12),
+        
         decoration: BoxDecoration(
           color: AppColors.bottomBarBackColor,
           borderRadius: BorderRadius.circular(10),
@@ -136,7 +141,7 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
                     ),
                   8.width,
                 ],
-                if (hybridData.status.isNotEmpty)
+                if (effectiveStatus.isNotEmpty)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
@@ -145,7 +150,7 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
                       border: Border.all(color: statusColor, width: 1),
                     ),
                     child: Text(
-                      _formatText(hybridData.status),
+                      _formatText(effectiveStatus),
                       style: AppTextStyle.smallNormalText.copyWith(
                         color: statusColor,
                         fontSize: 11,
@@ -194,6 +199,7 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
         ),
       ),
     );
+    
   }
  
   Widget _buildInfoRow(String label, String value) {

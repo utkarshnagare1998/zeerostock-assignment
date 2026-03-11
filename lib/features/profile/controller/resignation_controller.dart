@@ -785,7 +785,7 @@ void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
         errorMessage = response?.message ??
             "Failed to load workflow details (Unknown error).";
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       errorMessage = "An error occurred: $e";
     } finally {
       isLoading = false;
