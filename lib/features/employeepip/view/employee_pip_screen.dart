@@ -49,7 +49,7 @@ class EmployeePipScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              20.height,
+              8.height,
               Expanded(
                 child: GetBuilder<PipController>(
                   id: controller.assetWidgetKey,
@@ -95,7 +95,7 @@ class EmployeePipScreen extends StatelessWidget {
                         }
                       },
                       child: ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        padding: EdgeInsets.zero,
                         itemCount: controller.pipList.length,
                         itemBuilder: (context, index) {
                           final pip = controller.pipList[index];
