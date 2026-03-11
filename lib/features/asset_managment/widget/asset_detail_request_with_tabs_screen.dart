@@ -15,6 +15,7 @@ import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../controller/assets_requiest_controller.dart';
 import '../controller/new_asset_manager_action_controller.dart';
 import '../controller/retired_manager_action_controller.dart';
@@ -48,6 +49,9 @@ class _AssetRequestDetailWithTabsScreenState
   final NewAssetManagerActionController managerController =
       Get.find<NewAssetManagerActionController>();
   final AssetCheckoutController _checkoutController = Get.find<AssetCheckoutController>();
+    final BottomNavBarController bottomNavBarController = Get.find<BottomNavBarController>();
+
+  late final bool _hasManagerPermission;
 
   Future<void> _refreshWorkflowData() async {
     if (widget.request != null) {
@@ -72,11 +76,13 @@ class _AssetRequestDetailWithTabsScreenState
   @override
   void initState() {
     super.initState();
+    _hasManagerPermission = bottomNavBarController.hasPermissionAction("ASRT", "allocate");
     _tabController = TabController(length: widget.isCheckout ? 2 : 3, vsync: this);
 
     _tabController.addListener(() {
       if (!widget.isCheckout) {
-        final showManagerAction = managerController.areAllLevelsCompleted();
+        final showManagerAction =
+            managerController.areAllLevelsCompleted() && _hasManagerPermission;
         if (!showManagerAction && _tabController.index == 2) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) {
@@ -162,7 +168,9 @@ class _AssetRequestDetailWithTabsScreenState
       id: assetcontroller.assetsKey,
       builder: (controller) {
         final bool showManagerAction =
-            !widget.isCheckout && managerController.areAllLevelsCompleted();
+            !widget.isCheckout &&
+            managerController.areAllLevelsCompleted() &&
+            _hasManagerPermission;
 
         return Scaffold(
           backgroundColor: AppColors.backgroundColor,
