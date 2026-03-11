@@ -68,7 +68,7 @@ class _ResignationWorkflowScreenState extends State<ResignationWorkflowScreen> {
                   color: AppColors.cardBackgroundColor,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(alpha:0.1),
                       blurRadius: 4,
                       offset: const Offset(0, 2),
                     ),
@@ -78,7 +78,7 @@ class _ResignationWorkflowScreenState extends State<ResignationWorkflowScreen> {
                   children: [
                     CircleAvatar(
                       radius: 28,
-                      backgroundColor: AppColors.parentBgColor.withOpacity(0.2),
+                      backgroundColor: AppColors.parentBgColor.withValues(alpha:0.2),
                       child: Text(
                         "${user.firstName[0]}${user.lastName[0]}",
                         style: AppTextStyle.mediumNormalText.copyWith(
@@ -125,7 +125,7 @@ class _ResignationWorkflowScreenState extends State<ResignationWorkflowScreen> {
               
               Expanded(
                 child: ctrl.workflowLevels.isEmpty
-                    ? Center(
+                    ?  Center(
                         child:DataNotFoundButtonWidget(title: "No workflow data available",des: '',)
                       )
                     : WorkflowCustomWidget(

@@ -4,7 +4,6 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/date_conversion.dart';
-import '../../../../utils/networks/toast_services/toast_services.dart';
 import '../../../../utils/themes/app_text_style.dart';
 import '../controller/getpass_controller.dart';
 import '../model/get_gatepass_approvals.dart';
@@ -123,13 +122,13 @@ class GatepassCardWidget extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [
                   AppColors.bottomBarBackColor,
-                  AppColors.bottomBarBackColor.withOpacity(0.9),
+                  AppColors.bottomBarBackColor.withValues(alpha:0.9),
                 ],
               ),
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.blackColor.withOpacity(0.15),
+                  color: AppColors.blackColor.withValues(alpha:0.15),
                   blurRadius: 12,
                   offset: const Offset(0, 6),
                 ),
@@ -150,8 +149,8 @@ class GatepassCardWidget extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          _getStatusColor(statusText).withOpacity(0.1),
-                          _getStatusColor(statusText).withOpacity(0.05),
+                          _getStatusColor(statusText).withValues(alpha:0.1),
+                          _getStatusColor(statusText).withValues(alpha:0.05),
                         ],
                       ),
                     ),
@@ -197,7 +196,7 @@ class GatepassCardWidget extends StatelessWidget {
                                 boxShadow: [
                                   BoxShadow(
                                     color: _getStatusColor(statusText)
-                                        .withOpacity(0.4),
+                                        .withValues(alpha:0.4),
                                     blurRadius: 8,
                                     offset: const Offset(0, 4),
                                   ),
@@ -234,10 +233,10 @@ class GatepassCardWidget extends StatelessWidget {
                         width: double.infinity,
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: AppColors.white.withOpacity(0.05),
+                          color: AppColors.white.withValues(alpha:0.05),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: AppColors.white.withOpacity(0.1),
+                            color: AppColors.white.withValues(alpha:0.1),
                           ),
                         ),
                         child: Column(
@@ -292,7 +291,7 @@ class GatepassCardWidget extends StatelessWidget {
                                   Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                     decoration: BoxDecoration(
-                                      color: AppColors.white.withOpacity(0.1),
+                                      color: AppColors.white.withValues(alpha:0.1),
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                     child: Row(
@@ -409,11 +408,11 @@ class GatepassCardWidget extends StatelessWidget {
                                     (paidStatus?.toLowerCase() == 'paid'
                                             ? Colors.green
                                             : AppColors.redColorDark)
-                                        .withOpacity(0.2),
+                                        .withValues(alpha:0.2),
                                     (paidStatus?.toLowerCase() == 'paid'
                                             ? Colors.green
                                             : AppColors.redColorDark)
-                                        .withOpacity(0.1),
+                                        .withValues(alpha:0.1),
                                   ],
                                 ),
                                 borderRadius: BorderRadius.circular(12),
@@ -421,7 +420,7 @@ class GatepassCardWidget extends StatelessWidget {
                                   color: (paidStatus?.toLowerCase() == 'paid'
                                           ? Colors.green
                                           : AppColors.redColorDark)
-                                      .withOpacity(0.5),
+                                      .withValues(alpha:0.5),
                                 ),
                               ),
                               child: Row(
@@ -476,13 +475,13 @@ class GatepassCardWidget extends StatelessWidget {
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                AppColors.redColorDark.withOpacity(0.15),
-                                AppColors.redColorDark.withOpacity(0.05),
+                                AppColors.redColorDark.withValues(alpha:0.15),
+                                AppColors.redColorDark.withValues(alpha:0.05),
                               ],
                             ),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                                color: AppColors.redColorDark.withOpacity(0.4)),
+                                color: AppColors.redColorDark.withValues(alpha:0.4)),
                           ),
                           child: Row(
                             children: [
@@ -510,7 +509,7 @@ class GatepassCardWidget extends StatelessWidget {
                                       style:
                                           AppTextStyle.smallNormalText.copyWith(
                                         color: AppColors.redColorDark
-                                            .withOpacity(0.8),
+                                            .withValues(alpha:0.8),
                                         fontSize: 11,
                                       ),
                                     ),
@@ -741,7 +740,7 @@ class GatepassCardWidget extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.blackColor.withOpacity(0.3),
+                color: AppColors.blackColor.withValues(alpha:0.3),
                 blurRadius: 20,
                 offset: const Offset(0, 10),
               ),
@@ -756,7 +755,7 @@ class GatepassCardWidget extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: AppColors.parentBgColor.withOpacity(0.15),
+                      color: AppColors.parentBgColor.withValues(alpha:0.15),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
@@ -788,7 +787,7 @@ class GatepassCardWidget extends StatelessWidget {
               Text(
                 '${approverList.length} approver${approverList.length == 1 ? '' : 's'}',
                 style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.white.withOpacity(0.7),
+                  color: AppColors.white.withValues(alpha:0.7),
                   fontSize: 12,
                 ),
               ),
@@ -801,7 +800,7 @@ class GatepassCardWidget extends StatelessWidget {
                   shrinkWrap: true,
                   itemCount: approverList.length,
                   separatorBuilder: (_, __) => Divider(
-                    color: AppColors.white.withOpacity(0.1),
+                    color: AppColors.white.withValues(alpha:0.1),
                     height: 12,
                   ),
                   itemBuilder: (_, index) =>
@@ -836,7 +835,7 @@ class GatepassCardWidget extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 18,
-            backgroundColor: AppColors.parentBgColor.withOpacity(0.2),
+            backgroundColor: AppColors.parentBgColor.withValues(alpha:0.2),
             child: Text(
               initials,
               style: AppTextStyle.smallNormalText.copyWith(
@@ -916,7 +915,7 @@ class GatepassCardWidget extends StatelessWidget {
             final maxHeight = screenHeight * 0.8;
 
             // Calculate content height with better precision
-            final titleHeight = 40.0; // Title height
+           final titleHeight = 40.0; // Title height
             final buttonHeight = 50.0; // Button height
             final padding = 40.0; // Top and bottom padding
             final spacing = 20.0; // Spacing between elements
@@ -929,7 +928,7 @@ class GatepassCardWidget extends StatelessWidget {
               reasonText,
               maxWidth - 40, // Account for horizontal padding
               AppTextStyle.smallNormalText.copyWith(
-                color: AppColors.white.withOpacity(0.8),
+                color: AppColors.white.withValues(alpha:0.8),
                 fontSize: 16,
                 height: 1.4, // Add line height for better spacing
               ),
@@ -953,7 +952,7 @@ class GatepassCardWidget extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.black.withOpacity(0.3),
+                    color: AppColors.black.withValues(alpha:0.3),
                     blurRadius: 24,
                     offset: const Offset(0, 10),
                   ),
@@ -978,7 +977,7 @@ class GatepassCardWidget extends StatelessWidget {
                     Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: AppColors.white.withOpacity(0.1),
+                        color: AppColors.white.withValues(alpha:0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -987,13 +986,13 @@ class GatepassCardWidget extends StatelessWidget {
                           Icon(
                             Icons.keyboard_arrow_up,
                             size: 16,
-                            color: AppColors.white.withOpacity(0.6),
+                            color: AppColors.white.withValues(alpha:0.6),
                           ),
                           4.width,
                           Text(
                             'Scroll to read more',
                             style: AppTextStyle.smallNormalText.copyWith(
-                              color: AppColors.white.withOpacity(0.6),
+                              color: AppColors.white.withValues(alpha:0.6),
                               fontSize: 12,
                             ),
                           ),
@@ -1001,7 +1000,7 @@ class GatepassCardWidget extends StatelessWidget {
                           Icon(
                             Icons.keyboard_arrow_down,
                             size: 16,
-                            color: AppColors.white.withOpacity(0.6),
+                            color: AppColors.white.withValues(alpha:0.6),
                           ),
                         ],
                       ),
@@ -1016,7 +1015,7 @@ class GatepassCardWidget extends StatelessWidget {
                       child: Text(
                         reasonText,
                         style: AppTextStyle.smallNormalText.copyWith(
-                          color: AppColors.white.withOpacity(0.8),
+                          color: AppColors.white.withValues(alpha:0.8),
                           fontSize: 16,
                           height: 1.4, // Better line height for readability
                         ),
@@ -1073,7 +1072,7 @@ class GatepassCardWidget extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: iconColor.withOpacity(0.15),
+            color: iconColor.withValues(alpha:0.15),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(
@@ -1090,7 +1089,7 @@ class GatepassCardWidget extends StatelessWidget {
               Text(
                 label,
                 style: AppTextStyle.smallNormalText.copyWith(
-                  color: AppColors.white.withOpacity(0.7),
+                  color: AppColors.white.withValues(alpha:0.7),
                   fontSize: 12,
                 ),
               ),
@@ -1145,7 +1144,7 @@ class GatepassCardWidget extends StatelessWidget {
  
 
   Color _getStatusBorderColor(String status) {
-    return _getStatusColor(status).withOpacity(0.3);
+    return _getStatusColor(status).withValues(alpha:0.3);
   }
 
   bool _isOverdue() {

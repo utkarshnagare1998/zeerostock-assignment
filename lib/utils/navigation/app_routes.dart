@@ -67,4 +67,5 @@ class AppRoutes {
   static const String employeePipTaskScreen = '/employee-pip-task-screen';
   static const String assetCheckoutInOutScreen = '/asset-checkout-in-out-screen';
   static const String userAssetCheckInOutLogs = '/user-asset-check-in-out-logs';
+  static const String hybridApplyScreen = '/hybrid-apply-screen';
 }

@@ -14,7 +14,6 @@ import 'package:office_book_app/features/dashboard/model/attendance_response_mod
 import 'dart:async';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/date_conversion.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -212,10 +211,10 @@ class DashboardController extends GetxController {
     
     if (finalUserId.isEmpty) {
       final selectedUser = profileController.allUsers.firstWhere(
-        (user) => '${user.user.firstName ?? ''} ${user.user.middleName ?? ''} ${user.user.lastName ?? ''}'.trim() == userName,
+        (user) => '${user.user.firstName } ${user.user.middleName } ${user.user.lastName }'.trim() == userName,
         orElse: () => profileController.allUsers.first,
       );
-      finalUserId = selectedUser.user.id ?? '';
+      finalUserId = selectedUser.user.id ;
     }
 
     userSearchController.text = userName;

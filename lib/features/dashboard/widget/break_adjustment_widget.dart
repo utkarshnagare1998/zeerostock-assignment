@@ -1,8 +1,6 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:intl/intl.dart';
 import 'package:office_book_app/features/dashboard/controller/break_adjustment_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
@@ -134,7 +132,7 @@ class BreakAdjustmentWidget extends StatelessWidget {
                                 Text(
                                   "(PDF, Images, GIF)",
                                   style: AppTextStyle.smallNormalText.copyWith(
-                                    color: AppColors.textGreyColor.withOpacity(0.5),
+                                    color: AppColors.textGreyColor.withValues(alpha:0.5),
                                     fontSize: 12,
                                   ),
                                 ),
@@ -182,7 +180,7 @@ class BreakAdjustmentWidget extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(8),
                                         border: Border.all(
                                           color: AppColors.textGreyColor
-                                              .withOpacity(0.4),
+                                              .withValues(alpha:0.4),
                                         ),
                                       ),
                                       constraints:
@@ -277,7 +275,7 @@ class BreakAdjustmentWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.backgroundColor,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.textGreyColor.withOpacity(0.2)),
+        border: Border.all(color: AppColors.textGreyColor.withValues(alpha:0.2)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -316,7 +314,7 @@ class BreakAdjustmentWidget extends StatelessWidget {
               color: const Color(0xFF2A2D3A),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: AppColors.textGreyColor.withOpacity(0.4),
+                color: AppColors.textGreyColor.withValues(alpha:0.4),
                 width: 1.5,
               ),
             ),

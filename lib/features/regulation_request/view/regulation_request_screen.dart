@@ -891,7 +891,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       ),
                       indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
                       labelColor: AppColors.white,
-                      unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                      unselectedLabelColor: AppColors.white.withValues(alpha:0.75),
                       labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                       unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                       dividerColor: Colors.transparent,
@@ -1002,19 +1002,19 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                               decoration: InputDecoration(
                                 hintText: c.getSearchHintForCurrentTab(),
                                 hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                                  color: AppColors.white.withOpacity(0.5),
+                                  color: AppColors.white.withValues(alpha:0.5),
                                   fontSize: 14,
                                 ),
                                 prefixIcon: Icon(
                                   Icons.search,
-                                  color: AppColors.white.withOpacity(0.5),
+                                  color: AppColors.white.withValues(alpha:0.5),
                                   size: 20,
                                 ),
                                 suffixIcon: c.searchQuery.isNotEmpty
                                     ? IconButton(
                                         icon: Icon(
                                           Icons.clear,
-                                          color: AppColors.white.withOpacity(0.5),
+                                          color: AppColors.white.withValues(alpha:0.5),
                                           size: 20,
                                         ),
                                         onPressed: () {
@@ -1838,7 +1838,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
+                    color: Colors.black.withValues(alpha:0.3),
                     blurRadius: 20,
                     offset: const Offset(0, -5),
                   ),
@@ -1860,7 +1860,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                         height: 4,
                         margin: const EdgeInsets.only(bottom: 20),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withValues(alpha:0.3),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -1869,7 +1869,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.parentBgColor.withOpacity(0.15),
+                              color: AppColors.parentBgColor.withValues(alpha:0.15),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Icon(
@@ -1911,7 +1911,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                             icon: Container(
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.1),
+                                color: Colors.white.withValues(alpha:0.1),
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
@@ -1963,13 +1963,13 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                     ),
                                     decoration: BoxDecoration(
                                       color: selected
-                                          ? AppColors.parentBgColor.withOpacity(0.15)
-                                          : Colors.white.withOpacity(0.05),
+                                          ? AppColors.parentBgColor.withValues(alpha:0.15)
+                                          : Colors.white.withValues(alpha:0.05),
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
                                         color: selected
                                             ? AppColors.parentBgColor
-                                            : Colors.white.withOpacity(0.1),
+                                            : Colors.white.withValues(alpha:0.1),
                                         width: selected ? 2 : 1,
                                       ),
                                     ),
@@ -1978,7 +1978,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                         Container(
                                           padding: const EdgeInsets.all(10),
                                           decoration: BoxDecoration(
-                                            color: (statusData['color'] as Color).withOpacity(0.15),
+                                            color: (statusData['color'] as Color).withValues(alpha:0.15),
                                             borderRadius: BorderRadius.circular(12),
                                           ),
                                           child: Icon(
@@ -2037,13 +2037,13 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                             gradient: LinearGradient(
                               colors: [
                                 AppColors.parentBgColor,
-                                AppColors.parentBgColor.withOpacity(0.8),
+                                AppColors.parentBgColor.withValues(alpha:0.8),
                               ],
                             ),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.parentBgColor.withOpacity(0.4),
+                                color: AppColors.parentBgColor.withValues(alpha:0.4),
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),

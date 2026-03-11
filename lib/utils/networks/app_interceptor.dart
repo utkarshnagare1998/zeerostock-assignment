@@ -10,10 +10,14 @@ import '../logger_service.dart' show LoggerService;
 import 'api_logger.dart';
 import 'end_point.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart' as get_x;
 
 import '../dependency_locator.dart';
 import 'network_service.dart';
+import '../../features/profile/controller/profile_controller.dart';
+import '../constants/app_colors.dart';
+import '../themes/app_text_style.dart';
 
 enum RefreshTokenStatus { active, expired, fail, pending }
 
@@ -27,6 +31,7 @@ class AppInterceptor extends Interceptor {
 
   final String _baseUrl;
   final bool skipUnauthorizedHandler;
+  static bool _isSessionDialogShowing = false;
 
   @override
   Future<void> onRequest(
@@ -42,14 +47,77 @@ class AppInterceptor extends Interceptor {
     Response response,
     ResponseInterceptorHandler handler,
   ) async {
+    if (response.data is Map<String, dynamic>) {
+      final data = response.data as Map<String, dynamic>;
+      if (data['is_session_expired'] == true) {
+        _showSessionExpiredDialog();
+      }
+    }
     return handler.next(response);
+  }
+
+  void _showSessionExpiredDialog() {
+    if (_isSessionDialogShowing) return;
+    _isSessionDialogShowing = true;
+
+    final context = LocalStorageKeyStrings.appNavKey.currentContext;
+    if (context == null) {
+      logout();
+      return;
+    }
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.backgroundColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        title: Text(
+          "Session Expired",
+          style: AppTextStyle.largeHeader.copyWith(color: AppColors.white),
+        ),
+        content: Text(
+          "Your session has expired. Please login again to continue.",
+          style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () async {
+              _isSessionDialogShowing = false;
+              LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+              await logout();
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.parentBgColor,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
+            ),
+            child: Text(
+            'Log Out',
+              style: AppTextStyle.mediumNormalText
+                  .copyWith(color: AppColors.white),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
+    if (err.response?.data is Map<String, dynamic>) {
+      final data = err.response!.data as Map<String, dynamic>;
+      if (data['is_session_expired'] == true) {
+        _showSessionExpiredDialog();
+        handler.reject(err);
+        return;
+      }
+    }
+
     Response? response = err.response;
-    final skipHandler = err.requestOptions.extra['skipUnauthorizedHandler'] as bool? ?? false;
-    
+    final skipHandler =
+        err.requestOptions.extra['skipUnauthorizedHandler'] as bool? ?? false;
+
     if (err.response?.statusCode == 401) {
       if (skipHandler) {
         handler.next(err);
@@ -58,14 +126,16 @@ class AppInterceptor extends Interceptor {
 
       String? newAccessToken;
 
-      Map<String, dynamic> loginResp = GetStorage().read(LocalStorageKeyStrings.loginResp)??{};
+      Map<String, dynamic> loginResp =
+          GetStorage().read(LocalStorageKeyStrings.loginResp) ?? {};
       if (loginResp.isEmpty) {
         logout();
         return;
       }
 
-    final loginResponse = LoginResponse.fromJson(loginResp);
-      newAccessToken = await onRequireRefreshAccessToken(response, loginResponse.refreshToken ?? '');
+      final loginResponse = LoginResponse.fromJson(loginResp);
+      newAccessToken = await onRequireRefreshAccessToken(
+          response, loginResponse.refreshToken ?? '');
 
       try {
         final requestOptions = err.response!.requestOptions;
@@ -99,31 +169,41 @@ class AppInterceptor extends Interceptor {
     handler.next(err);
   }
 
-Future<String?> onRequireRefreshAccessToken(Response? response, String refreshToken) async {
-  try {
-    const refreshTokenUrl = EndPoint.refreshTokenUrl;
-    GetStorage().remove(LocalStorageKeyStrings.refreshToken);
-    Uri uri = Uri.https(_baseUrl, refreshTokenUrl);
-    final resp = await Dio().postUri(uri, data: {
-      'refresh_token': refreshToken,
-    });
-    final newRefreshToken = resp.data['refresh_token'];
-    GetStorage().write(LocalStorageKeyStrings.refreshToken, newRefreshToken);
-    final accessToken = resp.data['assess_token'];
-    if (accessToken != null) {
-      GetStorage().write(LocalStorageKeyStrings.accessToken, "$accessToken");
-    }
+  Future<String?> onRequireRefreshAccessToken(
+      Response? response, String refreshToken) async {
+    try {
+      const refreshTokenUrl = EndPoint.refreshTokenUrl;
+      GetStorage().remove(LocalStorageKeyStrings.refreshToken);
+      Uri uri = Uri.https(_baseUrl, refreshTokenUrl);
+      final resp = await Dio().postUri(uri, data: {
+        'refresh_token': refreshToken,
+      });
+      final newRefreshToken = resp.data['refresh_token'];
+      GetStorage().write(LocalStorageKeyStrings.refreshToken, newRefreshToken);
+      final accessToken = resp.data['assess_token'];
+      if (accessToken != null) {
+        GetStorage().write(LocalStorageKeyStrings.accessToken, "$accessToken");
+      }
 
-    return accessToken;
-  } catch (e, stack) {
-    log('Error while refreshing token: $e\n$stack');
-    return null;
-  }
+      return accessToken;
+    } catch (e, stack) {
+      log('Error while refreshing token: $e\n$stack');
+      return null;
+    }
 }}
 
 
 logout() async {
-  LoggerService.log("logout unauthorize");
+  LoggerService.log("logout unauthorize or session expired");
+  try {
+    if (get_x.Get.isRegistered<ProfileController>()) {
+      final profileController = get_x.Get.find<ProfileController>();
+      await profileController.handleLogoutWithAvailability();
+    }
+  } catch (e) {
+    LoggerService.log("Failed to update availability during logout: $e");
+  }
+
 
   try {
     String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString();
@@ -152,6 +232,12 @@ logout() async {
   get_x.Get.delete<BottomNavBarController>(force: true);
   get_x.Get.deleteAll(force: true);
   LocalStorageKeyStrings.appNavKey.currentContext!.go('/splash');
+  await get_x.Get.deleteAll(force: true);
+
+  final context = LocalStorageKeyStrings.appNavKey.currentContext;
+  if (context != null) {
+    context.go('/');
+  }
 }
 
 class Logging extends Interceptor {

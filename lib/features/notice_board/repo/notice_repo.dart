@@ -1,7 +1,4 @@
-import 'package:office_book_app/features/notice_board/model/get_active_notices.dart'
-    as active_model;
-import 'package:office_book_app/features/notice_board/model/get_all_notices.dart'
-    as all_model;
+
 import 'package:office_book_app/features/notice_board/model/get_all_notices.dart';
 
 import '../../../../utils/dependency_locator.dart';

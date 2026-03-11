@@ -16,7 +16,7 @@ import '../controller/employee_pip_controller.dart';
 import '../widgets/custom_pip_employee_card.dart';
 
 class EmployeePipScreen extends StatelessWidget {
-  EmployeePipScreen({super.key});
+const  EmployeePipScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +56,7 @@ class EmployeePipScreen extends StatelessWidget {
                   init: controller,
                   initState: (_) {
                     if (clientId != null) {
-                      controller.fetchPip(clientId: clientId!);
+                      controller.fetchPip(clientId: clientId);
                     }
                   },
                   builder: (controller) {
@@ -91,7 +91,7 @@ class EmployeePipScreen extends StatelessWidget {
                       
                       onRefresh: () async {
                         if (clientId != null) {
-                          await controller.refreshData(clientId!);
+                          await controller.refreshData(clientId);
                         }
                       },
                       child: ListView.builder(

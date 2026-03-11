@@ -60,7 +60,7 @@ class ResignationRequestsList extends StatelessWidget {
                       return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,));
                     }
                     if (ctrl.resignationRequests.isEmpty) {
-                      return Center(
+                      return const   Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -112,7 +112,7 @@ class ResignationRequestsList extends StatelessWidget {
                             color: AppColors.cardBackgroundColor,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: statusColor.withOpacity(0.3),
+                              color: statusColor.withValues(alpha:0.3),
                             ),
                           ),
                           child: Column(
@@ -120,7 +120,7 @@ class ResignationRequestsList extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: statusColor.withOpacity(0.1),
+                                  color: statusColor.withValues(alpha:0.1),
                                   borderRadius: const BorderRadius.vertical(
                                       top: Radius.circular(12)),
                                 ),
@@ -135,7 +135,7 @@ class ResignationRequestsList extends StatelessWidget {
                                         vertical: 6,
                                       ),
                                       decoration: BoxDecoration(
-                                        color:statusColor.withOpacity(0.1),
+                                        color:statusColor.withValues(alpha:0.1),
                                         borderRadius: BorderRadius.circular(20),
                                         border: Border.all(
                                           color:statusColor,
@@ -213,7 +213,7 @@ class ResignationRequestsList extends StatelessWidget {
                                     border: Border(
                                       top: BorderSide(
                                         color: AppColors.divideColor
-                                            .withOpacity(0.3),
+                                            .withValues(alpha:0.3),
                                       ),
                                     ),
                                   ),
@@ -326,7 +326,7 @@ Widget _buildActionSection(
   return Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: AppColors.backgroundColor.withOpacity(0.3),
+      color: AppColors.backgroundColor.withValues(alpha:0.3),
         borderRadius:
             const BorderRadius.vertical(bottom: Radius.circular(12)),
     ),
@@ -352,7 +352,7 @@ Widget _buildActionSection(
             onPressed: () =>
                 controller.showRevokeConfirmationDialog(context, item),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.redColorDark.withOpacity(0.1),
+              backgroundColor: AppColors.redColorDark.withValues(alpha:0.1),
               side: const BorderSide(color: AppColors.redColorDark),
               elevation: 0,
             ),
