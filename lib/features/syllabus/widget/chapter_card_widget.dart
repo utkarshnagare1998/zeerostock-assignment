@@ -147,7 +147,7 @@ class ChapterCardWidget extends StatelessWidget {
                 Text(
                   label,
                   style: AppTextStyle.smallNormalText
-                      .copyWith(color: AppColors.white.withOpacity(0.7)),
+                      .copyWith(color: AppColors.white.withValues(alpha:0.7)),
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
                 ),

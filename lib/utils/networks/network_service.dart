@@ -328,10 +328,11 @@ Future<dynamic> postFormDataRequest(
   Future<dynamic> deleteRequest(
     String url, {
     Map<String, dynamic>? body,
+    Map<String, dynamic>? queryParameters,
     bool unauthorizedFallback = false,
   }) async {
     final dioInstance = _createDioInstance(unauthorizedFallback);
-    Uri endpoint = Uri.https(_baseUrl, url);
+    Uri endpoint = Uri.https(_baseUrl, url, queryParameters);
     Response response = await dioInstance.deleteUri(endpoint, data: body ?? {});
     return response.data;
   }

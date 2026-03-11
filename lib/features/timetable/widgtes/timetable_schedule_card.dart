@@ -750,7 +750,7 @@ class TimetableScheduleCard extends StatelessWidget {
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                   color: isPast
-                      ? AppColors.textGreyColor.withOpacity(0.6)
+                      ? AppColors.textGreyColor.withValues(alpha:0.6)
                       : AppColors.textGreyColor,
                 ),
                 maxLines: 2,

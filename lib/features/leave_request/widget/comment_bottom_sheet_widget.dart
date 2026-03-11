@@ -8,7 +8,6 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
-import '../../../utils/widgets/buttons/primary_outlined_button.dart';
 
 class AddReasonSheet {
   static showCommentSheet({required Function(String) addCallBack}) {

@@ -40,6 +40,8 @@ class Attendance {
   String? overtime;
   String? shiftId;
   bool? isLate;
+  bool? isInvalidAttendance;
+  bool? isHybridOverrideApplied;
   List<Break>? breaks;
   List<WorkPeriod>? workPeriods;
 
@@ -61,6 +63,8 @@ class Attendance {
     this.overtime,
     this.shiftId,
     this.isLate,
+    this.isInvalidAttendance,
+     this.isHybridOverrideApplied,
     this.breaks,
     this.workPeriods,
   });
@@ -83,6 +87,8 @@ class Attendance {
     overtime: json["overtime"],
     shiftId: json["shift_id"],
     isLate: json["is_late"],
+    isInvalidAttendance: json["is_invalid_attendance"],
+    isHybridOverrideApplied: json["is_hybrid_override_applied"] ?? false,
     breaks: json["breaks"] == null ? [] : List<Break>.from(json["breaks"]!.map((x) => Break.fromJson(x))),
     workPeriods: json["work_periods"] == null ? [] : List<WorkPeriod>.from(json["work_periods"]!.map((x) => WorkPeriod.fromJson(x))),
   );
@@ -105,6 +111,8 @@ class Attendance {
     "overtime": overtime,
     "shift_id": shiftId,
     "is_late": isLate,
+    "is_invalid_attendance": isInvalidAttendance,
+    "is_hybrid_override_applied": isHybridOverrideApplied,
     "breaks": breaks == null ? [] : List<dynamic>.from(breaks!.map((x) => x.toJson())),
     "work_periods": workPeriods == null ? [] : List<dynamic>.from(workPeriods!.map((x) => x.toJson())),
   };

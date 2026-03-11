@@ -10,7 +10,6 @@ import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
-import '../controller/leave_controller.dart';
 import '../../profile/controller/profile_controller.dart';
 import 'package:get/get.dart';
 

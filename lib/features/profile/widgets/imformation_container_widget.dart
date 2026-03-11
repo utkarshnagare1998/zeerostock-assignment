@@ -5,18 +5,17 @@ import 'package:office_book_app/features/asset_managment/widget/my_asset_request
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/logger_service.dart';
 import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
-import '../../group/controller/group_controller.dart';
 import '../controller/profile_controller.dart';
 import '../controller/resignation_controller.dart';
 import 'create_resignation_request_screen.dart';
 import '../../../utils/widgets/bottomSheet/common_bottom_sheet.dart';
 import 'resignation_requests_list.dart';
+import '../../../utils/networks/app_interceptor.dart';
 
 class InformationContainerWidget extends StatelessWidget {
   final String statusLabel;
@@ -489,10 +488,10 @@ class InformationContainerWidget extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
-              color: AppColors.backgroundColor.withOpacity(0.5),
+              color: AppColors.backgroundColor.withValues(alpha:0.5),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: AppColors.textGreyColor.withOpacity(0.3),
+                color: AppColors.textGreyColor.withValues(alpha:0.3),
               ),
             ),
             child: DropdownButtonHideUnderline(
@@ -722,12 +721,8 @@ class InformationContainerWidget extends StatelessWidget {
               ),
               TextButton(
                 onPressed: () async {
-                  await GetStorage().erase();
-                  await Get.deleteAll(force: true);
-                  // ignore: use_build_context_synchronously
                   Navigator.pop(context);
-                  LocalStorageKeyStrings.appNavKey.currentContext
-                      ?.go(AppRoutes.splash);
+                  await logout();
                 },
                 child: Text("Yes",
                     style: AppTextStyle.mediumNormalText

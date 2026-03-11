@@ -14,10 +14,11 @@ import 'package:path_provider/path_provider.dart';
 // ignore: depend_on_referenced_packages
 import 'package:http_parser/http_parser.dart' as http_parser;
 
+import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/date_conversion.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
-import '../../../utils/mic/office_book_webluncher.dart';
 import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/networks/app_interceptor.dart';
 import '../../../utils/networks/end_point.dart';
@@ -37,7 +38,6 @@ import '../model/get_manager_response_model.dart';
 import '../model/leave_request_response_model.dart';
 import '../model/regularization_response_model.dart';
 import '../model/compensatory_off_response_model.dart';
-import '../model/update_leave_request_model.dart' hide LeaveRequest;
 import '../repo/leave_repo.dart';
 import '../widget/delete_confirmation_dialog.dart';
 import '../../leave_request/controller/leave_request_controller.dart';
@@ -45,6 +45,7 @@ import '../../leave_request/model/leave_approve_reject_model.dart'
     as leave_request_model;
 import '../../leave/model/get_my_own_break_attachment_model.dart'
     as own_break_model;
+import '../../leave/model/get_hybrid_requests_model.dart' as hybrid_model;
 import '../../regulation_request/repo/regulation_repo.dart';
 
 class LeaveController extends GetxController {
@@ -60,6 +61,8 @@ class LeaveController extends GetxController {
   static const String regularizationWidgetKey = 'regularizationWidgetKey';
   static const String compensatoryOffWidgetKey = 'compensatoryOffWidgetKey';
   static const String breakAdjustmentWidgetKey = 'breakAdjustmentWidgetKey';
+  static const String hybridWorkWidgetKey = 'hybridWorkWidgetKey';
+  static const String hybridFormKey = 'hybridForm';
 
   final TextEditingController reasonController = TextEditingController();
 
@@ -106,6 +109,13 @@ class LeaveController extends GetxController {
   int breakAdjustmentLastFetchedPage = 0;
   bool isFetchingMoreBreakAdjustment = false;
 
+  List<hybrid_model.Datum> hybridWorkData = [];
+  bool isLoadingHybridWork = false;
+  int hybridWorkTotalItems = 0;
+  int hybridWorkCurrentPage = 1;
+  int hybridWorkLastFetchedPage = 0;
+  bool isFetchingMoreHybridWork = false;
+
   final IRegulationRepo _regulationRepo = RegulationRepo();
 
   bool get isLeaveTypeSelected => selectedLeaveType != null;
@@ -139,7 +149,7 @@ class LeaveController extends GetxController {
     } else {
       expandedInfoKey = key;
     }
-    update([regularizationWidgetKey, compensatoryOffWidgetKey, leaveRequestWidgetKey, breakAdjustmentWidgetKey]);
+    update([regularizationWidgetKey, compensatoryOffWidgetKey, leaveRequestWidgetKey, breakAdjustmentWidgetKey, hybridWorkWidgetKey]);
   }
 
   bool isInfoExpanded(String key) {
@@ -153,7 +163,7 @@ class LeaveController extends GetxController {
       expandedCardIndex = index;
       expandedInfoKey = null;
     }
-    update([regularizationWidgetKey, compensatoryOffWidgetKey, leaveRequestWidgetKey, breakAdjustmentWidgetKey]);
+    update([regularizationWidgetKey, compensatoryOffWidgetKey, leaveRequestWidgetKey, breakAdjustmentWidgetKey, hybridWorkWidgetKey]);
   }
 
   int? expandedCancelReasonIndex;
@@ -424,7 +434,7 @@ class LeaveController extends GetxController {
       expandedCardIndex = index;
       expandedSection = section;
     }
-    update([compensatoryOffWidgetKey, leaveRequestWidgetKey, regularizationWidgetKey, breakAdjustmentWidgetKey]);
+    update([compensatoryOffWidgetKey, leaveRequestWidgetKey, regularizationWidgetKey, breakAdjustmentWidgetKey, hybridWorkWidgetKey]);
   }
 
   bool isSectionExpanded(int index, String section) {
@@ -441,6 +451,211 @@ class LeaveController extends GetxController {
   String? selectedManagerId;
   String? selectedLeaveTypeKey;
   String? selectedShiftId;
+  DateTime? hybridStartDate;
+  DateTime? hybridEndDate;
+  final TextEditingController hybridReasonController = TextEditingController();
+  String hybridStartDateError = '';
+  String hybridEndDateError = '';
+  String hybridReasonError = '';
+
+  void setHybridStartDate(DateTime date) {
+    hybridStartDate = date;
+    hybridStartDateError = '';
+    if (hybridEndDate != null && hybridEndDate!.isBefore(date)) {
+      hybridEndDate = date;
+    }
+    update([hybridWorkWidgetKey, hybridFormKey]);
+  }
+
+  void setHybridEndDate(DateTime date) {
+    hybridEndDate = date;
+    hybridEndDateError = '';
+    update([hybridWorkWidgetKey, hybridFormKey]);
+  }
+
+  Future<void> pickHybridDate(BuildContext context, bool isStartDate) async {
+    final DateTime now = DateTime.now();
+    final DateTime tomorrow = DateTime(now.year, now.month, now.day + 1);
+
+    DateTime firstAllowedDate;
+    if (isStartDate) {
+      firstAllowedDate = tomorrow;
+      if (hybridStartDate != null && hybridStartDate!.isBefore(tomorrow)) {
+        firstAllowedDate = hybridStartDate!;
+      }
+    } else {
+      firstAllowedDate = hybridStartDate ?? tomorrow;
+      if (hybridEndDate != null && hybridEndDate!.isBefore(firstAllowedDate)) {
+        firstAllowedDate = hybridEndDate!;
+      }
+    }
+
+    DateTime initialDate = isStartDate 
+        ? (hybridStartDate ?? tomorrow) 
+        : (hybridEndDate ?? (hybridStartDate ?? tomorrow));
+        
+    if (initialDate.isBefore(firstAllowedDate)) {
+      initialDate = firstAllowedDate;
+    }
+
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: firstAllowedDate,
+      lastDate: DateTime(2101),
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.dark().copyWith(
+            colorScheme: const ColorScheme.dark(
+              primary: AppColors.parentBgColor,
+              surface: AppColors.bottomBarBackColor,
+              onSurface: Colors.white,
+            ),
+            dialogTheme: const DialogThemeData(
+              backgroundColor: AppColors.backgroundColor,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      if (isStartDate) {
+        setHybridStartDate(picked);
+      } else {
+        setHybridEndDate(picked);
+      }
+    }
+  }
+
+  bool isHybridEditMode = false;
+  String? editingHybridId;
+
+  void clearHybridFormData() {
+    isHybridEditMode = false;
+    editingHybridId = null;
+    hybridStartDate = null;
+    hybridEndDate = null;
+    hybridReasonController.clear();
+    hybridStartDateError = '';
+    hybridEndDateError = '';
+    hybridReasonError = '';
+    update([hybridWorkWidgetKey, hybridFormKey]);
+  }
+
+  void openApplyHybridWork() {
+    clearHybridFormData();
+    LocalStorageKeyStrings.appNavKey.currentContext!.push(AppRoutes.hybridApplyScreen);
+  }
+
+  Future<void> openUpdateHybridWorkRequest(hybrid_model.Datum data) async {
+    isHybridEditMode = true;
+    editingHybridId = data.id;
+    
+    hybridStartDate = data.workStartDate;
+    hybridEndDate = data.workEndDate;
+    hybridReasonController.text = data.reason;
+    update([hybridFormKey]);
+
+    try {
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      if (clientId != null && clientId.isNotEmpty) {
+        final details = await _leaveRepo.getHybridRequestDetails(clientId: clientId, id: data.id);
+        if (details != null) {
+          hybridStartDate = details.data.first.workStartDate;
+          hybridEndDate = details.data.first.workEndDate;
+          hybridReasonController.text = details.data.first.reason;
+          update([hybridFormKey]);
+        }
+      }
+    } catch (e) {
+      LoggerService.error("Error fetching hybrid details: $e");
+    }
+    
+    hybridStartDateError = '';
+    hybridEndDateError = '';
+    hybridReasonError = '';
+    update([hybridWorkWidgetKey, hybridFormKey]);
+    
+    LocalStorageKeyStrings.appNavKey.currentContext!.push(AppRoutes.hybridApplyScreen);
+  }
+
+  Future<void> deleteHybridWorkRequest(String id) async {
+    try {
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      if (clientId == null || clientId.isEmpty) return;
+
+      final response = await _leaveRepo.deleteHybridWorkRequest(clientId: clientId, id: id);
+      String successMessage = "Hybrid work request deleted successfully";
+      if (response != null && response is Map<String, dynamic> && response['message'] != null) {
+        successMessage = response['message'];
+      }
+      ToastServices.success("Success", successMessage);
+      await getHybridWorkData(isInitial: true);
+    } catch (e) {
+      ToastServices.error("Error", e.toString());
+    }
+  }
+
+  Future<void> submitHybridWorkRequest() async {
+    bool hasError = false;
+    if (hybridStartDate == null) {
+      hybridStartDateError = 'Please select start date';
+      hasError = true;
+    }
+    if (hybridEndDate == null) {
+      hybridEndDateError = 'Please select end date';
+      hasError = true;
+    }
+    if (hybridReasonController.text.trim().isEmpty) {
+      hybridReasonError = 'Please enter reason';
+      hasError = true;
+    }
+
+    if (hasError) {
+      update([hybridFormKey]);
+      return;
+    }
+
+    try {
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      if (clientId == null || clientId.isEmpty) {
+        ToastServices.error("Error", "Client ID not found");
+        return;
+      }
+
+      final Map<String, dynamic> data = {
+        "reason": hybridReasonController.text.trim(),
+        "work_end_date": DateTimeConversion.formatBackendDateWithIST(hybridEndDate.toString()),
+        "work_start_date": DateTimeConversion.formatBackendDateWithIST(hybridStartDate.toString()),
+      };
+
+      if (isHybridEditMode && editingHybridId != null) {
+        final response = await _leaveRepo.updateHybridWorkRequest(
+            data: data, clientId: clientId, id: editingHybridId!);
+        String successMessage = "Hybrid work request updated successfully";
+        if (response != null && response is Map<String, dynamic> && response['message'] != null) {
+          successMessage = response['message'];
+        }
+        ToastServices.success("Success", successMessage);
+      } else {
+        final response = await _leaveRepo.submitHybridWorkRequest(data: data, clientId: clientId);
+        String successMessage = "Hybrid work request submitted successfully";
+        if (response != null && response is Map<String, dynamic> && response['message'] != null) {
+          successMessage = response['message'];
+        }
+        ToastServices.success("Success", successMessage);
+      }
+      
+      clearHybridFormData();
+      LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+
+      await getHybridWorkData(isInitial: true);
+    } catch (e) {
+      ToastServices.error("Error", e.toString());
+    }
+  }
 
   // Edit mode fields
   bool isEditMode = false;
@@ -2594,7 +2809,8 @@ class LeaveController extends GetxController {
       leaveRequestWidgetKey,
       regularizationWidgetKey,
       compensatoryOffWidgetKey,
-      breakAdjustmentWidgetKey
+      breakAdjustmentWidgetKey,
+      hybridWorkWidgetKey // Updated to include hybridWorkWidgetKey
     ]);
 
     // Fetch data based on selected tab
@@ -2614,8 +2830,13 @@ class LeaveController extends GetxController {
           getCompensatoryOffData(isInitial: true);
         }
         break;
-      case 3:
+      case 3: // Break Adjustment
         getBreakAdjustmentData(isInitial: true);
+        break;
+      case 4: // Hybrid Work
+        if (hybridWorkData.isEmpty) {
+          getHybridWorkData(isInitial: true);
+        }
         break;
     }
   }
@@ -2665,6 +2886,51 @@ class LeaveController extends GetxController {
   Future<void> loadMoreBreakAdjustmentRequests() async {
     if (breakAdjustmentData.length < breakAdjustmentTotalItems) {
       await getBreakAdjustmentData(isInitial: false);
+    }
+  }
+
+  Future<void> getHybridWorkData({bool isInitial = true}) async {
+    try {
+      if (isInitial) {
+        hybridWorkCurrentPage = 1;
+        hybridWorkLastFetchedPage = 0;
+        hybridWorkData.clear();
+        isLoadingHybridWork = true;
+      } else {
+        if (isFetchingMoreHybridWork ||
+            hybridWorkData.length >= hybridWorkTotalItems) return;
+        hybridWorkCurrentPage = (hybridWorkData.length ~/ 10) + 1;
+        isFetchingMoreHybridWork = true;
+      }
+      update([hybridWorkWidgetKey]);
+
+      final response = await _leaveRepo.getHybridRequestsData(data: {
+        "page": hybridWorkCurrentPage.toString(),
+        "limit": "10",
+      });
+
+      if (response != null && response.data.isNotEmpty) {
+        if (isInitial) {
+          hybridWorkData = response.data;
+          hybridWorkLastFetchedPage = 1;
+        } else {
+          hybridWorkData.addAll(response.data);
+          hybridWorkLastFetchedPage = hybridWorkCurrentPage;
+        }
+        hybridWorkTotalItems = response.pagination.total;
+      }
+    } catch (e) {
+      LoggerService.error("Error fetching hybrid work data: $e");
+    } finally {
+      isLoadingHybridWork = false;
+      isFetchingMoreHybridWork = false;
+      update([hybridWorkWidgetKey]);
+    }
+  }
+
+  Future<void> loadMoreHybridRequests() async {
+    if (hybridWorkData.length < hybridWorkTotalItems) {
+      await getHybridWorkData(isInitial: false);
     }
   }
 

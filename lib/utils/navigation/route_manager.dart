@@ -121,6 +121,7 @@ import '../../features/trip/view/current_trip_screen.dart';
 import '../../features/trip/view/main_trip_screen.dart';
 import '../../features/trip/view/recent_trip_screen.dart';
 import '../../features/visitor/controller/image_upload_controller.dart';
+import '../../features/leave/view/apply_hybrid_work_request_screen.dart';
 import '../constants/local_storage_key_strings.dart';
 import 'app_routes.dart';
 
@@ -813,6 +814,13 @@ class AppRouter {
             sessionId: sessionId,
             sessionName: sessionName,
           ));
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.hybridApplyScreen,
+        pageBuilder: (context, state) {
+           Get.lazyPut<LeaveController>(() => LeaveController());
+          return hcCustomTransitionPage(const ApplyHybridWorkRequestScreen());
         },
       ),
     ],

@@ -11,7 +11,6 @@ import 'package:intl/intl.dart';
 import 'package:office_book_app/features/profile/view/resignation_workflow_screen.dart';
 import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
-import 'resignation_request_details_screen.dart';
 
 class MyApprovalResignationRequestScreen extends StatelessWidget {
   const MyApprovalResignationRequestScreen({super.key});
@@ -101,7 +100,7 @@ class MyApprovalResignationRequestScreen extends StatelessWidget {
                                               MaterialPageRoute(
                                                 builder: (context) =>
                                                     ResignationWorkflowScreen(
-                                resignationRequestId: item.id!,
+                                resignationRequestId: item.id,
                                                   user: item.user,
                                                 ),
                                               ),
@@ -139,7 +138,7 @@ class MyApprovalResignationRequestScreen extends StatelessWidget {
                                             ),
                                             decoration: BoxDecoration(
                                   color: _getStatusColor(item.status)
-                                                      .withOpacity(0.2),
+                                                      .withValues(alpha:0.2),
                                   borderRadius: BorderRadius.circular(20),
                                               border: Border.all(
                                     color: _getStatusColor(item.status),
@@ -407,7 +406,7 @@ class MyApprovalResignationRequestScreen extends StatelessWidget {
                   style: AppTextStyle.mediumNormalText.copyWith(
                     color: isEnabled
                         ? AppColors.whiteColor
-                        : Colors.grey.withOpacity(0.5),
+                        : Colors.grey.withValues(alpha:0.5),
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),

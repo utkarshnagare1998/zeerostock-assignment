@@ -11,7 +11,6 @@ import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
 import '../../../utils/widgets/user_header_widget.dart';
-import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../controller/library_controller.dart';
 import '../widget/custom_search_widget.dart';
@@ -61,9 +60,9 @@ controller.onTabChanged(0);
     final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
     final controller = Get.find<LibraryController>();
     // Permissions removed: show all tabs
-    final bool canViewAllBooks = true;
-    final bool canViewReservedBooks = true;
-    final bool canViewIssuedBooks = true;
+    const bool canViewAllBooks = true;
+    const bool canViewReservedBooks = true;
+    const bool canViewIssuedBooks = true;
 
     // Create list of available tabs based on permissions
     List<Widget> availableTabs = [];

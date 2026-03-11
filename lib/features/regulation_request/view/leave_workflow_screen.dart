@@ -183,7 +183,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
           decoration: BoxDecoration(
             color: AppColors.cardBackgroundColor,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white.withValues(alpha:0.2)),
+            border: Border.all(color: Colors.white.withValues(alpha:0.1)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -422,6 +422,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                 color: isActiveLevel 
                     ? AppColors.parentBgColor.withValues(alpha:0.1)
                     : Colors.white.withValues(alpha:0.03),
+                   
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
               ),
               child: Row(
@@ -520,7 +521,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
           
           // Expandable Content
           if (isExpanded) ...[
-            Divider(height: 1, color: Colors.white.withOpacity(0.1)),
+            Divider(height: 1, color: Colors.white.withValues(alpha:0.1)),
             Container(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -541,12 +542,12 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
     if (level.approvers == null || level.approvers!.isEmpty) {
       return Row(
         children: [
-          Icon(Icons.person_outline, color: Colors.white.withOpacity(0.3), size: 20),
+          Icon(Icons.person_outline, color: Colors.white.withValues(alpha:0.3), size: 20),
           8.width,
           Text(
             "No Approver Assigned",
             style: AppTextStyle.smallNormalText.copyWith(
-              color: Colors.white.withOpacity(0.5),
+              color: Colors.white.withValues(alpha:0.5),
             ),
           ),
         ],
@@ -578,6 +579,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                   "APPROVER ${level.approvers!.length > 1 ? (index + 1) : ''}",
                   style: AppTextStyle.smallNormalText.copyWith(
                     color: Colors.white.withValues(alpha:0.5),
+                    
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.5,
@@ -594,6 +596,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
                           colors: [
+                            AppColors.parentBgColor.withValues(alpha:0.7),
                             AppColors.parentBgColor.withValues(alpha:0.7),
                             AppColors.parentBgColor,
                           ],
@@ -652,10 +655,12 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                 if (hasActed) ...[
                   16.height,
                   Divider(height: 1, color: Colors.white.withValues(alpha:0.1)),
+                  Divider(height: 1, color: Colors.white.withValues(alpha:0.1)),
                   16.height,
                   _buildOriginalDecisionInfo(approver),
                 ] else if (canApprove) ...[
                   16.height,
+                  Divider(height: 1, color: Colors.white.withValues(alpha:0.1)),
                   Divider(height: 1, color: Colors.white.withValues(alpha:0.1)),
                   16.height,
                   _buildOriginalActionButtons(level, approver),
