@@ -168,7 +168,7 @@ class ProfileScreen extends StatelessWidget {
                                                         ),
                                                       ),
                                                       Text(
-                                                    roleName.capitalizeFirst() ?? '-',
+                                                    roleName.capitalizeFirst() ,
                                                         style: AppTextStyle
                                                             .mediumHeader
                                                             .copyWith(
@@ -203,7 +203,7 @@ class ProfileScreen extends StatelessWidget {
                                                         .capitalizeFirst(),
                                                 managervalue: currentMapping?.managers !=
                                                             null
-                                                        ? "${currentMapping!.managers!.firstName.toString().capitalizeFirst()} ${currentMapping.managers!.lastName.toString().capitalizeFirst() ?? ''}"
+                                                        ? "${currentMapping!.managers!.firstName.toString().capitalizeFirst()} ${currentMapping.managers!.lastName.toString().capitalizeFirst() }"
                                                             .trim()
                                                         : '-',
           

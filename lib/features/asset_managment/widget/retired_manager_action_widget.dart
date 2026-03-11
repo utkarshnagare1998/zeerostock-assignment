@@ -215,7 +215,7 @@ class _RetiredManagerActionWidgetState
               color: AppColors.cardBackgroundColor,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: AppColors.textGreyColor.withOpacity(0.3),
+                color: AppColors.textGreyColor.withValues(alpha:0.3),
               ),
             ),
             child: ctrl.selectedImageFile != null
@@ -257,7 +257,7 @@ class _RetiredManagerActionWidgetState
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
+                const      Icon(
                         Icons.upload_file,
                         size: 40,
                         color: AppColors.textGreyColor,

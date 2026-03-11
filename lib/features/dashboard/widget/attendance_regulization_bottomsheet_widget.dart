@@ -1278,8 +1278,8 @@ void removeAdjustmentEntry(int index) {
                         decoration: BoxDecoration(
                           color: AppColors.parentBgColor,
                           borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
+                          boxShadow: const [
+                        BoxShadow(
                               color: Colors.black12,
                               blurRadius: 4,
                               offset: Offset(0, 2),
@@ -2006,7 +2006,7 @@ if (picked != null) {
                                     color: AppColors.white,
                                   ),
                                 ),
-                                Divider(color: AppColors.textGreyColor),
+                            const    Divider(color: AppColors.textGreyColor),
                                 ListView.builder(
                                   shrinkWrap: true,
                                   itemCount: shiftCtrl.availableShifts.length,

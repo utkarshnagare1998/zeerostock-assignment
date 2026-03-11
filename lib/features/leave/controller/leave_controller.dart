@@ -9,8 +9,6 @@ import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/utils/mic/calenadar_helper.dart';
-import 'package:path_provider/path_provider.dart';
 // ignore: depend_on_referenced_packages
 import 'package:http_parser/http_parser.dart' as http_parser;
 
@@ -2552,7 +2550,7 @@ class LeaveController extends GetxController {
 
         if (uploadedFiles != null && uploadedFiles.isNotEmpty) {
           List<String> attachmentKeys = uploadedFiles
-              .map((file) => file.key ?? "")
+              .map((file) => file.key )
               .where((key) => key.isNotEmpty)
               .toList();
 

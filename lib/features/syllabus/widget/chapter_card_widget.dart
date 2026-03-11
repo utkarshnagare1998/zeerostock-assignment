@@ -139,7 +139,7 @@ class ChapterCardWidget extends StatelessWidget {
               controller.hidetooltip();
             }
           },
-          child: Container(
+          child:  Container(
             width: maxWidth,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

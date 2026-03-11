@@ -4,7 +4,6 @@ import 'package:office_book_app/features/asset_managment/controller/asset_checko
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/themes/app_text_style.dart';
-import '../controller/new_assets_controller.dart';
 import '../model/get_all_checkout_requests.dart' as checkout_request;
 import '../view/add_checkout_screen.dart';
 
@@ -53,7 +52,7 @@ class AddAssetCheckoutCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
+                color: Colors.grey.withValues(alpha:0.1),
                 spreadRadius: 1,
                 blurRadius: 2,
                 offset: const Offset(0, 2),
@@ -85,7 +84,7 @@ class AddAssetCheckoutCard extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                    color: controller.getStatusColor(status).withOpacity(0.1),
+                    color: controller.getStatusColor(status).withValues(alpha:0.1),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: controller.getStatusColor(status),
@@ -109,7 +108,7 @@ class AddAssetCheckoutCard extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: AppColors.parentBgColor.withOpacity(0.1),
+                            color: AppColors.parentBgColor.withValues(alpha:0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: const Icon(
@@ -130,7 +129,7 @@ class AddAssetCheckoutCard extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: AppColors.redColor.withOpacity(0.1),
+                            color: AppColors.redColor.withValues(alpha:0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: const Icon(

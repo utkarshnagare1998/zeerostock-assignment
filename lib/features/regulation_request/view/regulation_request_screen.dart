@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
@@ -163,7 +162,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: Colors.green.withOpacity(0.3),
+            color: Colors.green.withValues(alpha:0.3),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -459,7 +458,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
-                             children: [
+                             children: const [
                                 TextSpan(
                                   text: '*',
                                   style: TextStyle(color: Colors.red),
@@ -2188,10 +2187,10 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                         : "-";
 
                     final isPending =
-                        request.status?.toLowerCase() == "pending";
+                        request.status.toLowerCase() == "pending";
                     final isExpanded = ctrl.isCardExpanded(index);
                     final List<String> proofUrls = request.proofs
-                        .map((proof) => proof.url?.toString() ?? '')
+                        .map((proof) => proof.url.toString() )
                         .where((url) => url.isNotEmpty)
                         .toList();
                         

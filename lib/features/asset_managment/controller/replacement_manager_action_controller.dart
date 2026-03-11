@@ -125,7 +125,7 @@ Future<void> loadAllocationData() async {
     try {
       final firstAllocation = requestDetails.allocations.first;
       if (firstAllocation is Map<String, dynamic>) {
-        allocationId = firstAllocation.id.toString() ?? '';
+        allocationId = firstAllocation.id.toString() ;
       } else {
         allocationId = (firstAllocation as dynamic).id?.toString() ?? '';
       }
@@ -154,7 +154,7 @@ Future<void> loadAllocationData() async {
       allocationDetailData = response;
       
       try {
-        notesController.text = response.data.notes?.toString().trim() ?? '';
+        notesController.text = response.data.notes.toString().trim() ;
       } catch (e) {
         LoggerService.error('Error setting notes: $e');
         notesController.text = '';
@@ -164,7 +164,7 @@ Future<void> loadAllocationData() async {
         if (response.data.assignedDate != null) {
           selectedAssignedDate = response.data.assignedDate;
           final DateFormat dateFormatter = DateFormat('dd/MM/yyyy');
-          assignedDateController.text = dateFormatter.format(response.data.assignedDate!);
+          assignedDateController.text = dateFormatter.format(response.data.assignedDate);
         }
       } catch (e) {
         LoggerService.error('Error setting assigned date: $e');
@@ -187,26 +187,26 @@ Future<void> loadAllocationData() async {
       // Handle asset with null safety
       try {
         if (response.data.asset != null) {
-          allocationSelectedAssetIds = [response.data.asset!.id];
+          allocationSelectedAssetIds = [response.data.asset.id];
           
           String uniqueIdentifier = '';
-          final uid = response.data.asset!.uniqueIdentifier?.toString().trim() ?? '';
-          final serial = response.data.asset!.serialNumber?.toString().trim() ?? '';
+          final uid = response.data.asset.uniqueIdentifier.toString().trim() ;
+          final serial = response.data.asset.serialNumber?.toString().trim() ?? '';
           
           if (uid.isNotEmpty && uid != 'null') {
             uniqueIdentifier = uid;
           } else if (serial.isNotEmpty && serial != 'null') {
             uniqueIdentifier = serial;
           } else {
-            uniqueIdentifier = response.data.asset!.id ?? '';
+            uniqueIdentifier = response.data.asset.id ;
           }
           
           allocationAssetDropdownItems = [{
-            "id": response.data.asset!.id ?? '',
+            "id": response.data.asset.id ,
             "name": uniqueIdentifier,
             "enable": true,
-            "categoryId": response.data.asset!.category?.assetCategoryId?.toString() ?? "",
-            "assetName": response.data.asset!.category?.name?.toString() ?? '',
+            "categoryId": response.data.asset.category.assetCategoryId.toString() ,
+            "assetName": response.data.asset.category.name.toString() ,
           }];
         } else {
           if (allocationSelectedAssetIds.isEmpty) {
@@ -403,7 +403,7 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
                 "name": uniqueIdentifier,
                 "enable": true,
                 "categoryId": "",
-                "assetName": asset.categoryName ?? '',
+                "assetName": asset.categoryName ,
               };
             } catch (assetError) {
               LoggerService.error('Error processing asset: $assetError');
@@ -413,14 +413,14 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
 
           uniqueIdentifierDropdownItems = uniqueAssets.values.toList();
         }  else {
-  if (allocationDetailData?.data?.asset != null) {
-    final allocationAsset = allocationDetailData!.data!.asset!;
-    final assetId = allocationAsset.id ?? '';
+  if (allocationDetailData?.data.asset != null) {
+    final allocationAsset = allocationDetailData!.data.asset;
+    final assetId = allocationAsset.id ;
     
     if (assetId.isNotEmpty) {
       selectedAssetIds = [assetId];
       
-      String uniqueIdentifier = allocationAsset.uniqueIdentifier?.toString().trim() ?? '';
+      String uniqueIdentifier = allocationAsset.uniqueIdentifier.toString().trim() ;
       if (uniqueIdentifier.isEmpty || uniqueIdentifier == 'null') {
         uniqueIdentifier = allocationAsset.serialNumber?.toString().trim() ?? assetId;
       }
@@ -429,8 +429,8 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
         "id": assetId,
         "name": uniqueIdentifier,
         "enable": true,
-        "categoryId": allocationAsset.category?.assetCategoryId?.toString() ?? '',
-        "assetName": allocationAsset.category?.name?.toString() ?? '',
+        "categoryId": allocationAsset.category.assetCategoryId.toString() ,
+        "assetName": allocationAsset.category.name.toString() ,
       }];
     }
   } else {
@@ -667,8 +667,8 @@ void addAssetField({int? maxQuantity}) {
                 "id": datum.assetId,
                 "name": uniqueIdentifier,
                 "enable": true,
-                "categoryId": asset.assetCategory?.assetCategoryId?.toString() ?? '',
-                "assetName": asset.assetCategory?.name ?? '',
+                "categoryId": asset.assetCategory.assetCategoryId.toString() ,
+                "assetName": asset.assetCategory.name ,
               };
             }
           }

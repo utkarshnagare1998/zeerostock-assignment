@@ -8,8 +8,6 @@ import 'package:office_book_app/utils/themes/app_text_style.dart';
 
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../controller/assets_requiest_controller.dart';
-import 'asset_request_details_dialog.dart';
-import '../model/assets_pending_requiest_model.dart' as pending;
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 
@@ -65,7 +63,7 @@ class AssetRequestCard extends StatelessWidget {
                       const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
                     color:
-                          _getStatusColor(request.status).withOpacity(0.1),
+                          _getStatusColor(request.status).withValues(alpha:0.1),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color:_getStatusColor(request.status),
@@ -378,30 +376,30 @@ class AssetRequestCard extends StatelessWidget {
     final statusLower = status.toLowerCase();
     switch (statusLower) {
       case "approved":
-        return Color(0xff4ade80);
+        return const Color(0xff4ade80);
       case "pending":
       case "pending_approval":
       case "pending approval":
-        return Color(0xfffacc15);
+        return const Color(0xfffacc15);
       case "rejected":
-        return Color(0xffef4444);
+        return const Color(0xffef4444);
       case "allocated":
-        return Color(0xff60a5fa);
+        return const Color(0xff60a5fa);
       case "replaced":
-        return Color(0xff22d3ee);
+        return const Color(0xff22d3ee);
       case "in_progress":
       case "in progress":
-        return Color(0xffc084fc);
+        return const Color(0xffc084fc);
       case "returned":
-        return Color(0xff818cf8);
+        return const Color(0xff818cf8);
       case "disallocated":
-        return Color(0xfffb923c);
+        return const Color(0xfffb923c);
       case "resolved":
-        return Color(0xff22c55e);
+        return const Color(0xff22c55e);
       case "repaired":
-        return Color(0xff2dd4bf);
+        return const Color(0xff2dd4bf);
       default:
-        return Colors.grey.shade400;
+        return const Color(0xff888888);
     }
   }
 }

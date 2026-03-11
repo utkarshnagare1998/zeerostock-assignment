@@ -396,7 +396,7 @@ class MyApprovalResignationRequestScreen extends StatelessWidget {
                     icon,
                     color: isEnabled
                         ? AppColors.parentBgColor
-                        : Colors.grey.withOpacity(0.5),
+                        : Colors.grey.withValues(alpha:0.5),
                     size: 18,
                   ),
                   6.width,

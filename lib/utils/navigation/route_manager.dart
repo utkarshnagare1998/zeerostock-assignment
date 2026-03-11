@@ -786,7 +786,7 @@ class AppRouter {
           path: AppRoutes.employeePipScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<PipController>(() => PipController());
-            return hcCustomTransitionPage(EmployeePipScreen());
+            return hcCustomTransitionPage(const EmployeePipScreen());
           }),
       GoRoute(
           path: AppRoutes.employeePipTaskScreen,

@@ -210,7 +210,7 @@ class _ResignationRequestDetailsScreenState
                   color: AppColors.cardBackgroundColor,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: _getStatusColor(details.status).withOpacity(0.3),
+                    color: _getStatusColor(details.status).withValues(alpha:0.3),
                     width: 1,
                   ),
                 ),
@@ -523,13 +523,13 @@ class _ResignationRequestDetailsScreenState
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'pending':
-        return Color(0xfffacc15);
+        return const Color(0xfffacc15);
       case 'approved':
         return Colors.green;
       case 'rejected':
         return Colors.red;
       case 'revoked':
-        return Color(0xfff1c40f);
+        return const Color(0xfff1c40f);
       default:
         return Colors.grey;
     }

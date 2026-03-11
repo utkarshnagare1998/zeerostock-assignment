@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/environment_config/env_paths.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/date_conversion.dart';
@@ -174,7 +173,7 @@ class NewAssetManagerActionController extends GetxController {
               final uniqueId = asset.uniqueIdentifier;
               final serialNo = asset.serialNumber ?? '';
 
-              if (uniqueId!.isNotEmpty && uniqueId != 'null') {
+              if (uniqueId.isNotEmpty && uniqueId != 'null') {
                 displayName = uniqueId;
               } else if (serialNo.isNotEmpty && serialNo != 'null') {
                 displayName = serialNo;
@@ -244,8 +243,8 @@ class NewAssetManagerActionController extends GetxController {
         "id": asset.id,
         "name": uniqueIdentifier,
         "enable": true,
-        "categoryId": asset.category.assetCategoryId ?? '',
-        "assetName": asset.category.name ?? '',
+        "categoryId": asset.category.assetCategoryId ,
+        "assetName": asset.category.name ,
       }
     ];
 
