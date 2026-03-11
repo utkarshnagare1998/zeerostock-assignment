@@ -651,7 +651,7 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
     Map<String, dynamic> data = {
       "email": emailController.text.trim(),
       "password": passTextEditingController.text.trim(),
-      // "device_id": deviceId ?? ""
+      "device_id": deviceId ?? ""
     };
 
     final resp = await _service.postRequest(
