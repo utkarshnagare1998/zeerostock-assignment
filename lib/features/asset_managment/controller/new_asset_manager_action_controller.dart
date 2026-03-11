@@ -96,12 +96,7 @@ class NewAssetManagerActionController extends GetxController {
     if (requestStatus == 'allocated' &&
         requestDetails.allocations != null &&
         requestDetails.allocations.isNotEmpty) {
-      await fetchAllocationData();
-
-      if (allocationData != null) {
-        update([managerActionKey]);
-        return;
-      }
+          await fetchAllocationData();
     }
 
     if (requestDetails.items.isEmpty) {
@@ -515,7 +510,6 @@ class NewAssetManagerActionController extends GetxController {
       await newAssetsController.getAssetRequestDetails(requestId ?? '');
       await assetsController.getAllRequiest();
       allocationData = null;
-      await fetchAllocationData();
 
       hideLoadingDialog();
       ToastServices.dismissProgress();

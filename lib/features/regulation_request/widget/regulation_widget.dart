@@ -25,7 +25,13 @@ class RegulationWidget extends StatelessWidget {
   final String? shiftTotalTime;
   final bool showSelection;
   final bool isSelected;
+  final String? dateLabel;
+  final String? inTimeLabel;
+  final String? outTimeLabel;
+  final bool showStatusInHeader;
+  final bool showDateInHeader;
   final ValueChanged<bool?>? onSelectionChanged;
+  final VoidCallback? onTap;
 
   const RegulationWidget({
     super.key,
@@ -50,7 +56,13 @@ class RegulationWidget extends StatelessWidget {
     this.shiftTotalTime,
     this.showSelection = false,
     this.isSelected = false,
+    this.dateLabel,
+    this.inTimeLabel,
+    this.outTimeLabel,
+    this.showStatusInHeader = false,
+    this.showDateInHeader = true,
     this.onSelectionChanged,
+    this.onTap,
   });
 
   Color _getTotalHoursColor() {
@@ -86,7 +98,6 @@ class RegulationWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.bottomBarBackColor,
         borderRadius: BorderRadius.circular(10),
@@ -94,208 +105,226 @@ class RegulationWidget extends StatelessWidget {
             ? Border.all(color: AppColors.parentBgColor, width: 2)
             : null,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              if (showSelection) ...[
-                GestureDetector(
-                  onTap: () => onSelectionChanged?.call(!isSelected),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeInOut,
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.parentBgColor : Colors.transparent,
-                      border: Border.all(
-                        color: isSelected ? AppColors.parentBgColor : Colors.grey.shade600,
-                        width: 2,
-                      ),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: isSelected
-                        ? const Icon(
-                            Icons.check_rounded,
-                            size: 16,
-                            color: Colors.white,
-                          )
-                        : null,
-                  ),
-                ),
-                12.width,
-              ],
-              Expanded(
-                child: Text(
-                  employeeName,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.white,
-                  ),
-                ),
-              ),
-              _buildTimeColumn("Date", date),
-            ],
-          ),
-          10.height,
-
-          if (showInAndOutTime)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Expanded(child: _buildTimeColumn("In", inTime)),
-                _buildTimeColumn("Out", outTime),
-              ],
-            ),
-
-          if (showInAndOutTime &&
-              totalHours != null &&
-              totalHours!.isNotEmpty) ...[
-            8.height,
-            _buildTotalHoursRow("Total Hours", totalHours!),
-          ],
-
-          8.height,
-          Row(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                "Reason: ",
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 13,
-                  color: Colors.grey[400],
-                ),
-              ),
-              4.width,
-              Expanded(
-                child: GestureDetector(
-                  onTap: onToggle,
-                  child: AnimatedCrossFade(
-                    firstChild: Text(
-                      reason.isNotEmpty ? reason : 'No reason provided',
-                      maxLines: 1,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  if (showSelection) ...[
+                    GestureDetector(
+                      onTap: () => onSelectionChanged?.call(!isSelected),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeInOut,
+                        width: 24,
+                        height: 24,
+                        decoration: BoxDecoration(
+                          color: isSelected ? AppColors.parentBgColor : Colors.transparent,
+                          border: Border.all(
+                            color: isSelected ? AppColors.parentBgColor : Colors.grey.shade600,
+                            width: 2,
+                          ),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: isSelected
+                            ? const Icon(
+                                Icons.check_rounded,
+                                size: 16,
+                                color: Colors.white,
+                              )
+                            : null,
+                      ),
+                    ),
+                    12.width,
+                  ],
+                  Expanded(
+                    child: Text(
+                      employeeName,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyle.mediumNormalText.copyWith(
-                        fontSize: 14,
-                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.white,
                       ),
                     ),
-                    secondChild: Text(
-                      reason.isNotEmpty ? reason : 'No reason provided',
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        fontSize: 14,
-                        color: Colors.white,
-                      ),
-                    ),
-                    crossFadeState: isExpanded
-                        ? CrossFadeState.showSecond
-                        : CrossFadeState.showFirst,
-                    duration: const Duration(milliseconds: 300),
                   ),
-                ),
+                  if (showStatusInHeader && status != null && status!.isNotEmpty) ...[
+                    8.width,
+                    _buildStatusBadge(status!),
+                  ],
+                  if (showDateInHeader) ...[
+                    8.width,
+                    _buildTimeColumn(dateLabel ?? "Date", date),
+                  ],
+                ],
               ),
-            ],
-          ),
+              10.height,
 
-          if (cancelReason != null && cancelReason!.isNotEmpty) ...[
-            10.height,
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Cancel Reason: ",
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    fontSize: 13,
-                    color: Colors.grey[400],
-                  ),
+              if (showInAndOutTime)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    if (!showDateInHeader)
+                      Expanded(child: _buildTimeColumn(dateLabel ?? "Date", date)),
+                    if (inTime.isNotEmpty)
+                      Expanded(child: _buildTimeColumn(inTimeLabel ?? "In", inTime)),
+                    if (outTime.isNotEmpty)
+                      _buildTimeColumn(outTimeLabel ?? "Out", outTime),
+                  ],
                 ),
-                4.width,
-                Expanded(
-                  child: GestureDetector(
-                    onTap: onCancelReasonToggle,
-                    child: AnimatedCrossFade(
-                      firstChild: Text(
-                        cancelReason!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyle.mediumNormalText
-                            .copyWith(fontSize: 14, color: Colors.white),
-                      ),
-                      secondChild: Text(
-                        cancelReason!,
-                        style: AppTextStyle.mediumNormalText
-                            .copyWith(fontSize: 14, color: Colors.white),
-                      ),
-                      crossFadeState: isCancelReasonExpanded
-                          ? CrossFadeState.showSecond
-                          : CrossFadeState.showFirst,
-                      duration: const Duration(milliseconds: 300),
+
+              if (showInAndOutTime &&
+                  totalHours != null &&
+                  totalHours!.isNotEmpty) ...[
+                8.height,
+                _buildTotalHoursRow("Total Hours", totalHours!),
+              ],
+
+              8.height,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Reason: ",
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 13,
+                      color: Colors.grey[400],
                     ),
                   ),
-                ),
-              ],
-            ),
-          ],
-
-          10.height,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              if (status != null && status!.isNotEmpty) _buildStatusBadge(status!),
-              if (onApprove != null || onReject != null || onCancel != null) ...[
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    if (onReject != null)
-                      _actionButton(
-                        "Reject",
-                        AppColors.buttonBackgroundColor,
-                        AppColors.redColorDark,
-                        onReject,
-                      ),
-                    if (onReject != null && onApprove != null) 10.width,
-                    if (onApprove != null)
-                      ElevatedButton(
-                        onPressed: onApprove,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.green,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 8),
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8)),
-                        ),
-                        child: Text(
-                          "Approve",
-                          style: AppTextStyle.largeHeader.copyWith(
-                            fontSize: 12,
-                            color: AppColors.white,
+                  4.width,
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: onToggle,
+                      child: AnimatedCrossFade(
+                        firstChild: Text(
+                          reason.isNotEmpty ? reason : 'No reason provided',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 14,
+                            color: Colors.white,
                           ),
                         ),
+                        secondChild: Text(
+                          reason.isNotEmpty ? reason : 'No reason provided',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            fontSize: 14,
+                            color: Colors.white,
+                          ),
+                        ),
+                        crossFadeState: isExpanded
+                            ? CrossFadeState.showSecond
+                            : CrossFadeState.showFirst,
+                        duration: const Duration(milliseconds: 300),
                       ),
-                    if (onCancel != null && isApproved) ...[
-                      if (onApprove != null || onReject != null) 10.width,
-                      _actionButton(
-                        "Cancel",
-                        AppColors.buttonBackgroundColor,
-                        AppColors.redColorDark,
-                        onCancel,
+                    ),
+                  ),
+                ],
+              ),
+
+              if (cancelReason != null && cancelReason!.isNotEmpty) ...[
+                10.height,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "Cancel Reason: ",
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 13,
+                        color: Colors.grey[400],
                       ),
-                    ],
+                    ),
+                    4.width,
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: onCancelReasonToggle,
+                        child: AnimatedCrossFade(
+                          firstChild: Text(
+                            cancelReason!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyle.mediumNormalText
+                                .copyWith(fontSize: 14, color: Colors.white),
+                          ),
+                          secondChild: Text(
+                            cancelReason!,
+                            style: AppTextStyle.mediumNormalText
+                                .copyWith(fontSize: 14, color: Colors.white),
+                          ),
+                          crossFadeState: isCancelReasonExpanded
+                              ? CrossFadeState.showSecond
+                              : CrossFadeState.showFirst,
+                          duration: const Duration(milliseconds: 300),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ],
+
+              10.height,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  if (!showStatusInHeader && status != null && status!.isNotEmpty) _buildStatusBadge(status!),
+                  if (onApprove != null || onReject != null || onCancel != null) ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        if (onReject != null)
+                          _actionButton(
+                            "Reject",
+                            AppColors.buttonBackgroundColor,
+                            AppColors.redColorDark,
+                            onReject,
+                          ),
+                        if (onReject != null && onApprove != null) 10.width,
+                        if (onApprove != null)
+                          ElevatedButton(
+                            onPressed: onApprove,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.green,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 8),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8)),
+                            ),
+                            child: Text(
+                              "Approve",
+                              style: AppTextStyle.largeHeader.copyWith(
+                                fontSize: 12,
+                                color: AppColors.white,
+                              ),
+                            ),
+                          ),
+                        if (onCancel != null && isApproved) ...[
+                          if (onApprove != null || onReject != null) 10.width,
+                          _actionButton(
+                            "Cancel",
+                            AppColors.buttonBackgroundColor,
+                            AppColors.redColorDark,
+                            onCancel,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -314,8 +343,7 @@ class RegulationWidget extends StatelessWidget {
           time,
           style: AppTextStyle.mediumNormalText.copyWith(
             fontSize: 13,
-            fontWeight: FontWeight.bold,
-            color: AppColors.parentBgColor,
+            color: AppColors.white,
           ),
         ),
       ],
@@ -323,7 +351,6 @@ class RegulationWidget extends StatelessWidget {
   }
 
   Widget _buildTotalHoursRow(String label, String time) {
-    final color = _getTotalHoursColor();    
     return Row(
       children: [
         Text(
@@ -336,88 +363,75 @@ class RegulationWidget extends StatelessWidget {
         Text(
           time,
           style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 14,
+            fontSize: 13,
+            color: _getTotalHoursColor(),
             fontWeight: FontWeight.bold,
-            color: color,
           ),
         ),
       ],
     );
   }
 
-  Widget _actionButton(
-    String text,
-    Color color,
-    Color buttonTextColor,
-    VoidCallback? onPressed,
-  ) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        backgroundColor: AppColors.backgroundColor,
-        foregroundColor: buttonTextColor,
-        side: BorderSide(
-          color: buttonTextColor,
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        minimumSize: const Size(60, 32),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+  Widget _buildStatusBadge(String status) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: _getStatusColor(status).withValues(alpha:0.2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _getStatusColor(status)),
       ),
       child: Text(
-        text,
-        style: AppTextStyle.largeHeader.copyWith(
+        status.toUpperCase(),
+        style: AppTextStyle.mediumNormalText.copyWith(
           fontSize: 12,
+          color: _getStatusColor(status),
           fontWeight: FontWeight.bold,
-          color: buttonTextColor,
         ),
       ),
     );
   }
 
-  Widget _buildStatusBadge(String rawStatus) {
-    final s = rawStatus.toLowerCase();
-    Color statusColor;
-    String statusText;
-
-    switch (s) {
+  Color _getStatusColor(String status) {
+    switch (status.toLowerCase()) {
       case 'approved':
-        statusColor = AppColors.parentBgColor;
-        statusText = 'Approved';
-        break;
-      case 'pending':
-        statusColor = AppColors.orangeColor;
-        statusText = 'Pending';
-        break;
+        return Colors.green;
       case 'rejected':
-        statusColor = AppColors.redColorDark;
-        statusText = 'Rejected';
-        break;
-      case 'canceled':
+        return Colors.red;
+      case 'pending':
+        return Colors.orange;
       case 'cancelled':
-        statusColor = Colors.grey;
-        statusText = s == 'canceled' ? 'Canceled' : 'Cancelled';
-        break;
+        return Colors.grey;
       default:
-        statusColor = AppColors.regularizationPendingColor;
-        statusText = rawStatus;
+        return Colors.blue;
     }
+  }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: statusColor.withValues(alpha:0.2),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: statusColor, width: 1),
+  Widget _actionButton(
+    String label,
+    Color bgColor,
+    Color textColor,
+    VoidCallback? onPressed,
+  ) {
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: bgColor,
+        foregroundColor: textColor,
+        elevation: 0,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        minimumSize: Size.zero,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8),
+          side: BorderSide(color: textColor.withOpacity(0.5)),
+        ),
       ),
       child: Text(
-        statusText.toUpperCase(),
-        style: AppTextStyle.smallNormalText.copyWith(
-          color: statusColor,
+        label,
+        style: AppTextStyle.mediumNormalText.copyWith(
           fontSize: 12,
-          fontWeight: FontWeight.w600,
+          color: textColor,
+          fontWeight: FontWeight.bold,
         ),
       ),
     );

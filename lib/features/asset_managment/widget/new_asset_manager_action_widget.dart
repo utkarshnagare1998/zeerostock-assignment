@@ -17,6 +17,9 @@ import '../controller/new_assets_controller.dart';
 import 'repair_manager_action_widget.dart';
 import 'return_manager_action_widget.dart';
 import 'replacement_manager_action_widget.dart';
+import '../repo/asset_checkout_repo.dart';
+import 'package:get_storage/get_storage.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 
 class NewAssetManagerActionWidget extends StatefulWidget {
   final String requestId;
@@ -43,7 +46,26 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
   void initState() {
     super.initState();
     managerController = Get.find<NewAssetManagerActionController>();
-    managerController.initializeData(widget.requestId);
+    _fetchAssetDetails();
+  }
+
+  Future<void> _fetchAssetDetails() async {
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    final repo = NewAssetCheckoutRepo();
+    final response = await repo.getAssetDetailsData(
+      clientId: clientId ?? '',
+      requestId: widget.requestId,
+    );
+
+    if (response != null && response.request != null) {
+      newAssetsController.selectedAssetDetails = response.request;
+      newAssetsController.update([newAssetsController.assetDetailsKey]);
+      managerController.initializeData(widget.requestId);
+      managerController.update([managerController.managerActionKey]);
+    } else {
+      managerController.initializeData(widget.requestId);
+      managerController.update([managerController.managerActionKey]);
+    }
   }
 
   @override
@@ -664,6 +686,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
             items: dropdownItems,
             selectedValue: selectedValue,
       onChanged: isReadOnly ? null : (value) {
+        
                     controller.selectAsset(index, value, quantity);
                   },
             hintTextColor: AppColors.white,

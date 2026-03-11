@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -9,7 +10,6 @@ import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/employee_pip_card_controller.dart';
 import '../model/employee_pip_model.dart';
-import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../leave/repo/leave_repo.dart';
 import 'package:office_book_app/utils/mic/office_book_webluncher.dart';
 
@@ -77,28 +77,36 @@ class PipCustomCard extends StatelessWidget {
       }
 
       final firstAttachment = pip.attachments.first;
-      String finalUrl = firstAttachment.presignedUrl;
+      final key = firstAttachment.key.trim();
+      final existingUrl = firstAttachment.presignedUrl.trim();
+      String finalUrl = '';
 
-      if (finalUrl.isEmpty) {
-        final key = firstAttachment.key;
-        if (key.isEmpty) {
-          ToastServices.error("Error", "No attachments available");
-          return;
-        }
-
+      if (key.isNotEmpty) {
         final presignedUrl =
             await LeaveRepo().getPresignedUrl(leaveDocumentUrl: key);
-        if (presignedUrl == null || presignedUrl.isEmpty) {
-          ToastServices.error("Error", "Unable to load attachment");
-          return;
+        if (presignedUrl != null && presignedUrl.trim().isNotEmpty) {
+          finalUrl = presignedUrl.trim();
         }
-        finalUrl = presignedUrl;
+      }
+
+      if (finalUrl.isEmpty) {
+        finalUrl = key.isNotEmpty && _isHttpUrl(key) ? key : existingUrl;
+      }
+
+      if (finalUrl.isEmpty) {
+        ToastServices.error("Error", "Unable to load attachment");
+        return;
       }
 
       await launchWebUrl(finalUrl);
     } catch (_) {
       ToastServices.error("Error", "Failed to open attachment");
     }
+  }
+
+  bool _isHttpUrl(String value) {
+    final uri = Uri.tryParse(value.trim());
+    return uri != null && (uri.scheme == 'http' || uri.scheme == 'https');
   }
 
   Widget _detailItem(
@@ -152,8 +160,8 @@ class PipCustomCard extends StatelessWidget {
         final statusText = controller.statusText;
 
         return Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+          margin: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
           decoration: BoxDecoration(
             color: AppColors.cardBackgroundColor,
             borderRadius: BorderRadius.circular(12),
@@ -172,18 +180,6 @@ class PipCustomCard extends StatelessWidget {
                   8.width,
                   Expanded(
                     child: _pairItem(
-                      "End",
-                      controller.formatDate(pip.endDate),
-                      valueColor: AppColors.white,
-                    ),
-                  ),
-                ],
-              ),
-              8.height,
-              Row(
-                children: [
-                  Expanded(
-                    child: _pairItem(
                       "Duration",
                       controller.formatDuration(pip.pipDurationDays),
                       valueColor: AppColors.white,
@@ -191,7 +187,8 @@ class PipCustomCard extends StatelessWidget {
                   ),
                 ],
               ),
-              8.height,
+              12.height,
+             
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -213,9 +210,10 @@ class PipCustomCard extends StatelessWidget {
               10.height,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   _statusPill(statusText, statusColor),
-                  100.width,
+                  const Spacer(),
                   if (pip.attachments.isNotEmpty)
                     ElevatedButton(
                       onPressed: () async {
@@ -260,7 +258,6 @@ class PipCustomCard extends StatelessWidget {
                   ),
                 ],
               ),
-              10.height,
             ],
           ),
         );

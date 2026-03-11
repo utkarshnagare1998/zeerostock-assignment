@@ -22,7 +22,7 @@ import '../../features/dashboard/controller/shift_controller.dart';
 import '../../features/profile/controller/profile_controller.dart';
 import '../../features/leave/controller/leave_controller.dart';
 import '../../features/leave_request/controller/leave_request_controller.dart';
-import '../../features/regulation_request/controller/regulation_controller.dart';
+import '../regulation_request/controller/regularization_controller.dart';
 import 'model/app_version_model_response.dart';
 import 'model/get_user_model_repsponse.dart';
 import 'model/get_user_permission_response.dart';
@@ -1016,8 +1016,8 @@ class BottomNavBarController extends GetxController {
         await leaveRequestController.getAllLeaveRequest();
       }
 
-      if (Get.isRegistered<RegulationController>()) {
-        final regulationController = Get.find<RegulationController>();
+      if (Get.isRegistered<RegularizationController>()) {
+        final regulationController = Get.find<RegularizationController>();
         regulationController.allregularizationrequests.clear();
         regulationController.allcompensatoryOffRequests.clear();
         regulationController.totalRequests = 0;
