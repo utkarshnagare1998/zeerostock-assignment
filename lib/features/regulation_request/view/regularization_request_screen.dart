@@ -18,7 +18,7 @@ import '../../leave/widget/enhanced_cancel_reason_sheet.dart';
 import '../../leave_request/controller/leave_request_controller.dart';
 import '../../leave_request/widget/comment_bottom_sheet_widget.dart';
 import '../../leave_request/widget/leave_request_container_widget.dart';
-import '../controller/regulation_controller.dart';
+import '../controller/regularization_controller.dart';
 import '../controller/draggable_fab_controller.dart';
 import '../widget/regulation_widget.dart';
 import '../widget/draggable_filter_fab.dart';
@@ -27,16 +27,17 @@ import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldfor
 import '../widget/cancel_regularization_bottom_sheet.dart';
 import '../widget/break_adjustment_card_widget.dart';
 import 'leave_workflow_screen.dart';
+import 'hybrid_workflow_screen.dart';
 
 
-class RegulationRequestScreen extends StatefulWidget {
-  const RegulationRequestScreen({super.key});
+class RegularizationRequestScreen extends StatefulWidget {
+  const RegularizationRequestScreen({super.key});
 
   @override
-  State<RegulationRequestScreen> createState() => _RegulationRequestScreenState();
+  State<RegularizationRequestScreen> createState() => _RegulationRequestScreenState();
 }
 
-class _RegulationRequestScreenState extends State<RegulationRequestScreen> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+class _RegulationRequestScreenState extends State<RegularizationRequestScreen> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late TabController _tabController;
   int _lastTabIndex = -1;
 
@@ -711,20 +712,14 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     
     final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
     final bool hasBreakAdjustmentPermission = bottomNavController.hasPermissionAction('BA', 'read');
-    final int tabLength = hasBreakAdjustmentPermission ? 4 : 3;
-    final RegulationController controller = Get.find<RegulationController>();
+    final int tabLength = hasBreakAdjustmentPermission ? 5 : 4;
+    final RegularizationController controller = Get.find<RegularizationController>();
     final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
 
     int initialIndex = 0;
-    if (controller.selectedType == 'comp-off') {
-      initialIndex = 1;
-    } else if (controller.selectedType == 'leaves') {
-      initialIndex = 2;
-    } else if (controller.selectedType == 'break-adjustment' && hasBreakAdjustmentPermission) {
-      initialIndex = 3;
-    }
+    controller.selectedType = 'regularization'; // Reset to first tab
     
-    _tabController = TabController(length: tabLength, vsync: this, initialIndex: initialIndex);
+    _tabController = TabController(length: tabLength, vsync: this, initialIndex: 0);
     _lastTabIndex = _tabController.index;
 
     // Add listener for tab changes - this fires both during and after animation
@@ -738,8 +733,10 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
       controller.getAllComOffRequest(page: 1, pageSize: controller.pageSize, reset: true);
     } else if (initialIndex == 2) {
       leaveController.getAllLeaveRequest(searchQuery: controller.searchQuery);
-    } else if (initialIndex == 3) {
+    } else if (initialIndex == 3 && hasBreakAdjustmentPermission) {
       controller.getAllBreakAdjustmentRequest(page: 1, pageSize: controller.pageSize, reset: true);
+    } else if (initialIndex == (hasBreakAdjustmentPermission ? 4 : 3)) {
+      controller.getAllHybridApprovalRequest(page: 1, pageSize: controller.pageSize, reset: true);
     }
 
     if (!Get.isRegistered<DraggableFabController>()) {
@@ -753,7 +750,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
   }
 
   void _handleTabChange() {
-    final RegulationController controller = Get.find<RegulationController>();
+    final RegularizationController controller = Get.find<RegularizationController>();
     final LeaveRequestController leaveController =
         Get.find<LeaveRequestController>();
     final int currentIndex = _tabController.index;
@@ -769,7 +766,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         leaveController.clearSelections();
 
         // Force immediate UI update
-        controller.update([RegulationController.uiUpdate]);
+        controller.update([RegularizationController.uiUpdate]);
         controller.update();
         leaveController.update([LeaveRequestController.leaveRequestWidgetKey]);
         leaveController.update();
@@ -786,7 +783,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
       leaveController.clearSelections();
 
       // Force immediate UI update to ensure state is reflected immediately, especially on mobile
-      controller.update([RegulationController.uiUpdate]);
+      controller.update([RegularizationController.uiUpdate]);
       controller.update();
       leaveController.update([LeaveRequestController.leaveRequestWidgetKey]);
       leaveController.update();
@@ -800,6 +797,8 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         leaveController.getAllLeaveRequest(searchQuery: controller.searchQuery);
       } else if (index == 3 && hasBreakAdjustmentPermission) {
           controller.setSelectedType('break-adjustment');
+      } else if (index == (hasBreakAdjustmentPermission ? 4 : 3)) {
+          controller.setSelectedType('hybrid-work');
       }
 
       _lastTabIndex = index;
@@ -812,7 +811,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     _tabController.removeListener(_handleTabChange);
     _tabController.dispose();
 
-    final RegulationController controller = Get.find<RegulationController>();
+    final RegularizationController controller = Get.find<RegularizationController>();
     final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
 
     controller.clearAllSelections();
@@ -823,13 +822,13 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
 
   @override
   Widget build(BuildContext context) {
-    final RegulationController controller = Get.find<RegulationController>();
+    final RegularizationController controller = Get.find<RegularizationController>();
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
     final double screenHeight = MediaQuery.of(context).size.height;
     final double headerHeight = screenHeight * 0.17;
     final bool hasBreakAdjustmentPermission = bottomNavController.hasPermissionAction('BA', 'read');
-    final int tabLength = hasBreakAdjustmentPermission ? 4 : 3;
+    final int tabLength = hasBreakAdjustmentPermission ? 5 : 4;
     
     // if (controller.selectedType != 'regularization') {
     //   controller.resetToDefaultTab();
@@ -891,7 +890,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       ),
                       indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
                       labelColor: AppColors.white,
-                      unselectedLabelColor: AppColors.white.withValues(alpha:0.75),
+                      unselectedLabelColor: AppColors.white.withOpacity(0.75),
                       labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                       unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                       dividerColor: Colors.transparent,
@@ -977,10 +976,31 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                 );
                               },
                             ),
-                    ),],
                     ),
-                    GetBuilder<RegulationController>(
-                      id: RegulationController.uiUpdate,
+                          Tab(
+                            child: AnimatedBuilder(
+                              animation: _tabController.animation!,
+                              builder: (context, child) {
+                                final isSelected = _tabController.index == (hasBreakAdjustmentPermission ? 4 : 3);
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(22),
+                                    border: Border.all(
+                                      width: 1.5,
+                                      color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                    ),
+                                  ),
+                                  child: const Center(child: Text('Hybrid Work')),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    GetBuilder<RegularizationController>(
+                      id: RegularizationController.uiUpdate,
                       builder: (c) {
                         return Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 12),
@@ -1002,19 +1022,19 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                               decoration: InputDecoration(
                                 hintText: c.getSearchHintForCurrentTab(),
                                 hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                                  color: AppColors.white.withValues(alpha:0.5),
+                                  color: AppColors.white.withOpacity(0.5),
                                   fontSize: 14,
                                 ),
                                 prefixIcon: Icon(
                                   Icons.search,
-                                  color: AppColors.white.withValues(alpha:0.5),
+                                  color: AppColors.white.withOpacity(0.5),
                                   size: 20,
                                 ),
                                 suffixIcon: c.searchQuery.isNotEmpty
                                     ? IconButton(
                                         icon: Icon(
                                           Icons.clear,
-                                          color: AppColors.white.withValues(alpha:0.5),
+                                          color: AppColors.white.withOpacity(0.5),
                                           size: 20,
                                         ),
                                         onPressed: () {
@@ -1061,6 +1081,10 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                               child: _buildBreakAdjustmentTab(
                                   controller, bottomNavController),
                             ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            child: _buildHybridWorkTab(controller, bottomNavController),
+                          ),
                         ],
                       ),
                     ),
@@ -1077,16 +1101,16 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     );
   }
 
-  Widget _buildRegularizationTab(RegulationController controller, BottomNavBarController bottomNavController) {
+  Widget _buildRegularizationTab(RegularizationController controller, BottomNavBarController bottomNavController) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         15.height,
-        GetBuilder<RegulationController>(
-          id: RegulationController.uiUpdate,
+        GetBuilder<RegularizationController>(
+          id: RegularizationController.uiUpdate,
           builder: (_) {
-            return GetBuilder<RegulationController>(
-              id: RegulationController.selectionUpdate,
+            return GetBuilder<RegularizationController>(
+              id: RegularizationController.selectionUpdate,
               builder: (_) {
                 final currentStatus = controller.currentSelectedStatus;
 
@@ -1136,8 +1160,8 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         ),
 
         Expanded(
-          child: GetBuilder<RegulationController>(
-            id: RegulationController.uiUpdate,
+          child: GetBuilder<RegularizationController>(
+            id: RegularizationController.uiUpdate,
             builder: (ctrl) {
               if (ctrl.isLoading && ctrl.allregularizationrequests.isEmpty) {
                 return const Center(
@@ -1169,8 +1193,8 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                     reset: true,
                   );
                 },
-                child: GetBuilder<RegulationController>(
-                  id: RegulationController.selectionUpdate,
+                child: GetBuilder<RegularizationController>(
+                  id: RegularizationController.selectionUpdate,
                   builder: (selectionCtrl) {
                     final rebuildKey = selectionCtrl.selectionRebuildKey;
                     final selectedCount = selectionCtrl.selectionCountForCurrentTab;
@@ -1225,10 +1249,10 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                 ? ctrl.canSelectRegularization(request)
                                 : isPending;
 
-                        return GetBuilder<RegulationController>(
-                          id: RegulationController.selectionUpdate,
+                        return GetBuilder<RegularizationController>(
+                          id: RegularizationController.selectionUpdate,
                           builder: (_) {
-                        final currentController = Get.find<RegulationController>();
+                        final currentController = Get.find<RegularizationController>();
                             final requestId = request.id ?? '';
                         final currentIsSelected = currentController.isCardSelected(requestId, forceTab: 'regularization');
 
@@ -1348,16 +1372,16 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     );
   }
 
-  Widget _buildCompensatoryOffTab(RegulationController controller, BottomNavBarController bottomNavController) {
+  Widget _buildCompensatoryOffTab(RegularizationController controller, BottomNavBarController bottomNavController) {
     return Padding(
       padding: const EdgeInsets.only(top: 15),
       child: Column(
         children: [
-          GetBuilder<RegulationController>(
-            id: RegulationController.uiUpdate,
+          GetBuilder<RegularizationController>(
+            id: RegularizationController.uiUpdate,
             builder: (_) {
-              return GetBuilder<RegulationController>(
-                id: RegulationController.selectionUpdate,
+              return GetBuilder<RegularizationController>(
+                id: RegularizationController.selectionUpdate,
                 builder: (_) {
                   final currentStatus = controller.currentSelectedStatus;
                   if (currentStatus.toLowerCase() == 'all') return const SizedBox.shrink();
@@ -1399,8 +1423,8 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
             },
           ),
           Expanded(
-            child: GetBuilder<RegulationController>(
-              id: RegulationController.uiUpdate,
+            child: GetBuilder<RegularizationController>(
+              id: RegularizationController.uiUpdate,
               builder: (ctrl) {
                 if (ctrl.isLoading && ctrl.allcompensatoryOffRequests.isEmpty) {
                   return const Center(
@@ -1431,8 +1455,8 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       reset: true,
                     );
                   },
-                  child: GetBuilder<RegulationController>(
-                    id: RegulationController.selectionUpdate,
+                  child: GetBuilder<RegularizationController>(
+                    id: RegularizationController.selectionUpdate,
                     builder: (selectionCtrl) {
                       final rebuildKey = selectionCtrl.selectionRebuildKey;
                       final selectedCount = selectionCtrl.selectionCountForCurrentTab;
@@ -1472,10 +1496,10 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       final isCancelExpanded = ctrl.isCancelReasonExpanded(index);
                           final currentStatus = ctrl.currentSelectedStatus;
 
-                          return GetBuilder<RegulationController>(
-                            id: RegulationController.selectionUpdate,
+                          return GetBuilder<RegularizationController>(
+                            id: RegularizationController.selectionUpdate,
                             builder: (_) {
-                          final currentController = Get.find<RegulationController>();
+                          final currentController = Get.find<RegularizationController>();
                               final requestId = request.id ?? '';
                           final currentIsSelected = currentController.isCardSelected(requestId, forceTab: 'comp-off');
 
@@ -1552,7 +1576,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     );
   }
 
-  Widget _buildLeaveRequestsTab(RegulationController controller, BottomNavBarController bottomNavController) {
+  Widget _buildLeaveRequestsTab(RegularizationController controller, BottomNavBarController bottomNavController) {
     final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1775,7 +1799,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
   }
 
   void _openFilterBottomSheet(BuildContext context) {
-    final RegulationController regCtrl = Get.find<RegulationController>();
+    final RegularizationController regCtrl = Get.find<RegularizationController>();
     final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
 
     final List<Map<String, dynamic>> statuses = [
@@ -2086,6 +2110,13 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                   pageSize: regCtrl.pageSize,
                                   reset: true,
                                 );
+                              } else if (regCtrl.selectedType == 'hybrid-work') {
+                                regCtrl.setSelectedStatusForCurrentTab(tempSelection);
+                                await regCtrl.getAllHybridApprovalRequest(
+                                  page: 1,
+                                  pageSize: regCtrl.pageSize,
+                                  reset: true,
+                                );
                               }
                               if (context.mounted) Navigator.of(context).pop();
                             },
@@ -2122,15 +2153,15 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
     );
   }
 
-  Widget _buildBreakAdjustmentTab(RegulationController controller,
+  Widget _buildBreakAdjustmentTab(RegularizationController controller,
       BottomNavBarController bottomNavController) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         15.height,
         Expanded(
-          child: GetBuilder<RegulationController>(
-            id: RegulationController.uiUpdate,
+          child: GetBuilder<RegularizationController>(
+            id: RegularizationController.uiUpdate,
             builder: (ctrl) {
               if (ctrl.isLoading && ctrl.allBreakAdjustmentRequests.isEmpty) {
                 return const Center(
@@ -2265,6 +2296,138 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
       ],
     );
   }
+
+  Widget _buildHybridWorkTab(RegularizationController controller,
+      BottomNavBarController bottomNavController) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        15.height,
+        Expanded(
+          child: GetBuilder<RegularizationController>(
+            id: RegularizationController.uiUpdate,
+            builder: (ctrl) {
+              if (ctrl.isLoading && ctrl.allHybridApprovalRequests.isEmpty) {
+                return const Center(
+                  child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                );
+              }
+
+              final allRequests = ctrl.allHybridApprovalRequests;
+
+              if (!ctrl.isLoading && allRequests.isEmpty) {
+                return const SingleChildScrollView(
+                  child: Center(
+                    child: DataNotFoundButtonWidget(
+                      title: "No hybrid work requests available",
+                      des: "",
+                      buttonActive: false,
+                    ),
+                  ),
+                );
+              }
+
+              final totalRecords = ctrl.totalRequests;
+
+              return RefreshIndicator(
+                color: AppColors.parentBgColor,
+                backgroundColor: AppColors.cardBackgroundColor,
+                onRefresh: () async {
+                  await ctrl.getAllHybridApprovalRequest(
+                    page: 1,
+                    pageSize: ctrl.pageSize,
+                    reset: true,
+                  );
+                },
+                child: PaginationWidget(
+                  key: ValueKey('${ctrl.searchQuery}_${ctrl.currentSelectedStatus}_hybrid'),
+                  totalRecords: totalRecords,
+                  itemCount: allRequests.length,
+                  fetchData: ctrl.fetchHybridApprovalRequests,
+                  shimmer: ctrl.isPaginationLoading
+                      ? const Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: Center(
+                            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                  noResultFound: const DataNotFoundButtonWidget(
+                    des: "",
+                    buttonActive: false,
+                  ),
+                  itemBuilder: (context, index) {
+                    final request = allRequests[index];
+                    final startDate = request.workStartDate != null 
+                        ? DateTimeConversion.formatBackendDateWithIST(request.workStartDate.toString())
+                        : "-";
+                    final endDate = request.workEndDate != null
+                        ? DateTimeConversion.formatBackendDateWithIST(request.workEndDate.toString())
+                        : "-";
+                    
+                    String formattedStatus = request.status;
+                    if (request.status.toUpperCase() == 'PA') {
+                      formattedStatus = 'Pending';
+                    } else if (request.status.toUpperCase() == 'A') {
+                      formattedStatus = 'Approved';
+                    } else if (request.status.toUpperCase() == 'R') {
+                      formattedStatus = 'Rejected';
+                    }
+
+                    final isExpanded = ctrl.isCardExpanded(index);
+                    
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 15.0),
+                      child: RegulationWidget(
+                        index: index,
+                        isExpanded: isExpanded,
+                        onToggle: () => ctrl.toggleCardExpansion(index),
+                        employeeName: "${request.user.firstName} ${request.user.lastName}",
+                        status: formattedStatus,
+                        showStatusInHeader: true,
+                        showDateInHeader: false,
+                        dateLabel: "Start Date",
+                        date: startDate,
+                        inTimeLabel: "End Date",
+                        inTime: endDate,
+                        outTime: '',
+                        showInAndOutTime: true,
+                        reason: request.reason,
+                        isApproved: formattedStatus.toLowerCase() == 'approved',
+                        onApprove: null,
+                        onReject: null,
+                        isCancelReasonExpanded: false,
+                        onCancelReasonToggle: () {},
+                        onTap: () async {
+                          if (request.id != null) {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => HybridWorkflowScreen(
+                                  triggerId: request.id,
+                                  title: 'Hybrid Approval Workflow',
+                                ),
+                              ),
+                            );
+                            ctrl.getAllHybridApprovalRequest(
+                              page: 1,
+                              pageSize: ctrl.pageSize,
+                              reset: true,
+                            );
+                          }
+                        },
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
 
 
 
