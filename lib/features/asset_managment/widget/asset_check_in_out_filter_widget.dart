@@ -27,7 +27,7 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
           ),
           decoration:const BoxDecoration(
             color: AppColors.cardBackgroundColor,
-            borderRadius: const BorderRadius.vertical(
+            borderRadius:  BorderRadius.vertical(
               top: Radius.circular(28),
             ),
           ),
@@ -232,7 +232,7 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
         Text(
           label,
           style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white.withOpacity(0.7),
+            color: AppColors.white.withValues(alpha: 0.7),
             fontSize: 14,
           ),
         ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/syllabus/controller/syllabus_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
@@ -219,7 +218,7 @@ class ChapterCardWidget extends StatelessWidget {
                                   MediaQuery.of(Get.context!).size.width * 0.8,
                             ),
                             child: Material(
-                              color: AppColors.textGreyColor.withOpacity(0.7),
+                              color: AppColors.textGreyColor.withValues(alpha:0.7),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 7, vertical: 7),

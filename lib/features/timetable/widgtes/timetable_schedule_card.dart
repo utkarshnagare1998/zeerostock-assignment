@@ -3,14 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
-import 'package:office_book_app/features/document/model/document_model.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
 import 'package:office_book_app/utils/widgets/title_dropdown_widget/title_dropdown.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/themes/app_text_style.dart';
 import '../../../utils/constants/app_strings.dart';
-import '../../dashboard/controller/attendance_regularization_controller.dart';
 import '../controller/time_table_calendar_controller.dart';
 
 class TimetableScheduleCard extends StatelessWidget {
@@ -91,7 +88,7 @@ class TimetableScheduleCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         decoration: BoxDecoration(
           color: isNow
-              ? AppColors.parentBgColor.withOpacity(0.1)
+              ? AppColors.parentBgColor.withValues(alpha:0.1)
               : AppColors.cardBackgroundColor,
           borderRadius: BorderRadius.circular(15),
           border: isNow
@@ -99,7 +96,7 @@ class TimetableScheduleCard extends StatelessWidget {
               : null,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha:0.05),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -675,7 +672,7 @@ class TimetableScheduleCard extends StatelessWidget {
     Color indicatorColor;
 
     if (isPast) {
-      indicatorColor = AppColors.textGreyColor.withOpacity(0.3);
+      indicatorColor = AppColors.textGreyColor.withValues(alpha:0.3);
     } else if (isNow) {
       indicatorColor = AppColors.parentBgColor;
     } else {
@@ -819,9 +816,9 @@ class TimetableScheduleCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: statusColor.withOpacity(0.1),
+        color: statusColor.withValues(alpha:0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: statusColor.withOpacity(0.3)),
+        border: Border.all(color: statusColor.withValues(alpha:0.3)),
       ),
       child: Text(
         statusText,

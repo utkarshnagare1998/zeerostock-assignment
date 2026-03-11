@@ -23,7 +23,6 @@ import '../controller/draggable_fab_controller.dart';
 import '../widget/regulation_widget.dart';
 import '../widget/draggable_filter_fab.dart';
 import '../model/regulation_request_response_model.dart';
-import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../widget/cancel_regularization_bottom_sheet.dart';
 import '../widget/break_adjustment_card_widget.dart';
 import 'leave_workflow_screen.dart';
@@ -89,12 +88,12 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
           gradient: LinearGradient(
             colors: value
                 ? [
-                    AppColors.parentBgColor.withOpacity(0.2),
-                    AppColors.parentBgColor.withOpacity(0.1),
+                    AppColors.parentBgColor.withValues(alpha: 0.2),
+                    AppColors.parentBgColor.withValues(alpha: 0.1),
                   ]
                 : [
-                    Colors.white.withOpacity(0.05),
-                    Colors.white.withOpacity(0.02),
+                    Colors.white.withValues(alpha: 0.05),
+                    Colors.white.withValues(alpha: 0.02),
                   ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -103,7 +102,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
           border: Border.all(
             color: value 
                 ? AppColors.parentBgColor
-                : Colors.white.withOpacity(0.2),
+                : Colors.white.withValues(alpha: 0.2),
             width: 1.5,
           ),
         ),
@@ -124,7 +123,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                 borderRadius: BorderRadius.circular(6),
               ),
               child: value
-                  ? Icon(
+                  ? const Icon(
                       Icons.check_rounded,
                       size: 16,
                       color: Colors.white,
@@ -300,7 +299,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         'Are you sure you want to ${isApprove ? 'approve' : 'reject'} this regularization request?',
                         textAlign: TextAlign.center,
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: Colors.white.withOpacity(0.7),
+                          color: Colors.white.withValues(alpha:0.7),
                           fontSize: 14,
                         ),
                       ),
@@ -312,7 +311,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
                             decoration: BoxDecoration(
                               border: Border.all(
-                                color: Colors.white.withOpacity(0.1),
+                                color: Colors.white.withValues(alpha:0.7),
                                 width: 1,
                               ),
                               borderRadius: BorderRadius.circular(12),
@@ -322,7 +321,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                 Text(
                                   "Previous Time :",
                                   style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: Colors.white.withOpacity(0.7),
+                                    color: Colors.white.withValues(alpha:0.7),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -336,7 +335,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                         Text(
                                           "Previous In",
                                       style: AppTextStyle.mediumNormalText.copyWith(
-                                        color: Colors.white.withOpacity(0.4),
+                                        color: Colors.white.withValues(alpha:0.4),
                                             fontSize: 10,
                                           ),
                                         ),
@@ -356,7 +355,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                         Text(
                                           "Previous Out",
                                       style: AppTextStyle.mediumNormalText.copyWith(
-                                        color: Colors.white.withOpacity(0.4),
+                                        color: Colors.white.withValues(alpha:0.4),
                                             fontSize: 10,
                                           ),
                                         ),
@@ -382,7 +381,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
                             decoration: BoxDecoration(
                               border: Border.all(
-                                color: Colors.white.withOpacity(0.1),
+                                color: Colors.white.withValues(alpha:0.1),
                                 width: 1,
                               ),
                               borderRadius: BorderRadius.circular(12),
@@ -392,7 +391,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                 Text(
                                   "Regularization Time :",
                                   style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: Colors.white.withOpacity(0.7),
+                                    color: Colors.white.withValues(alpha:0.7),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -406,7 +405,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                         Text(
                                           "In Time",
                                       style: AppTextStyle.mediumNormalText.copyWith(
-                                        color: Colors.white.withOpacity(0.4),
+                                        color: Colors.white.withValues(alpha:0.4),
                                             fontSize: 10,
                                           ),
                                         ),
@@ -426,7 +425,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                         Text(
                                           "Out Time",
                                       style: AppTextStyle.mediumNormalText.copyWith(
-                                        color: Colors.white.withOpacity(0.4),
+                                        color: Colors.white.withValues(alpha:0.4),
                                             fontSize: 10,
                                           ),
                                         ),
@@ -456,11 +455,11 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                             text: TextSpan(
                               text: 'Reason for Rejection ',
                               style: AppTextStyle.mediumNormalText.copyWith(
-                                color: Colors.white.withOpacity(0.7),
+                                color: Colors.white.withValues(alpha:0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
-                              children: [
+                             children: [
                                 TextSpan(
                                   text: '*',
                                   style: TextStyle(color: Colors.red),
@@ -472,12 +471,12 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         8.height,
                         Container(
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.05),
+                            color: Colors.white.withValues(alpha:0.05),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: errorMessage != null
                                   ? Colors.red
-                                  : Colors.white.withOpacity(0.1),
+                                  : Colors.white.withValues(alpha:0.1),
                             ),
                           ),
                           child: TextFormField(
@@ -487,7 +486,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                             decoration: InputDecoration(
                               hintText: "Enter reason for rejection...",
                               hintStyle: TextStyle(
-                                color: Colors.white.withOpacity(0.3),
+                                color: Colors.white.withValues(alpha:0.3),
                                 fontSize: 13,
                               ),
                               border: InputBorder.none,
@@ -532,7 +531,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                               onPressed: () => Navigator.pop(context, false),
                               style: OutlinedButton.styleFrom(
                                 side: BorderSide(
-                                    color: Colors.white.withOpacity(0.3),
+                                    color: Colors.white.withValues(alpha:0.3),
                                     width: 1.5),
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12)),
@@ -542,7 +541,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                               child: Text(
                                 'Cancel',
                                 style: AppTextStyle.mediumNormalText.copyWith(
-                                  color: Colors.white.withOpacity(0.9),
+                                  color: Colors.white.withValues(alpha:0.9),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -621,10 +620,10 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.green.withOpacity(0.2),
+                  color: Colors.green.withValues(alpha:0.2),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
+                child:const  Icon(
                   Icons.check_circle_outline_rounded,
                   color: Colors.green,
                   size: 48,
@@ -644,7 +643,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                 'Are you sure you want to approve the selected requests?',
                 textAlign: TextAlign.center,
                 style: AppTextStyle.mediumNormalText.copyWith(
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha:0.8),
                   fontSize: 15,
                 ),
               ),
@@ -656,7 +655,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       onPressed: () => Navigator.pop(context, false),
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withValues(alpha:0.3),
                           width: 1.5,
                         ),
                         shape: RoundedRectangleBorder(
@@ -666,7 +665,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       child: Text(
                         'Cancel',
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha:0.9),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -891,7 +890,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       ),
                       indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
                       labelColor: AppColors.white,
-                      unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                      unselectedLabelColor: AppColors.white.withValues(alpha:0.75),
                       labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                       unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                       dividerColor: Colors.transparent,
@@ -989,7 +988,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                               color: AppColors.cardBackgroundColor,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: AppColors.white.withOpacity(0.1),
+                                color: AppColors.white.withValues(alpha:0.1),
                                 width: 1,
                               ),
                             ),
@@ -1002,19 +1001,19 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                               decoration: InputDecoration(
                                 hintText: c.getSearchHintForCurrentTab(),
                                 hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                                  color: AppColors.white.withOpacity(0.5),
+                                  color: AppColors.white.withValues(alpha:0.5),
                                   fontSize: 14,
                                 ),
                                 prefixIcon: Icon(
                                   Icons.search,
-                                  color: AppColors.white.withOpacity(0.5),
+                                  color: AppColors.white.withValues(alpha:0.5),
                                   size: 20,
                                 ),
                                 suffixIcon: c.searchQuery.isNotEmpty
                                     ? IconButton(
                                         icon: Icon(
                                           Icons.clear,
-                                          color: AppColors.white.withOpacity(0.5),
+                                          color: AppColors.white.withValues(alpha:0.5),
                                           size: 20,
                                         ),
                                         onPressed: () {
@@ -1742,12 +1741,12 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         showViewButton: (request.leaveAttachmentMapping != null &&
                                 request.leaveAttachmentMapping!.isNotEmpty &&
                 request.leaveAttachmentMapping!.first.leaveAttachment != null &&
-                request.leaveAttachmentMapping!.first.leaveAttachment!.isNotEmpty &&
+                request.leaveAttachmentMapping!.first.leaveAttachment.isNotEmpty &&
                                 (canApprove || canReject)),
 onViewAttachment: (request.leaveAttachmentMapping != null &&
                                 request.leaveAttachmentMapping!.isNotEmpty &&
                 request.leaveAttachmentMapping!.first.leaveAttachment != null &&
-                request.leaveAttachmentMapping!.first.leaveAttachment!.isNotEmpty)
+                request.leaveAttachmentMapping!.first.leaveAttachment.isNotEmpty)
                             ? () {
                                 controller.viewLeaveAttachment(
                                   request.leaveAttachmentMapping,
@@ -1838,7 +1837,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
+                    color: Colors.black.withValues(alpha:0.3),
                     blurRadius: 20,
                     offset: const Offset(0, -5),
                   ),
@@ -1860,7 +1859,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                         height: 4,
                         margin: const EdgeInsets.only(bottom: 20),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withValues(alpha:0.3),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -1869,10 +1868,10 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.parentBgColor.withOpacity(0.15),
+                              color: AppColors.parentBgColor.withValues(alpha:0.15),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Icon(
+                            child: const  Icon(
                               Icons.filter_list_rounded,
                               color: AppColors.parentBgColor,
                               size: 24,
@@ -1911,7 +1910,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                             icon: Container(
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.1),
+                                color: Colors.white.withValues(alpha:0.1),
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
@@ -1963,13 +1962,13 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                     ),
                                     decoration: BoxDecoration(
                                       color: selected
-                                          ? AppColors.parentBgColor.withOpacity(0.15)
-                                          : Colors.white.withOpacity(0.05),
+                                          ? AppColors.parentBgColor.withValues(alpha:0.15)
+                                          : Colors.white.withValues(alpha:0.05),
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
                                         color: selected
                                             ? AppColors.parentBgColor
-                                            : Colors.white.withOpacity(0.1),
+                                            : Colors.white.withValues(alpha:0.1),
                                         width: selected ? 2 : 1,
                                       ),
                                     ),
@@ -1978,7 +1977,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                         Container(
                                           padding: const EdgeInsets.all(10),
                                           decoration: BoxDecoration(
-                                            color: (statusData['color'] as Color).withOpacity(0.15),
+                                            color: (statusData['color'] as Color).withValues(alpha:0.15),
                                             borderRadius: BorderRadius.circular(12),
                                           ),
                                           child: Icon(
@@ -2008,7 +2007,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                             border: Border.all(
                                               color: selected
                                                   ? AppColors.parentBgColor
-                                                  : Colors.white.withOpacity(0.4),
+                                                  : Colors.white.withValues(alpha:0.4),
                                               width: 2,
                                             ),
                                           ),
@@ -2037,13 +2036,13 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                             gradient: LinearGradient(
                               colors: [
                                 AppColors.parentBgColor,
-                                AppColors.parentBgColor.withOpacity(0.8),
+                                AppColors.parentBgColor.withValues(alpha:0.8),
                               ],
                             ),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.parentBgColor.withOpacity(0.4),
+                                color: AppColors.parentBgColor.withValues(alpha:0.4),
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),

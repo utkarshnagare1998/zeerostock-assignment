@@ -2,11 +2,9 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:office_book_app/features/profile/model/profile_user_model.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import '../constants/app_colors.dart';
-import '../constants/app_images.dart';
 
 class BackgroundProfileWidget extends StatelessWidget {
   final Widget? headerWidget;
@@ -92,7 +90,7 @@ class BackgroundProfileWidget extends StatelessWidget {
                       topRight: Radius.circular(30)),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
+                        color: Colors.black.withValues(alpha: 0.2),
                         blurRadius: 8.0,
                         spreadRadius: 2.0,
                         offset: const Offset(0, 4),
@@ -130,7 +128,7 @@ class BackgroundProfileWidget extends StatelessWidget {
                   fit: BoxFit.cover,
                   alignment: Alignment.bottomCenter,
                   colorFilter: ColorFilter.mode(
-                    Colors.black.withOpacity(0.25),
+                    Colors.black.withValues(alpha: 0.25),
                     BlendMode.darken,
                   ),
                 ),
@@ -151,7 +149,7 @@ class BackgroundProfileWidget extends StatelessWidget {
                   fit: BoxFit.cover,
                   alignment: Alignment.bottomCenter,
                   colorFilter: ColorFilter.mode(
-                    Colors.black.withOpacity(0.25),
+                    Colors.black.withValues(alpha: 0.25),
                     BlendMode.darken,
                   ),
                 ),
@@ -188,7 +186,7 @@ class BackgroundProfileWidget extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                AppColors.backgroundColor.withOpacity(0.9),
+                AppColors.backgroundColor.withValues(alpha: 0.9),
                 AppColors.backgroundColor,
               ],
             ),
@@ -202,9 +200,9 @@ class BackgroundProfileWidget extends StatelessWidget {
             height: 140,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white.withOpacity(0.25),
+              color: Colors.white.withValues(alpha: 0.25),
               border: Border.all(
-                color: Colors.white.withOpacity(0.4),
+                color: Colors.white.withValues(alpha: 0.4),
                 width: 3,
               ),
               boxShadow: [
@@ -251,7 +249,7 @@ class BackgroundProfileWidget extends StatelessWidget {
             fit: BoxFit.cover,
             alignment: Alignment.bottomCenter,
             colorFilter: ColorFilter.mode(
-              Colors.black.withOpacity(0.2),
+              Colors.black.withValues(alpha:0.2),
               BlendMode.darken,
             ),
           ),

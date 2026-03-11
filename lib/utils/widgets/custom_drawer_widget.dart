@@ -477,7 +477,6 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import 'package:office_book_app/features/login/controller/group_helper.dart';
-import 'package:office_book_app/features/login/controller/login_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../features/profile/controller/profile_controller.dart';
 import '../../features/visitor/controller/image_upload_controller.dart';
@@ -928,7 +927,7 @@ class CustomDrawer extends StatelessWidget {
           ),
           border: Border(
             bottom: BorderSide(
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 20.1),
               width: 1,
             ),
           ),
@@ -992,7 +991,7 @@ class CustomDrawer extends StatelessWidget {
                           Text(
                             _getdesignationName(),
                             style: AppTextStyle.smallNormalText.copyWith(
-                              color: Colors.white.withOpacity(0.7),
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
                             ),
                           ),
@@ -1067,19 +1066,19 @@ class CustomDrawer extends StatelessWidget {
           shape: BoxShape.circle,
           gradient: LinearGradient(
             colors: [
-              AppColors.parentBgColor.withOpacity(0.8),
-              AppColors.parentBgColor.withOpacity(0.6),
+              AppColors.parentBgColor.withValues(alpha: 0.8),
+              AppColors.parentBgColor.withValues(alpha: 0.6),
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           border: Border.all(
-            color: Colors.white.withOpacity(0.3),
+            color: Colors.white.withValues(alpha: 0.3),
             width: 2,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -1137,13 +1136,13 @@ class CustomDrawer extends StatelessWidget {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
           ],
           border: Border.all(
-            color: Colors.white.withOpacity(0.3),
+            color: Colors.white.withValues(alpha: 0.3),
             width: 2,
           ),
         ),
@@ -1236,8 +1235,8 @@ class CustomDrawer extends StatelessWidget {
         shape: BoxShape.circle,
         gradient: LinearGradient(
           colors: [
-            AppColors.parentBgColor.withOpacity(0.8),
-            AppColors.parentBgColor.withOpacity(0.6),
+            AppColors.parentBgColor.withValues ( alpha: 0.8),
+            AppColors.parentBgColor.withValues(alpha: 0.6),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1299,7 +1298,7 @@ class CustomDrawer extends StatelessWidget {
         style: AppTextStyle.mediumNormalText.copyWith(
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          color: Colors.white.withOpacity(0.6),
+          color: Colors.white.withValues(alpha: 0.6),
           letterSpacing: 0.5,
         ),
       ),
@@ -1332,8 +1331,8 @@ class CustomDrawer extends StatelessWidget {
                   height: 36,
                   decoration: BoxDecoration(
                     color: isDestructive
-                        ? Colors.red.withOpacity(0.1)
-                        : Colors.white.withOpacity(0.1),
+                        ? Colors.red.withValues(alpha: 0.1)
+                        : Colors.white.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
@@ -1373,7 +1372,7 @@ class CustomDrawer extends StatelessWidget {
                 8.width,
                 Icon(
                   Icons.chevron_right,
-                  color: Colors.white.withOpacity(0.3),
+                  color: Colors.white.withValues(alpha: 0.3),
                   size: 20,
                 ),
               ],
@@ -1436,7 +1435,7 @@ class CustomDrawer extends StatelessWidget {
           content: Text(
             "Are you sure you want to logout?",
             style: AppTextStyle.smallNormalText.copyWith(
-              color: Colors.white.withOpacity(0.8),
+              color: Colors.white.withValues(alpha: 0.8),
             ),
           ),
           actions: [
@@ -1447,7 +1446,7 @@ class CustomDrawer extends StatelessWidget {
               child: Text(
                 "Cancel",
                 style: AppTextStyle.mediumNormalText.copyWith(
-                  color: Colors.white.withOpacity(0.7),
+                  color: Colors.white.withValues(alpha:0.7),
                 ),
               ),
             ),
@@ -1557,7 +1556,7 @@ class EnhancedDrawerItem extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.1),
+                    color: Colors.white.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
@@ -1597,7 +1596,7 @@ class EnhancedDrawerItem extends StatelessWidget {
                 8.width,
                 Icon(
                   Icons.chevron_right,
-                  color: Colors.white.withOpacity(0.3),
+                  color: Colors.white.withValues(alpha:0.3),
                   size: 20,
                 ),
               ],

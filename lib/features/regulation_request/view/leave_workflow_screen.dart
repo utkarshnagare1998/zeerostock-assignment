@@ -183,7 +183,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
           decoration: BoxDecoration(
             color: AppColors.cardBackgroundColor,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.white.withOpacity(0.1)),
+            border: Border.all(color: Colors.white.withValues(alpha:0.2)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -235,7 +235,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
         Text(
           label,
           style: AppTextStyle.smallNormalText.copyWith(
-            color: Colors.white.withOpacity(0.5),
+            color: Colors.white.withValues(alpha:0.5),
             fontSize: 11,
             fontWeight: FontWeight.w500,
           ),
@@ -264,7 +264,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
           Text(
             label,
             style: AppTextStyle.smallNormalText.copyWith(
-              color: Colors.white.withOpacity(0.5),
+              color: Colors.white.withValues(alpha:0.5),
               fontSize: 11,
               fontWeight: FontWeight.w500,
             ),
@@ -398,13 +398,13 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isActiveLevel ? AppColors.parentBgColor : Colors.white.withOpacity(0.1),
+          color: isActiveLevel ? AppColors.parentBgColor : Colors.white.withValues(alpha:0.1),
           width: isActiveLevel ? 2 : 1,
         ),
         boxShadow: isActiveLevel
             ? [
                 BoxShadow(
-                  color: AppColors.parentBgColor.withOpacity(0.2),
+                  color: AppColors.parentBgColor.withValues(alpha:0.2),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 )
@@ -420,8 +420,8 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: isActiveLevel 
-                    ? AppColors.parentBgColor.withOpacity(0.1)
-                    : Colors.white.withOpacity(0.03),
+                    ? AppColors.parentBgColor.withValues(alpha:0.1)
+                    : Colors.white.withValues(alpha:0.03),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
               ),
               child: Row(
@@ -432,17 +432,17 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                     height: 32,
                     decoration: BoxDecoration(
                       color: isApproved 
-                          ? Colors.green.withOpacity(0.2)
+                          ? Colors.green.withValues(alpha:0.2)
                           : isActiveLevel
-                              ? AppColors.parentBgColor.withOpacity(0.2)
-                              : Colors.white.withOpacity(0.1),
+                              ? AppColors.parentBgColor.withValues(alpha:0.2)
+                              : Colors.white.withValues(alpha:0.2),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: isApproved 
                             ? Colors.green
                             : isActiveLevel
                                 ? AppColors.parentBgColor
-                                : Colors.white.withOpacity(0.3),
+                                : Colors.white.withValues(alpha:0.3),
                       ),
                     ),
                     alignment: Alignment.center,
@@ -476,7 +476,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                         Text(
                           level.role?.name ?? "Approver",
                           style: AppTextStyle.smallNormalText.copyWith(
-                            color: Colors.white.withOpacity(0.6),
+                            color: Colors.white.withValues(alpha:0.6),
                             fontSize: 12,
                           ),
                         ),
@@ -487,9 +487,9 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
-                      color: statusColor.withOpacity(0.15),
+                      color: statusColor.withValues(alpha:0.15),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: statusColor.withOpacity(0.3)),
+                      border: Border.all(color: statusColor.withValues(alpha:0.3)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -510,7 +510,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                   8.width,
                   Icon(
                     isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha:0.5),
                     size: 24,
                   ),
                 ],
@@ -577,7 +577,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                 Text(
                   "APPROVER ${level.approvers!.length > 1 ? (index + 1) : ''}",
                   style: AppTextStyle.smallNormalText.copyWith(
-                    color: Colors.white.withOpacity(0.5),
+                    color: Colors.white.withValues(alpha:0.5),
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.5,
@@ -594,11 +594,11 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
                           colors: [
-                            AppColors.parentBgColor.withOpacity(0.7),
+                            AppColors.parentBgColor.withValues(alpha:0.7),
                             AppColors.parentBgColor,
                           ],
                         ),
-                        border: Border.all(color: Colors.white.withOpacity(0.2), width: 2),
+                        border: Border.all(color: Colors.white.withValues(alpha:0.2), width: 2),
                       ),
                       alignment: Alignment.center,
                       child: Text(
@@ -628,13 +628,13 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                           4.height,
                           Row(
                             children: [
-                              Icon(Icons.work_outline, size: 12, color: Colors.white.withOpacity(0.5)),
+                              Icon(Icons.work_outline, size: 12, color: Colors.white.withValues(alpha:0.5)),
                               4.width,
                               Expanded(
                                 child: Text(
                                   roleName,
                                   style: AppTextStyle.smallNormalText.copyWith(
-                                    color: Colors.white.withOpacity(0.6),
+                                    color: Colors.white.withValues(alpha:0.6),
                                     fontSize: 12,
                                   ),
                                   maxLines: 1,
@@ -651,12 +651,12 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                 
                 if (hasActed) ...[
                   16.height,
-                  Divider(height: 1, color: Colors.white.withOpacity(0.1)),
+                  Divider(height: 1, color: Colors.white.withValues(alpha:0.1)),
                   16.height,
                   _buildOriginalDecisionInfo(approver),
                 ] else if (canApprove) ...[
                   16.height,
-                  Divider(height: 1, color: Colors.white.withOpacity(0.1)),
+                  Divider(height: 1, color: Colors.white.withValues(alpha:0.1)),
                   16.height,
                   _buildOriginalActionButtons(level, approver),
                 ],
@@ -688,9 +688,9 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha:0.1),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha:0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -714,12 +714,12 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                       4.height,
                       Row(
                         children: [
-                          Icon(Icons.access_time, size: 12, color: Colors.white.withOpacity(0.5)),
+                          Icon(Icons.access_time, size: 12, color: Colors.white.withValues(alpha:0.5)),
                           4.width,
                           Text(
                             dateStr,
                             style: AppTextStyle.smallNormalText.copyWith(
-                              color: Colors.white.withOpacity(0.6),
+                              color: Colors.white.withValues(alpha:0.6),
                               fontSize: 11,
                             ),
                           ),
@@ -736,13 +736,13 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                  width: double.infinity,
                  padding: const EdgeInsets.all(8),
                  decoration: BoxDecoration(
-                   color: Colors.black.withOpacity(0.2),
+                   color: Colors.black.withValues(alpha:0.2),
                    borderRadius: BorderRadius.circular(4),
                  ),
                  child: Text(
                    "Reason: $reasonText",
                    style: AppTextStyle.smallNormalText.copyWith(
-                     color: Colors.white.withOpacity(0.8),
+                     color: Colors.white.withValues(alpha:0.8),
                      fontStyle: FontStyle.italic,
                      fontSize: 12
                    ),

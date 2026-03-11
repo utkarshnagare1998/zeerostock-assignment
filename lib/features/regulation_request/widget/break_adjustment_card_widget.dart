@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
-import '../../leave/controller/leave_controller.dart';
-import 'package:get/get.dart';
 
 class BreakAdjustmentCardWidget extends StatelessWidget {
   final String employeeName;
@@ -85,7 +81,7 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         border: showStatusBorder 
           ? Border.all(
-              color: statusColor.withOpacity(0.5),
+              color: statusColor.withValues(alpha:0.5),
               width: 1,
             )
           : null,
@@ -308,7 +304,7 @@ Row(
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: statusColor.withOpacity(0.15),
+        color: statusColor.withValues(alpha:0.15),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: statusColor, width: 1),
       ),
