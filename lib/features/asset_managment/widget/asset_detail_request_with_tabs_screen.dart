@@ -1349,7 +1349,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
                     children: [
                       Expanded(
                         child: Text(
-                          assetName,
+                          '${assetCategory.name ?? 'Unknown'}${assetCategory.subType != null && assetCategory.subType.toString().trim().isNotEmpty ? " - ${assetCategory.subType}" : ""}',
                           style: AppTextStyle.mediumNormalText.copyWith(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
