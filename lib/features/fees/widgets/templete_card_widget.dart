@@ -40,7 +40,7 @@ class TemplateCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         side: BorderSide(
           color: hasComponents 
-              ? AppColors.parentBgColor.withOpacity(0.2) 
+              ? AppColors.parentBgColor.withValues(alpha:0.2) 
               : Colors.transparent,
           width: 1,
         ),
@@ -128,7 +128,7 @@ class TemplateCard extends StatelessWidget {
                             ? "$componentsCount Component${componentsCount > 1 ? 's' : ''}" 
                             : "No Components",
                         style: AppTextStyle.smallNormalText.copyWith(
-                          color: AppColors.white.withOpacity(0.8),
+                          color: AppColors.white.withValues(alpha:0.8),
                         ),
                       ),
                       if (hasComponents)
@@ -149,7 +149,7 @@ class TemplateCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.parentBgColor.withOpacity(0.1),
+                        color: AppColors.parentBgColor.withValues(alpha:0.1),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Row(
@@ -185,7 +185,7 @@ class TemplateCard extends StatelessWidget {
         Icon(
           isEnabled ? Icons.check_circle : Icons.cancel,
           size: 16,
-          color: isEnabled ? Colors.green : Colors.red.withOpacity(0.7),
+          color: isEnabled ? Colors.green : Colors.red.withValues(alpha:0.7),
         ),
         const SizedBox(width: 4),
         Text(

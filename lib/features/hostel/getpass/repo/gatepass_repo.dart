@@ -9,7 +9,6 @@ import '../model/get_all_in_out_gatepass_model.dart';
 import '../model/get_gatepass_approvals.dart';
 import '../model/getepass_reqeust_response.dart';
 import '../model/getpass_response_model.dart';
-import '../../../../features/profile/model/workflow_trigger_model.dart';
 
 abstract class IGatepassRepo {
   Future<GatepassResponse?> getAllGatepasses({

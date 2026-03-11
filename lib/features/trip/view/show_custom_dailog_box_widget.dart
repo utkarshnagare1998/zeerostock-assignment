@@ -45,7 +45,7 @@ class CustomConfirmationDialog extends StatelessWidget {
           color: AppColors.backgroundColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: AppColors.parentBgColor.withOpacity(0.3),
+            color: AppColors.parentBgColor.withValues(alpha:0.3),
             width: 1,
           ),
         ),
@@ -57,7 +57,7 @@ class CustomConfirmationDialog extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: (iconColor ?? AppColors.parentBgColor).withOpacity(0.1),
+                  color: (iconColor ?? AppColors.parentBgColor).withValues(alpha:0.1),
                   borderRadius: BorderRadius.circular(50),
                 ),
                 child: Icon(
@@ -86,7 +86,7 @@ class CustomConfirmationDialog extends StatelessWidget {
             Text(
               subtitle,
               style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.white.withOpacity(0.9),
+                color: AppColors.white.withValues(alpha:0.9),
                 fontSize: 14,
               ),
               textAlign: TextAlign.center,
@@ -98,7 +98,7 @@ class CustomConfirmationDialog extends StatelessWidget {
               Text(
                 description!,
                 style: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.white.withOpacity(0.7),
+                  color: AppColors.white.withValues(alpha:0.7),
                   fontSize: 12,
                 ),
                 textAlign: TextAlign.center,
@@ -119,7 +119,7 @@ class CustomConfirmationDialog extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                         side: BorderSide(
-                          color: AppColors.textGreyColor.withOpacity(0.5),
+                          color: AppColors.textGreyColor.withValues(alpha:0.5),
                         ),
                       ),
                     ),

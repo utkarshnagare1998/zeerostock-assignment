@@ -97,7 +97,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha:0.05),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -125,7 +125,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                      Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.2),
+                        color: statusColor.withValues(alpha:0.2),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: statusColor, width: 1),
                       ),
@@ -326,7 +326,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
     showDialog(
       context: context,
       barrierDismissible: true,
-      barrierColor: Colors.black.withOpacity(0.6),
+      barrierColor: Colors.black.withValues(alpha:0.6),
       builder: (BuildContext context) {
         return Dialog(
           backgroundColor: Colors.transparent,
@@ -342,7 +342,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.3),
+                  color: Colors.black.withValues(alpha:0.3),
                   blurRadius: 30,
                   offset: const Offset(0, 10),
                 ),
@@ -357,8 +357,8 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        AppColors.parentBgColor.withOpacity(0.15),
-                        AppColors.parentBgColor.withOpacity(0.05),
+                        AppColors.parentBgColor.withValues(alpha:0.15),
+                        AppColors.parentBgColor.withValues(alpha:0.05),
                       ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -373,10 +373,10 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.parentBgColor.withOpacity(0.2),
+                          color: AppColors.parentBgColor.withValues(alpha:0.2),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Icon(
+                        child: const Icon(
                           Icons.description_outlined,
                           color: AppColors.parentBgColor,
                           size: 24,
@@ -400,7 +400,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                               '$firstname $lastname',
                               style: AppTextStyle.mediumNormalText.copyWith(
                                 fontSize: 14,
-                                color: AppColors.white.withOpacity(0.7),
+                                color: AppColors.white.withValues(alpha:0.7),
                               ),
                             ),
                           ],
@@ -411,7 +411,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                         icon: Container(
                           padding: const EdgeInsets.all(6),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.1),
+                            color: Colors.white.withValues(alpha:0.1),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -448,10 +448,10 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                           width: double.infinity,
                           padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
-                            color: AppColors.backgroundColor.withOpacity(0.5),
+                            color: AppColors.backgroundColor.withValues(alpha:0.5),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
-                              color: AppColors.parentBgColor.withOpacity(0.2),
+                              color: AppColors.parentBgColor.withValues(alpha:0.2),
                               width: 1,
                             ),
                           ),
@@ -481,7 +481,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                           width: double.infinity,
                           padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
-                            color: AppColors.backgroundColor.withOpacity(0.3),
+                            color: AppColors.backgroundColor.withValues(alpha:0.3),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Column(
@@ -546,7 +546,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: AppColors.backgroundColor.withOpacity(0.3),
+                    color: AppColors.backgroundColor.withValues(alpha:0.3),
                     borderRadius: const BorderRadius.only(
                       bottomLeft: Radius.circular(24),
                       bottomRight: Radius.circular(24),
@@ -557,13 +557,13 @@ class GatepassRequestContainerWidget extends StatelessWidget {
                       gradient: LinearGradient(
                         colors: [
                           AppColors.parentBgColor,
-                          AppColors.parentBgColor.withOpacity(0.8),
+                          AppColors.parentBgColor.withValues(alpha:0.8),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(14),
                       boxShadow: [
                         BoxShadow(
-                          color: AppColors.parentBgColor.withOpacity(0.4),
+                          color: AppColors.parentBgColor.withValues(alpha:0.4),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -620,7 +620,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: AppColors.parentBgColor.withOpacity(0.15),
+            color: AppColors.parentBgColor.withValues(alpha:0.15),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(

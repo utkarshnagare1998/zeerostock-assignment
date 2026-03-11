@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -6,7 +7,6 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
-import '../model/asset_request_details_model.dart';
 import '../model/asset_user_response_model.dart';
 import '../model/asset_allocation_response_model.dart';
 import '../model/repair_asset_request_detail_response.dart';
@@ -28,6 +28,8 @@ class RepairManagerActionController extends GetxController {
   final TextEditingController estimateCostController = TextEditingController();
   final TextEditingController assetConditionController = TextEditingController();
   final TextEditingController estimateTimeController = TextEditingController();
+  final TextEditingController technicianSearchController = TextEditingController();
+  final FocusNode technicianFocusNode = FocusNode();
 
   // State variables
   String? selectedTechnicianId;
@@ -45,6 +47,24 @@ class RepairManagerActionController extends GetxController {
   bool hasExistingData = false;
   RepairAssetRequestDetailResponse? repairData;
   bool _isInitializing = false;
+  bool isTechnicianListVisible = false;
+  Timer? _technicianDebounce;
+
+  void toggleTechnicianVisibility() {
+    isTechnicianListVisible = !isTechnicianListVisible;
+    update([repairManagerActionKey]);
+  }
+
+  void setTechnicianVisibility(bool visible) {
+    isTechnicianListVisible = visible;
+    update([repairManagerActionKey]);
+  }
+
+  void onTechnicianSearchChanged(String query) {
+    if (_technicianDebounce?.isActive ?? false) _technicianDebounce!.cancel();
+      loadAssetUsers(search: query);
+    update([repairManagerActionKey]);
+  }
 
   List<String?> selectedAssetIds = [null];
 
@@ -90,6 +110,9 @@ class RepairManagerActionController extends GetxController {
     for (var controller in partsRequiredControllers) {
       controller.dispose();
     }
+    technicianSearchController.dispose();
+    technicianFocusNode.dispose();
+    _technicianDebounce?.cancel();
     super.onClose();
   }
   int get maxAssetFields {
@@ -168,15 +191,17 @@ class RepairManagerActionController extends GetxController {
     }
   }
 
-Future<void> loadAssetUsers({bool loadAll = false}) async {
+  Future<void> loadAssetUsers({bool loadAll = false, String? search}) async {
   try {
-    if (hasLoadedAllTechnicians && !loadAll && allTechnicianItems.isNotEmpty) {
+    final hasSearch = search != null && search.isNotEmpty;
+    
+    if (!hasSearch && hasLoadedAllTechnicians && !loadAll && allTechnicianItems.isNotEmpty) {
       technicianDropdownItems = allTechnicianItems.take(20).toList();
       update([repairManagerActionKey]);
       return;
     }
 
-    if (hasLoadedAllTechnicians && loadAll && allTechnicianItems.isNotEmpty) {
+    if (!hasSearch && hasLoadedAllTechnicians && loadAll && allTechnicianItems.isNotEmpty) {
       technicianDropdownItems = allTechnicianItems;
       update([repairManagerActionKey]);
       return;
@@ -193,11 +218,16 @@ Future<void> loadAssetUsers({bool loadAll = false}) async {
       return;
     }
 
-    LoggerService.info('Loading technicians for client: $clientId (loadAll: $loadAll)');
+    LoggerService.info('Loading technicians for client: $clientId (loadAll: $loadAll, search: $search)');
+
+    final Map<String, dynamic> queryParams = {
+      if (hasSearch) 'k': search,
+    };
 
     assetUserResponseModel = await _assetRepo.getAllAssetUsers(
-      clientId: clientId,page: 1, limit: 20
-    );    
+      clientId: clientId, page: 1, limit: hasSearch ? 100 : 20,
+      data: queryParams,
+    );
     if (assetUserResponseModel != null) {
       if (assetUserResponseModel!.data.isNotEmpty) {
         LoggerService.info(' First user: ${assetUserResponseModel!.data.first.firstName} ${assetUserResponseModel!.data.first.lastName}');
@@ -326,6 +356,11 @@ Future<void> loadAssetUsers({bool loadAll = false}) async {
         if (detail.assignedTo != null &&
             detail.assignedTo.toString().isNotEmpty) {
           selectedTechnicianId = detail.assignedTo.toString();
+          final technician = allTechnicianItems.firstWhere(
+            (item) => item['id'].toString() == selectedTechnicianId,
+            orElse: () => {"name": ""},
+          );
+          technicianSearchController.text = technician['name'] ?? '';
         }
 
         if (detail.warrantyStatus != null &&
@@ -372,8 +407,8 @@ Future<void> loadAssetUsers({bool loadAll = false}) async {
 
             if (!uniqueAssets.containsKey(assetId)) {
               String uniqueIdentifier;
-              if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.isNotEmpty) {
-                uniqueIdentifier = asset.uniqueIdentifier.trim();
+              if (asset.uniqueIdentifier != null && asset.uniqueIdentifier!.isNotEmpty) {
+                uniqueIdentifier = asset.uniqueIdentifier!.trim();
               } else if (asset.serialNumber != null &&
                   asset.serialNumber.toString().trim().isNotEmpty) {
                 uniqueIdentifier = asset.serialNumber.toString().trim();
@@ -444,7 +479,7 @@ Future<void> loadAssetUsers({bool loadAll = false}) async {
                   String uniqueIdentifier;
                   if (asset.uniqueIdentifier != null &&
                       asset.uniqueIdentifier.toString().isNotEmpty) {
-                    uniqueIdentifier = asset.uniqueIdentifier.trim();
+                    uniqueIdentifier = asset.uniqueIdentifier.toString();
                   } else if (asset.serialNumber != null &&
                       asset.serialNumber.toString().isNotEmpty) {
                     uniqueIdentifier = asset.serialNumber.toString().trim();
@@ -583,8 +618,11 @@ Future<void> loadAssetUsers({bool loadAll = false}) async {
     }
   }
 
-  void setTechnician(String? technicianId) {
+  void setTechnician(String? technicianId, {String? technicianName}) {
     selectedTechnicianId = technicianId;
+    if (technicianName != null) {
+      technicianSearchController.text = technicianName;
+    }
     update([repairManagerActionKey]);
   }
 
@@ -756,6 +794,7 @@ Future<void> loadAssetUsers({bool loadAll = false}) async {
       controller.dispose();
     }
     partsRequiredControllers = [TextEditingController()];
+    technicianSearchController.clear();
     selectedTechnicianId = null;
     selectedAssetId = null;
     selectedWarrantyStatus = null;

@@ -2,8 +2,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:get/get_state_manager/src/simple/get_state.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/regulation_request/controller/cancel_regularization_controller.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
@@ -96,9 +94,9 @@ class _CancelRegularizationBottomSheetContentState
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         color: AppColors.cardBackgroundColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Padding(
         padding: MediaQuery.of(context).viewInsets,
@@ -125,7 +123,7 @@ class _CancelRegularizationBottomSheetContentState
                     icon: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.1),
+                        color: Colors.white.withValues(alpha:0.1),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -138,7 +136,7 @@ class _CancelRegularizationBottomSheetContentState
                 ],
               ),
               Divider(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha:0.2),
                 thickness: 1,
               ),
               20.height,
@@ -156,7 +154,7 @@ class _CancelRegularizationBottomSheetContentState
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                 decoration: BoxDecoration(
-                  color: AppColors.bottomBarBackColor.withOpacity(0.5),
+                  color: AppColors.bottomBarBackColor.withValues(alpha:0.5),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: AppColors.lightGreyColor),
                 ),
@@ -183,7 +181,7 @@ class _CancelRegularizationBottomSheetContentState
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                 decoration: BoxDecoration(
-                  color: AppColors.bottomBarBackColor.withOpacity(0.5),
+                  color: AppColors.bottomBarBackColor.withValues(alpha:0.5),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: AppColors.lightGreyColor),
                 ),
@@ -216,7 +214,7 @@ class _CancelRegularizationBottomSheetContentState
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                           decoration: BoxDecoration(
-                            color: AppColors.bottomBarBackColor.withOpacity(0.5),
+                            color: AppColors.bottomBarBackColor.withValues(alpha:0.5),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: AppColors.lightGreyColor),
                           ),
@@ -248,7 +246,7 @@ class _CancelRegularizationBottomSheetContentState
                           width: double.infinity,
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                           decoration: BoxDecoration(
-                            color: AppColors.bottomBarBackColor.withOpacity(0.5),
+                            color: AppColors.bottomBarBackColor.withValues(alpha:0.5),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(color: AppColors.lightGreyColor),
                           ),
@@ -297,14 +295,14 @@ class _CancelRegularizationBottomSheetContentState
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                         decoration: BoxDecoration(
-                          color: AppColors.bottomBarBackColor.withOpacity(0.5),
+                          color: AppColors.bottomBarBackColor.withValues(alpha:0.5),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: AppColors.lightGreyColor),
                         ),
                         child: controller.isLoadingApprover
                             ? Row(
                                 children: [
-                                  SizedBox(
+                                  const SizedBox(
                                     width: 16,
                                     height: 16,
                                     child: CircularProgressIndicator(
@@ -316,7 +314,7 @@ class _CancelRegularizationBottomSheetContentState
                                   Text(
                                     "Loading...",
                                     style: AppTextStyle.mediumNormalText.copyWith(
-                                      color: Colors.white.withOpacity(0.6),
+                                      color: Colors.white.withValues(alpha:0.6),
                                       fontSize: 14,
                                     ),
                                   ),
@@ -373,7 +371,7 @@ class _CancelRegularizationBottomSheetContentState
               8.height,
               Container(
                 decoration: BoxDecoration(
-                  color: AppColors.bottomBarBackColor.withOpacity(0.5),
+                  color: AppColors.bottomBarBackColor.withValues(alpha:0.5),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: AppColors.lightGreyColor),
                 ),
@@ -386,7 +384,7 @@ class _CancelRegularizationBottomSheetContentState
                   decoration: InputDecoration(
                     hintText: 'Enter cancel Reason',
                     hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                      color: Colors.white.withOpacity(0.5),
+                      color: Colors.white.withValues(alpha:0.5),
                       fontSize: 14,
                     ),
                     border: InputBorder.none,
@@ -413,7 +411,7 @@ class _CancelRegularizationBottomSheetContentState
                       },
                       style: OutlinedButton.styleFrom(
                         backgroundColor: AppColors.bottomBarBackColor,
-                        side: BorderSide(color: AppColors.redColorDark),
+                        side: const BorderSide(color: AppColors.redColorDark),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),

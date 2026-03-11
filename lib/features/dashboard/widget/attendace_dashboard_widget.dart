@@ -13,7 +13,6 @@ import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../profile/controller/profile_controller.dart';
-import 'mark_attendance_sheet.dart';
 import '../controller/dashboard_controller.dart';
 import '../controller/calendar_controller.dart';
 import '../controller/shift_controller.dart';
@@ -532,23 +531,25 @@ Row(
                     userHrmsConfiguration.isGeofencing == 1));
 
         bool shouldShowButtons() {
+          if (attendance?.isHybridOverrideApplied ?? false) return true;
+          if (isIpAddressBased) return true;
   if (isOfficeIpAddressBased && !isRemoteTracker && !isMachinePunch && !isRemote && !isGeoFencing) {
-    return false;
-  }
+            return false;
+          }
     if (isRemoteTracker && !isOfficeIpAddressBased && !isMachinePunch && !isRemote && !isGeoFencing) {
-    return false;
-  }
-  
-  if (isGeoFencing && isOfficeIpAddressBased) return true;
-    if (isGeoFencing && isRemoteTracker) return true;
-    if (isRemote && isOfficeIpAddressBased) return true;
-    if (isRemote && isRemoteTracker) return true;
-    if (!isRemoteTracker && !isOfficeIpAddressBased && (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing)))) {
-    return true;
-  }
-  
-  return false;
-}
+            return false;
+          }
+
+          if (isGeoFencing && isOfficeIpAddressBased) return true;
+          if (isGeoFencing && isRemoteTracker) return true;
+          if (isRemote && isOfficeIpAddressBased) return true;
+          if (isRemote && isRemoteTracker) return true;
+    if (!isRemoteTracker && !isOfficeIpAddressBased && (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing || isIpAddressBased)))) {
+            return true;
+          }
+
+          return false;
+        }
 
             return SingleChildScrollView(
               child:
@@ -569,15 +570,15 @@ Row(
                         _StatusHalf? mapHalf(String half) {
                           switch (half) {
                             case 'HPL':
-                              return _StatusHalf('Half Paid Leave', yellow);
+                              return const _StatusHalf('Half Paid Leave', yellow);
                             case 'HUL':
-                              return _StatusHalf('Half Unpaid Leave', red);
+                              return const _StatusHalf('Half Unpaid Leave', red);
                             case 'HR':
-                              return _StatusHalf('Half Regularize', green);
+                              return const _StatusHalf('Half Regularize', green);
                               case 'HCO':
-                              return _StatusHalf('Half Comp Off', Color(0xff7c4dff));
+                              return const _StatusHalf('Half Comp Off', Color(0xff7c4dff));
                               case 'HP':                             
-                                     return _StatusHalf('Half Present', green);
+                                     return const _StatusHalf('Half Present', green);
                             default:
                               return null;
                           }

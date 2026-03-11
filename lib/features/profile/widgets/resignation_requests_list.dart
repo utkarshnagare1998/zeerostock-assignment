@@ -60,7 +60,7 @@ class ResignationRequestsList extends StatelessWidget {
                       return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,));
                     }
                     if (ctrl.resignationRequests.isEmpty) {
-                      return Center(
+                      return const   Center(
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -82,14 +82,14 @@ class ResignationRequestsList extends StatelessWidget {
                         final isRevoked = status == 'revoked';
 
 
-                    final bool canRevoke = bottomNavBarController
-                                .hasPermissionAction('RK', 'create');
-                            final bool canDownload = bottomNavBarController
-                                .hasPermissionAction('DL', 'create');
+                        final bool canRevoke = bottomNavBarController
+                            .hasPermissionAction('RK', 'create');
+                        final bool canDownload = bottomNavBarController
+                            .hasPermissionAction('DL', 'create');
 
                             final showRevokeButton = (canRevoke || (item.allowedRevoke ?? false)) && 
-                   !isRejected && 
-                   !isRevoked;
+                                !isRejected &&
+                                !isRevoked;
                         final showViewDownload = isApproved;
                             final anyActionVisible = showViewDownload || showRevokeButton;       
 
@@ -112,7 +112,7 @@ class ResignationRequestsList extends StatelessWidget {
                             color: AppColors.cardBackgroundColor,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
-                              color: statusColor.withOpacity(0.3),
+                              color: statusColor.withValues(alpha:0.3),
                             ),
                           ),
                           child: Column(
@@ -120,7 +120,7 @@ class ResignationRequestsList extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: statusColor.withOpacity(0.1),
+                                  color: statusColor.withValues(alpha:0.1),
                                   borderRadius: const BorderRadius.vertical(
                                       top: Radius.circular(12)),
                                 ),
@@ -135,7 +135,7 @@ class ResignationRequestsList extends StatelessWidget {
                                         vertical: 6,
                                       ),
                                       decoration: BoxDecoration(
-                                        color:statusColor.withOpacity(0.1),
+                                        color:statusColor.withValues(alpha:0.1),
                                         borderRadius: BorderRadius.circular(20),
                                         border: Border.all(
                                           color:statusColor,
@@ -213,7 +213,7 @@ class ResignationRequestsList extends StatelessWidget {
                                     border: Border(
                                       top: BorderSide(
                                         color: AppColors.divideColor
-                                            .withOpacity(0.3),
+                                            .withValues(alpha:0.3),
                                       ),
                                     ),
                                   ),
@@ -229,14 +229,14 @@ class ResignationRequestsList extends StatelessWidget {
                                         ),
                                         8.width,
                                         if (canDownload) ...[
-                                       _buildActionButton(
-                                         Icons.download_rounded,
-                                         "Download",
+                                          _buildActionButton(
+                                            Icons.download_rounded,
+                                            "Download",
                                          () => controller.downloadResignationLetter(
-                                           item.id,
-                                         ),
-                                       ),
-                                     ],
+                                              item.id,
+                                            ),
+                                          ),
+                                        ],
                                       ],
                                       8.width,
                                       if (showRevokeButton) ...[
@@ -247,6 +247,10 @@ class ResignationRequestsList extends StatelessWidget {
                                           () => controller
                                               .showRevokeConfirmationDialog(
                                                   context, item),
+                                          horizontalPadding: 10,
+                                          verticalPadding: 6,
+                                          iconSize: 16,
+                                          fontSize: 12,
                                         ),
                                       ],
                                     ],
@@ -322,7 +326,7 @@ Widget _buildActionSection(
   return Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: AppColors.backgroundColor.withOpacity(0.3),
+      color: AppColors.backgroundColor.withValues(alpha:0.3),
         borderRadius:
             const BorderRadius.vertical(bottom: Radius.circular(12)),
     ),
@@ -348,7 +352,7 @@ Widget _buildActionSection(
             onPressed: () =>
                 controller.showRevokeConfirmationDialog(context, item),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.redColorDark.withOpacity(0.1),
+              backgroundColor: AppColors.redColorDark.withValues(alpha:0.1),
               side: const BorderSide(color: AppColors.redColorDark),
               elevation: 0,
             ),
@@ -369,29 +373,39 @@ Widget _buildActionSection(
 Widget _buildActionButton(
   IconData icon,
   String label,
-  VoidCallback onTap,
-) {
-  return InkWell(
-    onTap: onTap,
-    child: Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: AppColors.divideColor),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 16, color: AppColors.parentBgColor),
-          6.width,
-          Text(
-            label,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.parentBgColor,
-              fontSize: 12,
+  VoidCallback onTap, {
+  double horizontalPadding = 12,
+  double verticalPadding = 12,
+  double iconSize = 20,
+  double fontSize = 14,
+}) {
+  return Container(
+    decoration: BoxDecoration(
+      color: AppColors.greenColor,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: horizontalPadding,
+          vertical: verticalPadding,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+          
+            6.width,
+            Text(
+              label,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+                fontSize: fontSize,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

@@ -60,7 +60,7 @@ class TripPassengersBottomSheet extends StatelessWidget {
                 height: 4,
                 width: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.textGreyColor.withOpacity(0.3),
+                  color: AppColors.textGreyColor.withValues(alpha:0.3),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -107,7 +107,7 @@ class TripPassengersBottomSheet extends StatelessWidget {
                                 Icon(
                                   Icons.error_outline,
                                   size: 48,
-                                  color: Colors.red.withOpacity(0.6),
+                                  color: Colors.red.withValues(alpha:0.6),
                                 ),
                                 16.height,
                                 Text(

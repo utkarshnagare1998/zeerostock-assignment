@@ -21,7 +21,6 @@ import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../leave/model/regularization_response_model.dart';
-import 'package:collection/collection.dart';
 
 class AttendanceAdjustmentEntry {
   TimeOfDay? inTime;
@@ -1320,10 +1319,10 @@ void removeAdjustmentEntry(int index) {
                               label: ButtonStrings.saveText,
                               borderColor: isSaveButtonEnabled
                                   ? Colors.green
-                                  : AppColors.textGreyColor.withOpacity(0.7),
+                                  : AppColors.textGreyColor.withValues(alpha:0.7),
                               buttonColor: isSaveButtonEnabled
                                   ? Colors.green
-                                  : AppColors.textGreyColor.withOpacity(0.5),
+                                  : AppColors.textGreyColor.withValues(alpha:0.5),
                               fontSize: 12,
                               textColor: AppColors.white,
                               borderRadius: 8,
@@ -1990,7 +1989,7 @@ if (picked != null) {
                         isScrollControlled: true,
                         builder: (BuildContext context) {
                           return Container(
-                            decoration: BoxDecoration(
+                            decoration: const BoxDecoration(
                               color: AppColors.bottomBarBackColor,
                               borderRadius: BorderRadius.vertical(
                                   top: Radius.circular(20)),
@@ -2043,17 +2042,17 @@ if (picked != null) {
                                         Navigator.pop(context);
                                       },
                                       child: Container(
-                                        padding: EdgeInsets.symmetric(
+                                        padding: const EdgeInsets.symmetric(
                                             horizontal: 16, vertical: 16),
                                         decoration: BoxDecoration(
                                           color: isSelected
                                               ? AppColors.parentBgColor
-                                                  .withOpacity(0.2)
+                                                  .withValues(alpha: 0.2)
                                               : Colors.transparent,
                                           border: Border(
                                             bottom: BorderSide(
                                               color: AppColors.textGreyColor
-                                                  .withOpacity(0.3),
+                                                  .withValues(alpha:0.3),
                                               width: 0.5,
                                             ),
                                           ),
@@ -2076,7 +2075,7 @@ if (picked != null) {
                                               ),
                                             ),
                                             if (isSelected)
-                                              Icon(
+                                          const    Icon(
                                                 Icons.check,
                                                 color: AppColors.parentBgColor,
                                                 size: 20,
@@ -2126,7 +2125,7 @@ if (picked != null) {
                     Icon(
                       Icons.arrow_drop_down,
                       color: isDropdownDisabled
-                          ? AppColors.textGreyColor.withOpacity(0.4)
+                          ? AppColors.textGreyColor.withValues(alpha:0.4)
                           : AppColors.white,
                     ),
                   ],

@@ -40,9 +40,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
   final FocusNode priorityFocusNode = FocusNode();
   final FocusNode requestTypeFocusNode = FocusNode();
 
-  bool isAssetListVisible = false;
-  bool isPriorityListVisible = false;
-  bool isRequestTypeListVisible = false;
+
 
   @override
   void initState() {
@@ -64,30 +62,24 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
     }
 
     assetFocusNode.addListener(() {
-      if (assetFocusNode.hasFocus) {
-        setState(() => isAssetListVisible = true);
-      } else {
+      if (!assetFocusNode.hasFocus) {
         Future.delayed(const Duration(milliseconds: 200), () {
-          if (mounted) setState(() => isAssetListVisible = false);
+          if (mounted) controller.setVisibility('asset', false);
         });
       }
     });
     priorityFocusNode.addListener(() {
-      if (priorityFocusNode.hasFocus) {
-        setState(() => isPriorityListVisible = true);
-      } else {
+      if (!priorityFocusNode.hasFocus) {
         Future.delayed(const Duration(milliseconds: 200), () {
-          if (mounted) setState(() => isPriorityListVisible = false);
+          if (mounted) controller.setVisibility('priority', false);
         });
       }
     });
 
     requestTypeFocusNode.addListener(() {
-      if (requestTypeFocusNode.hasFocus) {
-        setState(() => isRequestTypeListVisible = true);
-      } else {
+      if (!requestTypeFocusNode.hasFocus) {
         Future.delayed(const Duration(milliseconds: 200), () {
-          if (mounted) setState(() => isRequestTypeListVisible = false);
+          if (mounted) controller.setVisibility('requestType', false);
         });
       }
     });
@@ -165,18 +157,38 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                   hintText: "Select asset",
                                   border: true,
                                   focusNode: assetFocusNode,
-                                  onChanged: (val) {
-                                    setState(() => isAssetListVisible = true);
+                                  onFieldTap: () {
+                                    controller.toggleVisibility('asset');
                                   },
-                                  suffixIcon: GestureDetector(
-                                    onTap: () {
-                                      setState(() => isAssetListVisible = !isAssetListVisible);
-                                    },
-                                    child: Icon(
-                                      isAssetListVisible ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                                      color: AppColors.white,
-                                    ),
-                                  ),
+                                  onChanged: (val) {
+                                    controller.onAssetSearchChanged(val);
+                                    controller.setVisibility('asset', true);
+                                  },
+                                  suffixIcon: controller.selectedAssetId != null
+                                      ? GestureDetector(
+                                          onTap: () {
+                                            assetSearchController.clear();
+                                            controller.onAssetSearchChanged('');
+                                            controller.selectAsset(null);
+                                            controller.update([controller.listKey]);
+                                          },
+                                          child: const Icon(
+                                            Icons.close,
+                                            color: AppColors.white,
+                                            size: 20,
+                                          ),
+                                        )
+                                      : GestureDetector(
+                                          onTap: () {
+                                            controller.toggleVisibility('asset');
+                                          },
+                                          child: Icon(
+                                            controller.isAssetListVisible
+                                                ? Icons.keyboard_arrow_up
+                                                : Icons.keyboard_arrow_down,
+                                            color: AppColors.white,
+                                          ),
+                                        ),
                                   validator: (value) {
                                     if (controller.selectedAssetId == null) {
                                       return "Asset Selection is required";
@@ -184,7 +196,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     return null;
                                   },
                                 ),
-                                if (isAssetListVisible)
+                                if (controller.isAssetListVisible)
                                   Container(
                                     constraints: const BoxConstraints(maxHeight: 200),
                                     margin: const EdgeInsets.only(top: 4),
@@ -193,40 +205,91 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(color: AppColors.parentBgColor.withOpacity(0.3)),
                                     ),
-                                    child: ListView.builder(
-                                      shrinkWrap: true,
-                                      padding: EdgeInsets.zero,
-                                      itemCount: filteredItems.length,
-                                      itemBuilder: (context, index) {
-                                        final item = filteredItems[index];
-                                        return InkWell(
-                                          onTap: () {
-                                            assetSearchController.text = item['name'];
-                                            controller.selectAsset(item['id'].toString());
-                                            controller.quantityApiError = null;
-                                            controller.fetchedQuantity = null;
-                                            controller.update([controller.listKey]);
-                                            if (controller.selectedRequestType == 'retired') {
-                                              if (controller.selectedAssetId != null) {
-                                                controller.getAssetCategoryDetails(controller.selectedAssetId!);
-                                              }
-                                            } else if (controller.selectedRequestType != 'new' &&
-                                                controller.selectedAssetId != null) {
-                                              controller.getAllocationQuantityDetails(controller.selectedAssetId!);
-                                            }
-                                            setState(() => isAssetListVisible = false);
-                                            assetFocusNode.unfocus();
-                                          },
-                                          child: Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                            child: Text(
-                                              item['name'] ?? '',
-                                              style: const TextStyle(color: Colors.white),
+                                    child: controller.isLoading
+                                        ? const Center(
+                                            child: Padding(
+                                              padding: EdgeInsets.all(16.0),
+                                              child: CircularProgressIndicator(
+                                                color: AppColors.white,
+                                                strokeWidth: 2,
+                                              ),
                                             ),
-                                          ),
-                                        );
-                                      },
-                                    ),
+                                          )
+                                        : filteredItems.isEmpty
+                                            ?  Padding(
+                                                padding:const EdgeInsets.symmetric(
+                                                    vertical: 16),
+                                                child: Center(
+                                                  child: Text(
+                                                    'No assets found',
+                                                    style: AppTextStyle.hintStyle.copyWith(
+                                                        color: AppColors.white),
+                                                  ),
+                                                ),
+                                              )
+                                            : ListView.builder(
+                                                shrinkWrap: true,
+                                                padding: EdgeInsets.zero,
+                                                itemCount: filteredItems.length,
+                                                itemBuilder: (context, index) {
+                                                  final item =
+                                                      filteredItems[index];
+                                                  return InkWell(
+                                                    onTap: () {
+                                                      assetSearchController
+                                                          .text = item['name'];
+                                                      controller.selectAsset(
+                                                          item['id']
+                                                              .toString());
+                                                      controller
+                                                              .quantityApiError =
+                                                          null;
+                                                      controller
+                                                              .fetchedQuantity =
+                                                          null;
+                                                      controller.update(
+                                                          [controller.listKey]);
+                                                      if (controller
+                                                              .selectedRequestType ==
+                                                          'retired') {
+                                                        if (controller
+                                                                .selectedAssetId !=
+                                                            null) {
+                                                          controller
+                                                              .getAssetCategoryDetails(
+                                                                  controller
+                                                                      .selectedAssetId!);
+                                                        }
+                                                      } else if (controller
+                                                              .selectedRequestType !=
+                                                          'new' &&
+                                                          controller
+                                                                  .selectedAssetId !=
+                                                              null) {
+                                                        controller
+                                                            .getAllocationQuantityDetails(
+                                                                controller
+                                                                    .selectedAssetId!);
+                                                      }
+                                                      controller.setVisibility(
+                                                          'asset', false);
+                                                      assetFocusNode.unfocus();
+                                                    },
+                                                    child: Padding(
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          horizontal: 16,
+                                                          vertical: 12),
+                                                      child: Text(
+                                                        item['name'] ?? '',
+                                                        style:  AppTextStyle.hintStyle.copyWith(
+                                                            color:
+                                                                AppColors.white),
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
                                   ),
                               ],
                             );
@@ -250,17 +313,18 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                   hintText: "Select priority",
                                   border: true,
                                   focusNode: priorityFocusNode,
-                                     readOnly: true,
-
-                                  onChanged: (val) {
-                                    setState(() => isPriorityListVisible = true);
+                                  readOnly: true,
+                                  textColor: AppColors.white,
+                                  onFieldTap: () {
+                                    controller.toggleVisibility('priority');
                                   },
+                                  onChanged: null,
                                   suffixIcon: GestureDetector(
                                     onTap: () {
-                                      setState(() => isPriorityListVisible = !isPriorityListVisible);
+                                      controller.toggleVisibility('priority');
                                     },
                                     child: Icon(
-                                      isPriorityListVisible ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                                      controller.isPriorityListVisible ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
                                       color: AppColors.white,
                                     ),
                                   ),
@@ -271,7 +335,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     return null;
                                   },
                                 ),
-                                if (isPriorityListVisible)
+                                if (controller.isPriorityListVisible)
                                   Container(
                                     constraints: const BoxConstraints(maxHeight: 200),
                                     margin: const EdgeInsets.only(top: 4),
@@ -299,8 +363,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                                 item['id']!;
                                             controller
                                                 .update([controller.listKey]);
-                                            setState(() =>
-                                                isPriorityListVisible = false);
+                                            controller.setVisibility('priority', false);
                                             priorityFocusNode.unfocus();
                                           },
                                           child: Container(
@@ -343,17 +406,18 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                   hintText: "Select request type",
                                   border: true,
                                   focusNode: requestTypeFocusNode,
-                                   readOnly: true,
-
-                                  onChanged: (val) {
-                                    setState(() => isRequestTypeListVisible = true);
+                                  readOnly: true,
+                                  textColor: AppColors.white,
+                                  onFieldTap: () {
+                                    controller.toggleVisibility('requestType');
                                   },
+                                  onChanged: null,
                                   suffixIcon: GestureDetector(
                                     onTap: () {
-                                      setState(() => isRequestTypeListVisible = !isRequestTypeListVisible);
+                                      controller.toggleVisibility('requestType');
                                     },
                                     child: Icon(
-                                      isRequestTypeListVisible
+                                      controller.isRequestTypeListVisible
                                           ? Icons.keyboard_arrow_up
                                           : Icons.keyboard_arrow_down,
                                       color: AppColors.white,
@@ -367,7 +431,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     return null;
                                   },
                                 ),
-                                if (isRequestTypeListVisible)
+                                if (controller.isRequestTypeListVisible)
                                   Container(
                                     constraints:
                                         const BoxConstraints(maxHeight: 200),
@@ -413,6 +477,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                                   null;
                                               controller.quantityController
                                                   .text = "1";
+                                              controller.selectedQuantity = 1;
                                               controller.fetchedQuantity = null;
                                               if (controller.selectedAssetId !=
                                                   null) {
@@ -430,9 +495,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                                           .selectedAssetId!);
                                             }
 
-                                            setState(() =>
-                                                isRequestTypeListVisible =
-                                                    false);
+                                            controller.setVisibility('requestType', false);
                                             requestTypeFocusNode.unfocus();
                                           },
                                           child: Container(
@@ -467,61 +530,6 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                             return Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                if (controller.selectedRequestType ==
-                                    'retired') ...[
-                                  TitleDropdown(
-                                    title: "Select Asset to Retire",
-                                    isDence: true,
-                                    textStyle: AppTextStyle.largeNormalText
-                                        .copyWith(color: AppColors.white),
-                                    items: controller
-                                            .retiredAssetDropdownItems.isEmpty
-                                        ? [
-                                            {
-                                              "id": "",
-                                              "name": "No data available",
-                                              "enable": false,
-                                            }
-                                          ]
-                                        : controller.retiredAssetDropdownItems,
-                                    selectedValue: controller
-                                                .retiredAssetDropdownItems
-                                                .isEmpty ||
-                                            controller.selectedRetiredAssetId ==
-                                                null ||
-                                            !controller
-                                                .retiredAssetDropdownItems
-                                                .any((item) =>
-                                                    item['id']?.toString() ==
-                                                    controller
-                                                        .selectedRetiredAssetId
-                                                        .toString())
-                                        ? null
-                                        : controller.selectedRetiredAssetId,
-                                    onChanged: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return;
-                                      }
-                                      controller.selectedRetiredAssetId =
-                                          value.toString();
-                                      controller.update([controller.listKey]);
-                                    },
-                                    isTitleRequired: true,
-                                    hintTextColor: AppColors.white,
-                                    isSearchable: controller
-                                        .retiredAssetDropdownItems.isNotEmpty,
-                                    hintText: "Search and select asset",
-                                    validator: (value) {
-                                      if (value == null) {
-                                        return "Asset selection is required for retire request";
-                                      }
-                                      return null;
-                                    },
-                                    autovalidateMode:
-                                        AutovalidateMode.onUserInteraction,
-                                  ),
-                                  17.height,
-                                ],
                                 Text(
                                   'Quantity',
                                   style: AppTextStyle.smallNormalText.copyWith(
@@ -534,10 +542,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                 TextFormField(
                                   controller: controller.quantityController,
                                   keyboardType: TextInputType.number,
-                                  enabled: controller.selectedRequestType !=
-                                          'retired' &&
-                                      controller.fetchedQuantity == null,
-                                  readOnly: controller.fetchedQuantity != null,
+                                  enabled: controller.selectedRequestType != 'retired',
                                   style: AppTextStyle.smallNormalText.copyWith(
                                     color: AppColors.white,
                                     fontSize: 16,
@@ -616,8 +621,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     }
 
                                     if (controller.fetchedQuantity != null &&
-                                        quantity !=
-                                            controller.fetchedQuantity) {
+                                        quantity >
+                                            controller.fetchedQuantity!) {
                                       return 'Quantity cannot exceed allocated quantity of ${controller.fetchedQuantity}';
                                     }
 
@@ -626,6 +631,60 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                   autovalidateMode:
                                       AutovalidateMode.onUserInteraction,
                                 ),
+                                if (controller.selectedRequestType ==
+                                    'retired') ...[
+                                  17.height,
+                                  TitleDropdown(
+                                    title: "Select Asset to Retire",
+                                    isDence: true,
+                                    textStyle: AppTextStyle.largeNormalText
+                                        .copyWith(color: AppColors.white),
+                                    items: controller
+                                            .retiredAssetDropdownItems.isEmpty
+                                        ? [
+                                            {
+                                              "id": "",
+                                              "name": "No data available",
+                                              "enable": false,
+                                            }
+                                          ]
+                                        : controller.retiredAssetDropdownItems,
+                                    selectedValue: controller
+                                                .retiredAssetDropdownItems
+                                                .isEmpty ||
+                                            controller.selectedRetiredAssetId ==
+                                                null ||
+                                            !controller
+                                                .retiredAssetDropdownItems
+                                                .any((item) =>
+                                                    item['id']?.toString() ==
+                                                    controller
+                                                        .selectedRetiredAssetId
+                                                        .toString())
+                                        ? null
+                                        : controller.selectedRetiredAssetId,
+                                    onChanged: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return;
+                                      }
+                                      controller.selectedRetiredAssetId =
+                                          value.toString();
+                                      controller.update([controller.listKey]);
+                                    },
+                                    isTitleRequired: true,
+                                    hintTextColor: AppColors.white,
+                                  isSearchable: false,
+                                    hintText: "Search and select asset",
+                                    validator: (value) {
+                                      if (value == null) {
+                                        return "Asset selection is required for retire request";
+                                      }
+                                      return null;
+                                    },
+                                    autovalidateMode:
+                                        AutovalidateMode.onUserInteraction,
+                                  ),
+                                ],
                               ],
                             );
                           },

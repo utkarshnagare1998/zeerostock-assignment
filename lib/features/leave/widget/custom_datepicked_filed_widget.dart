@@ -56,7 +56,7 @@ class DatePickerField extends StatelessWidget {
                 border: Border.all(
                   color: errorText.isNotEmpty
                       ? AppColors.redColor
-                      : AppColors.textGreyColor.withOpacity(0.4),
+                      : AppColors.textGreyColor.withValues(alpha:0.4),
                   width: 1.5,
                 ),
               ),
@@ -68,12 +68,12 @@ class DatePickerField extends StatelessWidget {
                     style: date == null
                         ? AppTextStyle.hintStyle.copyWith(
                             color: disabled 
-                                ? AppColors.textGreyColor.withOpacity(0.5)
+                                ? AppColors.textGreyColor.withValues(alpha:0.5)
                                 : AppColors.textGreyColor,
                           )
                         : AppTextStyle.mediumNormalText.copyWith(
                             color: disabled 
-                                ? AppColors.white.withOpacity(0.5)
+                                ? AppColors.white.withValues(alpha:0.5)
                                 : AppColors.white,
                             fontWeight: FontWeight.bold,
                             fontSize: 18,
@@ -82,7 +82,7 @@ class DatePickerField extends StatelessWidget {
                   20.width,
                   IconButton(
                       icon: Icon(Icons.calendar_today,
-                          color: disabled ? AppColors.textGreyColor.withOpacity(0.5) : AppColors.textGreyColor),
+                          color: disabled ? AppColors.textGreyColor.withValues(alpha:0.5) : AppColors.textGreyColor),
                     onPressed: disabled ? null : () async {
                       final String? joiningDateStr = profileController
                           .profileUserDataResponse

@@ -657,7 +657,6 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
         child: Opacity(
           opacity: isReadOnly ? 0.6 : 1.0,
           child: TitleDropdown(
-            title: index == 0 ? null : 'Asset ${index + 1}',
             isDence: true,
             textStyle: AppTextStyle.largeNormalText.copyWith(
               color: AppColors.textGreyColor,

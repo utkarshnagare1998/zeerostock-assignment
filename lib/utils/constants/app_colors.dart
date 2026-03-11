@@ -96,7 +96,7 @@ class AppColors {
   // shimmer
   static const Color shimmerBaseColor = Color(0xFF2A2D3E);
   static final Color shimmmerHighlightColor =
-      const Color(0xFF98BD13).withOpacity(0.3);
+      const Color(0xFF98BD13).withValues(alpha:0.3);
   static const Color shimmerGreyDark = Color(0xFF424242);
   static const Color breakButtonColor = Color(0xFFDF83F0);
 

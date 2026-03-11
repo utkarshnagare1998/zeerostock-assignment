@@ -1049,7 +1049,7 @@ class RegulationController extends GetxController {
       }
 
       if (response != null && response.data != null) {
-        allBreakAdjustmentRequests.addAll(response.data!);
+        allBreakAdjustmentRequests.addAll(response.data);
         totalRequests = response.pagination.total;
         hasMoreData = allBreakAdjustmentRequests.length < totalRequests;
         currentPage = page;
@@ -1262,7 +1262,7 @@ class RegulationController extends GetxController {
                           margin: const EdgeInsets.symmetric(vertical: 6),
                           decoration: BoxDecoration(
                             border: Border.all(
-                              color: AppColors.textGreyColor.withOpacity(0.3),
+                              color: AppColors.textGreyColor.withValues(alpha:0.3),
                               width: 1,
                             ),
                             borderRadius: BorderRadius.circular(10),
@@ -1277,7 +1277,7 @@ class RegulationController extends GetxController {
                             leading: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: AppColors.textGreyColor.withOpacity(0.2),
+                                color: AppColors.textGreyColor.withValues(alpha:0.2),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Icon(

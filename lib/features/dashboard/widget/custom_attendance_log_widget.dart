@@ -266,15 +266,15 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                           _StatusHalf? mapHalf(String half) {
                             switch (half) {
                               case 'HPL':
-                                return _StatusHalf('Half Paid Leave', yellow);
+                                return const _StatusHalf('Half Paid Leave', yellow);
                               case 'HUL':
-                                return _StatusHalf('Half Unpaid Leave', red);
+                                return const _StatusHalf('Half Unpaid Leave', red);
                               case 'HR':
-                                return _StatusHalf('Half Regularize', green);
+                                return const _StatusHalf('Half Regularize', green);
                                  case 'HCO':
-                              return _StatusHalf('Half Comp Off', Color(0xff7c4dff));
+                              return const _StatusHalf('Half Comp Off', Color(0xff7c4dff));
                               case 'HP':                             
-                                     return _StatusHalf('Half Present', green);
+                                     return const _StatusHalf('Half Present', green);
                               default:
                                 return null;
                             }

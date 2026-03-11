@@ -174,7 +174,7 @@ class NewAssetManagerActionController extends GetxController {
               final uniqueId = asset.uniqueIdentifier;
               final serialNo = asset.serialNumber ?? '';
 
-              if (uniqueId.isNotEmpty && uniqueId != 'null') {
+              if (uniqueId!.isNotEmpty && uniqueId != 'null') {
                 displayName = uniqueId;
               } else if (serialNo.isNotEmpty && serialNo != 'null') {
                 displayName = serialNo;
@@ -400,7 +400,7 @@ class NewAssetManagerActionController extends GetxController {
         update([managerActionKey]);
       }
     } catch (e) {
-      ToastServices.error('Error', 'Failed to pick image: $e');
+      ToastServices.error('Error', 'Failed to pick image');
     }
   }
 
@@ -519,14 +519,16 @@ class NewAssetManagerActionController extends GetxController {
       await fetchAllocationData();
 
       hideLoadingDialog();
+      ToastServices.dismissProgress();
       isSaving = false;
       update([managerActionKey]);
       ToastServices.success('Success', 'Assets allocated successfully');
     } catch (e) {
       hideLoadingDialog();
+      ToastServices.dismissProgress();
       isSaving = false;
       update([managerActionKey]);
-      ToastServices.error('Error', 'Failed to allocate assets: $e');
+      ToastServices.error('Error', 'Failed to allocate assets');
     }
   }
 

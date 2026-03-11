@@ -389,7 +389,7 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
               
               if (asset.uniqueIdentifier != null && 
                   asset.uniqueIdentifier.toString().trim().isNotEmpty) {
-                uniqueIdentifier = asset.uniqueIdentifier.trim();
+                uniqueIdentifier = asset.uniqueIdentifier!.trim();
               } else if (asset.serialNumber != null &&
                   asset.serialNumber.toString().trim().isNotEmpty &&
                   asset.serialNumber.toString().trim() != 'null') {
@@ -412,9 +412,31 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
           }
 
           uniqueIdentifierDropdownItems = uniqueAssets.values.toList();
-        } else {
-          selectedAssetIds = [null];
-        }
+        }  else {
+  if (allocationDetailData?.data?.asset != null) {
+    final allocationAsset = allocationDetailData!.data!.asset!;
+    final assetId = allocationAsset.id ?? '';
+    
+    if (assetId.isNotEmpty) {
+      selectedAssetIds = [assetId];
+      
+      String uniqueIdentifier = allocationAsset.uniqueIdentifier?.toString().trim() ?? '';
+      if (uniqueIdentifier.isEmpty || uniqueIdentifier == 'null') {
+        uniqueIdentifier = allocationAsset.serialNumber?.toString().trim() ?? assetId;
+      }
+      
+      uniqueIdentifierDropdownItems = [{
+        "id": assetId,
+        "name": uniqueIdentifier,
+        "enable": true,
+        "categoryId": allocationAsset.category?.assetCategoryId?.toString() ?? '',
+        "assetName": allocationAsset.category?.name?.toString() ?? '',
+      }];
+    }
+  } else {
+    selectedAssetIds = [null];
+  }
+}
       } catch (assetListError) {
         LoggerService.error('Error processing asset list: $assetListError');
         selectedAssetIds = [null];
@@ -682,14 +704,35 @@ Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allo
   final selectedAssets =
       selectedAssetIds.where((id) => id != null && id.toString().isNotEmpty).toList();
 
+  if (selectedAssets.isEmpty) {
+    ToastServices.error('Error', 'Please select asset for replacement');
+    return false;
+  }
+
   if (reasonController.text.trim().isEmpty) {
     ToastServices.error('Error', 'Please enter reason');
     return false;
   }
 
+
   final hasAllocationAssets = allocationSelectedAssetIds
-      .any((id) => id != null && id.toString().isNotEmpty);
-  if (hasAllocationAssets && selectedAssignedDate == null) {
+    .where((id) => id != null && id.toString().trim().isNotEmpty).toList();
+
+if (hasAllocationAssets.isEmpty) {
+  ToastServices.error('Error', 'Please select asset for allocation');
+  return false;
+}
+
+final requiredCount = allocationQuantity ?? 1;
+if (hasAllocationAssets.length < requiredCount) {
+  ToastServices.error(
+    'Error', 
+    'Please select all $requiredCount requested assets before saving',
+  );
+  return false;
+}
+
+  if (selectedAssignedDate == null) {
     ToastServices.error('Error', 'Please select assigned date for allocation');
     return false;
   }
@@ -705,7 +748,7 @@ Future<bool> saveReplacementAssetRequestDetail({int? requiredQuantity, int? allo
   try {
     final Map<String, dynamic> data = {
       "asset_request_id": requestId,
-      "asset_ids": selectedAssets,
+      "asset_id": selectedAssets,
       "description": "",
       "estimate_time": "",
       "estimate_cost": "0",

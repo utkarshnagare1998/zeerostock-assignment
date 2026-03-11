@@ -11,6 +11,7 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../model/asset_list_response.dart' as asset_list;
 import '../model/asset_list_response.dart';
 import '../model/asset_request_details_model.dart';
@@ -54,8 +55,27 @@ class NewAssetsController extends GetxController {
   String? editingRequestId; 
 List<String> requestTypeList = ['new', 'return', 'replacement', 'repair', 'retired'];
 
-List<Map<String, String>> get requestTypeDropdownItems =>
-    requestTypeList.map((p) => {"id": p, "name": p}).toList();
+List<Map<String, String>> get requestTypeDropdownItems {
+  try {
+    if (Get.isRegistered<BottomNavBarController>()) {
+      final bottomNavController = Get.find<BottomNavBarController>();
+      bool hasRetirePermission =
+          bottomNavController.hasPermissionAction('MAR', 'retire');
+
+      return requestTypeList
+          .where((p) => p != 'retired' || hasRetirePermission)
+          .map((p) => {"id": p, "name": p})
+          .toList();
+    }
+  } catch (e) {
+    LoggerService.log("Error checking retire permission: $e");
+  }
+  
+  return requestTypeList
+      .where((p) => p != 'retired') 
+      .map((p) => {"id": p, "name": p})
+      .toList();
+}
 
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController resolutionNotesController =
@@ -64,10 +84,47 @@ List<Map<String, String>> get requestTypeDropdownItems =>
   final TextEditingController searchController = TextEditingController();
   Timer? _debounce;
 
+  bool isAssetListVisible = false;
+  bool isPriorityListVisible = false;
+  bool isRequestTypeListVisible = false;
+
+  void toggleVisibility(String field) {
+    if (field == 'asset') {
+      isAssetListVisible = !isAssetListVisible;
+    } else if (field == 'priority') {
+      isPriorityListVisible = !isPriorityListVisible;
+    } else if (field == 'requestType') {
+      isRequestTypeListVisible = !isRequestTypeListVisible;
+    }
+    update([listKey]);
+  }
+
+  void setVisibility(String field, bool visible) {
+    bool changed = false;
+    if (field == 'asset' && isAssetListVisible != visible) {
+      isAssetListVisible = visible;
+      changed = true;
+    } else if (field == 'priority' && isPriorityListVisible != visible) {
+      isPriorityListVisible = visible;
+      changed = true;
+    } else if (field == 'requestType' && isRequestTypeListVisible != visible) {
+      isRequestTypeListVisible = visible;
+      changed = true;
+    }
+    if (changed) update([listKey]);
+  }
+
   void onSearchChanged(String query) {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () {
       getAllAssetCategories(search: query);
+    });
+  }
+
+  void onAssetSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      getAssetsNames(1, pageAssetSize, search: query, isRefresh: true);
     });
   }
 
@@ -298,7 +355,7 @@ void onInit() {
   }
 
   Future<void> getAssetsNames(int page, int pageSize,
-      {bool isRefresh = false}) async {
+      {bool isRefresh = false, String? search}) async {
     try {
       if (isRefresh) {
         assetsIdByName.clear();
@@ -308,13 +365,16 @@ void onInit() {
       update([listKey]);
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       final response = await _assetRepo.getAssetNames(
-          clientId: clientId, page: page, limit: pageAssetSize);
+          clientId: clientId,
+          page: page,
+          limit: pageAssetSize,
+          search: search);
 
       if (response != null && response.data != null) {
         for (var asset in response.data!) {
           String name = asset.name ?? '';
           if (asset.subType != null && asset.subType!.isNotEmpty) {
-          name = "$name - ${asset.subType}";
+            name = "$name - ${asset.subType}";
           }
           assetsIdByName[asset.assetCategoryId ?? (asset as dynamic).id] = name;
         }
@@ -391,7 +451,7 @@ void onInit() {
     } catch (e) {
       isCreating = false;
       update([applyButtonKey]);
-      ToastServices.error("error", "Failed to create asset request");
+      ToastServices.error("Error", "Failed to create asset request: ${e.toString()}");
     } finally {
       hideLoadingDialog();
       isCreating = false;
@@ -633,23 +693,23 @@ void onInit() {
       data['client_id'] = clientId;
       data['requester_id'] = userId;
       
-      bool success = await _assetRepo.updateAssetRequest(
+      final response = await _assetRepo.updateAssetRequest(
         requestId: requestId,
         clientId: clientId,
         data: data,
       );
       
-      if (success) {
+      if (response["success"] == true) {
         await refreshData();
-        ToastServices.success("Success", "Asset request updated successfully");
+        ToastServices.success("Success", response["message"] ?? "Asset request updated successfully");
         return true;
       } else {
-        ToastServices.error("Error", "Failed to update asset request");
+        ToastServices.error("Error", response["message"] ?? "Failed to update asset request");
         return false;
       }
     } catch (e) {
       LoggerService.log("Error updating asset request: $e");
-      ToastServices.error("Error", "Failed to update asset request");
+      ToastServices.error("Error", "Failed to update asset request: ${e.toString()}");
       return false;
     }
   }
@@ -663,21 +723,21 @@ void onInit() {
         return false;
       }
       
-      bool success = await _assetRepo.deleteAssetRequest(
+      final response = await _assetRepo.deleteAssetRequest(
         clientId: clientId,
         requestId: requestId,
       );
       
-      if (success) {
+      if (response["success"] == true) {
         await refreshData();
-        ToastServices.success("Success", "Asset request deleted successfully");
+        ToastServices.success("Success", response["message"] ?? "Asset request deleted successfully");
         return true;
       } else {
-        ToastServices.error("Error", "Failed to delete asset request");
+        ToastServices.error("Error", response["message"] ?? "Failed to delete asset request");
         return false;
       }
     } catch (e) {
-      ToastServices.error("Error", "Failed to delete asset request");
+      ToastServices.error("Error", "Failed to delete asset request: ${e.toString()}");
       return false;
     }
   }

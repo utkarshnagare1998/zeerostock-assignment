@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/asset_managment/model/assets_pending_requiest_model.dart'
     show AssetsPendingRequiersResponseModel;
@@ -16,10 +17,10 @@ abstract class IAssetRequestRepo {
   Future<dynamic> assetsRequiestPending({ Map<String, dynamic>? data , int page =1, int limit=10});
   Future<dynamic> assetsRequiestApproved({Map<String, dynamic>? data ,  int page =1, int limit=10});
   Future<dynamic> getAllRequiest({ Map<String, dynamic> data , int page =1, int limit=0});
-  Future<dynamic> approverdrequest({required Map<String, dynamic> data, String? approverId});
+  Future<Map<String, dynamic>> approverdrequest({required Map<String, dynamic> data, String? approverId});
   Future<List<Map<String, dynamic>>> getRequestApprovers({required String clientId, required String requestId});
   Future<WorkflowTriggerResponseModel?> getWorkflowTriggerData({required String clientId, required String triggerId});
-  Future<dynamic> approveWorkflowTriggerRequest(
+  Future<Map<String, dynamic>> approveWorkflowTriggerRequest(
       {required String clientId,
       required String approverId, 
       Map<String, dynamic>? data});
@@ -129,10 +130,9 @@ class AssetRequestRepo implements IAssetRequestRepo {
     }
   }
   @override
-  Future<void> approverdrequest({required Map<String, dynamic> data, String? approverId}) async {
+  Future<Map<String, dynamic>> approverdrequest({required Map<String, dynamic> data, String? approverId}) async {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-    
 
       final response = await _service.putRequest(
        "${ EndPoint.assetApprovedUrl}$clientId/approver/$approverId",
@@ -141,10 +141,23 @@ class AssetRequestRepo implements IAssetRequestRepo {
         },
       );
 
-      return response;
+      return {
+        "success": true,
+        "message": (response is Map ? response['message']?.toString() : null) ?? "Request processed successfully"
+      };
+    } on DioException catch (e) {
+      String errorMessage = 'Failed to process request';
+      if (e.response?.data != null && e.response?.data is Map) {
+        errorMessage = (e.response?.data["message"]?.toString() ??
+                e.response?.data["error"]?.toString()) ??
+            errorMessage;
+      } else {
+        errorMessage = e.message ?? errorMessage;
+      }
+      return {"success": false, "message": errorMessage};
     } catch (e) {
-      LoggerService.log("Error in getAssetRequests: $e");
-      return null;
+      final displayMessage = e.toString().replaceAll("Exception:", "").trim();
+      return {"success": false, "message": displayMessage};
     }
   }
 
@@ -180,18 +193,34 @@ class AssetRequestRepo implements IAssetRequestRepo {
     }
   }
 
-  @override
-  Future<dynamic> approveWorkflowTriggerRequest(
-      {required String clientId,
-      required String approverId,
-      Map<String, dynamic>? data}) async {
-    try {
-      final response = await _service.putRequest(
-          "/auth/api/workflow-trigger/client/$clientId/approver/$approverId",
-          body: data);
-      return response;
-    } catch (e) {
-      return null;
+ @override
+Future<Map<String, dynamic>> approveWorkflowTriggerRequest({
+  required String clientId,
+  required String approverId,
+  Map<String, dynamic>? data,
+}) async {
+  try {
+    final response = await _service.putRequest(
+        "/auth/api/workflow-trigger/client/$clientId/approver/$approverId",
+        body: data);
+    return {
+      "success": true,
+      "message": (response is Map ? response['message']?.toString() : null) ??
+          "Request updated successfully"
+    };
+  } on DioException catch (e) {
+    final responseData = e.response?.data;
+    String errorMessage = "Failed to update request";
+
+    if (responseData is Map) {
+      errorMessage = responseData['message']?.toString() ??
+          responseData['error']?.toString() ??
+          errorMessage;
     }
+
+    return {"success": false, "message": errorMessage};
+  } catch (e) {
+    return {"success": false, "message": "Failed to update request"};
   }
+}
 }

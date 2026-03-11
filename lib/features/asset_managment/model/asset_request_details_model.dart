@@ -154,7 +154,7 @@ class Asset {
         id: json["id"],
         serialNumber: json["serial_number"],
         status: json["status"],
-        uniqueIdentifier: json["unique_identifier"],
+        uniqueIdentifier: json["unique_identifier"] ?? '',
         assetCategory: AssetCategory.fromJson(json["asset_category"]),
     );
 

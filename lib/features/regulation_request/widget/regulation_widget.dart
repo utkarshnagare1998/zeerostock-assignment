@@ -119,7 +119,7 @@ class RegulationWidget extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: isSelected
-                        ? Icon(
+                        ? const Icon(
                             Icons.check_rounded,
                             size: 16,
                             color: Colors.white,
@@ -408,7 +408,7 @@ class RegulationWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: statusColor.withOpacity(0.2),
+        color: statusColor.withValues(alpha:0.2),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: statusColor, width: 1),
       ),

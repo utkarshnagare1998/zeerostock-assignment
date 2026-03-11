@@ -123,7 +123,7 @@ class LeaveDetailsScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
+                              color: Colors.black.withValues(alpha:0.1),
                               blurRadius: 4,
                               offset: const Offset(0, 2),
                             ),
@@ -133,7 +133,7 @@ class LeaveDetailsScreen extends StatelessWidget {
                           children: [
                             CircleAvatar(
                               radius: 28,
-                                    backgroundColor: AppColors.parentBgColor.withOpacity(0.2),
+                                    backgroundColor: AppColors.parentBgColor.withValues(alpha:0.2),
                               child: Text(
                           userName.isNotEmpty ? userName[0].toUpperCase() : 'U',
                                 style: AppTextStyle.mediumNormalText.copyWith(
@@ -279,6 +279,7 @@ class LeaveDetailsScreen extends StatelessWidget {
                           onReject: null,
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
+                          listPadding: EdgeInsets.zero,
                         )
                       else
                         Center(
@@ -348,9 +349,9 @@ class LeaveDetailsScreen extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(
-            color: AppColors.backgroundColor.withOpacity(0.5),
+            color: AppColors.backgroundColor.withValues(alpha:0.5),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.textGreyColor.withOpacity(0.2)),
+            border: Border.all(color: AppColors.textGreyColor.withValues(alpha:0.2)),
           ),
           child: Text(
             value,

@@ -123,13 +123,8 @@ class AssetRequestRepo implements IAssetRequestRepo {
       );
 
       return response['assets'] ?? [];
-    } on DioException catch (e) {
-      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
-      LoggerService.error("API Error: $errorMessage");
-      throw errorMessage;
     } catch (e) {
-      LoggerService.error("Unexpected Error: $e");
-      throw 'Failed to fetch assets';
+      rethrow;
     }
   }
 }

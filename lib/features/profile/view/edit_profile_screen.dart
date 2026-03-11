@@ -60,7 +60,7 @@ class EditProfileScreen extends StatelessWidget {
                                   decoration: BoxDecoration(
                                     shape: BoxShape.circle,
                                     color: AppColors.greyTextColor
-                                        .withOpacity(0.2),
+                                        .withValues(alpha:0.2),
                                   ),
                                   child: const Center(
                                     child: CircularProgressIndicator(
@@ -80,7 +80,7 @@ class EditProfileScreen extends StatelessWidget {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: AppColors.greyTextColor
-                                          .withOpacity(0.2),
+                                          .withValues(alpha:0.2),
                                       image: controller.imageFile != null
                                           ? DecorationImage(
                                               image: FileImage(
@@ -325,7 +325,7 @@ class EditProfileScreen extends StatelessWidget {
                                                         Colors.white,
                                                     disabledBackgroundColor:
                                                         AppColors.textGreyColor
-                                                            .withOpacity(0.7),
+                                                            .withValues(alpha:0.7),
                                                     padding: const EdgeInsets
                                                         .symmetric(
                                                         vertical: 14),

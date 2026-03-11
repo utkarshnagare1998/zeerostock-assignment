@@ -148,7 +148,7 @@ class ChapterCardWidget extends StatelessWidget {
                 Text(
                   label,
                   style: AppTextStyle.smallNormalText
-                      .copyWith(color: AppColors.white.withOpacity(0.7)),
+                      .copyWith(color: AppColors.white.withValues(alpha:0.7)),
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
                 ),
@@ -219,7 +219,7 @@ class ChapterCardWidget extends StatelessWidget {
                                   MediaQuery.of(Get.context!).size.width * 0.8,
                             ),
                             child: Material(
-                              color: AppColors.textGreyColor.withOpacity(0.7),
+                              color: AppColors.textGreyColor.withValues(alpha:0.7),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 7, vertical: 7),

@@ -52,7 +52,7 @@ class NetworkService {
     Map<String, dynamic>? queryParameters,
     bool unauthorizedFallback = false,
   }) async {
-    final dioInstance = _createDioInstance(unauthorizedFallback);
+      final dioInstance = _createDioInstance(unauthorizedFallback);
     Uri endpoint = Uri.https(baseUrl ?? _baseUrl, url, queryParameters);
     Uri.decodeQueryComponent(endpoint.toString());
     Response response = await dioInstance.getUri(endpoint);
@@ -87,7 +87,7 @@ class NetworkService {
     String? baseUrl,
     bool unauthorizedFallback = false,
   }) async {
-    final dioInstance = _createDioInstance(unauthorizedFallback);
+     final dioInstance = _createDioInstance(unauthorizedFallback);
     Uri endpoint = Uri.https(
       baseUrl ?? _baseUrl,
       url,
@@ -96,7 +96,6 @@ class NetworkService {
     if (response.data?.isNotEmpty ?? false) {
       return response.data;
     }
-    return null;
   }
 Future<dynamic> postFormDataRequest(
   String url, {
@@ -172,8 +171,8 @@ Future<dynamic> postFormDataRequest(
       String errorMsg = 'Request failed with status ${response.statusCode}';
       
       if (response.data is Map) {
-        errorMsg = response.data['error'] ?? 
-                   response.data['message'] ?? 
+        errorMsg = response.data['error'] ??
+                   response.data['message'] ??
                    response.data['detail'] ??
                    errorMsg;
       } else if (response.data is String) {
@@ -194,8 +193,7 @@ Future<dynamic> postFormDataRequest(
     return response.data;
 
   } catch (e) {
-    
-    if (e is DioException) {
+      if (e is DioException) {
       
       if (e.response?.statusCode == 401 && unauthorizedFallback) {
         rethrow;
@@ -309,33 +307,32 @@ Future<dynamic> postFormDataRequest(
 
       return null;
     } catch (e) {
-      if (e is DioException) {
+ if (e is DioException) {
         if (e.response?.statusCode == 401 && unauthorizedFallback) {
           rethrow;
         }
       }
-      rethrow;
-    }
+      rethrow;    }
   }
   Future<dynamic> putRequest(
     String url, {
     Map<String, dynamic>? body,
     bool unauthorizedFallback = false,
   }) async {
-    final dioInstance = _createDioInstance(unauthorizedFallback);
+      final dioInstance = _createDioInstance(unauthorizedFallback);
     Uri endpoint = Uri.https(_baseUrl, url);
     Response response = await dioInstance.putUri(endpoint, data: body ?? {});
-
     return response.data;
   }
 
   Future<dynamic> deleteRequest(
     String url, {
     Map<String, dynamic>? body,
+    Map<String, dynamic>? queryParameters,
     bool unauthorizedFallback = false,
   }) async {
     final dioInstance = _createDioInstance(unauthorizedFallback);
-    Uri endpoint = Uri.https(_baseUrl, url);
+    Uri endpoint = Uri.https(_baseUrl, url, queryParameters);
     Response response = await dioInstance.deleteUri(endpoint, data: body ?? {});
     return response.data;
   }

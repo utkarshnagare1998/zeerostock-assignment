@@ -54,18 +54,18 @@ class TripHistoryCard extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  AppColors.white.withOpacity(0.08),
-                  AppColors.white.withOpacity(0.03),
+                  AppColors.white.withValues(alpha:0.08),
+                  AppColors.white.withValues(alpha:0.03),
                 ],
               ),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: AppColors.white.withOpacity(0.1),
+                color: AppColors.white.withValues(alpha:0.1),
                 width: 1,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
+                  color: Colors.black.withValues(alpha:0.1),
                   blurRadius: 8,
                   offset: const Offset(0, 2),
                 ),
@@ -120,10 +120,10 @@ class TripHistoryCard extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
-                                color: AppColors.parentBgColor.withOpacity(0.2),
+                                color: AppColors.parentBgColor.withValues(alpha:0.2),
                                 borderRadius: BorderRadius.circular(8),
                                 border: Border.all(
-                                  color: AppColors.parentBgColor.withOpacity(0.3),
+                                  color: AppColors.parentBgColor.withValues(alpha:0.3),
                                   width: 1,
                                 ),
                               ),
@@ -144,10 +144,10 @@ class TripHistoryCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.green.withOpacity(0.2),
+                        color: Colors.green.withValues(alpha:0.2),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: Colors.green.withOpacity(0.3),
+                          color: Colors.green.withValues(alpha:0.3),
                           width: 1,
                         ),
                       ),
@@ -177,7 +177,7 @@ class TripHistoryCard extends StatelessWidget {
                 Container(
                   height: 1,
                   width: double.infinity,
-                  color: AppColors.white.withOpacity(0.1),
+                  color: AppColors.white.withValues(alpha:0.1),
                 ),
 
                 16.height,
@@ -207,7 +207,7 @@ class TripHistoryCard extends StatelessWidget {
                     Container(
                       width: 1,
                       height: 40,
-                      color: AppColors.white.withOpacity(0.1),
+                      color: AppColors.white.withValues(alpha:0.1),
                     ),
                     Expanded(
                       child: _buildTripInfoColumn(
@@ -220,7 +220,7 @@ class TripHistoryCard extends StatelessWidget {
                     Container(
                       width: 1,
                       height: 40,
-                      color: AppColors.white.withOpacity(0.1),
+                      color: AppColors.white.withValues(alpha:0.1),
                     ),
                     Expanded(
                       child: _buildTripInfoColumn(

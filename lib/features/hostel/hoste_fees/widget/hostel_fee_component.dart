@@ -191,7 +191,7 @@ class _HostelFeeComponentScreenState extends State<HostelFeeComponentScreen> {
                   child: Text(
                     "No components available for this template",
                     style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.white.withOpacity(0.7),
+                      color: AppColors.white.withValues(alpha:0.7),
                     ),
                   ),
                 ),
@@ -389,7 +389,7 @@ class _HostelFeeComponentScreenState extends State<HostelFeeComponentScreen> {
           label,
           style: AppTextStyle.smallNormalText.copyWith(
             fontSize: 13,
-            color: AppColors.white.withOpacity(0.7),
+            color: AppColors.white.withValues(alpha:0.7),
           ),
         ),
         4.height,
@@ -410,7 +410,7 @@ class _HostelFeeComponentScreenState extends State<HostelFeeComponentScreen> {
         Icon(
           isEnabled ? Icons.check_circle : Icons.cancel,
           size: 20,
-          color: isEnabled ? Colors.green : Colors.red.withOpacity(0.7),
+          color: isEnabled ? Colors.green : Colors.red.withValues(alpha:0.7),
         ),
         8.width,
         Text(

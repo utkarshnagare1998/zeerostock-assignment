@@ -3,16 +3,55 @@ import 'package:get_storage/get_storage.dart';
 import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../model/leave_work_flow_model.dart';
 import '../repo/regulation_repo.dart';
+import '../../leave/repo/leave_repo.dart';
 
 class LeaveWorkflowController extends GetxController {
   final RegulationRepo _repo = RegulationRepo();
-  
+  final LeaveRepo _leaveRepo = LeaveRepo();
+
+  static const String shiftUpdate = 'shiftUpdate';
+
   bool isLoading = false;
   LeaveWorkFlowModel? workflowData;
   List<Level> levels = [];
   String? errorMessage;
 
   String? currentTriggerId;
+  String? shiftName;
+
+  Set<int> expandedLevels = {};
+  bool isReasonExpanded = false;
+
+  void toggleLevelExpand(int index) {
+    if (expandedLevels.contains(index)) {
+      expandedLevels.remove(index);
+    } else {
+      expandedLevels.add(index);
+    }
+    update();
+  }
+
+  void toggleReasonExpand() {
+    isReasonExpanded = !isReasonExpanded;
+    update([shiftUpdate]); 
+  }
+
+  Future<void> fetchLeaveDetails(String leaveId) async {
+    try {
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId)?.toString() ?? '';
+      if (clientId.isEmpty) return;
+      final result = await _leaveRepo.fetchLeaveDetails(
+        leaveId: leaveId,
+        clientId: clientId,
+      );
+      final fetchedShift = result?.leaveRequest?.shift.shiftType;
+      if (fetchedShift != null && fetchedShift.isNotEmpty) {
+        shiftName = fetchedShift;
+        update([shiftUpdate]);
+      }
+    } catch (e) {
+    }
+  }
 
   Future<void> fetchWorkflowDetails(String triggerId) async {
     currentTriggerId = triggerId; 
@@ -39,6 +78,8 @@ class LeaveWorkflowController extends GetxController {
            levels = response.data!.first.levels ?? [];
            // Sort levels by placement order if needed
            levels.sort((a, b) => (a.placementOrder ?? 0).compareTo(b.placementOrder ?? 0));
+           
+           _autoExpandPendingLevel();
         } else {
            levels = []; // No levels found but success is true
            // errorMessage = "No workflow levels found for this request.";
@@ -52,6 +93,38 @@ class LeaveWorkflowController extends GetxController {
     } finally {
       isLoading = false;
       update();
+    }
+  }
+
+  void _autoExpandPendingLevel() {
+    int currentPendingIndex = -1;
+    for (int i = 0; i < levels.length; i++) {
+      final l = levels[i];
+      final status = l.status?.toLowerCase() ?? '';
+      final approvers = l.approvers ?? [];
+      
+      final bool isRejected = status == 'rejected' || approvers.any((a) => a.status?.toLowerCase() == 'rejected');
+      final bool isCancelled = status == 'cancelled' || approvers.any((a) => a.status?.toLowerCase() == 'cancelled');
+      
+      if (isRejected || isCancelled) {
+         currentPendingIndex = -1; 
+         break;
+      }
+
+      bool lAllApproved = approvers.isNotEmpty && approvers.every((a) {
+        final as = a.status?.toLowerCase() ?? '';
+        return as == 'approved' || as == 'completed';
+      });
+
+      if (!lAllApproved) {
+        currentPendingIndex = i;
+        break;
+      }
+    }
+
+    if (currentPendingIndex != -1) {
+      expandedLevels.clear();
+      expandedLevels.add(currentPendingIndex);
     }
   }
 

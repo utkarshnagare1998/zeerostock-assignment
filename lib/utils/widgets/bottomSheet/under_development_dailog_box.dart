@@ -70,10 +70,10 @@ class UnderDevelopmentDailogBox extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: (iconColor ?? Colors.orange).withOpacity(0.1),
+                color: (iconColor ?? Colors.orange).withValues(alpha:0.1),
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: (iconColor ?? Colors.orange).withOpacity(0.3),
+                  color: (iconColor ?? Colors.orange).withValues(alpha:0.3),
                 ),
               ),
               child: Row(

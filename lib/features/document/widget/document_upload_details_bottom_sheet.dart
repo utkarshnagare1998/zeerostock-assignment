@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../../utils/constants/app_colors.dart';
@@ -81,10 +80,10 @@ class DocumentUploadDetailsBottomSheet extends StatelessWidget {
       builder: (controller) {
         return SafeArea(
           child: Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: AppColors.cardBackgroundColor,
               borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(28)),
+                  BorderRadius.vertical(top: Radius.circular(28)),
             ),
             padding: EdgeInsets.only(
               left: 20,
@@ -119,7 +118,7 @@ class DocumentUploadDetailsBottomSheet extends StatelessWidget {
                     ],
                   ),
                   16.height,
-                  _FieldLabel('Upload Documents'),
+                  const _FieldLabel('Upload Documents'),
                   8.height,
                   _UploadArea(
                     fileName: controller.fileName,
@@ -147,7 +146,7 @@ class DocumentUploadDetailsBottomSheet extends StatelessWidget {
                     20.height,
                   ],
                   if (controller.expiryRequired) ...[
-                    _FieldLabel('Issue Date'),
+                    const _FieldLabel('Issue Date'),
                     8.height,
                     _DateField(
                       value: controller.issueDateDisplay,
@@ -159,7 +158,7 @@ class DocumentUploadDetailsBottomSheet extends StatelessWidget {
                       _ErrorText(controller.issueDateError!),
                     ],
                     16.height,
-                    _FieldLabel('Expiry Date'),
+                    const _FieldLabel('Expiry Date'),
                     8.height,
                     _DateField(
                       value: controller.expiryDateDisplay,
@@ -173,7 +172,7 @@ class DocumentUploadDetailsBottomSheet extends StatelessWidget {
                     16.height,
                   ],
                   if (controller.documentNumberRequired) ...[
-                    _FieldLabel('Document Number'),
+                    const _FieldLabel('Document Number'),
                     8.height,
                     TextField(
                       controller: controller.documentNumberController,
@@ -186,19 +185,19 @@ class DocumentUploadDetailsBottomSheet extends StatelessWidget {
                         counterStyle:
                             AppTextStyle.mediumNormalText.copyWith(
                           fontSize: 12,
-                          color: Colors.white.withOpacity(0.5),
+                          color: Colors.white.withValues(alpha:0.5),
                         ),
                         hintText:
                             'Enter document number (max 30 characters)',
                         hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                          color: Colors.white.withOpacity(0.5),
+                          color: Colors.white.withValues(alpha:0.5),
                         ),
                         filled: true,
-                        fillColor: Colors.white.withOpacity(0.05),
+                        fillColor: Colors.white.withValues(alpha:0.05),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide: BorderSide(
-                            color: Colors.white.withOpacity(0.2),
+                            color: Colors.white.withValues(alpha:0.2),
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
@@ -210,7 +209,7 @@ class DocumentUploadDetailsBottomSheet extends StatelessWidget {
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
                           borderSide: BorderSide(
-                            color: Colors.white.withOpacity(0.2),
+                            color: Colors.white.withValues(alpha:0.2),
                           ),
                         ),
                         errorText: controller.documentNumberError,
@@ -230,7 +229,7 @@ class DocumentUploadDetailsBottomSheet extends StatelessWidget {
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.white,
                             side: BorderSide(
-                              color: Colors.white.withOpacity(0.3),
+                              color: Colors.white.withValues(alpha:0.3),
                             ),
                             padding:
                                 const EdgeInsets.symmetric(vertical: 16),
@@ -300,12 +299,12 @@ class _UploadArea extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.05),
+          color: Colors.white.withValues(alpha:0.05),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: hasError
                 ? AppColors.redColorDark
-                : Colors.white.withOpacity(0.2),
+                : Colors.white.withValues(alpha:0.2),
             style: BorderStyle.solid,
           ),
         ),
@@ -315,14 +314,14 @@ class _UploadArea extends StatelessWidget {
               hasFile ? Icons.check_circle_outline : Icons.cloud_upload_outlined,
               color: hasFile
                   ? AppColors.parentBgColor
-                  : AppColors.white.withOpacity(0.7),
+                  : AppColors.white.withValues(alpha:0.7),
               size: 32,
             ),
             10.height,
             Text(
               hasFile ? fileName! : 'Click to upload document',
               style: AppTextStyle.mediumNormalText.copyWith(
-                color: hasFile ? Colors.white : Colors.white.withOpacity(0.6),
+                color: hasFile ? Colors.white : Colors.white.withValues(alpha:0.6),
                 fontWeight: hasFile ? FontWeight.w600 : FontWeight.normal,
               ),
               textAlign: TextAlign.center,
@@ -334,7 +333,7 @@ class _UploadArea extends StatelessWidget {
               Text(
                 'Tap to select a file',
                 style: AppTextStyle.mediumNormalText.copyWith(
-                  color: Colors.white.withOpacity(0.5),
+                  color: Colors.white.withValues(alpha:0.5),
                   fontSize: 12,
                 ),
               ),
@@ -363,7 +362,7 @@ class _ReadOnlyField extends StatelessWidget {
         Text(
           label,
           style: AppTextStyle.mediumNormalText.copyWith(
-            color: Colors.white.withOpacity(0.7),
+            color: Colors.white.withValues(alpha:0.7),
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
@@ -373,10 +372,10 @@ class _ReadOnlyField extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.05),
+            color: Colors.white.withValues(alpha:0.05),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha:0.2),
             ),
           ),
           child: Text(
@@ -437,10 +436,10 @@ class _DateField extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.05),
+          color: Colors.white.withValues(alpha:0.05),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: hasError ? AppColors.redColorDark : Colors.white.withOpacity(0.2),
+            color: hasError ? AppColors.redColorDark : Colors.white.withValues(alpha:0.2),
           ),
         ),
         child: Row(
@@ -449,7 +448,7 @@ class _DateField extends StatelessWidget {
               Icons.calendar_today_outlined,
               color: hasError
                   ? AppColors.redColorDark
-                  : Colors.white.withOpacity(0.7),
+                  : Colors.white.withValues(alpha:0.7),
               size: 18,
             ),
             12.width,
@@ -458,7 +457,7 @@ class _DateField extends StatelessWidget {
                 value,
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: value == 'Select date'
-                      ? Colors.white.withOpacity(0.5)
+                      ? Colors.white.withValues(alpha:0.5)
                       : Colors.white,
                 ),
               ),

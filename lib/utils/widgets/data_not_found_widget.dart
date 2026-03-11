@@ -64,7 +64,7 @@ class NoDataFoundScreen extends StatelessWidget {
                 message,
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 16,
-                  color: textColor.withOpacity(0.7),
+                  color: textColor.withValues(alpha:0.7),
                   height: 1.5,
                 ),
                 textAlign: TextAlign.center,
@@ -101,7 +101,7 @@ class NoDataFoundScreen extends StatelessWidget {
                   onPressed:
                       onSecondaryButtonPressed ?? () => Navigator.pop(context),
                   style: TextButton.styleFrom(
-                    foregroundColor: textColor.withOpacity(0.8),
+                    foregroundColor: textColor.withValues(alpha:0.8),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -121,7 +121,7 @@ class NoDataFoundScreen extends StatelessWidget {
                 supportText,
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 14,
-                  color: textColor.withOpacity(0.5),
+                  color: textColor.withValues(alpha:0.5),
                 ),
                 textAlign: TextAlign.center,
               ),

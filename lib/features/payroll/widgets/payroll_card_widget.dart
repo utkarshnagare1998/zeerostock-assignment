@@ -32,7 +32,7 @@ class PayrollCardWidget extends StatelessWidget {
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.divideColor.withOpacity(0.5),
+          color: AppColors.divideColor.withValues(alpha:0.5),
           width: 1,
         ),
       ),
@@ -69,10 +69,10 @@ class PayrollCardWidget extends StatelessWidget {
               // Container(
               //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               //   decoration: BoxDecoration(
-              //     color: statusColor.withOpacity(0.15),
+              //     color: statusColor.withValues(alpha:0.15),
               //     borderRadius: BorderRadius.circular(8),
               //     border: Border.all(
-              //       color: statusColor.withOpacity(0.4),
+              //       color: statusColor.withValues(alpha:0.4),
               //     ),
               //   ),
               //   child: Text(
@@ -92,7 +92,7 @@ class PayrollCardWidget extends StatelessWidget {
           
           Container(
             height: 1,
-            color: AppColors.divideColor.withOpacity(0.3),
+            color: AppColors.divideColor.withValues(alpha:0.3),
           ),
           
           20.height,
@@ -247,10 +247,10 @@ class PayrollCardShimmer extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.cardBackgroundColor.withOpacity(0.5),
+        color: AppColors.cardBackgroundColor.withValues(alpha:0.5),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.divideColor.withOpacity(0.5),
+          color: AppColors.divideColor.withValues(alpha:0.5),
         ),
       ),
       child: Column(
@@ -262,7 +262,7 @@ class PayrollCardShimmer extends StatelessWidget {
           20.height,
           Container(
             height: 1,
-            color: AppColors.divideColor.withOpacity(0.3),
+            color: AppColors.divideColor.withValues(alpha:0.3),
           ),
           20.height,
           const _ShimmerBar(widthFactor: 0.8, height: 16),
@@ -302,12 +302,12 @@ class _DetailRow extends StatelessWidget {
       padding: EdgeInsets.all(isHighlighted ? 16 : 12),
       decoration: BoxDecoration(
         color: isHighlighted 
-            ? (valueColor ?? AppColors.greenColor).withOpacity(0.1)
-            : AppColors.divideColor.withOpacity(0.05),
+            ? (valueColor ?? AppColors.greenColor).withValues(alpha:0.1)
+            : AppColors.divideColor.withValues(alpha:0.05),
         borderRadius: BorderRadius.circular(12),
         border: isHighlighted
             ? Border.all(
-                color: (valueColor ?? AppColors.greenColor).withOpacity(0.3),
+                color: (valueColor ?? AppColors.greenColor).withValues(alpha:0.3),
               )
             : null,
       ),
@@ -371,7 +371,7 @@ class _ActionButton extends StatelessWidget {
             side: BorderSide(
               color: isPrimary 
                   ? Colors.transparent
-                  : AppColors.divideColor.withOpacity(0.5),
+                  : AppColors.divideColor.withValues(alpha:0.5),
               width: 1,
             ),
           ),
@@ -413,7 +413,7 @@ class _ShimmerBar extends StatelessWidget {
       child: Container(
         height: height,
         decoration: BoxDecoration(
-          color: AppColors.shimmerGreyDark.withOpacity(0.5),
+          color: AppColors.shimmerGreyDark.withValues(alpha:0.5),
           borderRadius: BorderRadius.circular(8),
         ),
       ),
