@@ -251,7 +251,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                               controller.selectTab),
                           8.width,
                           _buildTabButton(
-                              "Hybrid Work",
+                              "Hybrid Work Request",
                               4,
                               controller.selectedTabIndex,
                               controller.selectTab),
@@ -284,7 +284,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                               controller.selectTab),
                            8.width,
                           _buildTabButton(
-                              "Hybrid Work",
+                              "Hybrid Work Request",
                               4,
                               controller.selectedTabIndex,
                               controller.selectTab),

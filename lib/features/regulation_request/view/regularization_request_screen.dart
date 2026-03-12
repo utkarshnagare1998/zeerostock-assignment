@@ -710,7 +710,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
     
     final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
     final bool hasBreakAdjustmentPermission = bottomNavController.hasPermissionAction('BA', 'read');
-    final int tabLength = hasBreakAdjustmentPermission ? 5 : 4;
+    final int tabLength = hasBreakAdjustmentPermission ? 6 : 5;
     final RegularizationController controller = Get.find<RegularizationController>();
     final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
 
@@ -735,6 +735,8 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
       controller.getAllBreakAdjustmentRequest(page: 1, pageSize: controller.pageSize, reset: true);
     } else if (initialIndex == (hasBreakAdjustmentPermission ? 4 : 3)) {
       controller.getAllHybridApprovalRequest(page: 1, pageSize: controller.pageSize, reset: true);
+    } else if (initialIndex == (hasBreakAdjustmentPermission ? 5 : 4)) {
+      controller.getAllInvalidAttendanceRequest(page: 1, pageSize: controller.pageSize, reset: true);
     }
 
     if (!Get.isRegistered<DraggableFabController>()) {
@@ -797,6 +799,8 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
           controller.setSelectedType('break-adjustment');
       } else if (index == (hasBreakAdjustmentPermission ? 4 : 3)) {
           controller.setSelectedType('hybrid-work');
+      } else if (index == (hasBreakAdjustmentPermission ? 5 : 4)) {
+          controller.setSelectedType('invalid-attendance');
       }
 
       _lastTabIndex = index;
@@ -826,7 +830,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
     final double screenHeight = MediaQuery.of(context).size.height;
     final double headerHeight = screenHeight * 0.17;
     final bool hasBreakAdjustmentPermission = bottomNavController.hasPermissionAction('BA', 'read');
-    final int tabLength = hasBreakAdjustmentPermission ? 5 : 4;
+    final int tabLength = hasBreakAdjustmentPermission ? 6 : 5;
     
     // if (controller.selectedType != 'regularization') {
     //   controller.resetToDefaultTab();
@@ -866,7 +870,11 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                         ? 1
                         : controller.selectedType == 'leaves'
                             ? 2
-                            : (hasBreakAdjustmentPermission ? 3 : 2),
+                            : controller.selectedType == 'break-adjustment'
+                                ? 3
+                                : controller.selectedType == 'hybrid-work'
+                                    ? (hasBreakAdjustmentPermission ? 4 : 3)
+                                    : (hasBreakAdjustmentPermission ? 5 : 4),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -974,8 +982,8 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                 );
                               },
                             ),
-                    ),
-                          Tab(
+                          ),
+                        Tab(
                             child: AnimatedBuilder(
                               animation: _tabController.animation!,
                               builder: (context, child) {
@@ -990,7 +998,27 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                       color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
                                     ),
                                   ),
-                                  child: const Center(child: Text('Hybrid Work')),
+                                  child: const Center(child: Text('Hybrid Work Request')),
+                                );
+                              },
+                            ),
+                          ),
+                          Tab(
+                            child: AnimatedBuilder(
+                              animation: _tabController.animation!,
+                              builder: (context, child) {
+                                final isSelected = _tabController.index == (hasBreakAdjustmentPermission ? 5 : 4);
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(22),
+                                    border: Border.all(
+                                      width: 1.5,
+                                      color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                    ),
+                                  ),
+                                  child: const Center(child: Text('Validate Invalidate Request')),
                                 );
                               },
                             ),
@@ -1082,6 +1110,10 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 9),
                             child: _buildHybridWorkTab(controller, bottomNavController),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            child: _buildInvalidAttendanceTab(controller, bottomNavController),
                           ),
                         ],
                       ),
@@ -2115,6 +2147,13 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                   pageSize: regCtrl.pageSize,
                                   reset: true,
                                 );
+                              } else if (regCtrl.selectedType == 'invalid-attendance') {
+                                regCtrl.setSelectedStatusForCurrentTab(tempSelection);
+                                await regCtrl.getAllInvalidAttendanceRequest(
+                                  page: 1,
+                                  pageSize: regCtrl.pageSize,
+                                  reset: true,
+                                );
                               }
                               if (context.mounted) Navigator.of(context).pop();
                             },
@@ -2425,6 +2464,137 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
       ],
     );
   }
+
+  Widget _buildInvalidAttendanceTab(RegularizationController controller, BottomNavBarController bottomNavController) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        15.height,
+        Expanded(
+          child: GetBuilder<RegularizationController>(
+            id: RegularizationController.uiUpdate,
+            builder: (ctrl) {
+              if (ctrl.isLoading && ctrl.allInvalidAttendanceRequests.isEmpty) {
+                return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor));
+              }
+
+              final allRequests = ctrl.allInvalidAttendanceRequests;
+
+              if (!ctrl.isLoading && allRequests.isEmpty) {
+                return const SingleChildScrollView(
+                  child: Center(
+                    child: DataNotFoundButtonWidget(
+                      title: "No Invalidate Requests Found",
+                      des: "",
+                      buttonActive: false,
+                    ),
+                  ),
+                );
+              }
+
+              final totalRecords = ctrl.totalRequests;
+
+              return RefreshIndicator(
+                color: AppColors.parentBgColor,
+                backgroundColor: AppColors.cardBackgroundColor,
+                onRefresh: () async {
+                  await ctrl.getAllInvalidAttendanceRequest(
+                    page: 1,
+                    pageSize: ctrl.pageSize,
+                    reset: true,
+                  );
+                },
+                child: PaginationWidget(
+                  key: ValueKey('${ctrl.searchQuery}_${ctrl.currentSelectedStatus}_invalid_attendance'),
+                  totalRecords: totalRecords,
+                  itemCount: allRequests.length,
+                  fetchData: ctrl.fetchInvalidAttendanceRequests,
+                  shimmer: ctrl.isPaginationLoading
+                      ? const Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: Center(
+                            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                  noResultFound: const DataNotFoundButtonWidget(
+                    des: "",
+                    buttonActive: false,
+                  ),
+                  itemBuilder: (context, index) {
+                    final request = allRequests[index];
+                    final date = DateTimeConversion.formatBackendDateWithIST(request.date.toString());
+
+                    String formattedStatus = request.status;
+                    String statusLower = request.status.toLowerCase().trim();
+                    if (statusLower == 'pending' || statusLower == 'p') {
+                      formattedStatus = 'Pending';
+                    } else if (statusLower == 'approved' || statusLower == 'approve' || statusLower == 'a') {
+                      formattedStatus = 'Approved';
+                    } else if (statusLower == 'rejected' || statusLower == 'reject' || statusLower == 'r') {
+                      formattedStatus = 'Rejected';
+                    } else if (statusLower == 'cancelled' || statusLower == 'cancel' || statusLower == 'c') {
+                      formattedStatus = 'Cancelled';
+                    }
+
+                    final isExpanded = ctrl.isCardExpanded(index);
+                    final userName = '${request.user.firstName} ${request.user.lastName}'.trim();
+
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 15.0),
+                      child: RegulationWidget(
+                        index: index,
+                        isExpanded: isExpanded,
+                        onToggle: () => ctrl.toggleCardExpansion(index),
+                        employeeName: userName.isEmpty ? 'Unknown Employee' : userName,
+                        status: formattedStatus,
+                        showStatusInHeader: true,
+                        showDateInHeader: false,
+                        dateLabel: "Date",
+                        date: date,
+                        inTimeLabel: "",
+                        inTime: "",
+                        outTime: '',
+                        showInAndOutTime: true,
+                        reason: request.reason.isNotEmpty ? request.reason : "No reason provided",
+                        cancelReason: "",
+                        isCancelReasonExpanded: false,
+                        onCancelReasonToggle: () {},
+                        isApproved: formattedStatus.toLowerCase() == 'approved',
+                        onApprove: null,
+                        onReject: null,
+                        totalHours: null,
+                        shiftTotalTime: null,
+                        onTap: () async {
+                          if (request.id.isNotEmpty) {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => HybridWorkflowScreen(
+                                  triggerId: request.id,
+                                  title: 'Invalid Attendance Workflow',
+                                ),
+                              ),
+                            );
+                            ctrl.getAllInvalidAttendanceRequest(
+                              page: 1,
+                              pageSize: ctrl.pageSize,
+                              reset: true,
+                            );
+                          }
+                        },
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
 
 
 

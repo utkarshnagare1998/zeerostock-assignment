@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:dio/dio.dart';
 import 'package:office_book_app/features/asset_managment/controller/new_assets_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/title_dropdown_widget/title_dropdown.dart';
@@ -850,8 +851,19 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       }
     } catch (e) {
-      ToastServices.error(
-          "Error", "Failed to update asset request: ${e.toString()}");
+      String errorMsg = "Failed to update asset request";
+      if (e is DioException) {
+        if (e.response != null &&
+            e.response?.data != null &&
+            e.response?.data is Map) {
+          errorMsg = e.response?.data['message'] ?? e.message ?? errorMsg;
+        } else {
+          errorMsg = e.message ?? errorMsg;
+        }
+      } else {
+        errorMsg = e.toString().replaceAll("Exception:", "").trim();
+      }
+      ToastServices.error("Error", errorMsg);
     }
   }
 }

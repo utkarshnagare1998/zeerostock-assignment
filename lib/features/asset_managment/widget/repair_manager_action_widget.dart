@@ -40,7 +40,9 @@ class _RepairManagerActionWidgetState extends State<RepairManagerActionWidget> {
           
           controller.technicianFocusNode.addListener(() {
             if (!controller.technicianFocusNode.hasFocus) {
+              Future.delayed(const Duration(milliseconds: 200), () {
                 if (mounted) controller.setTechnicianVisibility(false);
+              });
             }
           });
 
