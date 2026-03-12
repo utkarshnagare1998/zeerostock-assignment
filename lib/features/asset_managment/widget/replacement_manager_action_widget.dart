@@ -108,7 +108,7 @@ Widget build(BuildContext context) {
             
             final isReplaced = replacementStatus == 'replaced' || 
                               requestStatus == 'replaced' ||
-                              (requestDetails.allocations != null && requestDetails.allocations.isNotEmpty); 
+                              (requestDetails.allocations.isNotEmpty); 
             final isInProgress = replacementStatus == 'in_progress' || 
                                replacementStatus == 'inprogress';
 
@@ -274,7 +274,7 @@ Widget _buildAssetsField(ReplacementManagerActionController controller, int quan
             
             ),
           );
-        }).toList()
+        })
       
       else if (controller.isLoadingUniqueIdentifiers)
         Container(
@@ -357,7 +357,7 @@ Widget _buildAssetsField(ReplacementManagerActionController controller, int quan
                   ],
                 ),
               );
-            }).toList(),
+            }),
           ],
         )
       
@@ -401,7 +401,7 @@ Widget _buildUniqueIdentifierDropdown(
       (item) => item['id']?.toString() == validSelectedValue.toString(),
     );
     if (!itemExists) {
-      if (controller.repairData != null && controller.repairData!.detail.asset != null && controller.repairData!.detail.asset.isNotEmpty) {
+      if (controller.repairData != null && controller.repairData!.detail.asset.isNotEmpty) {
         final asset = controller.repairData!.detail.asset.firstWhere(
           (asset) => asset.id == validSelectedValue,
           orElse: () => controller.repairData!.detail.asset.first,
@@ -686,7 +686,7 @@ Widget _buildAllocationSection(
           if (assetCategory != null) {
              final name = assetCategory['name']?.toString() ?? '';
              final subType = assetCategory['sub_type']?.toString() ?? '';
-             displayAssetType = (subType != null && subType.isNotEmpty) ? '$name - $subType' : name;
+             displayAssetType = (subType.isNotEmpty) ? '$name - $subType' : name;
           }
         }
       } else {
@@ -823,7 +823,7 @@ Widget _buildAllocationAssetsField(
   int quantity, 
   bool isReadOnly
 ) {
-  final hasAllocations = (allocations != null && allocations.isNotEmpty);
+  final hasAllocations = (allocations.isNotEmpty);
   
   final hasAllocationData = controller.allocationSelectedAssetIds
       .any((id) => id != null && id.toString().trim().isNotEmpty) &&
@@ -898,7 +898,7 @@ Widget _buildAllocationAssetsField(
               border: true,
             ),
           );
-        }).toList()
+        })
       
       else if (hasAllocationData && !isReadOnly)
         ...controller.allocationSelectedAssetIds
@@ -921,7 +921,7 @@ Widget _buildAllocationAssetsField(
               border: true,
             ),
           );
-        }).toList()
+        })
       
       else if (!isReadOnly && !hasAllocationData)
         Column(
@@ -1008,7 +1008,7 @@ Widget _buildAllocationAssetsField(
                     ],
                   ),
                 );
-              }).toList(),
+              }),
             
            
           ],
@@ -1149,7 +1149,7 @@ Widget _buildAllocationAssetDropdown(
   } else {
     final requestDetails = newAssetsController.selectedAssetDetails;
     if (requestDetails != null) {
-      if (requestDetails.allocations != null && requestDetails.allocations.isNotEmpty) {
+      if (requestDetails.allocations.isNotEmpty) {
         notesText = requestDetails.resolutionNotes ?? '';
       } else if (requestDetails.resolutionNotes != null) {
         notesText = requestDetails.resolutionNotes.toString();

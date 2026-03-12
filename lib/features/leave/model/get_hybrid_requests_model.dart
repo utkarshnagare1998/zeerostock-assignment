@@ -36,6 +36,7 @@ class Datum {
     String status;
     String? workflowLevelStatus;
     String reason;
+    String? workflowReason;
     String overideMode;
     bool isDeleted;
     String createdBy;
@@ -54,6 +55,7 @@ class Datum {
         required this.status,
         this.workflowLevelStatus,
         required this.reason,
+         this.workflowReason,
         required this.overideMode,
         required this.isDeleted,
         required this.createdBy,
@@ -73,6 +75,7 @@ class Datum {
         status: json["status"],
         workflowLevelStatus: json["workflow_level_status"],
         reason: json["reason"],
+        workflowReason: json["workflow_reason"],
         overideMode: json["overide_mode"],
         isDeleted: json["is_deleted"],
         createdBy: json["created_by"],
@@ -92,7 +95,8 @@ class Datum {
         "status": status,
         "workflow_level_status": workflowLevelStatus,
         "reason": reason,
-        "overide_mode": overideMode,
+        "workflow_reason": workflowReason,
+         "overide_mode": overideMode,
         "is_deleted": isDeleted,
         "created_by": createdBy,
         "updated_by": updatedBy,

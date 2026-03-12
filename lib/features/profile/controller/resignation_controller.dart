@@ -172,7 +172,7 @@ void onInit() {
 
       final response = await _profileRepo.getResignationRequests();
 
-      if (response != null && response.data != null) {
+      if (response != null) {
         resignationRequests = response.data;
       } else {
         resignationRequests = [];
@@ -193,19 +193,17 @@ void onInit() {
         type: 'resignation_configuration',
       );
 
-      if (response != null && response.data != null) {
+      if (response != null) {
         final config = response.data.firstWhere(
           (element) => element.subType == 'notice_period_day',
         );
 
-        if (config.value != null) {
-          final days = int.tryParse(config.value);
-          if (days != null) {
-            noticePeriodDays = days;
-            LoggerService.log(" Fetched notice period days: $days");
-          }
+        final days = int.tryParse(config.value);
+        if (days != null) {
+          noticePeriodDays = days;
+          LoggerService.log(" Fetched notice period days: $days");
         }
-      }
+            }
       isResignationRevokeAllowed = await _profileRepo.getConfigurationValue('allow_resignation_revoke');
       update(['resignation_list']);
     } catch (e) {
@@ -740,7 +738,7 @@ void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
       final response = await ProfileRepo()
           .getMyOwnApprovalResignationRequests(page: 1, limit: 20);
 
-      if (response != null && response.data != null) {
+      if (response != null) {
         approvalRequests = response.data;
       } else {
         approvalRequests = [];
@@ -979,18 +977,16 @@ void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
     if (approver.approvedBy.id.isNotEmpty) {
       return approver.approvedBy.id;
     }
-    if (approver.userId != null && approver.userId.isNotEmpty) {
+    if (approver.userId.isNotEmpty) {
       LoggerService.log('Using approver.userId: ${approver.userId}');
       return approver.userId;
     }
 
-    if (approver.levelApprover.approverUser.id != null &&
-        approver.levelApprover.approverUser.id.isNotEmpty) {
+    if (approver.levelApprover.approverUser.id.isNotEmpty) {
       return approver.levelApprover.approverUser.id;
     }
 
-    if (approver.levelApprover.value != null &&
-        approver.levelApprover.value.isNotEmpty) {
+    if (approver.levelApprover.value.isNotEmpty) {
       return approver.levelApprover.value;
     }
     return null;

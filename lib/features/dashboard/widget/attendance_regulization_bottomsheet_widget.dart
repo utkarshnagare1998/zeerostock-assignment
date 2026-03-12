@@ -479,16 +479,14 @@ class _AttendanceRegularizationBottomSheetState
         endTime = TimeOfDay(hour: now.hour, minute: now.minute);
       }
 
-      if (currentPunchIn != null) {
-        adjustmentEntries.add(
-          AttendanceAdjustmentEntry(
-            inTime: currentPunchIn,
-            outTime: null,
-            isManuallyEntered: false, // Patching from attendance, not manually entered
-          ),
-        );
-      }
-    }
+      adjustmentEntries.add(
+        AttendanceAdjustmentEntry(
+          inTime: currentPunchIn,
+          outTime: null,
+          isManuallyEntered: false, // Patching from attendance, not manually entered
+        ),
+      );
+        }
     if (adjustmentEntries.isNotEmpty) {
       _syncMainTimesFromAdjustments();
       controller.endTime = apiEndTime;

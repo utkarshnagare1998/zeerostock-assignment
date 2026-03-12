@@ -145,7 +145,7 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: statusColor.withOpacity(0.15),
+                      color: statusColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: statusColor, width: 1),
                     ),
@@ -195,6 +195,40 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
                 ),
               ),
             ),
+            if ((effectiveStatus.toUpperCase() == 'REJECTED' ||
+                    effectiveStatus.toUpperCase() == 'R') &&
+                hybridData.workflowReason != null &&
+                hybridData.workflowReason!.trim().isNotEmpty) ...[
+              8.height,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: RichText(
+                      text: TextSpan(
+                        children: [
+                          TextSpan(
+                            text: "Rejected Reason: ",
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              color:AppColors.textGreyColor,
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          TextSpan(
+                            text: hybridData.workflowReason!,
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                              color: AppColors.white,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),

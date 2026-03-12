@@ -123,7 +123,7 @@ Row(
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF4CAF50).withOpacity(0.3),
+                    color: const Color(0xFF4CAF50).withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),
@@ -140,7 +140,7 @@ Row(
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.white.withOpacity(0.8),
+                          color: Colors.white.withValues(alpha: 0.8),
                           blurRadius: 4,
                           spreadRadius: 1,
                         ),
@@ -170,7 +170,7 @@ Row(
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -192,7 +192,7 @@ Row(
       GetBuilder<ShiftController>(
   id: ShiftController.shiftDropdownKey,
   builder: (_) {
-    if (_.availableShifts.isEmpty) return SizedBox.shrink();
+    if (_.availableShifts.isEmpty) return const SizedBox.shrink();
 
     final String? storedShiftId =
         GetStorage().read(LocalStorageKeyStrings.shiftId)?.toString();

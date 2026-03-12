@@ -238,7 +238,7 @@ class LeaveRepo implements ILeaveRepo {
       }
       throw errorMessage;
     } catch (e) {
-      throw 'Failed to apply hybrid work request. Please try again.';
+      throw e.toString();
     }
   }
 
@@ -264,7 +264,7 @@ class LeaveRepo implements ILeaveRepo {
       }
       throw errorMessage;
     } catch (e) {
-      throw 'Failed to update hybrid work request. Please try again.';
+      throw e.toString();
     }
   }
 
@@ -289,7 +289,7 @@ class LeaveRepo implements ILeaveRepo {
       }
       throw errorMessage;
     } catch (e) {
-      throw 'Failed to delete hybrid work request. Please try again.';
+      throw e.toString();
     }
   }
 

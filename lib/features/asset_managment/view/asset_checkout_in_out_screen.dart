@@ -195,14 +195,18 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                   id: controller.assetCheckoutKey,
                   builder: (ctrl) {
                     if (!hasCheckInOutPermission ||
-                        ctrl.checkInOutTabIndex != 0)
+                        ctrl.checkInOutTabIndex != 0) {
                       return const SizedBox.shrink();
+                    }
 
                     if (!Get.isRegistered<AssetDraggableFabController>()) {
                       Get.put(AssetDraggableFabController());
                     }
 
+                    int filterCount = ctrl.selectedCheckInOutAssetCategoryIds.length;
+
                     return AssetDraggableFilterFab(
+                      filterCount: filterCount,
                       onTap: () {
                         FocusScope.of(context).requestFocus(FocusNode());
                         ctrl.initCheckInOutTempFilters();

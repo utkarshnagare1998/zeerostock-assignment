@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/asset_checkout_controller.dart';
-import '../../../utils/mic/calenadar_helper.dart';
 
 class AssetCheckInOutFilterWidget extends StatelessWidget {
   const AssetCheckInOutFilterWidget({Key? key}) : super(key: key);
@@ -43,42 +41,6 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildAssetCategoryFilter(controller),
-                      16.height,
-                      _buildDateField(
-                        context: context,
-                        label: "Start Date",
-                        value: controller.tempCheckInOutStartDate,
-                        onTap: () async {
-                          final DateTime? picked = await CalendarHelper.showCustomCalendar(
-                            context: context,
-                            initialDate: controller.tempCheckInOutStartDate ?? DateTime.now(),
-                            firstDate: DateTime(2000),
-                            lastDate: DateTime(2101),
-                            title: "Select Start Date",
-                          );
-                          if (picked != null) {
-                            controller.setCheckInOutStartDate(picked);
-                          }
-                        },
-                      ),
-                      16.height,
-                      _buildDateField(
-                        context: context,
-                        label: "End Date",
-                        value: controller.tempCheckInOutEndDate,
-                        onTap: () async {
-                          final DateTime? picked = await CalendarHelper.showCustomCalendar(
-                            context: context,
-                            initialDate: controller.tempCheckInOutEndDate ?? controller.tempCheckInOutStartDate ?? DateTime.now(),
-                            firstDate: controller.tempCheckInOutStartDate ?? DateTime(2000),
-                            lastDate: DateTime(2101),
-                            title: "Select End Date",
-                          );
-                          if (picked != null) {
-                            controller.setCheckInOutEndDate(picked);
-                          }
-                        },
-                      ),
                       20.height,
                     ],
                   ),
@@ -127,6 +89,31 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
+            Builder(
+              builder: (context) {
+                int count = 0;
+                count += controller.tempCheckInOutAssetCategoryIds.length;
+                if (count == 0) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(left: 12),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: const BoxDecoration(
+                      color: AppColors.parentBgColor,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      count.toString(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
             const Spacer(),
             IconButton(
               onPressed: () {
@@ -160,7 +147,7 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
         Text(
           "Asset Category",
           style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white.withOpacity(0.7),
+            color: AppColors.white.withValues(alpha: 0.7),
             fontSize: 14,
           ),
         ),
@@ -191,12 +178,12 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
             suffixIcon: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (controller.tempCheckInOutAssetCategoryId != null)
+                if (controller.tempCheckInOutAssetCategoryIds.isNotEmpty)
                   GestureDetector(
                     onTap: controller.clearCheckInOutAssetCategorySelection,
                     child: const Icon(Icons.close, color: AppColors.white, size: 18),
-                  )
-                else
+                  ),
+                if (controller.tempCheckInOutAssetCategoryIds.isEmpty)
                   GestureDetector(
                     onTap: controller.toggleCheckInOutAssetCategoryList,
                     child: Icon(
@@ -229,71 +216,67 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
                       style: AppTextStyle.smallNormalText.copyWith(color: AppColors.textGreyColor),
                     ),
                   )
-                : ListView(
-                    shrinkWrap: true,
-                    padding: EdgeInsets.zero,
-                    children: controller.filteredCheckInOutAssetTypes.map((item) {
-                      return InkWell(
-                        onTap: () => controller.setCheckInOutAssetCategory(item['id']),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          child: Text(
-                            item['name'] ?? '',
-                            style: AppTextStyle.smallNormalText.copyWith(color: Colors.white),
-                          ),
-                        ),
+                : Builder(
+                    builder: (context) {
+                      final uniqueItems = <String, dynamic>{};
+                      for (var item in controller.filteredCheckInOutAssetTypes) {
+                        final name = item['name'] ?? '';
+                        if (name.toString().trim().isNotEmpty) {
+                          uniqueItems[name] = item;
+                        }
+                      }
+                      final itemsToDisplay = uniqueItems.values.toList();
+                      
+                      return ListView(
+                        shrinkWrap: true,
+                        padding: EdgeInsets.zero,
+                        children: itemsToDisplay.map((item) {
+                          return InkWell(
+                            onTap: () => controller.setCheckInOutAssetCategory(item['id']),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              child: Text(
+                                item['name'] ?? '',
+                                style: AppTextStyle.smallNormalText.copyWith(color: Colors.white),
+                              ),
+                            ),
+                          );
+                        }).toList(),
                       );
-                    }).toList(),
+                    },
                   ),
           ),
-      ],
-    );
-  }
-
-  Widget _buildDateField({
-    required BuildContext context,
-    required String label,
-    required DateTime? value,
-    required VoidCallback onTap,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white.withValues(alpha: 0.7),
-            fontSize: 14,
-          ),
-        ),
-        8.height,
-        InkWell(
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white24),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  value != null ? DateTimeConversion.formatBackendDateWithIST(value.toString()) : "Select date",
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: value != null ? Colors.white : Colors.white54,
-                  ),
+        if (controller.tempCheckInOutAssetCategoryIds.isNotEmpty) ...[
+          12.height,
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: controller.tempCheckInOutAssetCategoryIds.map((id) {
+              final name = controller.getCheckInOutAssetCategoryNameById(id) ?? '';
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.white24),
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                const Icon(Icons.calendar_month, color:AppColors.textGreyColor),
-              ],
-            ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(name, style: const TextStyle(color: Colors.white, fontSize: 12)),
+                    6.width,
+                    GestureDetector(
+                      onTap: () => controller.removeCheckInOutAssetCategory(id),
+                      child: const Icon(Icons.close, color: Colors.white, size: 14),
+                    ),
+                  ],
+                ),
+              );
+            }).toList(),
           ),
-        ),
+        ],
       ],
     );
   }
-
-
 
   Widget _buildActionButtons(BuildContext context, AssetCheckoutController controller) {
     return Row(

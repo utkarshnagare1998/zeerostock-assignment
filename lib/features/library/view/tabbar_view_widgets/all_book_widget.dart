@@ -18,7 +18,7 @@ class AllBooksTabWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Permissions removed: allow reserve action
-    final bool canReserveBooks = true;
+    const bool canReserveBooks = true;
 
     return GetBuilder<LibraryController>(
       id: LibraryController.libraryShimmerKey,

@@ -150,7 +150,7 @@ Future<void> loadAllocationData() async {
       id: allocationId,
     );
 
-    if (response != null && response.data != null) {
+    if (response != null) {
       allocationDetailData = response;
       
       try {
@@ -161,12 +161,10 @@ Future<void> loadAllocationData() async {
       }
       
       try {
-        if (response.data.assignedDate != null) {
-          selectedAssignedDate = response.data.assignedDate;
-          final DateFormat dateFormatter = DateFormat('dd/MM/yyyy');
-          assignedDateController.text = dateFormatter.format(response.data.assignedDate);
-        }
-      } catch (e) {
+        selectedAssignedDate = response.data.assignedDate;
+        final DateFormat dateFormatter = DateFormat('dd/MM/yyyy');
+        assignedDateController.text = dateFormatter.format(response.data.assignedDate);
+            } catch (e) {
         LoggerService.error('Error setting assigned date: $e');
       }
       
@@ -186,34 +184,28 @@ Future<void> loadAllocationData() async {
       
       // Handle asset with null safety
       try {
-        if (response.data.asset != null) {
-          allocationSelectedAssetIds = [response.data.asset.id];
-          
-          String uniqueIdentifier = '';
-          final uid = response.data.asset.uniqueIdentifier.toString().trim() ;
-          final serial = response.data.asset.serialNumber?.toString().trim() ?? '';
-          
-          if (uid.isNotEmpty && uid != 'null') {
-            uniqueIdentifier = uid;
-          } else if (serial.isNotEmpty && serial != 'null') {
-            uniqueIdentifier = serial;
-          } else {
-            uniqueIdentifier = response.data.asset.id ;
-          }
-          
-          allocationAssetDropdownItems = [{
-            "id": response.data.asset.id ,
-            "name": uniqueIdentifier,
-            "enable": true,
-            "categoryId": response.data.asset.category.assetCategoryId.toString() ,
-            "assetName": response.data.asset.category.name.toString() ,
-          }];
+        allocationSelectedAssetIds = [response.data.asset.id];
+        
+        String uniqueIdentifier = '';
+        final uid = response.data.asset.uniqueIdentifier.toString().trim() ;
+        final serial = response.data.asset.serialNumber?.toString().trim() ?? '';
+        
+        if (uid.isNotEmpty && uid != 'null') {
+          uniqueIdentifier = uid;
+        } else if (serial.isNotEmpty && serial != 'null') {
+          uniqueIdentifier = serial;
         } else {
-          if (allocationSelectedAssetIds.isEmpty) {
-            allocationSelectedAssetIds = [null];
-          }
+          uniqueIdentifier = response.data.asset.id ;
         }
-      } catch (assetError) {
+        
+        allocationAssetDropdownItems = [{
+          "id": response.data.asset.id ,
+          "name": uniqueIdentifier,
+          "enable": true,
+          "categoryId": response.data.asset.category.assetCategoryId.toString() ,
+          "assetName": response.data.asset.category.name.toString() ,
+        }];
+            } catch (assetError) {
         LoggerService.error('Error processing asset in allocation: $assetError');
         if (allocationSelectedAssetIds.isEmpty) {
           allocationSelectedAssetIds = [null];
@@ -327,36 +319,32 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
       requestId: requestId!,
     );
 
-    if (response != null && response.detail != null) {
+    if (response != null) {
       repairData = response;
       final detail = response.detail;
       replacementRequestStatus = detail.status.toLowerCase().trim();
       hasExistingData = true;
 
       try {
-        if (detail.reason != null) {
-          final reasonValue = detail.reason.toString().trim();
-          if (reasonValue.isNotEmpty && reasonValue != 'null') {
-            reasonController.text = reasonValue;
-          }
+        final reasonValue = detail.reason.toString().trim();
+        if (reasonValue.isNotEmpty && reasonValue != 'null') {
+          reasonController.text = reasonValue;
         }
-      } catch (e) {
+            } catch (e) {
         LoggerService.error('Error setting reason: $e');
       }
       
       try {
-        if (detail.condition != null) {
-          final conditionValue = detail.condition.toString().trim();
-          if (conditionValue.isNotEmpty && conditionValue != 'null') {
-            assetConditionController.text = conditionValue;
-          }
+        final conditionValue = detail.condition.toString().trim();
+        if (conditionValue.isNotEmpty && conditionValue != 'null') {
+          assetConditionController.text = conditionValue;
         }
-      } catch (e) {
+            } catch (e) {
         LoggerService.error('Error setting condition: $e');
       }
       
       try {
-        if (detail.asset != null && detail.asset.isNotEmpty) {
+        if (detail.asset.isNotEmpty) {
           selectedAssetIds = detail.asset
               .map((asset) {
                 try {
@@ -457,7 +445,7 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
     if (requestDetails != null) {
       final requestStatus = requestDetails.status.toString().toLowerCase().trim();
       if (requestStatus == 'replaced') {
-        if (requestDetails != null && requestDetails.allocations != null && requestDetails.allocations.isNotEmpty) {
+        if (requestDetails.allocations.isNotEmpty) {
           replacementRequestStatus = requestStatus;
           hasExistingData = true;
 
@@ -512,7 +500,7 @@ Future<void> loadReplacementData({bool forceReload = false}) async {
                   asset = (allocation).asset;
                 }
 
-                if (asset != null && assetId != null && !uniqueAssets.containsKey(assetId)) {
+                if (asset != null && !uniqueAssets.containsKey(assetId)) {
                   String uniqueIdentifier;
                   String? categoryId;
                   String? categoryName;
@@ -644,35 +632,32 @@ void addAssetField({int? maxQuantity}) {
       uniqueIdentifierDropdownItems.clear();
 
       if (assetAllocationResponseModel != null &&
-          assetAllocationResponseModel!.data != null &&
           assetAllocationResponseModel!.data.isNotEmpty) {
         final Map<String, Map<String, dynamic>> uniqueAssets = {};
 
         for (var datum in assetAllocationResponseModel!.data) {
           final asset = datum.asset;
-          if (asset != null) {
-            String uniqueIdentifier;
-            if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.isNotEmpty) {
-              uniqueIdentifier = asset.uniqueIdentifier.trim();
-            } else if (asset.serialNumber != null &&
-                asset.serialNumber.toString().trim().isNotEmpty &&
-                asset.serialNumber.toString().trim() != 'null') {
-              uniqueIdentifier = asset.serialNumber.toString().trim();
-            } else {
-              uniqueIdentifier = datum.assetId;
-            }
-
-            if (!uniqueAssets.containsKey(datum.assetId)) {
-              uniqueAssets[datum.assetId] = {
-                "id": datum.assetId,
-                "name": uniqueIdentifier,
-                "enable": true,
-                "categoryId": asset.assetCategory.assetCategoryId.toString() ,
-                "assetName": asset.assetCategory.name ,
-              };
-            }
+          String uniqueIdentifier;
+          if (asset.uniqueIdentifier.isNotEmpty) {
+            uniqueIdentifier = asset.uniqueIdentifier.trim();
+          } else if (asset.serialNumber != null &&
+              asset.serialNumber.toString().trim().isNotEmpty &&
+              asset.serialNumber.toString().trim() != 'null') {
+            uniqueIdentifier = asset.serialNumber.toString().trim();
+          } else {
+            uniqueIdentifier = datum.assetId;
           }
-        }
+
+          if (!uniqueAssets.containsKey(datum.assetId)) {
+            uniqueAssets[datum.assetId] = {
+              "id": datum.assetId,
+              "name": uniqueIdentifier,
+              "enable": true,
+              "categoryId": asset.assetCategory.assetCategoryId.toString() ,
+              "assetName": asset.assetCategory.name ,
+            };
+          }
+                }
 
         uniqueIdentifierDropdownItems = uniqueAssets.values.toList();
       }

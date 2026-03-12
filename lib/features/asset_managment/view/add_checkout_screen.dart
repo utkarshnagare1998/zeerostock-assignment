@@ -68,10 +68,8 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
       checkoutController.reasonController.text =
           widget.checkoutData!.description ?? '';
 
-      if (widget.checkoutData!.validFrom != null) {
-        checkoutController.setStartDate(widget.checkoutData!.validFrom);
-      }
-      if (widget.checkoutData!.validTill != null) {
+      checkoutController.setStartDate(widget.checkoutData!.validFrom);
+          if (widget.checkoutData!.validTill != null) {
         checkoutController.setReturnDate(widget.checkoutData!.validTill!);
       }
       

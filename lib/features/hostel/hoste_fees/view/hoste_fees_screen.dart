@@ -582,20 +582,15 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                       16.height,
                       InkWell(
                         onTap: () {
-                          if (template.id != null) {
-                            LocalStorageKeyStrings.appNavKey.currentContext
-                                ?.push(
-                              AppRoutes.feesDetailsComponentsScreen,
-                              extra: {
-                                'templateId': template.templeteId,
-                                'templateName': template.templateName,
-                              },
-                            );
-                          } else {
-                            ToastServices.error(
-                                "Error", "Template ID is not found!");
-                          }
-                        },
+                          LocalStorageKeyStrings.appNavKey.currentContext
+                              ?.push(
+                            AppRoutes.feesDetailsComponentsScreen,
+                            extra: {
+                              'templateId': template.templeteId,
+                              'templateName': template.templateName,
+                            },
+                          );
+                                                },
                         child: Container(
                           width: double.infinity,
                           alignment: Alignment.center,
@@ -817,7 +812,6 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                                 ),
                                 // FIXED: Show payment date for paid installments (when remaining = 0)
                                 if (remainingAmount == 0 &&
-                                    installment.paymentDate != null &&
                                     installment.paymentDate.isNotEmpty)
                                   Padding(
                                     padding: const EdgeInsets.only(top: 12),

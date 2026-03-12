@@ -415,7 +415,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                 
                 String assetName = '';
                 try {
-                   final categoryName = request.asset.assetCategory.name ?? 'Unknown';
+                   final categoryName = request.asset.assetCategory.name ;
                    final subType = request.asset.assetCategory.subType;
                    assetName = (subType != null && subType.toString().isNotEmpty)
                       ? '$categoryName - $subType'
@@ -446,7 +446,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                       child: AddAssetCheckoutCard(
                         assetName: assetName,
                         uniqueIdentifier: request.asset.uniqueIdentifier ,
-                        status: request.status ?? 'Unknown',
+                        status: request.status,
                         description: request.description ?? '',
                         validTill: request.validTill,
                         validFrom: request.validFrom,

@@ -71,7 +71,7 @@ class RetiredManagerActionController extends GetxController {
       requestId: requestId,
     );
 
-    if (response != null && response.request != null) {
+    if (response != null) {
       requestDetails = response.request;
       if (requestDetails!.description != null && 
           requestDetails!.description.toString().trim().isNotEmpty &&
@@ -86,10 +86,10 @@ class RetiredManagerActionController extends GetxController {
           if (allocationData is Map<String, dynamic>) {
             final assetData = allocationData.asset;
             
-            if (assetData != null && assetData is Map<String, dynamic>) {
+            if (assetData is Map<String, dynamic>) {
               
               final categoryData = assetData.assetCategory;
-              if (categoryData != null && categoryData is Map<String, dynamic>) {
+              if (categoryData is Map<String, dynamic>) {
                 assetCategoryName = categoryData.name.toString();
                 final subType = categoryData.subType.toString() ;
                 
@@ -179,12 +179,11 @@ Future<void> loadExistingRetiredData(String clientId) async {
       requestId: requestId!,
     );
 
-    if (response != null && response.detail != null) {
+    if (response != null) {
       final detail = response.detail;
       LoggerService.log('Found existing retired data with status: ${detail.status}');
       
-      if (detail.reason != null && 
-          detail.reason.toString().trim().isNotEmpty &&
+      if (detail.reason.toString().trim().isNotEmpty &&
           detail.reason.toString().trim() != 'null') {
         reasonController.text = detail.reason.toString();
         LoggerService.log('Loaded reason from repair API: ${reasonController.text}');
@@ -195,8 +194,7 @@ Future<void> loadExistingRetiredData(String clientId) async {
         reasonController.text = detail.assetRequest.description.toString();
       }
       
-      if (detail.condition != null && 
-          detail.condition.trim().isNotEmpty &&
+      if (detail.condition.trim().isNotEmpty &&
           detail.condition.trim() != 'null') {
         assetConditionController.text = detail.condition;
       }
@@ -255,14 +253,14 @@ Future<void> loadExistingRetiredData(String clientId) async {
           if (allocation is Map<String, dynamic>) {
             String? assetId = allocation.assetId.toString();
             
-            if (assetId == null || assetId.isEmpty) {
+            if (assetId.isEmpty) {
               final assetData = allocation.asset;
-              if (assetData != null && assetData is Map<String, dynamic>) {
+              if (assetData is Map<String, dynamic>) {
                 assetId = assetData.id.toString();
               }
             }
             
-            if (assetId != null && assetId.isNotEmpty) {
+            if (assetId.isNotEmpty) {
               assetIds.add(assetId);
               LoggerService.log('Found asset ID: $assetId');
             }

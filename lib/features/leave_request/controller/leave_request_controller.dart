@@ -418,7 +418,7 @@ Future<void> viewLeaveAttachment(dynamic attachmentData, BuildContext context) a
     if (attachmentData is List<LeaveAttachmentMapping>) {      
       for (var mapping in attachmentData) {
         final url = mapping.leaveAttachment;
-        if (url != null && url.isNotEmpty) {
+        if (url.isNotEmpty) {
           attachmentUrls.add(url);
         }
       }
@@ -451,7 +451,7 @@ Future<void> viewLeaveAttachment(dynamic attachmentData, BuildContext context) a
     }
     else if (attachmentData is LeaveAttachmentMapping) {
       final url = attachmentData.leaveAttachment;
-      if (url != null && url.isNotEmpty) {
+      if (url.isNotEmpty) {
         attachmentUrls.add(url);
       }
     }

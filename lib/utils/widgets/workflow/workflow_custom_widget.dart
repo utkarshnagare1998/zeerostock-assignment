@@ -194,7 +194,7 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
           final level = entry.value;
           final isLast = index == widget.levels.length - 1;
           return _buildWorkflowLevelCard(level, isLast, index);
-        }).toList(),
+        }),
       ],
     );
   }
@@ -361,7 +361,7 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
                       level.roleName,
                       actualStatus,
                     );
-                  }).toList(),
+                  }),
                 ],
               ],
             ),
@@ -372,7 +372,7 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
             margin: const EdgeInsets.symmetric(vertical: 8),
             height: 30,
             width: 2,
-            color: AppColors.textGreyColor.withOpacity(0.3),
+            color: AppColors.textGreyColor.withValues(alpha: 0.3),
           ),
       ],
     );

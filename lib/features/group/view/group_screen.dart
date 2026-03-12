@@ -125,7 +125,6 @@ class GroupScreen extends StatelessWidget {
 // Filter out any null or invalid clients
                             final validClients = clients
                                 .where((client) =>
-                                    client != null &&
                                     client.orgnDetails != null &&
                                     client.orgnDetails!.isNotEmpty)
                                 .toList();

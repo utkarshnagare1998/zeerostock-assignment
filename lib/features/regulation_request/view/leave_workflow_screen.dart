@@ -668,7 +668,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
               ],
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }

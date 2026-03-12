@@ -75,7 +75,7 @@ class LeaveTypesScreen extends StatelessWidget {
                     used: (group.taken ?? 0).toDouble(),
                     total: group.total?.toDouble() ?? 0,
                   );
-                }).toList(),
+                }),
               ],
             ),
           );

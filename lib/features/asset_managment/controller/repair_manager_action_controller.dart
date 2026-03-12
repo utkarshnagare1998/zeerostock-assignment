@@ -309,7 +309,7 @@ class RepairManagerActionController extends GetxController {
         requestId: requestId!,
       );
 
-      if (response != null && response.detail != null) {
+      if (response != null) {
         repairData = response;
         final detail = response.detail;
         repairRequestStatus = detail.status.toLowerCase().trim();
@@ -319,11 +319,11 @@ class RepairManagerActionController extends GetxController {
            issueDescriptionController.text = detail.description.toString();
         }
         
-        if (detail.estimateCost != null && detail.estimateCost.toString().trim().isNotEmpty) {
+        if (detail.estimateCost.toString().trim().isNotEmpty) {
             estimateCostController.text = detail.estimateCost.toString();
         }
         
-        if (detail.condition != null && detail.condition.toString().trim().isNotEmpty) {
+        if (detail.condition.toString().trim().isNotEmpty) {
             assetConditionController.text = detail.condition.toString();
         }
 
@@ -372,7 +372,7 @@ class RepairManagerActionController extends GetxController {
           selectedWarrantyStatus = isValid ? statusStr : "unknown";
         }
 
-        if (detail.partsRequired != null && (detail.partsRequired is List) && (detail.partsRequired as List).isNotEmpty) {
+        if ((detail.partsRequired is List) && (detail.partsRequired as List).isNotEmpty) {
           for (var controller in partsRequiredControllers) {
             controller.dispose();
           }
@@ -381,7 +381,7 @@ class RepairManagerActionController extends GetxController {
               .toList();
         }
 
-        if (detail.asset != null && (detail.asset as List).isNotEmpty) {
+        if ((detail.asset as List).isNotEmpty) {
           final List<String?> rawAssetIds = detail.asset.map<String?>((asset) => asset.id as String?).toList();
           final Set<String?> seenAssetIds = {};
           selectedAssetIds = [];
@@ -451,8 +451,7 @@ class RepairManagerActionController extends GetxController {
             repairRequestStatus = null;
             hasExistingData = false;
 
-            if (requestDetails.allocations != null &&
-                requestDetails.allocations.isNotEmpty) {
+            if (requestDetails.allocations.isNotEmpty) {
               final allocationAssetIds = requestDetails.allocations
                   .map((allocation) => allocation.assetId)
                   .toList();
@@ -477,11 +476,10 @@ class RepairManagerActionController extends GetxController {
                 final assetId = allocation.assetId;
                 final asset = allocation.asset;
 
-                if (!uniqueAssets.containsKey(assetId) && asset != null) {
+                if (!uniqueAssets.containsKey(assetId)) {
                   String uniqueIdentifier;
-                  if (asset.uniqueIdentifier != null &&
-                      asset.uniqueIdentifier.toString().isNotEmpty) {
-                    uniqueIdentifier = asset.uniqueIdentifier.trim();
+                  if (asset.uniqueIdentifier.toString().isNotEmpty) {
+                    uniqueIdentifier = asset.uniqueIdentifier.toString();
                   } else if (asset.serialNumber != null &&
                       asset.serialNumber.toString().isNotEmpty) {
                     uniqueIdentifier = asset.serialNumber.toString().trim();
@@ -559,36 +557,32 @@ class RepairManagerActionController extends GetxController {
       uniqueIdentifierDropdownItems.clear();
 
       if (assetAllocationResponseModel != null &&
-          assetAllocationResponseModel!.data != null &&
           (assetAllocationResponseModel!.data as List).isNotEmpty) {
         final Map<String, Map<String, dynamic>> uniqueAssets = {};
 
         for (var datum in assetAllocationResponseModel!.data) {
           final asset = datum.asset;
-          if (asset != null) {
-            String uniqueIdentifier;
-            if (asset.uniqueIdentifier != null &&
-                asset.uniqueIdentifier.toString().isNotEmpty) {
-              uniqueIdentifier = asset.uniqueIdentifier.trim();
-            } else if (asset.serialNumber != null &&
-                asset.serialNumber.toString().trim().isNotEmpty &&
-                asset.serialNumber.toString().trim() != 'null') {
-              uniqueIdentifier = asset.serialNumber.toString().trim();
-            } else {
-              uniqueIdentifier = datum.assetId;
-            }
-
-            if (!uniqueAssets.containsKey(datum.assetId)) {
-              uniqueAssets[datum.assetId] = {
-                "id": datum.assetId,
-                "name": uniqueIdentifier,
-                "enable": true,
-                "categoryId": asset.assetCategory.assetCategoryId,
-                "assetName": asset.assetCategory.name ,
-              };
-            }
+          String uniqueIdentifier;
+          if (asset.uniqueIdentifier.toString().isNotEmpty) {
+            uniqueIdentifier = asset.uniqueIdentifier.trim();
+          } else if (asset.serialNumber != null &&
+              asset.serialNumber.toString().trim().isNotEmpty &&
+              asset.serialNumber.toString().trim() != 'null') {
+            uniqueIdentifier = asset.serialNumber.toString().trim();
+          } else {
+            uniqueIdentifier = datum.assetId;
           }
-        }
+
+          if (!uniqueAssets.containsKey(datum.assetId)) {
+            uniqueAssets[datum.assetId] = {
+              "id": datum.assetId,
+              "name": uniqueIdentifier,
+              "enable": true,
+              "categoryId": asset.assetCategory.assetCategoryId,
+              "assetName": asset.assetCategory.name ,
+            };
+          }
+                }
 
         uniqueIdentifierDropdownItems = uniqueAssets.values.toList();
       }
@@ -669,7 +663,7 @@ class RepairManagerActionController extends GetxController {
     try {
       final partsRequired = partsRequiredControllers
           .map((controller) => controller.text.trim())
-          .where((text) => text != null && text.toString().isNotEmpty)
+          .where((text) => text.toString().isNotEmpty)
           .toList();
 
       final DateFormat dateFormatter = DateFormat('yyyy-MM-dd');
@@ -756,7 +750,7 @@ class RepairManagerActionController extends GetxController {
         repairRequestStatus = "repaired";
         hasExistingData = true;
         
-        if (repairData != null && repairData!.detail != null) {
+        if (repairData != null) {
           repairData!.detail.status = "repaired";
         }
         

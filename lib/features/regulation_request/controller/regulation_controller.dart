@@ -1060,7 +1060,7 @@ class RegularizationController extends GetxController {
         return;
       }
 
-      if (response != null && response.data != null) {
+      if (response != null) {
         allBreakAdjustmentRequests.addAll(response.data);
         totalRequests = response.pagination.total;
         hasMoreData = allBreakAdjustmentRequests.length < totalRequests;
@@ -1383,7 +1383,7 @@ class RegularizationController extends GetxController {
         return;
       }
 
-      if (response != null && response.data != null) {
+      if (response != null) {
         allHybridApprovalRequests.addAll(response.data);
         totalRequests = response.pagination.total;
         hasMoreData = allHybridApprovalRequests.length < totalRequests;

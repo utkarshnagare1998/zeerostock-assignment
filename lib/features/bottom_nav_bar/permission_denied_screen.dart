@@ -74,10 +74,6 @@ class NoPermissionScreen extends StatelessWidget with BackNavigationHandler {
       init: BottomNavBarController(), // Initialize if not found
       builder: (controller) {
         // Null safety check
-        if (controller == null) {
-          return _buildFallbackUI(context, scaffoldKey);
-        }
-
         try {
           return _buildMainContent(context, scaffoldKey, controller);
         } catch (e) {

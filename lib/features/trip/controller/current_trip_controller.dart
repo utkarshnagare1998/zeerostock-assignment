@@ -311,7 +311,7 @@ Future<void> onbaardParticipents(
 
     if (participant == null) throw Exception("Participant data not found");
 
-    final position = await LocationUtilityHelper().getCurrentLocation();;
+    final position = await LocationUtilityHelper().getCurrentLocation();
     if (position == null) throw Exception("Could not fetch location");
 
     Map<String, dynamic> data = {

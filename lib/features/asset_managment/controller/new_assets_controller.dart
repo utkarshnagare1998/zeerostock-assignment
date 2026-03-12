@@ -263,7 +263,7 @@ void onInit() {
         requestId: requestId,
       );
 
-      if (response != null && response.request != null) {
+      if (response != null) {
         selectedAssetDetails = response.request;
         isLoadingDetails = false;
         update([assetDetailsKey, listKey, applyButtonKey]);
@@ -489,9 +489,9 @@ void onInit() {
       case 'replaced':
         return const Color(0xff22d3ee);
       case 'in_progress' || 'in progress':
-        return Color(0xffc084fc);
+        return const Color(0xffc084fc);
       case 'replaced':
-        return Color(0xff22d3ee);
+        return const Color(0xff22d3ee);
       case 'returned':
         return const Color(0xff818cf8);
       case 'pending approval' || 'pending_approval':

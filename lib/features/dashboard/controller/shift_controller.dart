@@ -197,7 +197,7 @@ class ShiftController extends GetxController {
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
-                                          'In Time: ${formatToHoursMinutess(DateTimeConversion.formatTimeStringWithIST(s.inTime.toString())) ?? '--'}    Out Time: ${formatToHoursMinutess(DateTimeConversion.formatTimeStringWithIST(s.outTime.toString())) ?? '--'}',
+                                          'In Time: ${formatToHoursMinutess(DateTimeConversion.formatTimeStringWithIST(s.inTime.toString())) ?? '--'}    Out Time: ${formatToHoursMinutess(DateTimeConversion.formatTimeStringWithIST(s.outTime.toString()))}',
                                           style: AppTextStyle.smallNormalText
                                               .copyWith(
                                                   color: AppColors.white.

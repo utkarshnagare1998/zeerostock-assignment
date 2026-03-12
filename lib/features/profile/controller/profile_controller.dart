@@ -432,7 +432,7 @@ class ProfileController extends GetxController {
         update([profileUserDataWidgetKey, imageUploadWidgetKey]);
         await getAllProfileUserData();
 
-     final message = "Profile photo removed successfully";
+     const message = "Profile photo removed successfully";
         ToastServices.success("Success", message);
       } else {
         ToastServices.error("Error", "Failed to remove profile photo.");
@@ -658,63 +658,61 @@ class ProfileController extends GetxController {
       _normalizeUserData(raw);
       final response = userModel.GetAllUsersResponseModel.fromJson(raw);
 
-      if (response != null && response.data != null) {
-        for (final u in response.data) {
-          final String? uid = u.user.id ?? u.userId;
-          if (uid == null) {
-            continue;
+      for (final u in response.data) {
+        final String? uid = u.user.id ?? u.userId;
+        if (uid == null) {
+          continue;
+        }
+
+        final List<userModel.Shift> shifts =
+            List<userModel.Shift>.from(u.user.shifts ?? []);
+
+        if (u.attendanceShift != null && u.attendanceShift?.id != null) {
+          if (!shifts.any((s) => s.id == u.attendanceShift!.id)) {
+            shifts.add(userModel.Shift(
+              id: u.attendanceShift!.id,
+              shiftType: u.attendanceShift!.name ,
+              isCurrent: false,
+            ));
           }
+        }
+        userShiftsByUser[uid] = shifts;
 
-          final List<userModel.Shift> shifts =
-              List<userModel.Shift>.from(u.user.shifts ?? []);
+        if (shifts.isNotEmpty && !userShiftSelection.containsKey(uid)) {
+          final String? shiftId = (u.attendanceShift != null &&
+                  shifts.any((s) => s.id == u.attendanceShift!.id))
+              ? u.attendanceShift!.id
+              : (shifts.firstWhereOrNull((s) => s.isCurrent == true)?.id ??
+                  (shifts.isNotEmpty ? shifts.first.id : null));
 
-          if (u.attendanceShift != null && u.attendanceShift?.id != null) {
-            if (!shifts.any((s) => s.id == u.attendanceShift!.id)) {
-              shifts.add(userModel.Shift(
-                id: u.attendanceShift!.id,
-                shiftType: u.attendanceShift!.name ,
-                isCurrent: false,
-              ));
-            }
-          }
-          userShiftsByUser[uid] = shifts;
-
-          if (shifts.isNotEmpty && !userShiftSelection.containsKey(uid)) {
-            final String? shiftId = (u.attendanceShift != null &&
-                    shifts.any((s) => s.id == u.attendanceShift!.id))
-                ? u.attendanceShift!.id
-                : (shifts.firstWhereOrNull((s) => s.isCurrent == true)?.id ??
-                    (shifts.isNotEmpty ? shifts.first.id : null));
-
-            if (shiftId != null) {
-              userShiftSelection[uid] = shiftId;
-              initialUserShiftSelection[uid] = shiftId;
-            }
-          } else if (userShiftSelection[uid] != null &&
-              !shifts.any((s) => s.id == userShiftSelection[uid])) {
-            final String? shiftId = (u.attendanceShift != null &&
-                    shifts.any((s) => s.id == u.attendanceShift!.id))
-                ? u.attendanceShift!.id
-                : (shifts.firstWhereOrNull((s) => s.isCurrent == true)?.id ??
-                    (shifts.isNotEmpty ? shifts.first.id : null));
-
+          if (shiftId != null) {
             userShiftSelection[uid] = shiftId;
             initialUserShiftSelection[uid] = shiftId;
-          } else if (shifts.isNotEmpty &&
-              !initialUserShiftSelection.containsKey(uid)) {
-            initialUserShiftSelection[uid] = userShiftSelection[uid];
           }
-        }
+        } else if (userShiftSelection[uid] != null &&
+            !shifts.any((s) => s.id == userShiftSelection[uid])) {
+          final String? shiftId = (u.attendanceShift != null &&
+                  shifts.any((s) => s.id == u.attendanceShift!.id))
+              ? u.attendanceShift!.id
+              : (shifts.firstWhereOrNull((s) => s.isCurrent == true)?.id ??
+                  (shifts.isNotEmpty ? shifts.first.id : null));
 
-        if (page == 1) {
-          allUsers = response.data;
-        } else {
-          allUsers.addAll(response.data);
+          userShiftSelection[uid] = shiftId;
+          initialUserShiftSelection[uid] = shiftId;
+        } else if (shifts.isNotEmpty &&
+            !initialUserShiftSelection.containsKey(uid)) {
+          initialUserShiftSelection[uid] = userShiftSelection[uid];
         }
-        totalPages = response.pagination.totalPages ;
-        totalUsers = response.pagination.totalCount ;
       }
 
+      if (page == 1) {
+        allUsers = response.data;
+      } else {
+        allUsers.addAll(response.data);
+      }
+      totalPages = response.pagination.totalPages ;
+      totalUsers = response.pagination.totalCount ;
+    
       isUsersLoading = false;
       update([allUsersWidgetKey]);
     } catch (e) {
@@ -762,14 +760,9 @@ class ProfileController extends GetxController {
       _normalizeUserData(raw);
       final response = userModel.GetAllUsersResponseModel.fromJson(raw);
 
-      if (response != null && response.data != null) {
-        usersForSelection = response.data;
-        LoggerService.log("Fetched ${usersForSelection.length} users for selection");
-      } else {
-        usersForSelection = [];
-        LoggerService.log("No users returned for selection");
-      }
-
+      usersForSelection = response.data;
+      LoggerService.log("Fetched ${usersForSelection.length} users for selection");
+    
       isUsersForSelectionLoading = false;
       update([allUsersWidgetKey]);
     } catch (e) {
@@ -802,13 +795,11 @@ class ProfileController extends GetxController {
       final till = user.leave.leaveTill;
 
       if (from != null &&
-          date != null &&
           date.year == from.year &&
           date.month == from.month &&
           date.day == from.day) {
         originalHalfDayType = user.leave.startHalfDayType;
       } else if (till != null &&
-          date != null &&
           date.year == till.year &&
           date.month == till.month &&
           date.day == till.day) {
