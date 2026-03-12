@@ -27,7 +27,7 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
           ),
           decoration:const BoxDecoration(
             color: AppColors.cardBackgroundColor,
-            borderRadius: const BorderRadius.vertical(
+            borderRadius:  BorderRadius.vertical(
               top: Radius.circular(28),
             ),
           ),
@@ -93,24 +93,61 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context, AssetCheckoutController controller) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
       children: [
-        Text(
-          'Asset Check In Out Filter',
-          style: AppTextStyle.mediumHeader.copyWith(
-            color: AppColors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
+        Container(
+          width: 40,
+          height: 4,
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha:0.3),
+            borderRadius: BorderRadius.circular(2),
           ),
         ),
-        IconButton(
-          onPressed: () {
-            controller.clearCheckInOutFilters();
-            controller.getApprovedCheckoutsDetails();
-            LocalStorageKeyStrings.appNavKey.currentContext!.pop();
-          },
-          icon: const Icon(Icons.cancel, color: AppColors.white, size: 28),
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.parentBgColor.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.filter_list_rounded,
+                color: AppColors.parentBgColor,
+                size: 24,
+              ),
+            ),
+            12.width,
+            Text(
+              'Filter Requests',
+              style: AppTextStyle.mediumHeader.copyWith(
+                color: AppColors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const Spacer(),
+            IconButton(
+              onPressed: () {
+                controller.clearCheckInOutFilters();
+                controller.getApprovedCheckoutsDetails();
+                LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+              },
+              icon: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha:0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.close_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -184,37 +221,30 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
               border: Border.all(color: AppColors.divideColor),
             ),
-            child: Column(
-              children: [
-                SizedBox(
-                  height: 170,
-                  child: controller.filteredCheckInOutAssetTypes.isEmpty
-                      ? Padding(
+            child: controller.filteredCheckInOutAssetTypes.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    child: Text(
+                      "No asset category",
+                      style: AppTextStyle.smallNormalText.copyWith(color: AppColors.textGreyColor),
+                    ),
+                  )
+                : ListView(
+                    shrinkWrap: true,
+                    padding: EdgeInsets.zero,
+                    children: controller.filteredCheckInOutAssetTypes.map((item) {
+                      return InkWell(
+                        onTap: () => controller.setCheckInOutAssetCategory(item['id']),
+                        child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                           child: Text(
-                            "No asset category",
-                            style: AppTextStyle.smallNormalText.copyWith(color: AppColors.textGreyColor),
+                            item['name'] ?? '',
+                            style: AppTextStyle.smallNormalText.copyWith(color: Colors.white),
                           ),
-                        )
-                      : ListView(
-                          shrinkWrap: true,
-                          padding: EdgeInsets.zero,
-                          children: controller.filteredCheckInOutAssetTypes.map((item) {
-                            return InkWell(
-                              onTap: () => controller.setCheckInOutAssetCategory(item['id']),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                child: Text(
-                                  item['name'] ?? '',
-                                  style: AppTextStyle.smallNormalText.copyWith(color: Colors.white),
-                                ),
-                              ),
-                            );
-                          }).toList(),
                         ),
-                ),
-              ],
-            ),
+                      );
+                    }).toList(),
+                  ),
           ),
       ],
     );
@@ -232,7 +262,7 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
         Text(
           label,
           style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white.withOpacity(0.7),
+            color: AppColors.white.withValues(alpha: 0.7),
             fontSize: 14,
           ),
         ),

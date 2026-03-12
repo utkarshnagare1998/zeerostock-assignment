@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/extension/sized_box_extension.dart';
@@ -48,10 +49,10 @@ class ApplyHybridWorkRequestScreen extends StatelessWidget {
                                     "Submit your hybrid work arrangement request",
                                     style: AppTextStyle.mediumNormalText.copyWith(
                                       color: AppColors.textGreyColor,
-                                      fontSize: 14,
+                                      fontSize: 15,
                                     ),
                                   ),
-                                  20.height,
+                                  15.height,
                                   const Divider(color: AppColors.textGreyColor),
                                   20.height,
                                   _buildLabel("START DATE", isRequired: true),
@@ -93,8 +94,8 @@ class ApplyHybridWorkRequestScreen extends StatelessWidget {
                                 Expanded(
                                   child: PrimaryElevatedButton(
                                     label: "Cancel",
-                                    onPressed: () => context.pop(),
-                                    buttonColor: Colors.transparent,
+                                    onPressed: () => LocalStorageKeyStrings.appNavKey.currentContext!.pop(),
+                                    buttonColor: AppColors.cardBackgroundColor,
                                     borderColor: AppColors.textGreyColor,
                                     textColor: AppColors.white,
                                   ),
@@ -121,7 +122,7 @@ class ApplyHybridWorkRequestScreen extends StatelessWidget {
               ),
               Positioned(
                 top: 40,
-                left: 20,
+                left: 10,
                 right: 20,
                 child: HcNormalAppbarWidget(
                   title: controller.isHybridEditMode ? "Update Hybrid Work Request" : "Apply Hybrid Work Request",

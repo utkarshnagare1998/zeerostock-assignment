@@ -178,7 +178,7 @@ class HostelAttendanceCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20),
                         boxShadow: [
                           BoxShadow(
-                            color: _getStatusColor(attendanceStatus).withOpacity(0.3),
+                            color: _getStatusColor(attendanceStatus).withValues(alpha:0.3),
                             blurRadius: 8,
                             offset: const Offset(0, 2),
                           ),
@@ -263,10 +263,10 @@ class HostelAttendanceCard extends StatelessWidget {
             ),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.backgroundColor.withOpacity(0.3),
+              color: AppColors.backgroundColor.withValues(alpha:0.3),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: AppColors.divideColor.withOpacity(0.2),
+                color: AppColors.divideColor.withValues(alpha: 0.2),
               ),
             ),
             child: SelectableText(
@@ -411,12 +411,12 @@ Widget _buildAttendanceButton({
             : null,
         color: isSelected
             ? null
-            : AppColors.backgroundColor.withOpacity(isDisabled ? 0.15 : 0.3),
+            : AppColors.backgroundColor.withValues(alpha: isDisabled ? 0.15 : 0.3),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isSelected
-              ? selectedColor.withOpacity(isDisabled ? 0.2 : 1.0)
-              : AppColors.divideColor.withOpacity(isDisabled ? 0.2 : 0.3),
+              ? selectedColor.withValues(alpha: isDisabled ? 0.2 : 1.0)
+              : AppColors.divideColor.withValues(alpha: isDisabled ? 0.2 : 0.3),
           width: 2,
         ),
       ),
@@ -425,8 +425,8 @@ Widget _buildAttendanceButton({
           label,
           style: AppTextStyle.mediumHeader.copyWith(
             color: isSelected
-                ? Colors.white.withOpacity(isDisabled ? 0.5 : 1.0)
-                : AppColors.white.withOpacity(isDisabled ? 0.4 : 0.7),
+                ? Colors.white.withValues(alpha: isDisabled ? 0.5 : 1.0)
+                : AppColors.white.withValues(alpha: isDisabled ? 0.4 : 0.7),
             fontSize: 11,
             fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
           ),
@@ -463,12 +463,12 @@ Widget _buildAttendanceButton({
               : null,
           color: isSelected 
               ? null 
-              : AppColors.backgroundColor.withOpacity(isDisabled ? 0.15 : 0.3),
+              : AppColors.backgroundColor.withValues(alpha: isDisabled ? 0.15 : 0.3),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected
-                ? AppColors.greenColor.withOpacity(isDisabled ? 0.5 : 1.0)
-                : AppColors.divideColor.withOpacity(isDisabled ? 0.2 : 0.3),
+                ? AppColors.greenColor.withValues(alpha: isDisabled ? 0.5 : 1.0)
+                : AppColors.divideColor.withValues(alpha: isDisabled ? 0.2 : 0.3),
             width: isSelected ? 2 : 1,
           ),
           boxShadow: isSelected && !isDisabled
@@ -489,8 +489,8 @@ Widget _buildAttendanceButton({
                 label,
                 style: AppTextStyle.mediumHeader.copyWith(
                   color: isSelected 
-                      ? Colors.white.withOpacity(isDisabled ? 0.5 : 1.0)
-                      : AppColors.white.withOpacity(isDisabled ? 0.4 : 0.7),
+                      ? Colors.white.withValues(alpha: isDisabled ? 0.5 : 1.0)
+                      : AppColors.white.withValues(alpha: isDisabled ? 0.4 : 0.7),
                   fontSize: 13,
                   fontWeight: isSelected 
                       ? FontWeight.w700 
@@ -536,7 +536,7 @@ Widget _buildAttendanceButton({
             Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: iconColor.withOpacity(0.15),
+                color: iconColor.withValues(alpha:0.15),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Icon(
@@ -596,7 +596,7 @@ Widget _buildAttendanceButton({
       case 'A':
         return AppColors.redColorDark;
       default:
-        return AppColors.divideColor.withOpacity(0.2);
+        return AppColors.divideColor.withValues(alpha:0.2);
     }
   }
 

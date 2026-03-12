@@ -186,12 +186,12 @@ class _CustomDateRangeCalenderState extends State<CustomDateRangeCalender> {
               // Replace the current calendarStyle with this updated version:
 
               // Date text styles - set to white
-              defaultTextStyle: TextStyle(color: Colors.white.withOpacity(0.5)),
-              weekendTextStyle: TextStyle(color: Colors.white.withOpacity(0.5)),
-              outsideTextStyle: TextStyle(color: Colors.white.withOpacity(0.5)),
+              defaultTextStyle: TextStyle(color: Colors.white.withValues(alpha:0.5)),
+              weekendTextStyle: TextStyle(color: Colors.white.withValues(alpha:0.5)),
+              outsideTextStyle: TextStyle(color: Colors.white.withValues(alpha:0.5)),
 
               // Range and selection styles
-              rangeHighlightColor: AppColors.parentBgColor.withOpacity(0.5),
+              rangeHighlightColor: AppColors.parentBgColor.withValues(alpha:0.5),
               selectedDecoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 // shape: BoxShape.rectangle,
@@ -205,7 +205,7 @@ class _CustomDateRangeCalenderState extends State<CustomDateRangeCalender> {
               todayDecoration: BoxDecoration(
                 shape: BoxShape.circle,
                 // shape: BoxShape.rectangle,
-                color: AppColors.parentBgColor.withOpacity(0.3),
+                color: AppColors.parentBgColor.withValues(alpha:0.3),
                 // borderRadius: BorderRadius.circular(10),
               ),
               rangeStartDecoration: const BoxDecoration(

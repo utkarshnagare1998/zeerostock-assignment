@@ -13,7 +13,6 @@ import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
-import '../model/repair_asset_request_detail_response.dart';
 import '../repo/asset_checkout_repo.dart';
 import '../model/asset_request_details_model.dart';
 import '../repo/manager_action_repo.dart';
@@ -91,8 +90,8 @@ class RetiredManagerActionController extends GetxController {
               
               final categoryData = assetData.assetCategory;
               if (categoryData != null && categoryData is Map<String, dynamic>) {
-                assetCategoryName = categoryData.name.toString() ?? '';
-                final subType = categoryData.subType.toString() ?? '';
+                assetCategoryName = categoryData.name.toString();
+                final subType = categoryData.subType.toString() ;
                 
                 if (subType.isNotEmpty && subType != 'null') {
                   assetCategoryName += ' - $subType';

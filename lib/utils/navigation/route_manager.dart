@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/asset_managment/controller/add_allocation_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/asset_checkout_controller.dart';
@@ -52,7 +51,6 @@ import '../../features/asset_managment/controller/asset_draaggable_fab_controlle
 import '../../features/asset_managment/controller/asset_filter_controller.dart';
 import '../../features/asset_managment/controller/my_assets_controller.dart';
 import '../../features/asset_managment/controller/new_assets_controller.dart';
-import '../../features/asset_managment/model/get_all_checkout_requests.dart';
 import '../../features/asset_managment/view/asset_request_details_screen.dart';
 import '../../features/asset_managment/view/new_assets_screen.dart';
 import '../../features/asset_managment/widget/add_new_asset_widget.dart';
@@ -63,10 +61,8 @@ import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../features/bottom_nav_bar/permission_denied_screen.dart';
 import '../../features/certificates/controller/certificate_controller.dart';
 import '../../features/certificates/view/certificate_screen.dart';
-import '../../features/configuration/controller/configuration_controller.dart';
 import '../../features/dashboard/controller/attendance_regularization_controller.dart';
 import '../../features/dashboard/controller/calendar_controller.dart';
-import '../../features/dashboard/controller/dashboard_controller.dart';
 import '../../features/dashboard/controller/dashboard_controller.dart';
 import '../../features/dashboard/controller/break_adjustment_controller.dart';
 import '../../features/dashboard/controller/invalid_attendance_controller.dart';
@@ -111,9 +107,9 @@ import '../../features/profile/view/delete_account_screen.dart';
 import '../../features/profile/view/edit_profile_screen.dart';
 import '../../features/profile/view/my_approval_resignation_request_screen.dart';
 import '../../features/profile/view/profile_screen.dart';
-import '../../features/regulation_request/controller/regulation_controller.dart';
+import '../../features/regulation_request/controller/regularization_controller.dart';
 import '../../features/regulation_request/view/leave_workflow_screen.dart';
-import '../../features/regulation_request/view/regulation_request_screen.dart';
+import '../../features/regulation_request/view/regularization_request_screen.dart';
 import '../../features/scanner/controller/scanner_controller.dart';
 import '../../features/scanner/view/scanner_data_show_screen.dart';
 import '../../features/scanner/view/scanner_screen.dart';
@@ -451,10 +447,10 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.regularizationRequestScreen,
         pageBuilder: (context, state) {
-          Get.lazyPut<RegulationController>(() => RegulationController());
+          Get.lazyPut<RegularizationController>(() => RegularizationController());
           Get.lazyPut<LeaveRequestController>(() => LeaveRequestController());
           return hcCustomTransitionPage(
-            const RegulationRequestScreen(),
+            const RegularizationRequestScreen(),
           );
         },
       ),
@@ -792,7 +788,7 @@ class AppRouter {
           path: AppRoutes.employeePipScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<PipController>(() => PipController());
-            return hcCustomTransitionPage(EmployeePipScreen());
+            return hcCustomTransitionPage(const EmployeePipScreen());
           }),
       GoRoute(
           path: AppRoutes.employeePipTaskScreen,

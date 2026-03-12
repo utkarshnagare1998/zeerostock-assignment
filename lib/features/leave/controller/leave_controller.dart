@@ -9,8 +9,6 @@ import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/utils/mic/calenadar_helper.dart';
-import 'package:path_provider/path_provider.dart';
 // ignore: depend_on_referenced_packages
 import 'package:http_parser/http_parser.dart' as http_parser;
 
@@ -638,8 +636,8 @@ class LeaveController extends GetxController {
 
       final Map<String, dynamic> data = {
         "reason": hybridReasonController.text.trim(),
-        "work_end_date": DateTimeConversion.formatBackendDateWithIST(hybridEndDate.toString()),
-        "work_start_date": DateTimeConversion.formatBackendDateWithIST(hybridStartDate.toString()),
+        "work_end_date": DateFormat('yyyy-MM-dd').format(DateTime.parse(hybridEndDate.toString())),
+        "work_start_date": DateFormat('yyyy-MM-dd').format(DateTime.parse(hybridStartDate.toString())),
       };
 
       if (isHybridEditMode && editingHybridId != null) {
@@ -2563,7 +2561,7 @@ class LeaveController extends GetxController {
 
         if (uploadedFiles != null && uploadedFiles.isNotEmpty) {
           List<String> attachmentKeys = uploadedFiles
-              .map((file) => file.key ?? "")
+              .map((file) => file.key )
               .where((key) => key.isNotEmpty)
               .toList();
 
@@ -2848,9 +2846,7 @@ class LeaveController extends GetxController {
         getBreakAdjustmentData(isInitial: true);
         break;
       case 4: // Hybrid Work
-        if (hybridWorkData.isEmpty) {
-          getHybridWorkData(isInitial: true);
-        }
+        getHybridWorkData(isInitial: true);
         break;
       case 5: // Invalid Attendance Requests
         getInvalidAttendanceData(isInitial: true);

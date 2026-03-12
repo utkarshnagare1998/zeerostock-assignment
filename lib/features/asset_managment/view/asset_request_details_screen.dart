@@ -69,7 +69,7 @@ class AssetRequestDetailsScreen extends StatelessWidget {
                 ),
               ],
             ),
-            Divider(),
+         const   Divider(),
             20.height,
             RichText(
               text: TextSpan(
@@ -168,7 +168,7 @@ class AssetRequestDetailsScreen extends StatelessWidget {
                           color: AppColors.backgroundColor,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: AppColors.textGreyColor.withOpacity(0.3),
+                            color: AppColors.textGreyColor.withValues(alpha:0.3),
                           ),
                         ),
                         child: Text(
@@ -207,7 +207,7 @@ class AssetRequestDetailsScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha:0.3),
             spreadRadius: 1,
             blurRadius: 5,
             offset: const Offset(0, 2),
@@ -236,7 +236,7 @@ class AssetRequestDetailsScreen extends StatelessWidget {
                 color: AppColors.backgroundColor,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: AppColors.textGreyColor.withOpacity(0.3),
+                  color: AppColors.textGreyColor.withValues(alpha:0.3),
                 ),
               ),
               child: Column(
@@ -247,7 +247,7 @@ class AssetRequestDetailsScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          itemMap['assetCategory'] ?? 'Unknown',
+                          '${itemMap['assetCategory'] ?? 'Unknown'}${itemMap['assetSubtype'] != null && itemMap['assetSubtype'].toString().trim().isNotEmpty ? " - ${itemMap['assetSubtype']}" : ""}',
                           style: AppTextStyle.mediumNormalText.copyWith(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -261,7 +261,7 @@ class AssetRequestDetailsScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: _getStatusColor(
                                   itemMap['allocationStatus'] ?? 'unknown')
-                              .withOpacity(0.2),
+                              .withValues(alpha:0.2),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -339,7 +339,7 @@ class AssetRequestDetailsScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha:0.1),
             spreadRadius: 1,
             blurRadius: 5,
             offset: const Offset(0, 2),
@@ -405,29 +405,29 @@ class AssetRequestDetailsScreen extends StatelessWidget {
 
     switch (status.toLowerCase()) {
       case 'pending':
-        return Color(0xfffacc15);
+        return const Color(0xfffacc15);
       case 'allocated':
-        return Color(0xff60a5fa);
+        return const Color(0xff60a5fa);
       case 'approved':
-        return Color(0xff4ade80);
+        return const Color(0xff4ade80);
       case 'rejected':
-        return Color(0xffef4444);
+        return const Color(0xffef4444);
       case 'replaced':
-        return Color(0xff22d3ee);
+        return const Color(0xff22d3ee);
       case 'in_progress' || 'in progress':
-        return Color(0xffc084fc);
+        return const Color(0xffc084fc);
       case 'replaced':
-        return Color(0xff22d3ee);
+        return const Color(0xff22d3ee);
       case 'returned':
-        return Color(0xff818cf8);
+        return const Color(0xff818cf8);
       case 'pending approval' || 'pending_approval':
-        return Color(0xfffacc15);
+        return const Color(0xfffacc15);
       case 'disallocated':
-        return Color(0xfffb923c);
+        return const Color(0xfffb923c);
         case 'resolved':
-        return Color(0xff22c55e);
+        return const Color(0xff22c55e);
         case 'repaired':
-        return Color(0xff2dd4bf);
+        return const Color(0xff2dd4bf);
 
       default:
         return AppColors.lightGrey;

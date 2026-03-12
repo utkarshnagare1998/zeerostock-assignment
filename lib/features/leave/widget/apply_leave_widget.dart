@@ -16,7 +16,6 @@ import '../controller/leave_controller.dart';
 import 'custom_datepicked_filed_widget.dart';
 import 'custom_dropdown_widget.dart';
 import '../../dashboard/controller/shift_controller.dart';
-import 'package:collection/collection.dart';
 
 class ApplyLeaveWidget extends StatefulWidget {
   const ApplyLeaveWidget({super.key});
@@ -107,7 +106,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(
+                              const  Icon(
                                   Icons.block,
                                   size: 80,
                                   color: AppColors.textGreyColor,
@@ -212,7 +211,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                             border: Border.all(
                                                     color: controller.selectedShiftError != null
                                                         ? AppColors.redColor
-                                                        : AppColors.textGreyColor.withOpacity(0.4),
+                                                        : AppColors.textGreyColor.withValues(alpha:0.4),
                                                     width: controller.selectedShiftError != null ? 1.5 : 1,
                                                 ),                                                  
                                           ),
@@ -237,7 +236,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                                       1 &&
                                                   !controller
                                                       .isOnlyReasonEditMode)
-                                                Icon(
+                                            const    Icon(
                                                   Icons.keyboard_arrow_down,
                                                   color:
                                                       AppColors.textGreyColor,
@@ -434,7 +433,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                                   .copyWith(
                                                 color: c.isOnlyReasonEditMode
                                                     ? AppColors.textGreyColor
-                                                        .withOpacity(0.5)
+                                                        .withValues(alpha:0.5)
                                                     : AppColors.textGreyColor,
                                                 fontSize: 16,
                                               ),
@@ -492,7 +491,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                                     color: c.isOnlyReasonEditMode
                                                         ? AppColors
                                                             .bottomBarBackColor
-                                                            .withOpacity(0.5)
+                                                            .withValues(alpha:0.5)
                                                         : AppColors
                                                             .bottomBarBackColor,
                                                     borderRadius:
@@ -503,12 +502,10 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                                           c.isOnlyReasonEditMode
                                                               ? AppColors
                                                                   .textGreyColor
-                                                                  .withOpacity(
-                                                                      0.3)
+                                                                  .withValues(alpha:0.3)
                                                               : AppColors
                                                                   .textGreyColor
-                                                                  .withOpacity(
-                                                                      0.4),
+                                                                  .withValues(alpha:0.4),
                                                     ),
                                                   ),
                                                   constraints:
@@ -531,8 +528,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                                             color: c.isOnlyReasonEditMode
                                                                 ? AppColors
                                                                     .white
-                                                                    .withOpacity(
-                                                                        0.6)
+                                                                    .withValues(alpha:0.6)
                                                                 : AppColors
                                                                     .white,
                                                             fontSize: 12,
@@ -570,7 +566,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                             backgroundColor:
                                                 Colors.grey.shade700,
                                             valueColor:
-                                                AlwaysStoppedAnimation<Color>(
+                                            const    AlwaysStoppedAnimation<Color>(
                                                     AppColors.parentBgColor),
                                           ),
                                         ),
@@ -825,7 +821,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                 children: [
                   InkWell(
                     onTap: _handleBackNavigation,
-                    child: Icon(
+                    child: const Icon(
                       Icons.arrow_back_ios,
                       color: AppColors.black,
                     ),
@@ -857,9 +853,9 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
       isScrollControlled: true,
       builder: (BuildContext context) {
         return Container(
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: AppColors.bottomBarBackColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            borderRadius:  BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -873,7 +869,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                   color: AppColors.white,
                 ),
               ),
-              Divider(color: AppColors.textGreyColor),
+        const      Divider(color: AppColors.textGreyColor),
               ListView.builder(
                 shrinkWrap: true,
                 itemCount: shiftCtrl.availableShifts.length,
@@ -893,11 +889,11 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                           horizontal: 16, vertical: 16),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppColors.parentBgColor.withOpacity(0.2)
+                            ? AppColors.parentBgColor .withValues(alpha:0.2)
                             : Colors.transparent,
                         border: Border(
                           bottom: BorderSide(
-                            color: AppColors.textGreyColor.withOpacity(0.3),
+                            color: AppColors.textGreyColor.withValues(alpha:0.3),
                             width: 0.5,
                           ),
                         ),
@@ -961,13 +957,13 @@ class _HalfChip extends StatelessWidget {
           border: Border.all(
             color: selected
                 ? AppColors.parentBgColor
-                : Colors.white.withOpacity(0.3),
+                : Colors.white.withValues(alpha:0.3),
             width: selected ? 2 : 1,
           ),
           boxShadow: selected
               ? [
                   BoxShadow(
-                    color: AppColors.parentBgColor.withOpacity(0.3),
+                    color: AppColors.parentBgColor.withValues(alpha:0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
@@ -1037,11 +1033,11 @@ class _HalfModeTab extends StatelessWidget {
             style: AppTextStyle.mediumNormalText.copyWith(
               color: disabled
                   ? (selected
-                      ? AppColors.white.withOpacity(0.7)
-                      : AppColors.white.withOpacity(0.5))
+                      ? AppColors.white.withValues(alpha:0.7)
+                      : AppColors.white.withValues(alpha:0.5))
                   : (selected
                       ? AppColors.white
-                      : AppColors.white.withOpacity(0.8)),
+                      : AppColors.white.withValues(alpha:0.8)),
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
@@ -1073,7 +1069,7 @@ class _HalfDropdown extends StatelessWidget {
           label,
           style: AppTextStyle.mediumNormalText.copyWith(
             color: disabled
-                ? AppColors.textGreyColor.withOpacity(0.5)
+                ? AppColors.textGreyColor.withValues(alpha:0.5)
                 : AppColors.textGreyColor,
             fontSize: 12,
             fontWeight: FontWeight.w600,
@@ -1087,13 +1083,13 @@ class _HalfDropdown extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
               color: disabled
-                  ? AppColors.cardBackgroundColor.withOpacity(0.5)
+                  ? AppColors.cardBackgroundColor.withValues(alpha:0.5)
                   : AppColors.cardBackgroundColor,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
                   color: disabled
-                      ? AppColors.textGreyColor.withOpacity(0.3)
-                      : AppColors.textGreyColor.withOpacity(0.4),
+                      ? AppColors.textGreyColor.withValues(alpha:0.3)
+                      : AppColors.textGreyColor.withValues(alpha:0.4),
                   width: 1),
             ),
             child: DropdownButtonHideUnderline(
@@ -1102,13 +1098,13 @@ class _HalfDropdown extends StatelessWidget {
                 isExpanded: true,
                 isDense: true,
                 iconEnabledColor: disabled
-                    ? AppColors.white.withOpacity(0.5)
+                    ? AppColors.white.withValues(alpha:0.5)
                     : AppColors.white,
-                iconDisabledColor: AppColors.white.withOpacity(0.5),
+                iconDisabledColor: AppColors.white.withValues(alpha:0.5),
                 dropdownColor: AppColors.cardBackgroundColor,
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: disabled
-                      ? AppColors.white.withOpacity(0.6)
+                      ? AppColors.white.withValues(alpha:0.6)
                       : AppColors.white,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,

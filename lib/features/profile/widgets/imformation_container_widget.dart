@@ -186,7 +186,7 @@ class InformationContainerWidget extends StatelessWidget {
             backgroundColor: AppColors.redColorDark,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
-              side: BorderSide(color: Colors.white.withOpacity(0.2)),
+              side: BorderSide(color: Colors.white.withValues(alpha:0.2)),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             minimumSize: Size.zero,

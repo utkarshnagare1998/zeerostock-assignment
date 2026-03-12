@@ -249,7 +249,7 @@ class MonthlyHostelCalendarWidget extends StatelessWidget {
         color: bgColor,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: borderColor.withOpacity(isToday ? 1.0 : 0.5),
+          color: borderColor.withValues(alpha: isToday ? 1.0 : 0.5),
           width: 2,
         ),
       ),

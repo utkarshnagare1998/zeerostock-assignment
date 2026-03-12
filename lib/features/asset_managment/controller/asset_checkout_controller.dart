@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
@@ -261,11 +260,11 @@ class AssetCheckoutController extends GetxController {
 
       if (response != null && response.success == true) {
         if (page == 1) {
-          assetLogsList = response.data ?? [];
+          assetLogsList = response.data;
         } else {
-          assetLogsList.addAll(response.data ?? []);
+          assetLogsList.addAll(response.data);
         }
-        totalAssetLogs = response.totalRecord ?? 0;
+        totalAssetLogs = response.totalRecord ;
       }
 
       isLoadingAssetLogs = false;
@@ -296,11 +295,11 @@ class AssetCheckoutController extends GetxController {
 
       if (response != null && response.success == true) {
         if (page == 1) {
-          userAssetLogsList = response.data ?? [];
+          userAssetLogsList = response.data;
         } else {
-          userAssetLogsList.addAll(response.data ?? []);
+          userAssetLogsList.addAll(response.data );
         }
-        totalUserAssetLogs = response.totalRecord ?? 0;
+        totalUserAssetLogs = response.totalRecord ;
       }
 
       isLoadingUserAssetLogs = false;
@@ -423,7 +422,7 @@ class AssetCheckoutController extends GetxController {
       }
 
       if (assetName == selectedCheckoutName) {
-        String uniqueId = assetData.asset.uniqueIdentifier ?? "N/A";
+        String uniqueId = assetData.asset.uniqueIdentifier;
         if (uniqueId.isNotEmpty && uniqueId != "N/A") {
           identifiers.add({
             "id": uniqueId,
@@ -584,8 +583,8 @@ class AssetCheckoutController extends GetxController {
 
       if (response != null) {
         assetCheckoutResponse = response;
-        checkoutList = response.data ?? [];
-        totalRecords = response.totalRecord ?? 0;
+        checkoutList = response.data;
+        totalRecords = response.totalRecord ;
         hasMoreData = checkoutList.length < totalRecords;
         LoggerService.log(
             "Successfully loaded ${checkoutList.length} checkout requests");
@@ -655,8 +654,8 @@ class AssetCheckoutController extends GetxController {
       );
 
       if (response != null && response.data != null) {
-        if (response.data!.isNotEmpty) {
-          final newItems = response.data!
+        if (response.data.isNotEmpty) {
+          final newItems = response.data
               .where(
                 (newItem) => !checkoutList
                     .any((checkout) => checkout.id == newItem.id),
@@ -840,29 +839,29 @@ class AssetCheckoutController extends GetxController {
 
     switch (status.toLowerCase()) {
       case 'pending':
-        return Color(0xfffacc15);
+        return const Color(0xfffacc15);
       case 'allocated':
-        return Color(0xff60a5fa);
+        return const Color(0xff60a5fa);
       case 'approved':
-        return Color(0xff4ade80);
+        return const Color(0xff4ade80);
       case 'rejected':
-        return Color(0xffef4444);
+        return const Color(0xffef4444);
       case 'replaced':
-        return Color(0xff22d3ee);
+        return const Color(0xff22d3ee);
       case 'in_progress' || 'in progress':
-        return Color(0xffc084fc);
+        return const Color(0xffc084fc);
       case 'replaced':
-        return Color(0xff22d3ee);
+        return const Color(0xff22d3ee);
       case 'returned':
-        return Color(0xff818cf8);
+        return const Color(0xff818cf8);
       case 'pending approval' || 'pending_approval':
-        return Color(0xfffacc15);
+        return const Color(0xfffacc15);
       case 'disallocated':
-        return Color(0xfffb923c);
+        return const Color(0xfffb923c);
       case 'resolved':
-        return Color(0xff22c55e);
+        return const Color(0xff22c55e);
       case 'repaired':
-        return Color(0xff2dd4bf);
+        return const Color(0xff2dd4bf);
 
       default:
         return AppColors.lightGrey;
@@ -1237,8 +1236,8 @@ class AssetCheckoutController extends GetxController {
 
       if (response != null) {
         assetCheckoutResponse = response;
-        checkoutList = response.data ?? [];
-        totalRecords = response.totalRecord ?? 0;
+        checkoutList = response.data ;
+        totalRecords = response.totalRecord ;
         currentPage = 1;
         hasMoreData = checkoutList.length < totalRecords;
       } else {
@@ -1280,8 +1279,8 @@ class AssetCheckoutController extends GetxController {
 
         for (var item in response.data) {
           if (item.asset != null && item.asset.assetCategory != null) {
-            String categoryId = item.asset.assetCategory.assetCategoryId?.toString() ?? '';
-            String categoryName = item.asset.assetCategory.name ?? '';
+            String categoryId = item.asset.assetCategory.assetCategoryId.toString() ;
+            String categoryName = item.asset.assetCategory.name ;
 
             if (categoryId.isNotEmpty && categoryName.isNotEmpty) {
               if (item.asset.assetCategory.subType != null && item.asset.assetCategory.subType!.isNotEmpty) {

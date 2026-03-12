@@ -177,7 +177,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                         : "-";
 
                                     final String statusName =
-                                        request.status.toString() ?? "";
+                                        request.status.toString();
                                     final bool isApproved =
                                         statusName == "approved";
                                     final bool showApprovalButtons =

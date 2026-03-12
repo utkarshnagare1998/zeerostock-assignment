@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -17,8 +16,6 @@ import '../../profile/controller/profile_controller.dart';
 import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import '../controller/dashboard_controller.dart';
-import 'package:collection/collection.dart';
-import '../../../utils/widgets/hc_app_bar_widget.dart';
 
 class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
   const MarkAttendanceApplyLeaveScreen({super.key});
@@ -193,7 +190,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                 border: Border.all(
                                                     color: AppColors
                                                         .parentBgColor
-                                                        .withOpacity(0.3)),
+                                                        .withValues(alpha:0.3)),
                                               ),
                                               child: profileController
                                                       .isUsersLoading
@@ -239,7 +236,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                                         .allUsers[
                                                                     index];
                                                             final name =
-                                                                '${user.user.firstName ?? ''} ${user.user.middleName ?? ''} ${user.user.lastName ?? ''}'
+                                                                '${user.user.firstName } ${user.user.middleName ?? ''} ${user.user.lastName }'
                                                                     .trim();
                                                             return InkWell(
                                                               onTap: () => dashboardController
@@ -652,7 +649,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                       border: Border.all(
                                                         color: AppColors
                                                             .textGreyColor
-                                                            .withOpacity(0.4),
+                                                            .withValues(alpha:0.4),
                                                       ),
                                                     ),
                                                     constraints:

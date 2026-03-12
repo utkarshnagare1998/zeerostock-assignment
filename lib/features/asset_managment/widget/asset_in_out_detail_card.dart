@@ -40,7 +40,7 @@ class AssetInOutDetailCard extends StatelessWidget {
           item.user?.firstName,
           item.user?.middleName?.toString(),
           item.user?.lastName
-        ].where((e) => e != null && e!.isNotEmpty).cast<String>().join(' ');
+        ].where((e) => e != null && e.isNotEmpty).cast<String>().join(' ');
 
         return Container(
           margin: const EdgeInsets.fromLTRB(8, 0, 8, 12),
@@ -73,7 +73,7 @@ class AssetInOutDetailCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: _getActionColor(item.action).withOpacity(0.2),
+                        color: _getActionColor(item.action).withValues(alpha:0.2),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: _getActionColor(item.action)),
                       ),
@@ -116,8 +116,8 @@ class AssetInOutDetailCard extends StatelessWidget {
                    _buildInfoRow(
                     "Check In",
                     DateTimeConversion.formatBackendDateTimeWithIST(
-                            item.checkInTime?.toIso8601String()) ??
-                        "-",
+                            item.checkInTime?.toIso8601String()) 
+                        ,
                     isExpandable: true,
                     isExpanded: isCheckInExpanded,
                     onTap: () => controller.checkInFun(cardId),
@@ -126,8 +126,7 @@ class AssetInOutDetailCard extends StatelessWidget {
                    _buildInfoRow(
                     "Check Out",
                     DateTimeConversion.formatBackendDateTimeWithIST(
-                            item.checkOutTime?.toIso8601String()) ??
-                        "-",
+                            item.checkOutTime?.toIso8601String()) ,
                     isExpandable: true,
                     isExpanded: isCheckOutExpanded,
                     onTap: () => controller.checkOutFun(cardId),

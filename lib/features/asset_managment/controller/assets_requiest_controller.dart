@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/features/asset_managment/model/asset_request_details_model.dart';
@@ -9,7 +8,6 @@ import 'package:office_book_app/features/asset_managment/model/assets_pending_re
     as pending;
 import 'package:office_book_app/features/asset_managment/model/get_all_requiest_model.dart'
     as all hide Request;
-import 'package:office_book_app/features/asset_managment/model/get_all_requiest_model.dart';
 import 'package:office_book_app/features/asset_managment/repo/asset_managment_repo.dart';
 import 'package:office_book_app/features/asset_managment/repo/assets_requiest_repo.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_alloketed.dart';
@@ -802,10 +800,10 @@ class AssetsController extends GetxController {
     }
 
     if (selectedStatus != null && 
-        selectedStatus!.isNotEmpty && 
+        selectedStatus.isNotEmpty && 
         selectedStatus != 'all status' && 
         selectedStatus != 'all') {
-      String normalizedStatus = selectedStatus!;
+      String normalizedStatus = selectedStatus;
       if (selectedStatus == 'in progress') {
         normalizedStatus = 'in_progress';
       } else if (selectedStatus == 'pending_approval') {
@@ -1050,7 +1048,7 @@ class AssetsController extends GetxController {
       }
 
     if (selectedStatus != null && 
-        selectedStatus!.isNotEmpty && 
+        selectedStatus.isNotEmpty && 
         selectedStatus != 'all status' && 
         selectedStatus != 'all') {
       String normalizedStatus = selectedStatus;
@@ -1134,7 +1132,7 @@ class AssetsController extends GetxController {
           } else {
             // Append new requests to existing list
             _getAllRequiersResponseModel!.requests = [
-              ...(_getAllRequiersResponseModel!.requests ?? []),
+              ...(_getAllRequiersResponseModel!.requests ),
               ...response.requests!
             ];
             _getAllRequiersResponseModel!.totalCount = response.totalCount;
@@ -1376,25 +1374,25 @@ void clearAllFiltersFromWidget() {
               decoration: InputDecoration(
                 hintText: 'Enter rejection reason...',
                 hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                  color: AppColors.textGreyColor.withOpacity(0.5),
+                  color: AppColors.textGreyColor.withValues(alpha:0.5),
                 ),
                 filled: true,
                 fillColor: AppColors.backgroundColor,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(
-                    color: AppColors.textGreyColor.withOpacity(0.3),
+                    color: AppColors.textGreyColor.withValues(alpha:0.3),
                   ),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
                   borderSide: BorderSide(
-                    color: AppColors.textGreyColor.withOpacity(0.3),
+                    color: AppColors.textGreyColor.withValues(alpha:0.3),
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(
+                  borderSide: const BorderSide(
                     color: AppColors.parentBgColor,
                     width: 2,
                   ),
@@ -1424,7 +1422,7 @@ void clearAllFiltersFromWidget() {
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Color(0xffef4444),
+              backgroundColor: const Color(0xffef4444),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
