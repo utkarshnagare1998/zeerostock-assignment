@@ -37,6 +37,7 @@ import '../../regulation_request/widget/break_adjustment_card_widget.dart';
 import '../../regulation_request/controller/regulation_controller.dart';
 import 'custom_hybrid_work_card_widget.dart';
 import 'delete_confirmation_dialog.dart';
+import 'custom_invalid_attendance_card_widget.dart';
 import '../../regulation_request/view/hybrid_workflow_screen.dart';
 
 class LeaveDashboardWidget extends StatelessWidget {
@@ -218,7 +219,7 @@ class LeaveDashboardWidget extends StatelessWidget {
             }
           },
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 10),
 
         // Tab Bar
         GetBuilder<LeaveController>(
@@ -231,6 +232,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                   builder: (context) {
                     final bool hasBAPermission = bottomNavController.hasPermissionAction('BA', 'my_own');
                     final bool hasHWPermission = bottomNavController.hasPermissionAction('HW', 'create');
+                    final bool hasINVPPermission = bottomNavController.hasPermissionAction('INVP', 'my_own');
 
                   if (hasBAPermission) {
                     return SingleChildScrollView(
@@ -258,6 +260,18 @@ class LeaveDashboardWidget extends StatelessWidget {
                                 controller.selectedTabIndex,
                                 controller.selectTab),
                           ],
+                          8.width,
+                          _buildTabButton(
+                              "Hybrid Work Request",
+                              4,
+                              controller.selectedTabIndex,
+                              controller.selectTab),
+                          8.width,
+                          if (hasINVPPermission) _buildTabButton(
+                              "Invalid Attendance Requests",
+                              5,
+                              controller.selectedTabIndex,
+                              controller.selectTab),
                         ],
                       ),
                     );
@@ -293,12 +307,24 @@ class LeaveDashboardWidget extends StatelessWidget {
                                 controller.selectedTabIndex,
                                 controller.selectTab),
                           ],
+                           8.width,
+                          _buildTabButton(
+                              "Hybrid Work Request",
+                              4,
+                              controller.selectedTabIndex,
+                              controller.selectTab),
+                          8.width,
+                          if (hasINVPPermission) _buildTabButton(
+                              "Invalid Attendance Requests",
+                              5,
+                              controller.selectedTabIndex,
+                              controller.selectTab),
                         ],
                       ),
                     );
                   }
                 }),
-                const SizedBox(height: 10),
+                const SizedBox(height: 4),
                 const Divider(color: AppColors.textGreyColor),
               ],
             );
@@ -356,6 +382,8 @@ class LeaveDashboardWidget extends StatelessWidget {
         return _buildBreakAdjustmentContent(controller);
       case 4: // Hybrid Work
         return _buildHybridWorkContent(controller);
+      case 5: // Invalid Attendance Requests
+        return _buildInvalidAttendanceContent(controller);
       default:
         return _buildLeaveContent(controller, profileController);
     }
@@ -492,6 +520,88 @@ Widget _buildHybridWorkContent(LeaveController controller) {
     },
   );
 }
+
+  Widget _buildInvalidAttendanceContent(LeaveController controller) {
+    return GetBuilder<LeaveController>(
+      id: LeaveController.invalidAttendanceWidgetKey,
+      builder: (controller) {
+        if (controller.isLoadingInvalidAttendance &&
+            controller.invalidAttendanceData.isEmpty) {
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+          );
+        }
+
+        return RefreshIndicator.adaptive(
+          onRefresh: () async {
+            await controller.getInvalidAttendanceData(isInitial: true);
+          },
+          color: AppColors.parentBgColor,
+          child: PaginationWidget(
+            totalRecords: controller.invalidAttendanceTotalItems,
+            itemCount: controller.invalidAttendanceData.length,
+            pageSize: 10,
+            fetchData: (page, limit) async {
+              await controller.loadMoreInvalidAttendance();
+            },
+            itemBuilder: (context, index) {
+              final invalidData = controller.invalidAttendanceData[index];
+              final isExpanded = controller.isCardExpanded(index);
+
+              return CustomInvalidAttendanceCardWidget(
+                data: invalidData,
+                index: index,
+                isExpanded: isExpanded,
+                onToggle: () => controller.toggleCardExpansion(index),
+                onEdit: () {
+                  context.push(
+                    AppRoutes.invalidAttendanceScreen,
+                    extra: {
+                      'attendance_id': invalidData.attendanceId ?? '',
+                      'date': invalidData.date ?? '',
+                      'is_edit_mode': true,
+                      'request_id': invalidData.id ?? '',
+                      'reason': invalidData.reason ?? '',
+                    },
+                  );
+                },
+                onDelete: () {
+                  DeleteConfirmationDialog.show(
+                    context: context,
+                    title: "Delete Invalid Attendance Request",
+                    message: "Are you sure you want to delete this request?",
+                    onCancel: () {},
+                    onConfirm: () {
+                      if (invalidData.id != null) {
+                        controller.deleteInvalidAttendance(invalidData.id!);
+                      }
+                    },
+                  );
+                },
+              );
+            },
+            shimmer: const Center(
+              child: CircularProgressIndicator(color: AppColors.parentBgColor),
+            ),
+            noResultFound: const SingleChildScrollView(
+              physics: AlwaysScrollableScrollPhysics(),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  DataNotFoundButtonWidget(
+                    buttonActive: false,
+                    title: "No invalid attendance requests available.",
+                    des: "",
+                  ),
+                ],
+              ),
+            ),
+            shrinkWrap: true,
+          ),
+        );
+      },
+    );
+  }
 
   Widget _buildLeaveContent(
       LeaveController controller, ProfileController profileController) {
