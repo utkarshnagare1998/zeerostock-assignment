@@ -710,17 +710,22 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
     
     final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
     final bool hasBreakAdjustmentPermission = bottomNavController.hasPermissionAction('BA', 'read');
-    final int tabLength = hasBreakAdjustmentPermission ? 6 : 5;
+    final bool hasHybridPermission = bottomNavController.hasPermissionAction('HW', 'approve');
+    final bool hasInvpPermission = bottomNavController.hasPermissionAction('INVP', 'request');
+    int tabLength = 3; 
+    if (hasBreakAdjustmentPermission) tabLength++;
+    if (hasHybridPermission) tabLength++;
+    if (hasInvpPermission) tabLength++;
+
     final RegularizationController controller = Get.find<RegularizationController>();
     final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
 
     int initialIndex = 0;
-    controller.selectedType = 'regularization'; // Reset to first tab
+    controller.selectedType = 'regularization';
     
     _tabController = TabController(length: tabLength, vsync: this, initialIndex: 0);
     _lastTabIndex = _tabController.index;
 
-    // Add listener for tab changes - this fires both during and after animation
     _tabController.addListener(_handleTabChange);
 
     controller.clearSelectionsForCurrentTab();
@@ -731,12 +736,26 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
       controller.getAllComOffRequest(page: 1, pageSize: controller.pageSize, reset: true);
     } else if (initialIndex == 2) {
       leaveController.getAllLeaveRequest(searchQuery: controller.searchQuery);
-    } else if (initialIndex == 3 && hasBreakAdjustmentPermission) {
-      controller.getAllBreakAdjustmentRequest(page: 1, pageSize: controller.pageSize, reset: true);
-    } else if (initialIndex == (hasBreakAdjustmentPermission ? 4 : 3)) {
-      controller.getAllHybridApprovalRequest(page: 1, pageSize: controller.pageSize, reset: true);
-    } else if (initialIndex == (hasBreakAdjustmentPermission ? 5 : 4)) {
-      controller.getAllInvalidAttendanceRequest(page: 1, pageSize: controller.pageSize, reset: true);
+    } else {
+      int currentIndex = 3;
+      if (hasBreakAdjustmentPermission) {
+        if (initialIndex == currentIndex) {
+          controller.getAllBreakAdjustmentRequest(page: 1, pageSize: controller.pageSize, reset: true);
+        }
+        currentIndex++;
+      }
+      if (hasHybridPermission) {
+        if (initialIndex == currentIndex) {
+          controller.getAllHybridApprovalRequest(page: 1, pageSize: controller.pageSize, reset: true);
+        }
+        currentIndex++;
+      }
+      if (hasInvpPermission) {
+        if (initialIndex == currentIndex) {
+          controller.getAllInvalidAttendanceRequest(page: 1, pageSize: controller.pageSize, reset: true);
+        }
+        currentIndex++;
+      }
     }
 
     if (!Get.isRegistered<DraggableFabController>()) {
@@ -756,7 +775,9 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
     final int currentIndex = _tabController.index;
             final BottomNavBarController navController = Get.find<BottomNavBarController>();
 
-     final bool hasBreakAdjustmentPermission = navController.hasPermissionAction('BA', 'read');
+      final bool hasBreakAdjustmentPermission = navController.hasPermissionAction('BA', 'read');
+      final bool hasHybridPermission = navController.hasPermissionAction('HW', 'approve');
+      final bool hasInvpPermission = navController.hasPermissionAction('INVP', 'request');
 
     // If tab index is changing, immediately clear all selections
     if (_tabController.indexIsChanging) {
@@ -795,12 +816,26 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
       } else if (index == 2) {
         controller.setSelectedType('leaves');
         leaveController.getAllLeaveRequest(searchQuery: controller.searchQuery);
-      } else if (index == 3 && hasBreakAdjustmentPermission) {
-          controller.setSelectedType('break-adjustment');
-      } else if (index == (hasBreakAdjustmentPermission ? 4 : 3)) {
-          controller.setSelectedType('hybrid-work');
-      } else if (index == (hasBreakAdjustmentPermission ? 5 : 4)) {
-          controller.setSelectedType('invalid-attendance');
+      } else {
+        int currentIndex = 3;
+        if (hasBreakAdjustmentPermission) {
+          if (index == currentIndex) {
+            controller.setSelectedType('break-adjustment');
+          }
+          currentIndex++;
+        }
+        if (hasHybridPermission) {
+          if (index == currentIndex) {
+            controller.setSelectedType('hybrid-work');
+          }
+          currentIndex++;
+        }
+        if (hasInvpPermission) {
+          if (index == currentIndex) {
+            controller.setSelectedType('invalid-attendance');
+          }
+          currentIndex++;
+        }
       }
 
       _lastTabIndex = index;
@@ -830,7 +865,12 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
     final double screenHeight = MediaQuery.of(context).size.height;
     final double headerHeight = screenHeight * 0.17;
     final bool hasBreakAdjustmentPermission = bottomNavController.hasPermissionAction('BA', 'read');
-    final int tabLength = hasBreakAdjustmentPermission ? 6 : 5;
+    final bool hasHybridPermission = bottomNavController.hasPermissionAction('HW', 'approve');
+    final bool hasInvpPermission = bottomNavController.hasPermissionAction('INVP', 'request');
+    int tabLength = 3;
+    if (hasBreakAdjustmentPermission) tabLength++;
+    if (hasHybridPermission) tabLength++;
+    if (hasInvpPermission) tabLength++;
     
     // if (controller.selectedType != 'regularization') {
     //   controller.resetToDefaultTab();
@@ -870,11 +910,22 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                         ? 1
                         : controller.selectedType == 'leaves'
                             ? 2
-                            : controller.selectedType == 'break-adjustment'
-                                ? 3
-                                : controller.selectedType == 'hybrid-work'
-                                    ? (hasBreakAdjustmentPermission ? 4 : 3)
-                                    : (hasBreakAdjustmentPermission ? 5 : 4),
+                            : () {
+                                int idx = 3;
+                                if (hasBreakAdjustmentPermission) {
+                                  if (controller.selectedType == 'break-adjustment') return idx;
+                                  idx++;
+                                }
+                                if (hasHybridPermission) {
+                                  if (controller.selectedType == 'hybrid-work') return idx;
+                                  idx++;
+                                }
+                                if (hasInvpPermission) {
+                                  if (controller.selectedType == 'invalid-attendance') return idx;
+                                  idx++;
+                                }
+                                return 0;
+                              }(),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -983,31 +1034,38 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                               },
                             ),
                           ),
-                        Tab(
-                            child: AnimatedBuilder(
-                              animation: _tabController.animation!,
-                              builder: (context, child) {
-                                final isSelected = _tabController.index == (hasBreakAdjustmentPermission ? 4 : 3);
-                                return Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(22),
-                                    border: Border.all(
-                                      width: 1.5,
-                                      color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                        if (hasHybridPermission)
+                          Tab(
+                              child: AnimatedBuilder(
+                                animation: _tabController.animation!,
+                                builder: (context, child) {
+                                  int idx = 3;
+                                  if (hasBreakAdjustmentPermission) idx++;
+                                  final isSelected = _tabController.index == idx;
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(22),
+                                      border: Border.all(
+                                        width: 1.5,
+                                        color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                      ),
                                     ),
-                                  ),
-                                  child: const Center(child: Text('Hybrid Work Request')),
-                                );
-                              },
+                                    child: const Center(child: Text('Hybrid Work Request')),
+                                  );
+                                },
+                              ),
                             ),
-                          ),
+                          if (hasInvpPermission)
                           Tab(
                             child: AnimatedBuilder(
                               animation: _tabController.animation!,
                               builder: (context, child) {
-                                final isSelected = _tabController.index == (hasBreakAdjustmentPermission ? 5 : 4);
+                                int idx = 3;
+                                if (hasBreakAdjustmentPermission) idx++;
+                                if (hasHybridPermission) idx++;
+                                final isSelected = _tabController.index == idx;
                                 return Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                   margin: const EdgeInsets.symmetric(horizontal: 3),
@@ -1018,7 +1076,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                       color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
                                     ),
                                   ),
-                                  child: const Center(child: Text('Validate Invalidate Request')),
+                                  child: const Center(child: Text('Invalidate Attendance Request')),
                                 );
                               },
                             ),
@@ -1107,10 +1165,12 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                               child: _buildBreakAdjustmentTab(
                                   controller, bottomNavController),
                             ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 9),
-                            child: _buildHybridWorkTab(controller, bottomNavController),
-                          ),
+                           if (hasHybridPermission)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 9),
+                              child: _buildHybridWorkTab(controller, bottomNavController),
+                            ),
+                          if (hasInvpPermission)
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 9),
                             child: _buildInvalidAttendanceTab(controller, bottomNavController),
