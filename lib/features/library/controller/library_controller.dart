@@ -506,11 +506,6 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
 
   Future<void> unreserveBook(String reservationId) async {
     try {
-      if (reservationId == null) {
-        ToastServices.error("Error", "Invalid reservation ID.");
-        return;
-      }
-
       String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId.toString());
 
@@ -582,7 +577,7 @@ final ILibraryRepo _libraryRepo = LibraryRepo();
 
     Future<void> downloadPaymentRecipt(String paymentId,String allotmentId) async {
 
-  if (allotmentId == null || allotmentId.toString().isEmpty) {
+  if (allotmentId.toString().isEmpty) {
     ToastServices.error("Error", "Admission ID is missing. Cannot generate receipt.");
     return;
   }

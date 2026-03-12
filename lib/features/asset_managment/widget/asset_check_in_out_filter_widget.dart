@@ -123,7 +123,7 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
         Text(
           "Asset Category",
           style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white.withOpacity(0.7),
+            color: AppColors.white.withValues(alpha: 0.7),
             fontSize: 14,
           ),
         ),

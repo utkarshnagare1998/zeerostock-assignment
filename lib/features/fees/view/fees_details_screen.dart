@@ -780,20 +780,15 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                       16.height,
                       InkWell(
                         onTap: () {
-                          if (template.id != null) {
-                            LocalStorageKeyStrings.appNavKey.currentContext
-                                ?.push(
-                              AppRoutes.feesDetailsComponentsScreen,
-                              extra: {
-                                'templateId': template.templeteId,
-                                'templateName': template.templateName,
-                              },
-                            );
-                          } else {
-                            ToastServices.error(
-                                "Error", "Template ID is not found!");
-                          }
-                        },
+                          LocalStorageKeyStrings.appNavKey.currentContext
+                              ?.push(
+                            AppRoutes.feesDetailsComponentsScreen,
+                            extra: {
+                              'templateId': template.templeteId,
+                              'templateName': template.templateName,
+                            },
+                          );
+                                                },
                         child: Container(
                           width: double.infinity,
                           alignment: Alignment.center,

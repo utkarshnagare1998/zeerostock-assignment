@@ -138,8 +138,7 @@ class _ReturnManagerActionWidgetState extends State<ReturnManagerActionWidget> {
                         item.quantity,
                         requestDetails.allocations.isNotEmpty
                             ? requestDetails.allocations
-                                .map((a) => (a.asset.uniqueIdentifier != null &&
-                                        a.asset.uniqueIdentifier.isNotEmpty)
+                                .map((a) => (a.asset.uniqueIdentifier.isNotEmpty)
                                     ? a.asset.uniqueIdentifier
                                     : (a.asset.serialNumber != null &&
                                             a.asset.serialNumber!.isNotEmpty)
@@ -398,7 +397,7 @@ class _ReturnManagerActionWidgetState extends State<ReturnManagerActionWidget> {
                 ],
               ),
             );
-          }).toList(),
+          }),
       ],
     );
   }

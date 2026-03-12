@@ -92,22 +92,20 @@ class MyApprovalResignationRequestScreen extends StatelessWidget {
                               return InkWell(
                          
                     onTap: () async {
-                                        if (item.id != null) {
-                        await controller.fetchProfileUserData();
-                                          if (context.mounted) {
-                                            Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    ResignationWorkflowScreen(
-                                resignationRequestId: item.id,
-                                                  user: item.user,
-                                                ),
+                      await controller.fetchProfileUserData();
+                                        if (context.mounted) {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) =>
+                                                  ResignationWorkflowScreen(
+                              resignationRequestId: item.id,
+                                                user: item.user,
                                               ),
-                                            );
-                                          }
+                                            ),
+                                          );
                                         }
-                                      },
+                                                                            },
                           
                                 child: Container(
                                   margin: const EdgeInsets.only(bottom: 16),

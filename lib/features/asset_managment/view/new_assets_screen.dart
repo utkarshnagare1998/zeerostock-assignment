@@ -395,7 +395,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                                 : 'Unknown',
                             status: assetRequest.status ?? 'Unknown',
                             priority: assetRequest.priority ?? 'Low',
-                            requestType: assetRequest.requestType.name ?? 'new',
+                            requestType: assetRequest.requestType.name ,
                             assetRequest: assetRequest,
                             showEditDeleteButtons: true,
                           ),
@@ -509,7 +509,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                                         .asset.assetCategory.subType!.isNotEmpty
                                 ? '${checkout.asset.assetCategory.name} - ${checkout.asset.assetCategory.subType}'
                                 : checkout.asset.assetCategory.name,
-                            status: checkout.status ?? 'Unknown',
+                            status: checkout.status,
                             uniqueIdentifier: checkout.asset.uniqueIdentifier,
                             validFrom: checkout.validFrom,
                             validTill: checkout.validTill,

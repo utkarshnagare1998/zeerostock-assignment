@@ -69,7 +69,7 @@ class BookDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Permissions removed: allow reserve button
-    final bool canReserveBooks = true;
+    const bool canReserveBooks = true;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,

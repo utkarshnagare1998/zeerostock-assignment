@@ -108,7 +108,7 @@ class AssetRequestRepo implements IAssetRequestRepo {
       return response;
     } catch (e) {
       LoggerService.log("Error in getAssetRequests: $e");
-      return null;
+      rethrow;
     }
   }
 

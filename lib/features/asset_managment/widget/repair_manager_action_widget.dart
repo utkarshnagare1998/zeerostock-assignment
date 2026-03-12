@@ -503,7 +503,7 @@ Widget _buildTechnicianField(
               ],
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }
@@ -646,7 +646,7 @@ Widget _buildTechnicianField(
               ],
             ),
           );
-        }).toList(),
+        })
     ],
   );
     }

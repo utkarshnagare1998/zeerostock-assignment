@@ -219,7 +219,7 @@ Future<void> _uploadCapturedImage(File imageFile,String mode, String action) asy
   isProcessingAttendance = true;
   showLoadingDialog();
   try {
-    if (imageFile == null || !(await imageFile.exists())) {
+    if (!(await imageFile.exists())) {
       ToastServices.error("Error", "Image file not found. Please capture again.");
       return;
     }

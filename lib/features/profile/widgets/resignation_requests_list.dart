@@ -196,7 +196,7 @@ class ResignationRequestsList extends StatelessWidget {
                                           child: _buildInfoRow(
                                             Icons.timer_outlined,
                                             "Notice Period",
-                                         (item.noticePeriodDays == null || item.noticePeriodDays == 0)
+                                         (item.noticePeriodDays == 0)
                                                 ? "-"
                                                 : "${item.noticePeriodDays} Days",
                                           ),

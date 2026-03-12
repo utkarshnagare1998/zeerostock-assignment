@@ -466,7 +466,7 @@ class PipTaskCardWidget extends StatelessWidget {
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppColors.textGreyColor.withOpacity(0.2),
+          color: AppColors.textGreyColor.withValues(alpha: 0.2),
           width: 1,
         ),
       ),

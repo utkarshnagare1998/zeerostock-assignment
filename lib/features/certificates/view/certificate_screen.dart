@@ -90,8 +90,7 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                 builder: (_) {
                                   final certificates =
                                       controller.allCertificateRequests;
-                                  if (certificates == null ||
-                                      certificates.isEmpty) {
+                                  if (certificates.isEmpty) {
                                     return ListView(
                                       physics:
                                           const AlwaysScrollableScrollPhysics(),

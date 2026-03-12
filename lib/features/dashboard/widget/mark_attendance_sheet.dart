@@ -51,13 +51,13 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
     final from = user.leave.leaveFrom;
     final till = user.leave.leaveTill;
 
-    if (date != null && from != null &&
+    if (from != null &&
         date.year == from.year &&
         date.month == from.month &&
         date.day == from.day) {
       return user.leave.startHalfDayType;
     }
-    if (date != null && till != null &&
+    if (till != null &&
         date.year == till.year &&
         date.month == till.month &&
         date.day == till.day) {

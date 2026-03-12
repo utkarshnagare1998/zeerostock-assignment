@@ -191,7 +191,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                           used: _toDouble(group.taken),
                           total: _toDouble(group.total),
                         );
-                      }).toList(),
+                      }),
                     ],
                   ),
                 ),
@@ -875,15 +875,9 @@ class LeaveDashboardWidget extends StatelessWidget {
                 approvedBy: "${breakAdjustment.actionTakenByUser.firstName} ${breakAdjustment.actionTakenByUser.lastName}",
                 status: breakAdjustment.status,
                 date:
-                breakAdjustment.date != null
-                    ? DateTimeConversion.formatBackendDateWithIST(breakAdjustment.date.toString())
-                    : "-",
-                breakStartTime: breakAdjustment.breakStartTime != null
-                    ? DateTimeConversion.formatTimeWithIST(breakAdjustment.breakStartTime) 
-                    : "-",
-                resumedTime: breakAdjustment.resumedTime != null
-                    ? DateTimeConversion.formatTimeWithIST(breakAdjustment.resumedTime) 
-                    : "-",
+                DateTimeConversion.formatBackendDateWithIST(breakAdjustment.date.toString()),
+                breakStartTime: DateTimeConversion.formatTimeWithIST(breakAdjustment.breakStartTime),
+                resumedTime: DateTimeConversion.formatTimeWithIST(breakAdjustment.resumedTime),
                 reason: breakAdjustment.reason,
                 rejectionReason: breakAdjustment.rejectedReason?.toString(),
                 index: index,

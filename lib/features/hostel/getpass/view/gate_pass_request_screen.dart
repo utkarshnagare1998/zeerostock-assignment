@@ -662,7 +662,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                 final bool isRejected =
                     request.status.toLowerCase() == "rejected";
 
-                final bool shouldShowButtons = false;
+                const bool shouldShowButtons = false;
 
                 final bool isFineCancelled =
                     gatepassRequestController.isFineCancelled(request);
@@ -694,8 +694,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                   onReject: () {},
                   canShowOut: canCheckInOut &&
                       isApproved &&
-                      (request.startDate != null &&
-                          DateTime(
+                      (DateTime(
                                   request.startDate.toLocal().year,
                                   request.startDate.toLocal().month,
                                   request.startDate.toLocal().day)

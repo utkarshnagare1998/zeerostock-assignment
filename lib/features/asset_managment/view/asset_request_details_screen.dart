@@ -290,7 +290,7 @@ class AssetRequestDetailsScreen extends StatelessWidget {
                 ],
               ),
             );
-          }).toList(),
+          }),
         ],
       ),
     );
