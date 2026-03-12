@@ -125,7 +125,7 @@ class _ResignationWorkflowScreenState extends State<ResignationWorkflowScreen> {
               
               Expanded(
                 child: ctrl.workflowLevels.isEmpty
-                    ?  Center(
+                    ?  const Center(
                         child:DataNotFoundButtonWidget(title: "No workflow data available",des: '',)
                       )
                     : WorkflowCustomWidget(

@@ -13,7 +13,7 @@ class AssetFilterWidget extends StatelessWidget {
   final Function() onClearAll;
   final Map<String, dynamic>? initialFilters;
  
-  const AssetFilterWidget({
+   AssetFilterWidget({
     Key? key,
     required this.onApplyFilters,
     required this.onClose,
@@ -34,7 +34,7 @@ class AssetFilterWidget extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.3),
+                color: Colors.black.withValues(alpha:0.3),
                 blurRadius: 20,
                 offset: const Offset(0, -5),
               ),
@@ -58,7 +58,7 @@ class AssetFilterWidget extends StatelessWidget {
                       height: 4,
                       margin: const EdgeInsets.only(bottom: 20),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.3),
+                        color: Colors.white.withValues(alpha:0.3),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -69,10 +69,10 @@ class AssetFilterWidget extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: AppColors.parentBgColor.withOpacity(0.15),
+                            color: AppColors.parentBgColor.withValues(alpha:0.15),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Icon(
+                          child:const Icon(
                             Icons.filter_alt_rounded,
                             color: AppColors.parentBgColor,
                             size: 24,
@@ -96,7 +96,7 @@ class AssetFilterWidget extends StatelessWidget {
                           icon: Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.1),
+                              color: Colors.white.withValues(alpha:0.1),
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
@@ -186,7 +186,7 @@ class AssetFilterWidget extends StatelessWidget {
                           child: OutlinedButton(
                             style: OutlinedButton.styleFrom(
                               backgroundColor: Colors.transparent,
-                              side: BorderSide(color: AppColors.redColor),
+                              side: const BorderSide(color: AppColors.redColor),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),
@@ -216,14 +216,14 @@ class AssetFilterWidget extends StatelessWidget {
                               gradient: LinearGradient(
                                 colors: [
                                   AppColors.parentBgColor,
-                                  AppColors.parentBgColor.withOpacity(0.8),
+                                  AppColors.parentBgColor.withValues(alpha:0.8),
                                 ],
                               ),
                               borderRadius: BorderRadius.circular(16),
                               boxShadow: [
                                 BoxShadow(
                                   color: AppColors.parentBgColor
-                                      .withOpacity(0.4),
+                                      .withValues(alpha:0.4),
                                   blurRadius: 12,
                                   offset: const Offset(0, 4),
                                 ),

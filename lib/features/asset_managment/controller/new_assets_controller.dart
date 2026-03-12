@@ -10,7 +10,6 @@ import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../model/asset_list_response.dart' as asset_list;
 import '../model/asset_request_response.dart' as asset_request;
@@ -480,27 +479,29 @@ void onInit() {
 
     switch (status.toLowerCase()) {
       case 'pending':
-        return Color(0xfffacc15);
+        return const Color(0xfffacc15);
       case 'allocated':
-        return Color(0xff60a5fa);
+        return const Color(0xff60a5fa);
       case 'approved':
-        return Color(0xff4ade80);
+        return const Color(0xff4ade80);
       case 'rejected':
-        return Color(0xffef4444);
+        return const Color(0xffef4444);
       case 'replaced':
-        return Color(0xff22d3ee);
+        return const Color(0xff22d3ee);
       case 'in_progress' || 'in progress':
         return Color(0xffc084fc);
+      case 'replaced':
+        return Color(0xff22d3ee);
       case 'returned':
-        return Color(0xff818cf8);
+        return const Color(0xff818cf8);
       case 'pending approval' || 'pending_approval':
-        return Color(0xfffacc15);
+        return const Color(0xfffacc15);
       case 'disallocated':
-        return Color(0xfffb923c);
-      case 'resolved':
-        return Color(0xff22c55e);
-      case 'repaired':
-        return Color(0xff2dd4bf);
+        return const Color(0xfffb923c);
+        case 'resolved':
+        return const Color(0xff22c55e);
+        case 'repaired':
+        return const Color(0xff2dd4bf);
 
       default:
         return AppColors.lightGrey;

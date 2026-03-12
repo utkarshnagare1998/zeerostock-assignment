@@ -422,8 +422,8 @@ class RepairManagerActionController extends GetxController {
                 "id": assetId,
                 "name": uniqueIdentifier,
                 "enable": true,
-                "categoryId": asset.id ?? '',
-                "assetName": asset.categoryName ?? '',
+                "categoryId": asset.id ,
+                "assetName": asset.categoryName ,
               };
             }
           }
@@ -494,7 +494,7 @@ class RepairManagerActionController extends GetxController {
                     "name": uniqueIdentifier,
                     "enable": true,
                     "categoryId": asset.assetCategory.assetCategoryId,
-                    "assetName": asset.assetCategory.name ?? '',
+                    "assetName": asset.assetCategory.name ,
                   };
                 }
               }
@@ -584,7 +584,7 @@ class RepairManagerActionController extends GetxController {
                 "name": uniqueIdentifier,
                 "enable": true,
                 "categoryId": asset.assetCategory.assetCategoryId,
-                "assetName": asset.assetCategory.name ?? '',
+                "assetName": asset.assetCategory.name ,
               };
             }
           }

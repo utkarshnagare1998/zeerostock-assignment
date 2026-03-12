@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/logger_service.dart';
@@ -113,7 +112,7 @@ Widget build(BuildContext context) {
             : assetCategory.name;
 
         final repairStatus = ctrl.repairRequestStatus?.toLowerCase().trim() ?? '';
-        final requestStatus = requestDetails.status!.toLowerCase().trim();
+        final requestStatus = requestDetails.status.toLowerCase().trim();
 
         final hasRepairData = ctrl.repairData != null && ctrl.hasExistingData;
         
@@ -144,7 +143,7 @@ Widget build(BuildContext context) {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildAssetTypeField(assetTypeName!),
+                    _buildAssetTypeField(assetTypeName),
                     20.height,
                     _buildAssetsField(ctrl,
                         requestDetails.items.first.quantity, isReadOnly),
@@ -207,7 +206,7 @@ Widget build(BuildContext context) {
         CustomTextField(
           hintText: assetTypeName,
           readOnly: true,
-          suffixIcon: Icon(
+          suffixIcon:const Icon(
             Icons.search,
             color: AppColors.textGreyColor,
           ),
@@ -235,7 +234,7 @@ Widget _buildTechnicianField(
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: AppColors.textGreyColor.withOpacity(0.3),
+                color: AppColors.textGreyColor.withValues(alpha:0.3),
               ),
             ),
           ),
@@ -323,7 +322,7 @@ Widget _buildTechnicianField(
           decoration: BoxDecoration(
             color: AppColors.cardBackgroundColor,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.parentBgColor.withOpacity(0.3)),
+            border: Border.all(color: AppColors.parentBgColor.withValues(alpha: 0.3)),
           ),
           child: filteredItems.isEmpty
               ? SizedBox(
@@ -359,7 +358,7 @@ Widget _buildTechnicianField(
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  color: isSelected ? AppColors.parentBgColor.withOpacity(0.1) : Colors.transparent,
+                  color: isSelected ? AppColors.parentBgColor.withValues(alpha: 0.1) : Colors.transparent,
                   child: Text(
                     item['name'] ?? '',
                     style: TextStyle(
@@ -477,7 +476,7 @@ Widget _buildTechnicianField(
                       onPressed: () {
                         controller.addPartsRequiredField();
                       },
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.add_circle_outline,
                         color: AppColors.parentBgColor,
                         size: 28,
@@ -493,7 +492,7 @@ Widget _buildTechnicianField(
                       onPressed: () {
                         controller.removePartsRequiredField(index);
                       },
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.remove_circle_outline,
                         color: Colors.red,
                         size: 28,
@@ -540,7 +539,7 @@ Widget _buildTechnicianField(
           decoration: BoxDecoration(
             border: Border(
               bottom: BorderSide(
-                color: AppColors.textGreyColor.withOpacity(0.3),
+                color: AppColors.textGreyColor.withValues(alpha:0.3),
               ),
             ),
           ),
@@ -572,7 +571,7 @@ Widget _buildTechnicianField(
             color: AppColors.cardBackgroundColor,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: AppColors.textGreyColor.withOpacity(0.3),
+              color: AppColors.textGreyColor.withValues(alpha:0.3),
             ),
           ),
           child: Row(

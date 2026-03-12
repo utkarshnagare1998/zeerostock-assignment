@@ -413,7 +413,7 @@ class FeesDetailsController extends GetxController {
       return "${istDate.day} ${_getMonthName(istDate.month)} ${istDate.year}";
     } catch (e) {
       LoggerService.log('Error formatting date string in fees details: $e');
-      return dateStr ?? ""; // Return original string if parsing fails
+      return dateStr ; // Return original string if parsing fails
     }
   }
 

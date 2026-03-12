@@ -289,7 +289,7 @@ LocalStorageKeyStrings.appNavKey.currentContext?.push(
 Future<bool> puntchInOut(String mode, String action, String shiftId) async {
   try {
     // Get current location
-    Position? position = await LocationUtilityHelper().getCurrentLocation();;
+    Position? position = await LocationUtilityHelper().getCurrentLocation();
 
     final now = DateTime.now();
     final isoFormattedTime = now.toIso8601String();

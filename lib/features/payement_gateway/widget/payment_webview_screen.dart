@@ -481,9 +481,9 @@ void _handlePaymentFailure(String url, {required String reason}) {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.green.withOpacity(0.1),
+                color: Colors.green.withValues(alpha:0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.green.withOpacity(0.3)),
+                border: Border.all(color: Colors.green.withValues(alpha:0.3)),
               ),
               child: Column(
                 children: [
@@ -566,9 +566,9 @@ void _handlePaymentFailure(String url, {required String reason}) {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.1),
+                color: Colors.red.withValues(alpha:0.1),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.red.withOpacity(0.3)),
+                border: Border.all(color: Colors.red.withValues(alpha:0.3)),
               ),
               child: Column(
                 children: [
@@ -863,7 +863,7 @@ void _handlePaymentFailure(String url, {required String reason}) {
                   preferredSize: const Size.fromHeight(4),
                   child: LinearProgressIndicator(
                     value: loadingProgress / 100,
-                    backgroundColor: Colors.blue.withOpacity(0.3),
+                    backgroundColor: Colors.blue.withValues(alpha:0.3),
                     valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                   ),
                 )

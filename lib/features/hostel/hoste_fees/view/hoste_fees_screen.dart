@@ -657,7 +657,7 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                       final installment = template.installments[installmentIndex];
                         Color statusColor;
                         String statusLabel;
-                      final status = (installment.status ?? "").toLowerCase().trim();
+                      final status = (installment.status ).toLowerCase().trim();
                       final remainingAmount = double.tryParse(installment.amount.toString()) ?? 0;
                       final totalAmount = double.tryParse(installment.totalAmount.toString()) ?? 0;
                         if (remainingAmount == 0) {

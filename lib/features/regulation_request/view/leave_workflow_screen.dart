@@ -422,6 +422,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                 color: isActiveLevel 
                     ? AppColors.parentBgColor.withValues(alpha:0.1)
                     : Colors.white.withValues(alpha:0.03),
+                   
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
               ),
               child: Row(
@@ -435,14 +436,14 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                           ? Colors.green.withValues(alpha:0.2)
                           : isActiveLevel
                               ? AppColors.parentBgColor.withValues(alpha:0.2)
-                              : Colors.white.withValues(alpha:0.1),
+                              : Colors.white.withValues(alpha:0.2),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
                         color: isApproved 
                             ? Colors.green
                             : isActiveLevel
                                 ? AppColors.parentBgColor
-                                : Colors.white.withValues(alpha:0.1),
+                                : Colors.white.withValues(alpha:0.3),
                       ),
                     ),
                     alignment: Alignment.center,
@@ -578,6 +579,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                   "APPROVER ${level.approvers!.length > 1 ? (index + 1) : ''}",
                   style: AppTextStyle.smallNormalText.copyWith(
                     color: Colors.white.withValues(alpha:0.5),
+                    
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.5,
@@ -594,6 +596,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
                           colors: [
+                            AppColors.parentBgColor.withValues(alpha:0.7),
                             AppColors.parentBgColor.withValues(alpha:0.7),
                             AppColors.parentBgColor,
                           ],
@@ -628,7 +631,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                           4.height,
                           Row(
                             children: [
-                              Icon(Icons.work_outline, size: 12, color: Colors.white.withOpacity(0.5)),
+                              Icon(Icons.work_outline, size: 12, color: Colors.white.withValues(alpha:0.5)),
                               4.width,
                               Expanded(
                                 child: Text(
@@ -652,10 +655,12 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                 if (hasActed) ...[
                   16.height,
                   Divider(height: 1, color: Colors.white.withValues(alpha:0.1)),
+                  Divider(height: 1, color: Colors.white.withValues(alpha:0.1)),
                   16.height,
                   _buildOriginalDecisionInfo(approver),
                 ] else if (canApprove) ...[
                   16.height,
+                  Divider(height: 1, color: Colors.white.withValues(alpha:0.1)),
                   Divider(height: 1, color: Colors.white.withValues(alpha:0.1)),
                   16.height,
                   _buildOriginalActionButtons(level, approver),
@@ -714,7 +719,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                       4.height,
                       Row(
                         children: [
-                          Icon(Icons.access_time, size: 12, color: Colors.white.withOpacity(0.5)),
+                          Icon(Icons.access_time, size: 12, color: Colors.white.withValues(alpha:0.5)),
                           4.width,
                           Text(
                             dateStr,

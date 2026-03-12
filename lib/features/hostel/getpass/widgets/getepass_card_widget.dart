@@ -918,8 +918,7 @@ class GatepassCardWidget extends StatelessWidget {
            final titleHeight = 40.0; // Title height
             final buttonHeight = 50.0; // Button height
             final padding = 40.0; // Top and bottom padding
-            final spacing = 20.0; // Spacing between elements
-
+          final spacing = 20.0; // Spacing between elements
             // Get the reason text
             final reasonText = reason ?? 'No reason provided';
 

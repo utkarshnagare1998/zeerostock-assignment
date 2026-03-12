@@ -4,7 +4,6 @@ import 'package:office_book_app/features/asset_managment/model/get_asset_allocat
 import '../../../../utils/dependency_locator.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/networks/network_service.dart';
-import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/asset_response_model.dart';
 import '../model/asset_user_response_model.dart';
 import '../model/asset_allocation_response_model.dart';

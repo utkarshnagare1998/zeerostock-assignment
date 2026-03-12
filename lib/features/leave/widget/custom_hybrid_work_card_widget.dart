@@ -1,10 +1,11 @@
+
 import 'package:flutter/material.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../model/get_hybrid_requests_model.dart' as hybrid_model;
 import '../../../utils/date_conversion.dart';
-
+ 
 class CustomHybridWorkCardWidget extends StatelessWidget {
   final hybrid_model.Datum hybridData;
   final int index;
@@ -13,7 +14,7 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
   final VoidCallback? onTap;
-
+ 
   const CustomHybridWorkCardWidget({
     super.key,
     required this.hybridData,
@@ -24,7 +25,7 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
     this.onDelete,
     this.onTap,
   });
-
+ 
   Color _getStatusColor(String? rawStatus) {
     if (rawStatus == null) return Colors.grey;
     switch (rawStatus.toUpperCase()) {
@@ -43,7 +44,7 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
         return Colors.orange;
     }
   }
-
+ 
   String _formatText(String? raw) {
     if (raw == null || raw.isEmpty) return '-';
     final String upper = raw.toUpperCase();
@@ -51,7 +52,7 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
     if (upper == 'A') return 'Approved';
     if (upper == 'R') return 'Rejected';
     if (upper == 'RT') return 'Remote';
-
+ 
     List<String> words = raw.replaceAll(RegExp(r'[_]'), ' ').split(' ');
     words = words.map((word) {
       if (word.isEmpty) return '';
@@ -59,20 +60,24 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
     }).toList();
     return words.join(' ');
   }
-
+ 
   @override
   Widget build(BuildContext context) {
-    final statusColor = _getStatusColor(hybridData.status);
+    final effectiveStatus = (hybridData.workflowLevelStatus != null && hybridData.workflowLevelStatus!.trim().isNotEmpty)
+        ? hybridData.workflowLevelStatus!
+        : hybridData.status;
 
+    final statusColor = _getStatusColor(effectiveStatus);
     final startStr = DateTimeConversion.formatDateTimeWithIST(hybridData.workStartDate);
     final endStr = DateTimeConversion.formatDateTimeWithIST(hybridData.workEndDate);
-
+ 
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(10),
       child: Container(
         padding: const EdgeInsets.all(12),
         margin: const EdgeInsets.only(bottom: 12),
+        
         decoration: BoxDecoration(
           color: AppColors.bottomBarBackColor,
           borderRadius: BorderRadius.circular(10),
@@ -136,7 +141,7 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
                     ),
                   8.width,
                 ],
-                if (hybridData.status.isNotEmpty)
+                if (effectiveStatus.isNotEmpty)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
@@ -145,7 +150,7 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
                       border: Border.all(color: statusColor, width: 1),
                     ),
                     child: Text(
-                      _formatText(hybridData.status),
+                      _formatText(effectiveStatus),
                       style: AppTextStyle.smallNormalText.copyWith(
                         color: statusColor,
                         fontSize: 11,
@@ -194,8 +199,9 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
         ),
       ),
     );
+    
   }
-
+ 
   Widget _buildInfoRow(String label, String value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -220,3 +226,5 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
     );
   }
 }
+ 
+ 

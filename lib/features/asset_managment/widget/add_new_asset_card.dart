@@ -38,7 +38,7 @@ class AddNewAssetCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha:0.1),
             spreadRadius: 1,
             blurRadius: 2,
             offset: const Offset(0, 2),
@@ -73,7 +73,7 @@ class AddNewAssetCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: controller
                       .getCheckoutStatusColor(status)
-                      .withOpacity(0.1),
+                      .withValues(alpha:0.1),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: controller.getCheckoutStatusColor(status),
@@ -97,7 +97,7 @@ class AddNewAssetCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: AppColors.parentBgColor.withOpacity(0.1),
+                      color: AppColors.parentBgColor.withValues(alpha:0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
@@ -118,7 +118,7 @@ class AddNewAssetCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
-                      color: AppColors.redColor.withOpacity(0.1),
+                      color: AppColors.redColor.withValues(alpha:0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
@@ -236,7 +236,7 @@ class AddNewAssetCard extends StatelessWidget {
         controller.selectedPriority = 'low';
       }
 
-      String requestType = assetRequest.requestType.name?.toLowerCase() ?? 'new';
+      String requestType = assetRequest.requestType.name.toLowerCase() ?? 'new';
       if (controller.requestTypeList.contains(requestType)) {
         controller.selectedRequestType = requestType;
       } else {

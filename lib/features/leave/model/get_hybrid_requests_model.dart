@@ -1,4 +1,3 @@
-
 class GetHybridRequestsModel {
     bool success;
     String message;
@@ -35,6 +34,7 @@ class Datum {
     DateTime workEndDate;
     String workflowTriggerId;
     String status;
+    String? workflowLevelStatus;
     String reason;
     String overideMode;
     bool isDeleted;
@@ -52,6 +52,7 @@ class Datum {
         required this.workEndDate,
         required this.workflowTriggerId,
         required this.status,
+        this.workflowLevelStatus,
         required this.reason,
         required this.overideMode,
         required this.isDeleted,
@@ -70,6 +71,7 @@ class Datum {
         workEndDate: DateTime.parse(json["work_end_date"]),
         workflowTriggerId: json["workflow_trigger_id"],
         status: json["status"],
+        workflowLevelStatus: json["workflow_level_status"],
         reason: json["reason"],
         overideMode: json["overide_mode"],
         isDeleted: json["is_deleted"],
@@ -88,6 +90,7 @@ class Datum {
         "work_end_date": workEndDate.toIso8601String(),
         "workflow_trigger_id": workflowTriggerId,
         "status": status,
+        "workflow_level_status": workflowLevelStatus,
         "reason": reason,
         "overide_mode": overideMode,
         "is_deleted": isDeleted,
@@ -158,3 +161,4 @@ class Pagination {
         "totalPages": totalPages,
     };
 }
+

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
@@ -89,12 +88,12 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
           gradient: LinearGradient(
             colors: value
                 ? [
-                    AppColors.parentBgColor.withOpacity(0.2),
-                    AppColors.parentBgColor.withOpacity(0.1),
+                    AppColors.parentBgColor.withValues(alpha: 0.2),
+                    AppColors.parentBgColor.withValues(alpha: 0.1),
                   ]
                 : [
-                    Colors.white.withOpacity(0.05),
-                    Colors.white.withOpacity(0.02),
+                    Colors.white.withValues(alpha: 0.05),
+                    Colors.white.withValues(alpha: 0.02),
                   ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -103,7 +102,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
           border: Border.all(
             color: value 
                 ? AppColors.parentBgColor
-                : Colors.white.withOpacity(0.2),
+                : Colors.white.withValues(alpha: 0.2),
             width: 1.5,
           ),
         ),
@@ -124,7 +123,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                 borderRadius: BorderRadius.circular(6),
               ),
               child: value
-                  ? Icon(
+                  ? const Icon(
                       Icons.check_rounded,
                       size: 16,
                       color: Colors.white,
@@ -164,7 +163,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: Colors.green.withOpacity(0.3),
+            color: Colors.green.withValues(alpha:0.3),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -300,7 +299,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                         'Are you sure you want to ${isApprove ? 'approve' : 'reject'} this regularization request?',
                         textAlign: TextAlign.center,
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: Colors.white.withOpacity(0.7),
+                          color: Colors.white.withValues(alpha:0.7),
                           fontSize: 14,
                         ),
                       ),
@@ -312,7 +311,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
                             decoration: BoxDecoration(
                               border: Border.all(
-                                color: Colors.white.withOpacity(0.1),
+                                color: Colors.white.withValues(alpha:0.7),
                                 width: 1,
                               ),
                               borderRadius: BorderRadius.circular(12),
@@ -322,7 +321,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                 Text(
                                   "Previous Time :",
                                   style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: Colors.white.withOpacity(0.7),
+                                    color: Colors.white.withValues(alpha:0.7),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -336,7 +335,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                         Text(
                                           "Previous In",
                                       style: AppTextStyle.mediumNormalText.copyWith(
-                                        color: Colors.white.withOpacity(0.4),
+                                        color: Colors.white.withValues(alpha:0.4),
                                             fontSize: 10,
                                           ),
                                         ),
@@ -356,7 +355,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                         Text(
                                           "Previous Out",
                                       style: AppTextStyle.mediumNormalText.copyWith(
-                                        color: Colors.white.withOpacity(0.4),
+                                        color: Colors.white.withValues(alpha:0.4),
                                             fontSize: 10,
                                           ),
                                         ),
@@ -382,7 +381,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
                             decoration: BoxDecoration(
                               border: Border.all(
-                                color: Colors.white.withOpacity(0.1),
+                                color: Colors.white.withValues(alpha:0.1),
                                 width: 1,
                               ),
                               borderRadius: BorderRadius.circular(12),
@@ -392,7 +391,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                 Text(
                                   "Regularization Time :",
                                   style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: Colors.white.withOpacity(0.7),
+                                    color: Colors.white.withValues(alpha:0.7),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -406,7 +405,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                         Text(
                                           "In Time",
                                       style: AppTextStyle.mediumNormalText.copyWith(
-                                        color: Colors.white.withOpacity(0.4),
+                                        color: Colors.white.withValues(alpha:0.4),
                                             fontSize: 10,
                                           ),
                                         ),
@@ -426,7 +425,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                         Text(
                                           "Out Time",
                                       style: AppTextStyle.mediumNormalText.copyWith(
-                                        color: Colors.white.withOpacity(0.4),
+                                        color: Colors.white.withValues(alpha:0.4),
                                             fontSize: 10,
                                           ),
                                         ),
@@ -456,11 +455,11 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                             text: TextSpan(
                               text: 'Reason for Rejection ',
                               style: AppTextStyle.mediumNormalText.copyWith(
-                                color: Colors.white.withOpacity(0.7),
+                                color: Colors.white.withValues(alpha:0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
-                              children: [
+                             children: const [
                                 TextSpan(
                                   text: '*',
                                   style: TextStyle(color: Colors.red),
@@ -472,12 +471,12 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                         8.height,
                         Container(
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.05),
+                            color: Colors.white.withValues(alpha:0.05),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: errorMessage != null
                                   ? Colors.red
-                                  : Colors.white.withOpacity(0.1),
+                                  : Colors.white.withValues(alpha:0.1),
                             ),
                           ),
                           child: TextFormField(
@@ -487,7 +486,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                             decoration: InputDecoration(
                               hintText: "Enter reason for rejection...",
                               hintStyle: TextStyle(
-                                color: Colors.white.withOpacity(0.3),
+                                color: Colors.white.withValues(alpha:0.3),
                                 fontSize: 13,
                               ),
                               border: InputBorder.none,
@@ -532,7 +531,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                               onPressed: () => Navigator.pop(context, false),
                               style: OutlinedButton.styleFrom(
                                 side: BorderSide(
-                                    color: Colors.white.withOpacity(0.3),
+                                    color: Colors.white.withValues(alpha:0.3),
                                     width: 1.5),
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12)),
@@ -542,7 +541,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                               child: Text(
                                 'Cancel',
                                 style: AppTextStyle.mediumNormalText.copyWith(
-                                  color: Colors.white.withOpacity(0.9),
+                                  color: Colors.white.withValues(alpha:0.9),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -621,10 +620,10 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.green.withOpacity(0.2),
+                  color: Colors.green.withValues(alpha:0.2),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
+                child:const  Icon(
                   Icons.check_circle_outline_rounded,
                   color: Colors.green,
                   size: 48,
@@ -644,7 +643,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                 'Are you sure you want to approve the selected requests?',
                 textAlign: TextAlign.center,
                 style: AppTextStyle.mediumNormalText.copyWith(
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha:0.8),
                   fontSize: 15,
                 ),
               ),
@@ -656,7 +655,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                       onPressed: () => Navigator.pop(context, false),
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withValues(alpha:0.3),
                           width: 1.5,
                         ),
                         shape: RoundedRectangleBorder(
@@ -666,7 +665,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                       child: Text(
                         'Cancel',
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha:0.9),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -1036,7 +1035,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                               color: AppColors.cardBackgroundColor,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: AppColors.white.withOpacity(0.1),
+                                color: AppColors.white.withValues(alpha:0.1),
                                 width: 1,
                               ),
                             ),
@@ -1797,12 +1796,12 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                         showViewButton: (request.leaveAttachmentMapping != null &&
                                 request.leaveAttachmentMapping!.isNotEmpty &&
                 request.leaveAttachmentMapping!.first.leaveAttachment != null &&
-                request.leaveAttachmentMapping!.first.leaveAttachment!.isNotEmpty &&
+                request.leaveAttachmentMapping!.first.leaveAttachment.isNotEmpty &&
                                 (canApprove || canReject)),
 onViewAttachment: (request.leaveAttachmentMapping != null &&
                                 request.leaveAttachmentMapping!.isNotEmpty &&
                 request.leaveAttachmentMapping!.first.leaveAttachment != null &&
-                request.leaveAttachmentMapping!.first.leaveAttachment!.isNotEmpty)
+                request.leaveAttachmentMapping!.first.leaveAttachment.isNotEmpty)
                             ? () {
                                 controller.viewLeaveAttachment(
                                   request.leaveAttachmentMapping,
@@ -1927,7 +1926,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                               color: AppColors.parentBgColor.withValues(alpha:0.15),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Icon(
+                            child: const  Icon(
                               Icons.filter_list_rounded,
                               color: AppColors.parentBgColor,
                               size: 24,
@@ -2063,7 +2062,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                             border: Border.all(
                                               color: selected
                                                   ? AppColors.parentBgColor
-                                                  : Colors.white.withOpacity(0.4),
+                                                  : Colors.white.withValues(alpha:0.4),
                                               width: 2,
                                             ),
                                           ),
@@ -2258,10 +2257,10 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                         : "-";
 
                     final isPending =
-                        request.status?.toLowerCase() == "pending";
+                        request.status.toLowerCase() == "pending";
                     final isExpanded = ctrl.isCardExpanded(index);
                     final List<String> proofUrls = request.proofs
-                        .map((proof) => proof.url?.toString() ?? '')
+                        .map((proof) => proof.url.toString() )
                         .where((url) => url.isNotEmpty)
                         .toList();
                         

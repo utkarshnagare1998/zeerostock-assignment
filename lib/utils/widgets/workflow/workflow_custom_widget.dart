@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
@@ -67,7 +65,8 @@ class WorkflowApprover {
 }
 
 typedef OnApproveCallback = Future<void> Function(String approverId);
-typedef OnRejectCallback = Future<void> Function(String approverId, String reason);
+typedef OnRejectCallback = Future<void> Function(
+    String approverId, String reason);
 
 class WorkflowCustomWidget extends StatefulWidget {
   final String title;
@@ -201,14 +200,18 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
       ],
     );
   }
-Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex) {
+
+  Widget _buildWorkflowLevelCard(
+      WorkflowLevel level, bool isLast, int levelIndex) {
     final actualStatus = _calculateLevelStatus(level, levelIndex);
     final hasRejectedApprover = level.approvers.any(
       (approver) => approver.status.toLowerCase() == 'rejected',
     );
 
-    final isCompleted = actualStatus.toLowerCase() == 'completed' || actualStatus.toLowerCase() == 'approved';
-    final isRejected = actualStatus.toLowerCase() == 'rejected' || hasRejectedApprover;
+    final isCompleted = actualStatus.toLowerCase() == 'completed' ||
+        actualStatus.toLowerCase() == 'approved';
+    final isRejected =
+        actualStatus.toLowerCase() == 'rejected' || hasRejectedApprover;
     final isCancelled = actualStatus.toLowerCase() == 'cancelled';
     final isPending = actualStatus.toLowerCase() == 'pending';
     final isNotStarted = actualStatus.toLowerCase() == 'not started';
@@ -224,13 +227,13 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
     } else if (isPending) {
       borderColor = Colors.orange;
     } else {
-      borderColor = AppColors.textGreyColor.withOpacity(0.3);
+      borderColor = AppColors.textGreyColor.withValues(alpha: 0.3);
     }
     Color statusColor;
     if (isRejected) {
       statusColor = const Color(0xffef4444); // Red color for rejected
     } else if (isCancelled) {
-      statusColor = const Color(0xff9ca3af); 
+      statusColor = const Color(0xff9ca3af);
     } else {
       statusColor = _getStatusColor(actualStatus);
     }
@@ -265,7 +268,7 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.2),
+                        color: statusColor.withValues(alpha: 0.2),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -323,7 +326,7 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: statusColor.withOpacity(0.2),
+                        color: statusColor.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -379,10 +382,10 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
 
   String _calculateLevelStatus(WorkflowLevel currentLevel, int currentIndex) {
     final String currentStatus = currentLevel.status.toLowerCase();
-    
-    if (currentStatus == 'completed' || 
-        currentStatus == 'approved' || 
-        currentStatus == 'rejected' || 
+
+    if (currentStatus == 'completed' ||
+        currentStatus == 'approved' ||
+        currentStatus == 'rejected' ||
         currentStatus == 'cancelled') {
       return currentLevel.status;
     }
@@ -484,7 +487,7 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
             children: [
               CircleAvatar(
                 radius: 24,
-                backgroundColor: AppColors.parentBgColor.withOpacity(0.3),
+                backgroundColor: AppColors.parentBgColor.withValues(alpha: 0.3),
                 child: Text(
                   approver.fullName != '-' && approver.fullName.isNotEmpty
                       ? approver.fullName[0].toUpperCase()
@@ -544,11 +547,13 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
                       }
                     },
                     icon: const Icon(Icons.check_circle, size: 16),
-                    label: const Text('Approve', style: TextStyle(fontSize: 12)),
+                    label:
+                        const Text('Approve', style: TextStyle(fontSize: 12)),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xff4ade80),
                       foregroundColor: AppColors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(6),
                       ),
@@ -569,7 +574,8 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xffef4444),
                       foregroundColor: AppColors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(6),
                       ),
@@ -579,9 +585,9 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
                 ),
               ],
             ),
-          ] else if (approver.inactiveMessage != null && 
-                     isPending && 
-                     levelStatus.toLowerCase() == 'pending') ...[
+          ] else if (approver.inactiveMessage != null &&
+              isPending &&
+              levelStatus.toLowerCase() == 'pending') ...[
             10.height,
             Text(
               approver.inactiveMessage!,
@@ -656,10 +662,10 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xffef4444).withOpacity(0.1),
+                color: const Color(0xffef4444).withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: const Color(0xffef4444).withOpacity(0.3),
+                  color: const Color(0xffef4444).withValues(alpha: 0.3),
                 ),
               ),
               child: Row(
@@ -701,6 +707,7 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
       ),
     );
   }
+
   Color _getStatusColor(String? status) {
     if (status == null) return Colors.grey;
 
@@ -723,7 +730,8 @@ Widget _buildWorkflowLevelCard(WorkflowLevel level, bool isLast, int levelIndex)
 
   String _formatWorkflowDate(DateTime date) {
     try {
-      return DateTimeConversion.formatBackendDateTimeWithIST(date.toIso8601String());
+      return DateTimeConversion.formatBackendDateTimeWithIST(
+          date.toIso8601String());
     } catch (e) {
       return 'Invalid Date';
     }
@@ -781,7 +789,7 @@ class _RejectDialogContentState extends State<_RejectDialogContent> {
             decoration: InputDecoration(
               hintText: 'Enter rejection reason...',
               hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor.withOpacity(0.5),
+                color: AppColors.textGreyColor.withValues(alpha:0.5),
               ),
               filled: true,
               fillColor: AppColors.backgroundColor,
@@ -790,7 +798,7 @@ class _RejectDialogContentState extends State<_RejectDialogContent> {
                 borderSide: BorderSide(
                   color: _errorMessage != null
                       ? const Color(0xffef4444)
-                      : AppColors.textGreyColor.withOpacity(0.3),
+                      : AppColors.textGreyColor.withValues(alpha: 0.3),
                 ),
               ),
               enabledBorder: OutlineInputBorder(
@@ -798,7 +806,7 @@ class _RejectDialogContentState extends State<_RejectDialogContent> {
                 borderSide: BorderSide(
                   color: _errorMessage != null
                       ? const Color(0xffef4444)
-                      : AppColors.textGreyColor.withOpacity(0.3),
+                      : AppColors.textGreyColor.withValues(alpha: 0.3),
                 ),
               ),
               focusedBorder: OutlineInputBorder(

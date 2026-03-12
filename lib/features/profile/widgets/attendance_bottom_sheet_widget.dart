@@ -117,7 +117,7 @@ class AttendanceBottomSheetWidget extends StatelessWidget {
                   child: ListView.separated(
                     itemCount: days.length,
                     separatorBuilder: (context, index) => Divider(
-                        color: Colors.white.withOpacity(0.1), height: 1),
+                        color: Colors.white.withValues(alpha:0.1), height: 1),
                     itemBuilder: (context, index) {
                       final date = days[index];
                       final dateKey =

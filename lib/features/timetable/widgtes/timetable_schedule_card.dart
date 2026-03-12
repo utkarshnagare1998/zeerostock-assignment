@@ -464,7 +464,7 @@ class TimetableScheduleCard extends StatelessWidget {
                         selectedChapterId: chapterId ?? '',
                       );
                     },
-                    child: Text('Start Lecture',
+                child:  Text('Start Lecture',
                         style: AppTextStyle.hintStyle.copyWith(
                             color: AppColors.white,
                             fontWeight: FontWeight.bold)),
@@ -535,7 +535,7 @@ class TimetableScheduleCard extends StatelessWidget {
                 // Cancel Button
                 TextButton(
                   style: TextButton.styleFrom(
-                    backgroundColor: Colors.white.withOpacity(0.2),
+                    backgroundColor: Colors.white.withValues(alpha:0.2),
                     padding: const EdgeInsets.symmetric(horizontal: 27),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(6),
@@ -569,7 +569,7 @@ class TimetableScheduleCard extends StatelessWidget {
                 children: [
                   TextButton(
                     style: TextButton.styleFrom(
-                      backgroundColor: Colors.white.withOpacity(0.2),
+                      backgroundColor: Colors.white.withValues(alpha:0.2),
                       padding: const EdgeInsets.symmetric(horizontal: 27),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(6),
