@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/date_conversion.dart';
@@ -8,7 +7,6 @@ import '../../../utils/themes/app_text_style.dart';
 import '../../profile/controller/profile_controller.dart';
 import '../controller/calendar_controller.dart';
 import '../controller/dashboard_controller.dart';
-import 'attendance_details_widget.dart';
 
 class DarkThemeWeekCalendarWidget extends StatelessWidget {
   final CalendarController controller = Get.find<CalendarController>();
@@ -158,7 +156,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
       decoration: BoxDecoration(
-        color: AppColors.backgroundColor.withOpacity(0.5),
+        color: AppColors.backgroundColor.withValues(alpha:0.5),
         borderRadius: BorderRadius.circular(8),
       ),
       child: SingleChildScrollView(
@@ -452,7 +450,7 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(3),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.15),
+            color: Colors.black.withValues(alpha:0.15),
             blurRadius: 2,
             offset: const Offset(0, 1),
           ),

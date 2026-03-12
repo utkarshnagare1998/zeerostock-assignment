@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:dio/dio.dart';
 import 'package:office_book_app/features/asset_managment/controller/new_assets_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/title_dropdown_widget/title_dropdown.dart';
@@ -206,7 +207,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     decoration: BoxDecoration(
                                       color: AppColors.cardBackgroundColor,
                                       borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(color: AppColors.parentBgColor.withOpacity(0.3)),
+                                      border: Border.all(color: AppColors.parentBgColor.withValues(alpha:0.3)),
                                     ),
                                     child: controller.isLoading
                                         ? const Center(
@@ -346,7 +347,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
                                           color: AppColors.parentBgColor
-                                              .withOpacity(0.3)),
+                                              .withValues(alpha: 0.3)),
                                     ),
                                     child: ListView.builder(
                                       shrinkWrap: true,
@@ -441,8 +442,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                       color: AppColors.cardBackgroundColor,
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
-                                          color: AppColors.parentBgColor
-                                              .withOpacity(0.3)),
+                                         color: AppColors.parentBgColor
+                                              .withValues(alpha: 0.3)),
                                     ),
                                     child: ListView.builder(
                                       shrinkWrap: true,
@@ -562,17 +563,17 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                       fontSize: 14,
                                     ),
                                     fillColor:
-                                        AppColors.white.withOpacity(0.06),
+                                        AppColors.white.withValues(alpha: 0.06),
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(8),
                                       borderSide: BorderSide(
-                                        color: Colors.grey.withOpacity(0.4),
+                                        color: Colors.grey.withValues(alpha: 0.4),
                                       ),
                                     ),
                                     disabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(8),
                                       borderSide: BorderSide(
-                                        color: Colors.grey.withOpacity(0.4),
+                                        color: Colors.grey.withValues(alpha: 0.4),
                                       ),
                                     ),
                                     focusedBorder: OutlineInputBorder(
@@ -715,11 +716,11 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                               color: AppColors.textGreyColor,
                               fontSize: 14,
                             ),
-                            fillColor: AppColors.white.withOpacity(0.06),
+                            fillColor: AppColors.white.withValues(alpha: 0.06),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
                               borderSide: BorderSide(
-                                color: Colors.grey.withOpacity(0.4),
+                                color: Colors.grey.withValues(alpha: 0.4),
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(
@@ -851,8 +852,19 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
       }
     } catch (e) {
-      ToastServices.error(
-          "Error", "Failed to update asset request: ${e.toString()}");
+      String errorMsg = "Failed to update asset request";
+      if (e is DioException) {
+        if (e.response != null &&
+            e.response?.data != null &&
+            e.response?.data is Map) {
+          errorMsg = e.response?.data['message'] ?? e.message ?? errorMsg;
+        } else {
+          errorMsg = e.message ?? errorMsg;
+        }
+      } else {
+        errorMsg = e.toString().replaceAll("Exception:", "").trim();
+      }
+      ToastServices.error("Error", errorMsg);
     }
   }
 }

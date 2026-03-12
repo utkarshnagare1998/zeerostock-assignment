@@ -65,14 +65,14 @@ class AssetDraggableFilterFab extends StatelessWidget {
                 gradient: LinearGradient(
                   colors: [
                     AppColors.parentBgColor,
-                    AppColors.parentBgColor.withOpacity(0.8),
+                    AppColors.parentBgColor.withValues(alpha:0.8),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.parentBgColor.withOpacity(ctrl.isDragging ? 0.6 : 0.4),
+                    color: AppColors.parentBgColor.withValues(alpha: ctrl.isDragging ? 0.6 : 0.4),
                     blurRadius: ctrl.isDragging ? 16 : 12,
                     offset: Offset(0, ctrl.isDragging ? 6 : 4),
                   ),
@@ -84,12 +84,12 @@ class AssetDraggableFilterFab extends StatelessWidget {
                   onTap: onTap,
                   borderRadius: BorderRadius.circular(16),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    padding: const EdgeInsets.symmetric(horizontal:10, vertical: 10),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(
-                          Icons.tune_rounded,
+                        Icon(
+                          Icons.filter_alt_outlined,
                           color: Colors.white,
                           size: 24,
                         ),

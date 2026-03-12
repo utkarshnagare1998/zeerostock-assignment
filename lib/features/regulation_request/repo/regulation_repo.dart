@@ -10,6 +10,7 @@ import '../model/leave_work_flow_model.dart';
 import '../model/get_break_adjustment_requests.dart';
 import '../../leave/model/get_my_own_break_attachment_model.dart';
 import '../../leave/model/get_hybrid_work_approval_request_model.dart';
+import '../model/invalid_attendance_request_model.dart';
 
 abstract class IRegulationRepo {
   Future<RegulationRequestResponseModel?> getAllRegulizationRequests({
@@ -60,6 +61,11 @@ abstract class IRegulationRepo {
     required String clientId,
     required String id,
     required Map<String, dynamic> data,
+  });
+
+  Future<InvalidAttendanceRequestModel?> getInvalidAttendanceRequestsData({
+    required Map<String, dynamic> data,
+    required String clientId,
   });
 }
 
@@ -263,5 +269,21 @@ class RegulationRepo implements IRegulationRepo {
       path,
       body: data,
     );
+  }
+
+  @override
+  Future<InvalidAttendanceRequestModel?> getInvalidAttendanceRequestsData({
+    required Map<String, dynamic> data,
+    required String clientId,
+  }) async {
+    try {
+      final response = await _service.getRequest(
+        "${EndPoint.invalidAttendanceRequestUrl}$clientId/my-approval",
+        queryParameters: data,
+      );
+      return InvalidAttendanceRequestModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
   }
 }

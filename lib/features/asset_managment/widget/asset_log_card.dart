@@ -30,7 +30,7 @@ class AssetLogCard extends StatelessWidget {
         final bool isUniqueIdExpanded =
             controller.isUniqueIdExpandedForCard(cardId);
         final bool isUserNameExpanded = controller.expandedUserNameCardId == cardId;
-        final String userNameValue = [item.user?.firstName, item.user?.middleName?.toString(), item.user?.lastName].where((e) => e != null && e!.isNotEmpty).cast<String>().join(' ');
+        final String userNameValue = [item.user?.firstName, item.user?.middleName?.toString(), item.user?.lastName].where((e) => e != null && e.isNotEmpty).cast<String>().join(' ');
 
         return Container(
           margin: const EdgeInsets.fromLTRB(8, 0, 8, 12),
@@ -63,7 +63,7 @@ class AssetLogCard extends StatelessWidget {
                     Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: _getActionColor(item.action).withOpacity(0.2),
+                        color: _getActionColor(item.action).withValues(alpha:0.2),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: _getActionColor(item.action)),
                       ),
@@ -89,7 +89,7 @@ class AssetLogCard extends StatelessWidget {
                     isExpanded: isUserNameExpanded,
                     onToggle: () => controller.userName(cardId),
                   ),
-                  Spacer(),
+               const   Spacer(),
                   _buildInfoRow(
                     "Unique ID",
                     item.asset?.uniqueIdentifier ?? "N/A",
@@ -106,8 +106,8 @@ class AssetLogCard extends StatelessWidget {
                   _buildInfoRow(
                     "Check In",
                     DateTimeConversion.formatBackendDateTimeWithIST(
-                            item.checkInTime?.toIso8601String()) ??
-                        "-",
+                            item.checkInTime?.toIso8601String()) 
+                        ,
                     expandable: true,
                     isExpanded: isCheckInExpanded,
                     onToggle: () => controller.checkInFun(cardId),
@@ -116,8 +116,8 @@ class AssetLogCard extends StatelessWidget {
                   _buildInfoRow(
                     "Check Out",
                     DateTimeConversion.formatBackendDateTimeWithIST(
-                            item.checkOutTime?.toIso8601String()) ??
-                        "-",
+                            item.checkOutTime?.toIso8601String()) 
+                        ,
                     expandable: true,
                     isExpanded: isCheckOutExpanded,
                     onToggle: () => controller.checkOutFun(cardId),

@@ -91,8 +91,8 @@ class TripLiveTrackingMapController extends GetxController {
       );
     } else {
       LoggerService.log(' Initial camera: default (Pune)');
-      return CameraPosition(
-        target: const LatLng(18.5204, 73.8567),
+      return const CameraPosition(
+        target:  LatLng(18.5204, 73.8567),
         zoom: 12.0,
       );
     }
@@ -531,7 +531,7 @@ class TripLiveTrackingMapController extends GetxController {
       final Canvas canvas = Canvas(pictureRecorder);
       final double size = 120.0; 
       
-      final Paint shadowPaint = Paint()..color = Colors.orange.withOpacity(0.3);
+      final Paint shadowPaint = Paint()..color = Colors.orange.withValues(alpha:0.3);
       canvas.drawCircle(Offset(size / 2, size / 2), size / 2, shadowPaint);
 
       final Paint bgPaint = Paint()..color = Colors.white;

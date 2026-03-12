@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../utils/constants/app_colors.dart';
@@ -234,7 +233,7 @@ class _SecurityWarningScreenState extends State<SecurityWarningScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.orange.withOpacity(0.1),
+        color: Colors.orange.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Colors.orange),
       ),

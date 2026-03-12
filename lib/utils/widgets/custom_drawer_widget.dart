@@ -928,7 +928,7 @@ final bool isManager =
           ),
           border: Border(
             bottom: BorderSide(
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 20.1),
               width: 1,
             ),
           ),
@@ -992,7 +992,7 @@ final bool isManager =
                           Text(
                             _getdesignationName(),
                             style: AppTextStyle.smallNormalText.copyWith(
-                              color: Colors.white.withOpacity(0.7),
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
                             ),
                           ),
@@ -1067,19 +1067,19 @@ final bool isManager =
           shape: BoxShape.circle,
           gradient: LinearGradient(
             colors: [
-              AppColors.parentBgColor.withOpacity(0.8),
-              AppColors.parentBgColor.withOpacity(0.6),
+              AppColors.parentBgColor.withValues(alpha: 0.8),
+              AppColors.parentBgColor.withValues(alpha: 0.6),
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           border: Border.all(
-            color: Colors.white.withOpacity(0.3),
+            color: Colors.white.withValues(alpha: 0.3),
             width: 2,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -1137,13 +1137,13 @@ final bool isManager =
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
           ],
           border: Border.all(
-            color: Colors.white.withOpacity(0.3),
+            color: Colors.white.withValues(alpha: 0.3),
             width: 2,
           ),
         ),
@@ -1236,8 +1236,8 @@ final bool isManager =
         shape: BoxShape.circle,
         gradient: LinearGradient(
           colors: [
-            AppColors.parentBgColor.withOpacity(0.8),
-            AppColors.parentBgColor.withOpacity(0.6),
+            AppColors.parentBgColor.withValues ( alpha: 0.8),
+            AppColors.parentBgColor.withValues(alpha: 0.6),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1299,7 +1299,7 @@ final bool isManager =
         style: AppTextStyle.mediumNormalText.copyWith(
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          color: Colors.white.withOpacity(0.6),
+          color: Colors.white.withValues(alpha: 0.6),
           letterSpacing: 0.5,
         ),
       ),
@@ -1332,8 +1332,8 @@ final bool isManager =
                   height: 36,
                   decoration: BoxDecoration(
                     color: isDestructive
-                        ? Colors.red.withOpacity(0.1)
-                        : Colors.white.withOpacity(0.1),
+                        ? Colors.red.withValues(alpha: 0.1)
+                        : Colors.white.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
@@ -1373,7 +1373,7 @@ final bool isManager =
                 8.width,
                 Icon(
                   Icons.chevron_right,
-                  color: Colors.white.withOpacity(0.3),
+                  color: Colors.white.withValues(alpha: 0.3),
                   size: 20,
                 ),
               ],
@@ -1436,7 +1436,7 @@ final bool isManager =
           content: Text(
             "Are you sure you want to logout?",
             style: AppTextStyle.smallNormalText.copyWith(
-              color: Colors.white.withOpacity(0.8),
+              color: Colors.white.withValues(alpha: 0.8),
             ),
           ),
           actions: [
@@ -1447,7 +1447,7 @@ final bool isManager =
               child: Text(
                 "Cancel",
                 style: AppTextStyle.mediumNormalText.copyWith(
-                  color: Colors.white.withOpacity(0.7),
+                  color: Colors.white.withValues(alpha:0.7),
                 ),
               ),
             ),
@@ -1552,7 +1552,7 @@ class EnhancedDrawerItem extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.1),
+                    color: Colors.white.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
@@ -1592,7 +1592,7 @@ class EnhancedDrawerItem extends StatelessWidget {
                 8.width,
                 Icon(
                   Icons.chevron_right,
-                  color: Colors.white.withOpacity(0.3),
+                  color: Colors.white.withValues(alpha:0.3),
                   size: 20,
                 ),
               ],

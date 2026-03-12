@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/syllabus/controller/syllabus_controller.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
@@ -140,7 +139,7 @@ class ChapterCardWidget extends StatelessWidget {
               controller.hidetooltip();
             }
           },
-          child: Container(
+          child:  Container(
             width: maxWidth,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

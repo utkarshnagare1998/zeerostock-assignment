@@ -62,7 +62,9 @@ class RepairManagerActionController extends GetxController {
 
   void onTechnicianSearchChanged(String query) {
     if (_technicianDebounce?.isActive ?? false) _technicianDebounce!.cancel();
+    _technicianDebounce = Timer(const Duration(milliseconds: 500), () {
       loadAssetUsers(search: query);
+    });
     update([repairManagerActionKey]);
   }
 
@@ -420,8 +422,8 @@ class RepairManagerActionController extends GetxController {
                 "id": assetId,
                 "name": uniqueIdentifier,
                 "enable": true,
-                "categoryId": asset.id ?? '',
-                "assetName": asset.categoryName ?? '',
+                "categoryId": asset.id ,
+                "assetName": asset.categoryName ,
               };
             }
           }
@@ -492,7 +494,7 @@ class RepairManagerActionController extends GetxController {
                     "name": uniqueIdentifier,
                     "enable": true,
                     "categoryId": asset.assetCategory.assetCategoryId,
-                    "assetName": asset.assetCategory.name ?? '',
+                    "assetName": asset.assetCategory.name ,
                   };
                 }
               }
@@ -582,7 +584,7 @@ class RepairManagerActionController extends GetxController {
                 "name": uniqueIdentifier,
                 "enable": true,
                 "categoryId": asset.assetCategory.assetCategoryId,
-                "assetName": asset.assetCategory.name ?? '',
+                "assetName": asset.assetCategory.name ,
               };
             }
           }
@@ -675,7 +677,7 @@ class RepairManagerActionController extends GetxController {
 
       final Map<String, dynamic> data = {
         "asset_request_id": requestId,
-        "asset_id": selectedAssets.isNotEmpty ? selectedAssets.first : "",
+        "asset_id": selectedAssets.length > 1 ? selectedAssets : (selectedAssets.isNotEmpty ? selectedAssets.first : ""),
         "description": issueDescriptionController.text.trim(),
         "estimate_time": estimateTimeStr,
         "estimate_cost": estimateCostController.text.trim().isEmpty

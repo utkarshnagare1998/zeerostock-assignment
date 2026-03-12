@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/leave/model/regularization_response_model.dart';
-import 'package:office_book_app/features/leave/view/leave_types_screen.dart';
 import 'package:office_book_app/features/profile/controller/profile_controller.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
@@ -35,7 +34,7 @@ import 'cancel_regularization_bottomsheet.dart';
 import '../view/leave_details_screen.dart';
 import '../model/get_my_own_break_attachment_model.dart' as break_model;
 import '../../regulation_request/widget/break_adjustment_card_widget.dart';
-import '../../regulation_request/controller/regularization_controller.dart';
+import '../../regulation_request/controller/regulation_controller.dart';
 import 'custom_hybrid_work_card_widget.dart';
 import 'delete_confirmation_dialog.dart';
 import '../../regulation_request/view/hybrid_workflow_screen.dart';
@@ -164,7 +163,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                 ],
               );
             }
-            final filteredLeaveStatistics = leaveStatistics?.where((group) {
+            final filteredLeaveStatistics = leaveStatistics.where((group) {
                   if (group.leaveType == null || group.remaining == null) {
                     return false;
                   }
@@ -172,7 +171,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                   final totalValue = _toDouble(group.total);
                   final takenValue = _toDouble(group.taken);
                   return totalValue > 0 || takenValue > 0;
-            }).toList() ?? [];
+            }).toList();
 
             if (filteredLeaveStatistics.isEmpty) {
               return const SizedBox.shrink();
@@ -252,7 +251,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                               controller.selectTab),
                           8.width,
                           _buildTabButton(
-                              "Hybrid Work",
+                              "Hybrid Work Request",
                               4,
                               controller.selectedTabIndex,
                               controller.selectTab),
@@ -285,7 +284,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                               controller.selectTab),
                            8.width,
                           _buildTabButton(
-                              "Hybrid Work",
+                              "Hybrid Work Request",
                               4,
                               controller.selectedTabIndex,
                               controller.selectTab),
@@ -896,7 +895,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                 onViewProof: breakAdjustment.proof.isNotEmpty
                     ? () {
                         final List<String> proofUrls = breakAdjustment.proofs
-                            .map((p) => p.url?.toString() ?? '')
+                            .map((p) => p.url.toString() )
                             .where((url) => url.isNotEmpty)
                             .toList();
                         if (proofUrls.isNotEmpty) {

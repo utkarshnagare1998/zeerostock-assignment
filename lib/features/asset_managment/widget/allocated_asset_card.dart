@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:office_book_app/features/asset_managment/widget/assets_alloketed.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'asset_request_details_dialog.dart';
 import '../model/assets_approved_requiest_model.dart' as approved;
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
@@ -70,7 +69,7 @@ class AllocatedAssetCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                   decoration: BoxDecoration(
-                    color: _getStatusBorderColor(asset.status).withOpacity(0.1),
+                    color: _getStatusBorderColor(asset.status).withValues(alpha:0.1),
                     border: Border.all(color: _getStatusBorderColor(asset.status)),
                     borderRadius: BorderRadius.circular(15),
                   ),

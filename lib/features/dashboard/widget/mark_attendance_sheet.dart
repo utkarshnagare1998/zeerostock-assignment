@@ -46,22 +46,22 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
   }
 
   String? _getEffectiveHalfDayType(userModel.Datum user) {
-    if (user.leave?.id == null) return null;
+    if (user.leave.id == null) return null;
     final date = user.dateInIsoFormat;
-    final from = user.leave?.leaveFrom;
-    final till = user.leave?.leaveTill;
+    final from = user.leave.leaveFrom;
+    final till = user.leave.leaveTill;
 
     if (date != null && from != null &&
         date.year == from.year &&
         date.month == from.month &&
         date.day == from.day) {
-      return user.leave?.startHalfDayType;
+      return user.leave.startHalfDayType;
     }
     if (date != null && till != null &&
         date.year == till.year &&
         date.month == till.month &&
         date.day == till.day) {
-      return user.leave?.endHalfDayType?.toString();
+      return user.leave.endHalfDayType?.toString();
     }
     return null;
   }
@@ -268,8 +268,8 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                           AppColors.cardBackgroundColor,
                                       child: Text(
                                         profileController.getNanes(
-                                            user.user?.firstName ?? "",
-                                            user.user?.lastName ?? ""),
+                                            user.user.firstName,
+                                            user.user.lastName ),
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.bold,
@@ -302,7 +302,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                       ),
                                       Builder(builder: (context) {
                                         final String rawStatus =
-                                            user.status ?? "";
+                                            user.status;
                                         String apiStatus =
                                             rawStatus.trim().toUpperCase();
                 
@@ -398,10 +398,10 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                   currentStatus: user.status ,
                                   startHalfDayType: _getEffectiveHalfDayType(user),
                                   bulkStatus:
-                                      controller.bulkAttendance[user.user?.id ?? ""],
+                                      controller.bulkAttendance[user.user.id],
                                   onStatusChanged: (status) {
                                     controller.markUserBulkAttendance(
-                                        user.user?.id ?? "", status, user);
+                                        user.user.id , status, user);
                                   },
                                 ),
                               ],
@@ -467,7 +467,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 disabledBackgroundColor:
-                                    AppColors.parentBgColor.withOpacity(0.6),
+                                    AppColors.parentBgColor.withValues(alpha:0.6),
                               ),
                               child: controller.isSavingBulkAttendance
                                   ? const SizedBox(
@@ -641,7 +641,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                         ];
 
                         final bool isFullDayLeave =
-                            user.leave?.id != null && !isHalfDayLeave;
+                            user.leave.id != null && !isHalfDayLeave;
 
                         if (confirmationStatuses.contains(currentApiStatus) ||
                             isFullDayLeave) {
@@ -745,7 +745,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                         ];
 
                         final bool isFullDayLeave =
-                            user.leave?.id != null && !isHalfDayLeave;
+                            user.leave.id != null && !isHalfDayLeave;
 
                         if (confirmationStatuses.contains(currentApiStatus) ||
                             isFullDayLeave) {
@@ -839,13 +839,13 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
     required userModel.Datum user,
   }) {
     final List<userModel.Shift> shifts =
-        List<userModel.Shift>.from(user.user?.shifts ?? []);
+        List<userModel.Shift>.from(user.user.shifts ?? []);
 
     if (user.attendanceShift != null && user.attendanceShift?.id != null) {
       if (!shifts.any((s) => s.id == user.attendanceShift!.id)) {
         shifts.add(userModel.Shift(
-          id: user.attendanceShift!.id!,
-          shiftType: user.attendanceShift!.name ?? "",
+          id: user.attendanceShift!.id,
+          shiftType: user.attendanceShift!.name ,
           isCurrent: false,
         ));
       }
@@ -867,7 +867,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
       return 0;
     });
 
-    final String userId = user.user?.id ?? "";
+    final String userId = user.user.id;
     final String? selectedId = controller.userShiftSelection[userId];
 
     if (uniqueShifts.length == 1) {
@@ -898,10 +898,10 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
         ? selectedId
         : (user.attendanceShift != null &&
                 uniqueShifts.any((s) => s.id == user.attendanceShift?.id)
-            ? user.attendanceShift!.id!
+            ? user.attendanceShift!.id
             : (uniqueShifts.any((s) => s.isCurrent == true)
-                ? uniqueShifts.firstWhere((s) => s.isCurrent == true).id!
-                : uniqueShifts.first.id!));
+                ? uniqueShifts.firstWhere((s) => s.isCurrent == true).id
+                : uniqueShifts.first.id));
 
     return Container(
       height: 28,

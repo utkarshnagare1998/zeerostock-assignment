@@ -128,14 +128,14 @@ class IssuedBookCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Issued: ${DateTimeConversion.formatDateTime(issuedDate) ?? 'N/A'}',
+                          'Issued: ${DateTimeConversion.formatDateTime(issuedDate) }',
                           style: AppTextStyle.smallNormalText.copyWith(
                             color: Colors.grey[600],
                             fontSize: 12,
                           ),
                         ),
                         Text(
-                          'Due: ${DateTimeConversion.formatDateTime(returnDate) ?? 'N/A'}',
+                          'Due: ${DateTimeConversion.formatDateTime(returnDate) }',
                           style: AppTextStyle.smallNormalText.copyWith(
                             color: isOverdue ? Colors.red : Colors.grey[600],
                             fontSize: 12,
@@ -150,7 +150,7 @@ class IssuedBookCard extends StatelessWidget {
                   if (returnedDate != null)
                     Expanded(
                       child: Text(
-                        'Returned: ${DateTimeConversion.formatDateTime(returnedDate) ?? 'N/A'}',
+                        'Returned: ${DateTimeConversion.formatDateTime(returnedDate)}',
                         style: AppTextStyle.smallNormalText.copyWith(
                           color: Colors.green,
                           fontSize: 12,
@@ -173,11 +173,11 @@ class IssuedBookCard extends StatelessWidget {
                           horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: (paidStatus ? Colors.green : Colors.red)
-                            .withOpacity(0.1),
+                            .withValues(alpha:0.1),
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
                           color: (paidStatus ? Colors.green : Colors.red)
-                              .withOpacity(0.3),
+                              .withValues(alpha:0.3),
                         ),
                       ),
                       child: Row(

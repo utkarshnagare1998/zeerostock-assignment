@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -363,11 +362,11 @@ Widget _buildAssetsField(ReplacementManagerActionController controller, int quan
         )
       
       else
-        CustomTextField(
+      const  CustomTextField(
           hintText: 'No assets selected',
           readOnly: true,
           border: true,
-          suffixIcon: const Icon(
+          suffixIcon:  Icon(
             Icons.info_outline,
             color: AppColors.textGreyColor,
           ),
@@ -427,7 +426,7 @@ Widget _buildUniqueIdentifierDropdown(
             "name": uniqueIdentifier,
             "enable": true,
             "categoryId": "",
-            "assetName": asset.categoryName ?? '',
+            "assetName": asset.categoryName,
           });
         }
       } else {
@@ -520,7 +519,7 @@ Widget _buildUniqueIdentifierDropdown(
               borderRadius: BorderRadius.circular(8),
             ),
             errorBorder: OutlineInputBorder(
-              borderSide:  BorderSide(color:AppColors.redColor, width: 1.2),
+              borderSide: const BorderSide(color:AppColors.redColor, width: 1.2),
               borderRadius: BorderRadius.circular(8),
             ),
             focusedErrorBorder: OutlineInputBorder(
@@ -632,7 +631,7 @@ Widget _buildUniqueIdentifierDropdown(
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppColors.textGreyColor.withOpacity(0.2),
+          color: AppColors.textGreyColor.withValues(alpha:0.2),
         ),
       ),
       child: Column(
@@ -706,7 +705,7 @@ Widget _buildAllocationSection(
       color: AppColors.cardBackgroundColor,
       borderRadius: BorderRadius.circular(12),
       border: Border.all(
-        color: AppColors.textGreyColor.withOpacity(0.2),
+        color: AppColors.textGreyColor.withValues(alpha:0.2),
       ),
     ),
     child: Column(
@@ -1016,7 +1015,7 @@ Widget _buildAllocationAssetsField(
         )
       
       else
-        CustomTextField(
+   const     CustomTextField(
           hintText: 'No assets selected',
           readOnly: true,
           border: true,
@@ -1146,7 +1145,7 @@ Widget _buildAllocationAssetDropdown(
   String notesText = '';
   
   if (controller.allocationDetailData != null) {
-    notesText = controller.allocationDetailData!.data.notes ?? '';
+    notesText = controller.allocationDetailData!.data.notes ;
   } else {
     final requestDetails = newAssetsController.selectedAssetDetails;
     if (requestDetails != null) {
@@ -1237,7 +1236,7 @@ Widget _buildAllocationAssetDropdown(
             color: AppColors.cardBackgroundColor,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: AppColors.textGreyColor.withOpacity(0.3),
+              color: AppColors.textGreyColor.withValues(alpha: 0.3),
             ),
           ),
           child: hasNewImage
@@ -1261,11 +1260,11 @@ Widget _buildAllocationAssetDropdown(
                         },
                         child: Container(
                           padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: Colors.red,
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(
+                          child: const Icon(
                             Icons.close,
                             color: Colors.white,
                             size: 20,
@@ -1301,7 +1300,7 @@ Widget _buildAllocationAssetDropdown(
                               return Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(
+                               const   Icon(
                                     Icons.broken_image,
                                     size: 40,
                                     color: AppColors.textGreyColor,
@@ -1324,7 +1323,7 @@ Widget _buildAllocationAssetDropdown(
                   : Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
+                     const   Icon(
                           Icons.upload_file,
                           size: 40,
                           color: AppColors.textGreyColor,

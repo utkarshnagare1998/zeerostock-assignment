@@ -87,7 +87,7 @@ class ResignationRequestsList extends StatelessWidget {
                         final bool canDownload = bottomNavBarController
                             .hasPermissionAction('DL', 'create');
 
-                            final showRevokeButton = (canRevoke || (item.allowedRevoke ?? false)) && 
+                            final showRevokeButton = (canRevoke || (item.allowedRevoke )) && 
                                 !isRejected &&
                                 !isRevoked;
                         final showViewDownload = isApproved;

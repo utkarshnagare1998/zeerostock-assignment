@@ -227,7 +227,7 @@ class CreateResignationRequestScreen extends StatelessWidget {
               children: [
                 InkWell(
                   onTap: () => LocalStorageKeyStrings.appNavKey.currentContext?.pop(),
-                  child: Icon(
+                  child: const Icon(
                     Icons.arrow_back_ios,
                     color: AppColors.black,
                   ),

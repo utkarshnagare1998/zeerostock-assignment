@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
 
 import '../../../../utils/constants/app_colors.dart';
-import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../../../utils/pagination/pagination_widget.dart';
 import '../../controller/library_controller.dart';
 import '../../model/book_model.dart';
@@ -111,7 +110,7 @@ class AllBooksTabWidget extends StatelessWidget {
                   Get.snackbar(
                     'Permission Denied',
                     'You don\'t have permission to reserve books',
-                    backgroundColor: Colors.red.withOpacity(0.8),
+                    backgroundColor: Colors.red.withValues(alpha:0.8),
                     colorText: Colors.white,
                     snackPosition: SnackPosition.BOTTOM,
                   );

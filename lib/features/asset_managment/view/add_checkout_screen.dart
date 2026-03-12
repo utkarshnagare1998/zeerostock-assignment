@@ -11,7 +11,6 @@ import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/date_conversion.dart';
 import '../../../utils/mic/calenadar_helper.dart';
-import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
@@ -19,9 +18,7 @@ import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/buttons/primary_outlined_button.dart';
 import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
-import '../../../utils/widgets/title_dropdown_widget/title_dropdown.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
-import '../model/asset_request_response.dart';
 import '../model/get_all_checkout_requests.dart' as checkout_model;
 
 class AddCheckoutScreen extends StatefulWidget with BackNavigationHandler {
@@ -72,7 +69,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
           widget.checkoutData!.description ?? '';
 
       if (widget.checkoutData!.validFrom != null) {
-        checkoutController.setStartDate(widget.checkoutData!.validFrom!);
+        checkoutController.setStartDate(widget.checkoutData!.validFrom);
       }
       if (widget.checkoutData!.validTill != null) {
         checkoutController.setReturnDate(widget.checkoutData!.validTill!);
@@ -204,7 +201,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
                                           decoration: BoxDecoration(
                                             color: AppColors.cardBackgroundColor,
                                             borderRadius: BorderRadius.circular(8),
-                                            border: Border.all(color: AppColors.parentBgColor.withOpacity(0.3)),
+                                            border: Border.all(color: AppColors.parentBgColor.withValues(alpha:0.3)),
                                           ),
                                           child: ListView.builder(
                                             shrinkWrap: true,
@@ -310,7 +307,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
                                           decoration: BoxDecoration(
                                             color: AppColors.cardBackgroundColor,
                                             borderRadius: BorderRadius.circular(8),
-                                            border: Border.all(color: AppColors.parentBgColor.withOpacity(0.3)),
+                                            border: Border.all(color: AppColors.parentBgColor.withValues(alpha:0.3)),
                                           ),
                                           child: ListView.builder(
                                             shrinkWrap: true,

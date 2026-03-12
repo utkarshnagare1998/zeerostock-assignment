@@ -19,6 +19,7 @@ import '../model/comoff_request_responce_model.dart';
 import '../model/regulation_request_response_model.dart';
 import '../model/get_break_adjustment_requests.dart';
 import '../../leave/model/get_hybrid_work_approval_request_model.dart';
+import '../model/invalid_attendance_request_model.dart' as invalid_attn;
 import '../repo/regulation_repo.dart';
 
 class RegularizationController extends GetxController {
@@ -42,6 +43,7 @@ class RegularizationController extends GetxController {
     'leaves': 'pending',
     'break-adjustment': 'pending',
     'hybrid-work': 'pending',
+    'invalid-attendance': 'pending',
   };
 
   String breakAdjustmentSearch = '';
@@ -76,6 +78,9 @@ class RegularizationController extends GetxController {
       } else if (selectedType == 'hybrid-work') {
         allHybridApprovalRequests.clear();
         getAllHybridApprovalRequest(page: 1, pageSize: pageSize, reset: true);
+      } else if (selectedType == 'invalid-attendance') {
+        allInvalidAttendanceRequests.clear();
+        getAllInvalidAttendanceRequest(page: 1, pageSize: pageSize, reset: true);
       }
       update([uiUpdate]);
     });
@@ -101,6 +106,8 @@ class RegularizationController extends GetxController {
         return 'Search break adjustment requests...';
       case 'hybrid-work':
         return 'Search hybrid work requests...';
+      case 'invalid-attendance':
+        return 'Search invalidate requests...';
       default:
         return 'Search...';
     }
@@ -134,6 +141,7 @@ class RegularizationController extends GetxController {
   final List<CompensatoryOffRequest> allcompensatoryOffRequests = [];
   final List<Datum> allBreakAdjustmentRequests = [];
   final List<HybridApprovalRequest> allHybridApprovalRequests = [];
+  final List<invalid_attn.Datum> allInvalidAttendanceRequests = [];
 
   final Set<String> _selectedRegularizationIds = {};
   final Set<String> _selectedComOffIds = {};
@@ -678,6 +686,8 @@ class RegularizationController extends GetxController {
       getAllBreakAdjustmentRequest(page: 1, pageSize: pageSize, reset: true);
     } else if (type == 'hybrid-work') {
       getAllHybridApprovalRequest(page: 1, pageSize: pageSize, reset: true);
+    } else if (type == 'invalid-attendance') {
+      getAllInvalidAttendanceRequest(page: 1, pageSize: pageSize, reset: true);
     }
     
     Future.microtask(() {
@@ -1428,6 +1438,70 @@ class RegularizationController extends GetxController {
       hideLoadingDialog();
       ToastServices.error("Error", "Failed to update hybrid request status");
     }
+  }
+
+  Future<void> getAllInvalidAttendanceRequest({
+    required int page,
+    required int pageSize,
+    bool reset = false,
+  }) async {
+    final originalSearchQuery = searchQuery;
+    try {
+      if (page == 1 || reset) {
+        isLoading = true;
+        allInvalidAttendanceRequests.clear();
+        totalRequests = 0;
+        currentPage = 1;
+      } else {
+        isPaginationLoading = true;
+      }
+      update([uiUpdate]);
+
+      final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      if (clientId == null || clientId.isEmpty) return;
+
+      final String status = getSelectedStatusForTab('invalid-attendance');
+      final Map<String, dynamic> queryParams = {
+        "page": page.toString(),
+        "limit": pageSize.toString(),
+      };
+
+      if (status.toLowerCase() != 'all') {
+        queryParams["status"] = status;
+      }
+
+      if (searchQuery.isNotEmpty) {
+        queryParams["k"] = searchQuery;
+      }
+
+      final response = await _regulationRepo.getInvalidAttendanceRequestsData(data: queryParams, clientId: clientId);
+
+      if (searchQuery != originalSearchQuery && page == 1) {
+        return;
+      }
+
+      if (response != null && response.data != null) {
+        allInvalidAttendanceRequests.addAll(response.data);
+        totalRequests = response.pagination.total;
+        hasMoreData = allInvalidAttendanceRequests.length < totalRequests;
+        currentPage = page;
+      } else {
+        totalRequests = 0;
+        hasMoreData = false;
+      }
+      resetCardExpansion();
+    } catch (e) {
+      ToastServices.error("Error", "Something went wrong. Please try again later!");
+    } finally {
+      isLoading = false;
+      isPaginationLoading = false;
+      update([uiUpdate]);
+    }
+  }
+
+  Future<void> fetchInvalidAttendanceRequests(int page, int limit) async {
+    if (isPaginationLoading || !hasMoreData) return;
+    await getAllInvalidAttendanceRequest(page: page, pageSize: limit);
   }
 }
 

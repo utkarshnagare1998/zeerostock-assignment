@@ -103,14 +103,14 @@ class ReturnManagerActionController extends GetxController {
         returnRequestStatus = detail.status.toLowerCase().trim();
         hasExistingData = true;
         
-        reasonController.text = detail.reason?.toString().trim() ?? '';
-        assetConditionController.text = detail.condition?.trim() ?? '';
+        reasonController.text = detail.reason.toString().trim() ;
+        assetConditionController.text = detail.condition.trim() ;
         
         
         if (detail.asset.isNotEmpty) {
           selectedAssetIds = detail.asset.map((asset) {
             if (asset is Map) {
-              return asset.id.toString() ?? '';
+              return asset.id.toString() ;
             }
             try {
               return asset.id.toString();
@@ -134,11 +134,11 @@ class ReturnManagerActionController extends GetxController {
             String categoryName = '';
 
             if (asset is Map) {
-              assetId = asset.id.toString() ?? '';
+              assetId = asset.id.toString() ;
               uniqueIdentifier = asset.uniqueIdentifier?.toString() ??
                   asset.serialNumber ??
                   assetId;
-              categoryName = asset.categoryName?.toString() ?? '';
+              categoryName = asset.categoryName.toString() ;
             } else {
               assetId = asset.id.toString();
               try {
@@ -152,7 +152,7 @@ class ReturnManagerActionController extends GetxController {
                 } else {
                   uniqueIdentifier = assetId;
                 }
-                categoryName = asset.categoryName ?? '';
+                categoryName = asset.categoryName ;
               } catch (e) {
                 uniqueIdentifier = assetId;
               }
@@ -248,7 +248,7 @@ class ReturnManagerActionController extends GetxController {
                 "name": uniqueIdentifier,
                 "enable": true,
                 "categoryId": asset.assetCategory.assetCategoryId,
-                "assetName": asset.assetCategory.name ?? '',
+                "assetName": asset.assetCategory.name ,
               };
             }
           }
