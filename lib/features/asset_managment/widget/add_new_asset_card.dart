@@ -236,7 +236,7 @@ class AddNewAssetCard extends StatelessWidget {
         controller.selectedPriority = 'low';
       }
 
-      String requestType = assetRequest.requestType.name.toLowerCase() ?? 'new';
+      String requestType = assetRequest.requestType.name.toLowerCase() ;
       if (controller.requestTypeList.contains(requestType)) {
         controller.selectedRequestType = requestType;
       } else {

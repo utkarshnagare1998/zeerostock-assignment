@@ -799,8 +799,7 @@ class AssetsController extends GetxController {
       data['k'] = searchQuery;
     }
 
-    if (selectedStatus != null && 
-        selectedStatus.isNotEmpty && 
+    if (selectedStatus.isNotEmpty && 
         selectedStatus != 'all status' && 
         selectedStatus != 'all') {
       String normalizedStatus = selectedStatus;
@@ -846,7 +845,7 @@ class AssetsController extends GetxController {
 
         String assetTypeName = '';
         try {
-          if (req.items != null && req.items.isNotEmpty && req.items.first.assetCategory != null) {
+          if (req.items.isNotEmpty) {
             final category = req.items.first.assetCategory;
             assetTypeName = _extractEnumValue(category.name);
             if (category.subType != null && category.subType!.isNotEmpty) {
@@ -857,13 +856,11 @@ class AssetsController extends GetxController {
 
         String memberName = '';
         try {
-          if (req.user != null) {
-            String firstName = _extractEnumValue(req.user.firstName);
-            String middleName = _extractEnumValue(req.user.middleName);
-            String lastName = _extractEnumValue(req.user.lastName);
-            memberName = [firstName, middleName, lastName].where((e) => e.isNotEmpty).join(' ');
-          }
-        } catch (e) {}
+          String firstName = _extractEnumValue(req.user.firstName);
+          String middleName = _extractEnumValue(req.user.middleName);
+          String lastName = _extractEnumValue(req.user.lastName);
+          memberName = [firstName, middleName, lastName].where((e) => e.isNotEmpty).join(' ');
+                } catch (e) {}
 
         return GetAllocatedAsset(
           memberName: memberName.isEmpty ? 'Unknown' : memberName,
@@ -976,7 +973,7 @@ class AssetsController extends GetxController {
 
           String assetTypeName = '';
           try {
-            if (req.items != null && req.items.isNotEmpty && req.items.first.assetCategory != null) {
+            if (req.items.isNotEmpty) {
               final category = req.items.first.assetCategory;
               assetTypeName = _extractEnumValue(category.name);
               if (category.subType != null && category.subType!.isNotEmpty) {
@@ -987,13 +984,11 @@ class AssetsController extends GetxController {
 
           String memberName = '';
           try {
-            if (req.user != null) {
-              String firstName = _extractEnumValue(req.user.firstName);
-              String middleName = _extractEnumValue(req.user.middleName);
-              String lastName = _extractEnumValue(req.user.lastName);
-              memberName = [firstName, middleName, lastName].where((e) => e.isNotEmpty).join(' ');
-            }
-          } catch (e) {
+            String firstName = _extractEnumValue(req.user.firstName);
+            String middleName = _extractEnumValue(req.user.middleName);
+            String lastName = _extractEnumValue(req.user.lastName);
+            memberName = [firstName, middleName, lastName].where((e) => e.isNotEmpty).join(' ');
+                    } catch (e) {
             LoggerService.log("Error getting user name: $e");
           }
 
@@ -1047,8 +1042,7 @@ class AssetsController extends GetxController {
         requestData['k'] = searchQuery;
       }
 
-    if (selectedStatus != null && 
-        selectedStatus.isNotEmpty && 
+    if (selectedStatus.isNotEmpty && 
         selectedStatus != 'all status' && 
         selectedStatus != 'all') {
       String normalizedStatus = selectedStatus;

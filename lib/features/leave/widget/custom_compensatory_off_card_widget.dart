@@ -145,11 +145,7 @@ final VoidCallback onToggle;
         ),
       ),
       Text(
-        compensatoryOffData.validityMapping!.isNotEmpty &&
-                compensatoryOffData
-                        .validityMapping!
-                        .first
-                        .validTill !=  null
+        compensatoryOffData.validityMapping!.isNotEmpty
             ? DateTimeConversion.formatBackendDateWithIST(
                 compensatoryOffData.validityMapping!.first.validTill.toString(),
               )

@@ -14,7 +14,6 @@ import 'package:http_parser/http_parser.dart' as http_parser;
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
-import '../../../utils/date_conversion.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/navigation/app_routes.dart';
@@ -2267,8 +2266,7 @@ class LeaveController extends GetxController {
           return null;
         }
 
-        if (matchingLeave != null &&
-            matchingLeave.id != null &&
+        if (matchingLeave.id != null &&
             matchingLeave.cancelReason != null &&
             matchingLeave.cancelReason!.toString().trim().isNotEmpty) {
           return matchingLeave.cancelReason!.toString();
@@ -2559,7 +2557,7 @@ class LeaveController extends GetxController {
           }
         }
 
-        if (uploadedFiles != null && uploadedFiles.isNotEmpty) {
+        if (uploadedFiles.isNotEmpty) {
           List<String> attachmentKeys = uploadedFiles
               .map((file) => file.key )
               .where((key) => key.isNotEmpty)
@@ -2956,7 +2954,7 @@ Future<void> deleteInvalidAttendance(String requestId) async {
         // "client_id": clientId,
       });
 
-      if (response != null && response.data != null) {
+      if (response != null) {
         if (isInitial) {
           breakAdjustmentData = response.data;
           breakAdjustmentLastFetchedPage = 1;

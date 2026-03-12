@@ -537,7 +537,7 @@ class _AssetRequestDetailWithTabsScreenState
               _buildSectionCard(
                 title: 'Request Information',
                 children: [
-                  if (request.items.isNotEmpty && request.items.first.assetCategory != null)
+                  if (request.items.isNotEmpty)
                     _buildDetailRow('Asset Category',
                         '${request.items.first.assetCategory.name }${request.items.first.assetCategory.subType != null && request.items.first.assetCategory.subType.toString().trim().isNotEmpty ? " - ${request.items.first.assetCategory.subType}" : ""}'),
                   _buildDetailRow(
@@ -623,7 +623,7 @@ class _AssetRequestDetailWithTabsScreenState
 
               
 
-             if (request.allocations != null && request.allocations.isNotEmpty) ...[
+             if (request.allocations.isNotEmpty) ...[
                 _buildAllocatedItemsSection(request.allocations),
                 20.height,
               ],
@@ -725,7 +725,7 @@ class _AssetRequestDetailWithTabsScreenState
                 final level = entry.value;
                 final isLast = index == workflowData.levels!.length - 1;
                 return _buildWorkflowLevelCard(level, isLast, index, workflowData.levels!);
-              }).toList(),
+              }),
             ],
           ),
         );
@@ -863,7 +863,7 @@ class _AssetRequestDetailWithTabsScreenState
                         !hasRejectedApprovers;
 
                     return _buildApproverRow(approver, canShowButtons, level);
-                  }).toList(),
+                  }),
                 ],
               ],
             ),
@@ -1384,7 +1384,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
                 ],
               ),
             );
-          }).toList(),
+          }),
         ],
       ),
     );

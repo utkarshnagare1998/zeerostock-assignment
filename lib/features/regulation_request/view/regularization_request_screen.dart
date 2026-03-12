@@ -226,7 +226,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
     final TextEditingController reasonController = TextEditingController();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-    final Duration istOffset = const Duration(hours: 5, minutes: 30);
+    const Duration istOffset = Duration(hours: 5, minutes: 30);
 
     String formatTime(DateTime? utc) {
       if (utc == null) return "00:00";
@@ -896,7 +896,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                       ),
                       indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
                       labelColor: AppColors.white,
-                      unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                      unselectedLabelColor: AppColors.white.withValues(alpha: 0.75),
                       labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                       unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                       dividerColor: Colors.transparent,
@@ -1048,19 +1048,19 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                               decoration: InputDecoration(
                                 hintText: c.getSearchHintForCurrentTab(),
                                 hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                                  color: AppColors.white.withOpacity(0.5),
+                                  color: AppColors.white.withValues(alpha: 0.5),
                                   fontSize: 14,
                                 ),
                                 prefixIcon: Icon(
                                   Icons.search,
-                                  color: AppColors.white.withOpacity(0.5),
+                                  color: AppColors.white.withValues(alpha: 0.5),
                                   size: 20,
                                 ),
                                 suffixIcon: c.searchQuery.isNotEmpty
                                     ? IconButton(
                                         icon: Icon(
                                           Icons.clear,
-                                          color: AppColors.white.withOpacity(0.5),
+                                          color: AppColors.white.withValues(alpha: 0.5),
                                           size: 20,
                                         ),
                                         onPressed: () {
@@ -1252,7 +1252,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
 
                         DateTime? inUtc = request.inTime;
                         DateTime? outUtc = request.outTime;
-                    final Duration istOffset = const Duration(hours: 5, minutes: 30);
+                    const Duration istOffset = Duration(hours: 5, minutes: 30);
 
                         final inTime = inUtc != null
                         ? DateFormat('hh:mm a').format((inUtc.isUtc ? inUtc : inUtc.toUtc()).add(istOffset))
@@ -1570,7 +1570,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                       ? () {
                                           AddReasonSheet.showCommentSheet(
                                             addCallBack: (value) async {
-                                          if (value != null && value.isNotEmpty) {
+                                          if (value.isNotEmpty) {
                                                 await ctrl.updateComOffRequest(
                                                   request.id,
                                                   "rejected",
@@ -1795,12 +1795,10 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                         },
                         showViewButton: (request.leaveAttachmentMapping != null &&
                                 request.leaveAttachmentMapping!.isNotEmpty &&
-                request.leaveAttachmentMapping!.first.leaveAttachment != null &&
                 request.leaveAttachmentMapping!.first.leaveAttachment.isNotEmpty &&
                                 (canApprove || canReject)),
 onViewAttachment: (request.leaveAttachmentMapping != null &&
                                 request.leaveAttachmentMapping!.isNotEmpty &&
-                request.leaveAttachmentMapping!.first.leaveAttachment != null &&
                 request.leaveAttachmentMapping!.first.leaveAttachment.isNotEmpty)
                             ? () {
                                 controller.viewLeaveAttachment(
@@ -2251,10 +2249,8 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                   ),
                   itemBuilder: (context, index) {
                     final request = allRequests[index];
-                    final date = request.date != null
-                        ? DateTimeConversion.formatBackendDateWithIST(
-                            request.date.toString())
-                        : "-";
+                    final date = DateTimeConversion.formatBackendDateWithIST(
+                            request.date.toString());
 
                     final isPending =
                         request.status.toLowerCase() == "pending";
@@ -2280,12 +2276,8 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                         existingHours: request.existingLogs.isNotEmpty
           ? request.existingLogs.first.breakPeriod.durationFormatted 
                             : "-",
-                        breakStartTime: request.breakStartTime != null
-          ? DateTimeConversion.formatTimeWithIST(request.breakStartTime) 
-                            : "-",
-                        resumedTime: request.resumedTime != null
-          ? DateTimeConversion.formatTimeWithIST(request.resumedTime) 
-                            : "-",
+                        breakStartTime: DateTimeConversion.formatTimeWithIST(request.breakStartTime),
+                        resumedTime: DateTimeConversion.formatTimeWithIST(request.resumedTime),
       adjustedHours: request.adjustLog.adjustmentPeriod.durationFormatted,
                         reason: request.reason ?? "No reason provided",
                         rejectionReason: request.rejectedReason,
@@ -2305,7 +2297,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                             ? () {
                                 AddReasonSheet.showCommentSheet(
                                   addCallBack: (value) async {
-                                    if (value != null && value.isNotEmpty) {
+                                    if (value.isNotEmpty) {
                                       await ctrl.updateBreakAdjustmentRequest(
                                         request.id,
                                         "rejected",
@@ -2395,12 +2387,8 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                   ),
                   itemBuilder: (context, index) {
                     final request = allRequests[index];
-                    final startDate = request.workStartDate != null 
-                        ? DateTimeConversion.formatBackendDateWithIST(request.workStartDate.toString())
-                        : "-";
-                    final endDate = request.workEndDate != null
-                        ? DateTimeConversion.formatBackendDateWithIST(request.workEndDate.toString())
-                        : "-";
+                    final startDate = DateTimeConversion.formatBackendDateWithIST(request.workStartDate.toString());
+                    final endDate = DateTimeConversion.formatBackendDateWithIST(request.workEndDate.toString());
                     
                     String formattedStatus = request.status;
                     if (request.status.toUpperCase() == 'PA') {
@@ -2436,23 +2424,21 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                         isCancelReasonExpanded: false,
                         onCancelReasonToggle: () {},
                         onTap: () async {
-                          if (request.id != null) {
-                            await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => HybridWorkflowScreen(
-                                  triggerId: request.id,
-                                  title: 'Hybrid Approval Workflow',
-                                ),
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => HybridWorkflowScreen(
+                                triggerId: request.id,
+                                title: 'Hybrid Approval Workflow',
                               ),
-                            );
-                            ctrl.getAllHybridApprovalRequest(
-                              page: 1,
-                              pageSize: ctrl.pageSize,
-                              reset: true,
-                            );
-                          }
-                        },
+                            ),
+                          );
+                          ctrl.getAllHybridApprovalRequest(
+                            page: 1,
+                            pageSize: ctrl.pageSize,
+                            reset: true,
+                          );
+                                                },
                       ),
                     );
                   },

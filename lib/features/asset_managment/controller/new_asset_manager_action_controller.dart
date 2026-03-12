@@ -94,7 +94,6 @@ class NewAssetManagerActionController extends GetxController {
     final requestStatus = requestDetails.status.toLowerCase();
 
     if (requestStatus == 'allocated' &&
-        requestDetails.allocations != null &&
         requestDetails.allocations.isNotEmpty) {
           await fetchAllocationData();
     }
@@ -114,12 +113,10 @@ class NewAssetManagerActionController extends GetxController {
         try {
           final allocationMap = allocations.first;
 
-          if (allocationMap.assignedDate != null) {
-          selectedAssignedDate = DateTime.parse(allocationMap.assignedDate.toString());
-            final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
-          assignedDateController.text = dateFormatter.format(selectedAssignedDate!);
-          }
-
+        selectedAssignedDate = DateTime.parse(allocationMap.assignedDate.toString());
+          final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
+        assignedDateController.text = dateFormatter.format(selectedAssignedDate!);
+        
         } catch (e) {
           LoggerService.error('Error occur to allocation data: $e');
         }
@@ -223,7 +220,7 @@ class NewAssetManagerActionController extends GetxController {
     final asset = allocationData!.data.asset;
     String uniqueIdentifier;
 
-    if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.isNotEmpty) {
+    if (asset.uniqueIdentifier.isNotEmpty) {
       uniqueIdentifier = asset.uniqueIdentifier.trim();
     } else if (asset.serialNumber != null &&
         asset.serialNumber.toString().trim().isNotEmpty &&
@@ -248,7 +245,7 @@ class NewAssetManagerActionController extends GetxController {
   }
 
   Future<void> loadAssets() async {
-    if (allocationData != null && allocationData!.data.asset != null) {
+    if (allocationData != null) {
       loadAssetsFromAllocationData();
       update([managerActionKey]);
       return;

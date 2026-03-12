@@ -20,7 +20,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Permissions removed: allow returning books
-    final bool canReturnBooks = true;
+    const bool canReturnBooks = true;
 
     return GetBuilder<LibraryController>(
       id: LibraryController.libraryShimmerKey,

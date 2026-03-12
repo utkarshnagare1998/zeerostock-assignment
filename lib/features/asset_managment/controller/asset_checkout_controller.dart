@@ -653,7 +653,7 @@ class AssetCheckoutController extends GetxController {
         data: requestData.isEmpty ? null : requestData,
       );
 
-      if (response != null && response.data != null) {
+      if (response != null) {
         if (response.data.isNotEmpty) {
           final newItems = response.data
               .where(
@@ -762,7 +762,7 @@ class AssetCheckoutController extends GetxController {
         status: 'allocated',
       );
 
-      if (response != null && response.data != null) {
+      if (response != null) {
         for (var asset in response.data) {
           String assetName = asset.asset.assetCategory.name;
 
@@ -1274,22 +1274,20 @@ class AssetCheckoutController extends GetxController {
         data: null,
       );
 
-      if (response != null && response.data != null) {
+      if (response != null) {
         Map<String, String> typesMap = {};
 
         for (var item in response.data) {
-          if (item.asset != null && item.asset.assetCategory != null) {
-            String categoryId = item.asset.assetCategory.assetCategoryId.toString() ;
-            String categoryName = item.asset.assetCategory.name ;
+          String categoryId = item.asset.assetCategory.assetCategoryId.toString() ;
+          String categoryName = item.asset.assetCategory.name ;
 
-            if (categoryId.isNotEmpty && categoryName.isNotEmpty) {
-              if (item.asset.assetCategory.subType != null && item.asset.assetCategory.subType!.isNotEmpty) {
-                categoryName += ' - ${item.asset.assetCategory.subType}';
-              }
-              typesMap[categoryId] = categoryName;
+          if (categoryId.isNotEmpty && categoryName.isNotEmpty) {
+            if (item.asset.assetCategory.subType != null && item.asset.assetCategory.subType!.isNotEmpty) {
+              categoryName += ' - ${item.asset.assetCategory.subType}';
             }
+            typesMap[categoryId] = categoryName;
           }
-        }
+                }
 
         if (typesMap.isNotEmpty) {
           filterAssetTypes = typesMap.entries
