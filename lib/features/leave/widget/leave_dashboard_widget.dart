@@ -230,6 +230,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                 Builder(
                   builder: (context) {
                     final bool hasBAPermission = bottomNavController.hasPermissionAction('BA', 'my_own');
+                    final bool hasHWPermission = bottomNavController.hasPermissionAction('HW', 'create');
 
                   if (hasBAPermission) {
                     return SingleChildScrollView(
@@ -249,12 +250,14 @@ class LeaveDashboardWidget extends StatelessWidget {
                               3,
                               controller.selectedTabIndex,
                               controller.selectTab),
-                          8.width,
-                          _buildTabButton(
-                              "Hybrid Work Request",
-                              4,
-                              controller.selectedTabIndex,
-                              controller.selectTab),
+                          if (hasHWPermission) ...[
+                            8.width,
+                            _buildTabButton(
+                                "Hybrid Work Request",
+                                4,
+                                controller.selectedTabIndex,
+                                controller.selectTab),
+                          ],
                         ],
                       ),
                     );
@@ -282,12 +285,14 @@ class LeaveDashboardWidget extends StatelessWidget {
                               2,
                               controller.selectedTabIndex,
                               controller.selectTab),
-                           8.width,
-                          _buildTabButton(
-                              "Hybrid Work Request",
-                              4,
-                              controller.selectedTabIndex,
-                              controller.selectTab),
+                          if (hasHWPermission) ...[
+                             8.width,
+                            _buildTabButton(
+                                "Hybrid Work Request",
+                                4,
+                                controller.selectedTabIndex,
+                                controller.selectTab),
+                          ],
                         ],
                       ),
                     );
@@ -355,74 +360,62 @@ class LeaveDashboardWidget extends StatelessWidget {
         return _buildLeaveContent(controller, profileController);
     }
   }
+Widget _buildHybridWorkContent(LeaveController controller) {
+  return GetBuilder<LeaveController>(
+    id: LeaveController.hybridWorkWidgetKey,
+    builder: (controller) {
+      if (controller.isLoadingHybridWork && controller.hybridWorkData.isEmpty) {
+        return const Center(
+          child: CircularProgressIndicator(color: AppColors.parentBgColor),
+        );
+      }
 
-  Widget _buildHybridWorkContent(LeaveController controller) {
-    return GetBuilder<LeaveController>(
-      id: LeaveController.hybridWorkWidgetKey,
-      builder: (controller) {
-        if (controller.isLoadingHybridWork && controller.hybridWorkData.isEmpty) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppColors.parentBgColor),
-          );
-        }
-
-        if (controller.hybridWorkData.isEmpty) {
-          return RefreshIndicator.adaptive(
-            onRefresh: () async {
-              await controller.getHybridWorkData(isInitial: true);
-            },
-            color: AppColors.parentBgColor,
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  30.height,
-                  const DataNotFoundButtonWidget(
-                    buttonActive: false,
-                    title: "No hybrid work requests available.",
-                    des: "",
-                  ),
-                  20.height,
-                  GestureDetector(
-                    onTap: () {
-                      controller.openApplyHybridWork();
-                    },
-                    child: Text(
-                      "Apply",
-                      style: AppTextStyle.mediumNormalText.copyWith(
-                        color: AppColors.parentBgColor,
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-        return Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12.0),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: GestureDetector(
-                  onTap: () {
-                    controller.openApplyHybridWork();
-                  },
-                  child: Text(
-                    "Apply",
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.parentBgColor,
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
-                    ),
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12.0),
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: GestureDetector(
+                onTap: () {
+                  controller.openApplyHybridWork();
+                },
+                child: Text(
+                  "Apply",
+                  style: AppTextStyle.mediumNormalText.copyWith(
+                    color: AppColors.parentBgColor,
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ),
             ),
+          ),
+
+          if (controller.hybridWorkData.isEmpty)
+            Expanded(
+              child: RefreshIndicator.adaptive(
+                onRefresh: () async {
+                  await controller.getHybridWorkData(isInitial: true);
+                },
+                color: AppColors.parentBgColor,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      30.height,
+                      const DataNotFoundButtonWidget(
+                        buttonActive: false,
+                        title: "No hybrid work requests available.",
+                        des: "",
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            )
+          else
             Expanded(
               child: RefreshIndicator.adaptive(
                 onRefresh: () async {
@@ -494,11 +487,11 @@ class LeaveDashboardWidget extends StatelessWidget {
                 ),
               ),
             ),
-          ],
-        );
-      },
-    );
-  }
+        ],
+      );
+    },
+  );
+}
 
   Widget _buildLeaveContent(
       LeaveController controller, ProfileController profileController) {
