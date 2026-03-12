@@ -13,13 +13,10 @@ import 'package:go_router/go_router.dart';
 
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../model/asset_list_response.dart' as asset_list;
-import '../model/asset_list_response.dart';
-import '../model/asset_request_details_model.dart';
 import '../model/asset_request_response.dart' as asset_request;
-import '../model/asset_request_response.dart';
+import '../model/asset_request_details_model.dart' as asset_details;
 import '../model/get_asset_allocation_response_model.dart' as asset_data;
 import '../repo/new_asset_management_repo.dart';
-import '../model/asset_request_details_model.dart' as asset_details;
 import 'asset_filter_controller.dart';
 import 'assets_requiest_controller.dart';
 import '../model/get_asset_category_model.dart' as asset_category_model;
@@ -173,8 +170,8 @@ void onInit() {
     super.dispose();
   }
 
-  AssetRequestResponse? assetRequestResponse;
-  AssetListResponse? assetListResponse;
+  asset_request.AssetRequestResponse? assetRequestResponse;
+  asset_list.AssetListResponse? assetListResponse;
 
   final INewAssetManagementRepo _assetRepo = NewAssetManagementRepo();
   final INewAssetCheckoutRepo checkoutRepo = NewAssetCheckoutRepo();
@@ -372,11 +369,14 @@ void onInit() {
 
       if (response != null && response.data != null) {
         for (var asset in response.data!) {
-          String name = asset.name ?? '';
-          if (asset.subType != null && asset.subType!.isNotEmpty) {
-            name = "$name - ${asset.subType}";
+          String? id = asset.assetCategoryId;
+          if (id != null) {
+            String name = asset.name ?? '';
+            if (asset.subType != null && asset.subType!.isNotEmpty) {
+              name = "$name - ${asset.subType}";
+            }
+            assetsIdByName[id] = name;
           }
-          assetsIdByName[asset.assetCategoryId ?? (asset as dynamic).id] = name;
         }
       }
 
@@ -451,7 +451,7 @@ void onInit() {
     } catch (e) {
       isCreating = false;
       update([applyButtonKey]);
-      ToastServices.error("Error", "Failed to create asset request: ${e.toString()}");
+      ToastServices.error("Error", _getErrorMessage(e));
     } finally {
       hideLoadingDialog();
       isCreating = false;
@@ -491,17 +491,15 @@ void onInit() {
         return Color(0xff22d3ee);
       case 'in_progress' || 'in progress':
         return Color(0xffc084fc);
-      case 'replaced':
-        return Color(0xff22d3ee);
       case 'returned':
         return Color(0xff818cf8);
       case 'pending approval' || 'pending_approval':
         return Color(0xfffacc15);
       case 'disallocated':
         return Color(0xfffb923c);
-        case 'resolved':
+      case 'resolved':
         return Color(0xff22c55e);
-        case 'repaired':
+      case 'repaired':
         return Color(0xff2dd4bf);
 
       default:
@@ -709,7 +707,7 @@ void onInit() {
       }
     } catch (e) {
       LoggerService.log("Error updating asset request: $e");
-      ToastServices.error("Error", "Failed to update asset request: ${e.toString()}");
+      ToastServices.error("Error", _getErrorMessage(e));
       return false;
     }
   }
@@ -737,8 +735,23 @@ void onInit() {
         return false;
       }
     } catch (e) {
-      ToastServices.error("Error", "Failed to delete asset request: ${e.toString()}");
+      ToastServices.error("Error", _getErrorMessage(e));
       return false;
     }
+  }
+
+  String _getErrorMessage(dynamic e) {
+    if (e is DioException) {
+      if (e.response != null &&
+          e.response?.data != null &&
+          e.response?.data is Map) {
+        return e.response?.data['message'] ??
+            e.response?.data['error'] ??
+            e.message ??
+            "Unknown error";
+      }
+      return e.message ?? "Unknown error";
+    }
+    return e.toString().replaceAll("Exception:", "").trim();
   }
 }
