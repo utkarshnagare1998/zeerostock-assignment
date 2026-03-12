@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 
+import '../../../utils/themes/app_text_style.dart';
 import '../controller/asset_draaggable_fab_controller.dart';
 
 class AssetDraggableFilterFab extends StatelessWidget {
   final VoidCallback onTap;
+  final int filterCount;
 
   const AssetDraggableFilterFab({
     super.key,
     required this.onTap,
+    this.filterCount = 0,
   });
 
   @override
@@ -59,45 +62,65 @@ class AssetDraggableFilterFab extends StatelessWidget {
             onPanEnd: (details) {
               ctrl.setDragging(false);
             },
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                gradient: LinearGradient(
-                  colors: [
-                    AppColors.parentBgColor,
-                    AppColors.parentBgColor.withValues(alpha:0.8),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.parentBgColor.withValues(alpha: ctrl.isDragging ? 0.6 : 0.4),
-                    blurRadius: ctrl.isDragging ? 16 : 12,
-                    offset: Offset(0, ctrl.isDragging ? 6 : 4),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    gradient: LinearGradient(
+                      colors: [
+                        AppColors.parentBgColor,
+                        AppColors.parentBgColor.withValues(alpha:0.8),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.parentBgColor.withValues(alpha: ctrl.isDragging ? 0.6 : 0.4),
+                        blurRadius: ctrl.isDragging ? 16 : 12,
+                        offset: Offset(0, ctrl.isDragging ? 6 : 4),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: onTap,
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal:10, vertical: 10),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      onTap: onTap,
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                        child: const Icon(
                           Icons.filter_alt_outlined,
                           color: Colors.white,
                           size: 24,
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
+                if (filterCount > 0)
+                  Positioned(
+                    right: -6,
+                    top: -6,
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: const BoxDecoration(
+                        color: AppColors.redColor,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        filterCount.toString(),
+                        style:  AppTextStyle.hintStyle.copyWith(
+                          color: AppColors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
           ),
         );

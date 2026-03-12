@@ -54,11 +54,11 @@ class AssetCheckoutController extends GetxController {
   DateTime? tempSelectedValidFrom;
   DateTime? tempSelectedValidTill;
 
-  String? selectedCheckInOutAssetCategoryId;
+  List<String> selectedCheckInOutAssetCategoryIds = [];
   DateTime? selectedCheckInOutStartDate;
   DateTime? selectedCheckInOutEndDate;
 
-  String? tempCheckInOutAssetCategoryId;
+  List<String> tempCheckInOutAssetCategoryIds = [];
   DateTime? tempCheckInOutStartDate;
   DateTime? tempCheckInOutEndDate;
   bool isCheckInOutAssetCategoryListVisible = false;
@@ -324,7 +324,7 @@ class AssetCheckoutController extends GetxController {
         'page': page,
         'limit': limit,
         'k': checkInOutSearch,
-        if (selectedCheckInOutAssetCategoryId != null) 'asset_ids': [selectedCheckInOutAssetCategoryId],
+        if (selectedCheckInOutAssetCategoryIds.isNotEmpty) 'asset_category_ids': selectedCheckInOutAssetCategoryIds,
         if (selectedCheckInOutStartDate != null) 'valid_from': DateFormat('yyyy/MM/dd').format(selectedCheckInOutStartDate!),
         if (selectedCheckInOutEndDate != null) 'valid_till': DateFormat('yyyy/MM/dd').format(selectedCheckInOutEndDate!),
       };
@@ -1028,21 +1028,27 @@ class AssetCheckoutController extends GetxController {
   }
 
   void initCheckInOutTempFilters() {
-    tempCheckInOutAssetCategoryId = null;
-    tempCheckInOutStartDate = null;
-    tempCheckInOutEndDate = null;
+    tempCheckInOutAssetCategoryIds = List.from(selectedCheckInOutAssetCategoryIds);
+    tempCheckInOutStartDate = selectedCheckInOutStartDate;
+    tempCheckInOutEndDate = selectedCheckInOutEndDate;
     isCheckInOutAssetCategoryListVisible = false;
     checkInOutAssetCategorySearchQuery = '';
-    checkInOutAssetCategorySearchController.clear();
+    _syncCheckInOutAssetCategoryLabel();
     update([checkInOutFilterUpdateKey]);
   }
 
   void setCheckInOutAssetCategory(String? categoryId) {
-    tempCheckInOutAssetCategoryId = categoryId;
-    checkInOutAssetCategorySearchController.text =
-        _getCheckInOutAssetCategoryNameById(categoryId) ?? '';
+    if (categoryId != null && !tempCheckInOutAssetCategoryIds.contains(categoryId)) {
+      tempCheckInOutAssetCategoryIds.add(categoryId);
+    }
     isCheckInOutAssetCategoryListVisible = false;
     checkInOutAssetCategorySearchQuery = '';
+    _syncCheckInOutAssetCategoryLabel();
+    update([checkInOutFilterUpdateKey]);
+  }
+
+  void removeCheckInOutAssetCategory(String categoryId) {
+    tempCheckInOutAssetCategoryIds.remove(categoryId);
     update([checkInOutFilterUpdateKey]);
   }
 
@@ -1057,11 +1063,6 @@ class AssetCheckoutController extends GetxController {
 
   void onCheckInOutAssetCategorySearchChanged(String value) {
     checkInOutAssetCategorySearchQuery = value.trim().toLowerCase();
-    final selectedName =
-        _getCheckInOutAssetCategoryNameById(tempCheckInOutAssetCategoryId) ?? '';
-    if (selectedName.toLowerCase() != value.trim().toLowerCase()) {
-      tempCheckInOutAssetCategoryId = null;
-    }
     if (!isCheckInOutAssetCategoryListVisible) {
       isCheckInOutAssetCategoryListVisible = true;
     }
@@ -1078,7 +1079,7 @@ class AssetCheckoutController extends GetxController {
   }
 
   void clearCheckInOutAssetCategorySelection() {
-    tempCheckInOutAssetCategoryId = null;
+    tempCheckInOutAssetCategoryIds.clear();
     checkInOutAssetCategorySearchQuery = '';
     checkInOutAssetCategorySearchController.clear();
     update([checkInOutFilterUpdateKey]);
@@ -1095,10 +1096,10 @@ class AssetCheckoutController extends GetxController {
   }
 
   void clearCheckInOutFilters() {
-    selectedCheckInOutAssetCategoryId = null;
+    selectedCheckInOutAssetCategoryIds.clear();
     selectedCheckInOutStartDate = null;
     selectedCheckInOutEndDate = null;
-    tempCheckInOutAssetCategoryId = null;
+    tempCheckInOutAssetCategoryIds.clear();
     tempCheckInOutStartDate = null;
     tempCheckInOutEndDate = null;
     isCheckInOutAssetCategoryListVisible = false;
@@ -1107,7 +1108,7 @@ class AssetCheckoutController extends GetxController {
     update([checkInOutFilterUpdateKey]);
   }
 
-  String? _getCheckInOutAssetCategoryNameById(String? id) {
+  String? getCheckInOutAssetCategoryNameById(String? id) {
     if (id == null) return null;
     for (final item in filterAssetTypes) {
       if (item['id'] == id) return item['name'];
@@ -1115,22 +1116,16 @@ class AssetCheckoutController extends GetxController {
     return null;
   }
 
-  void _syncCheckInOutAssetCategoryLabel() {
-    final String? categoryId = tempCheckInOutAssetCategoryId;
-    if (categoryId == null) {
-      checkInOutAssetCategorySearchController.clear();
-      return;
-    }
+  String? _getCheckInOutAssetCategoryNameById(String? id) {
+    return getCheckInOutAssetCategoryNameById(id);
+  }
 
-    final String? categoryName =
-        _getCheckInOutAssetCategoryNameById(categoryId);
-    if (categoryName != null && categoryName.isNotEmpty) {
-      checkInOutAssetCategorySearchController.text = categoryName;
-    }
+  void _syncCheckInOutAssetCategoryLabel() {
+    checkInOutAssetCategorySearchController.clear();
   }
 
   Future<void> applyCheckInOutFilters() async {
-    selectedCheckInOutAssetCategoryId = tempCheckInOutAssetCategoryId;
+    selectedCheckInOutAssetCategoryIds = List.from(tempCheckInOutAssetCategoryIds);
     selectedCheckInOutStartDate = tempCheckInOutStartDate;
     selectedCheckInOutEndDate = tempCheckInOutEndDate;
 

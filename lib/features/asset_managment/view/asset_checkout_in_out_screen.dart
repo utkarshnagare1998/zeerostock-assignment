@@ -202,7 +202,10 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                       Get.put(AssetDraggableFabController());
                     }
 
+                    int filterCount = ctrl.selectedCheckInOutAssetCategoryIds.length;
+
                     return AssetDraggableFilterFab(
+                      filterCount: filterCount,
                       onTap: () {
                         FocusScope.of(context).requestFocus(FocusNode());
                         ctrl.initCheckInOutTempFilters();
