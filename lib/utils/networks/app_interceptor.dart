@@ -69,36 +69,39 @@ class AppInterceptor extends Interceptor {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.backgroundColor,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-        title: Text(
-          "Session Expired",
-          style: AppTextStyle.largeHeader.copyWith(color: AppColors.white),
-        ),
-        content: Text(
-          "Your session has expired. Please login again to continue.",
-          style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white),
-        ),
-        actions: [
-          ElevatedButton(
-            onPressed: () async {
-              _isSessionDialogShowing = false;
-              LocalStorageKeyStrings.appNavKey.currentContext!.pop();
-              await logout();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.parentBgColor,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8)),
-            ),
-            child: Text(
-            'Log Out',
-              style: AppTextStyle.mediumNormalText
-                  .copyWith(color: AppColors.white),
-            ),
+      builder: (context) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+          backgroundColor: AppColors.backgroundColor,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+          title: Text(
+            "Session Expired",
+            style: AppTextStyle.largeHeader.copyWith(color: AppColors.white),
           ),
-        ],
+          content: Text(
+            "Your session has expired. Please login again to continue.",
+            style: AppTextStyle.mediumNormalText.copyWith(color: AppColors.white),
+          ),
+          actions: [
+            ElevatedButton(
+              onPressed: () async {
+                _isSessionDialogShowing = false;
+                LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+                await logout();
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.parentBgColor,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8)),
+              ),
+              child: Text(
+                'Log Out',
+                style: AppTextStyle.mediumNormalText
+                    .copyWith(color: AppColors.white),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
