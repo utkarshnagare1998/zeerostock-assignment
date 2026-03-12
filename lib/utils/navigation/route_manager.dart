@@ -69,6 +69,7 @@ import '../../features/dashboard/controller/calendar_controller.dart';
 import '../../features/dashboard/controller/dashboard_controller.dart';
 import '../../features/dashboard/controller/dashboard_controller.dart';
 import '../../features/dashboard/controller/break_adjustment_controller.dart';
+import '../../features/dashboard/controller/invalid_attendance_controller.dart';
 import '../../features/dashboard/view/dashboard_screen.dart';
 import '../../features/dashboard/widget/break_adjustment_widget.dart';
 import '../../features/dashboard/widget/mark_attendance_apply_leave_screen.dart';
@@ -126,6 +127,7 @@ import '../../features/trip/view/main_trip_screen.dart';
 import '../../features/trip/view/recent_trip_screen.dart';
 import '../../features/visitor/controller/image_upload_controller.dart';
 import '../../features/leave/view/apply_hybrid_work_request_screen.dart';
+import '../../features/dashboard/view/invalid_attendance_screen.dart';
 import '../constants/local_storage_key_strings.dart';
 import 'app_routes.dart';
 
@@ -825,6 +827,28 @@ class AppRouter {
         pageBuilder: (context, state) {
            Get.lazyPut<LeaveController>(() => LeaveController());
           return hcCustomTransitionPage(const ApplyHybridWorkRequestScreen());
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.invalidAttendanceScreen,
+        pageBuilder: (context, state) {
+          final extras = state.extra as Map<String, dynamic>?;
+          final attendanceId = extras?['attendance_id'] as String? ?? '';
+          final date = extras?['date'] as String? ?? '';
+          final isEditMode = extras?['is_edit_mode'] as bool? ?? false;
+          final requestId = extras?['request_id'] as String?;
+          final reason = extras?['reason'] as String?;
+
+          Get.lazyPut<InvalidAttendanceController>(
+              () => InvalidAttendanceController());
+          return hcCustomTransitionPage(
+              InvalidAttendanceScreen(
+                attendanceId: attendanceId,
+                date: date,
+                isEditMode: isEditMode,
+                requestId: requestId,
+                reason: reason,
+              ));
         },
       ),
     ],

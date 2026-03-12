@@ -92,83 +92,126 @@ class CustomAttendanceLogWidget extends StatelessWidget {
               builder: (calendarController) {
                 final attendance = calendarController.selectedDateAttendance;
     final regularizetion = calendarController.regularizetionConfigration;
-
-                final now = DateTime.now();
-                final today = DateTime(now.year, now.month, now.day);
-                final selected = calendarController.selectedDate;
-    final selectedDate = DateTime(selected.year, selected.month, selected.day);
-                final isPastDate = selectedDate.isBefore(today);
                 final status = attendance?.status?.toUpperCase() ?? '';
 
-   final isRegularizationEnabled = (regularizetion?.configuration != null &&
-    regularizetion?.configuration?.regularizationRequestEnabled == true);
+   final isRegularizationEnabled = (regularizetion?.configuration != null &&    regularizetion?.configuration?.regularizationRequestEnabled == true);
 
-                final showRegularize = isRegularizationEnabled &&
-                    attendance != null &&
-                    status != 'RR' &&
-                    status != 'REGULARIZE_PENDING' &&
-                    status != 'CO' &&
-                    status != 'COMP_OFF_PENDING';
-                // &&
-                // isPastDate;
-                return showRegularize
-                    ? InkWell(
-                        onTap: () async {
-                          final regularizationController = Get.find<AttendanceRegularizationController>();
-                          if (regularizationController.isRegularizeBottomSheetOpen) {
-                            return;
-                          }
+                final isPresent = (status == 'P' || status == 'RR');
+                final hasInvalidAttendancePermission =
+                    bottomNavController.hasPermissionAction('INVP', 'create');
 
-                          if (status == 'COMP_OFF_PENDING') {
-                          ToastServices.error("Error","You have already applied comp-off request");
-                            return;
-                          }
+                void onInvalidAttendanceTap() {
+                  LocalStorageKeyStrings.appNavKey.currentContext?.push(
+                    AppRoutes.invalidAttendanceScreen,
+                extra: {
+                      'attendance_id': attendance?.id ?? '',
+                      'date': date,
+                    },
+                  );
+                }
 
-                          if (status == 'CO') {
-                          ToastServices.error("Error","You have already applied comp-off request");
-                            return;
-                          }
+                Future<void> onRegularizeTap() async {
+                  final regularizationController = Get.find<AttendanceRegularizationController>();
+                  if (regularizationController.isRegularizeBottomSheetOpen) {
+                    return;
+                  }
 
-                          TimeOfDay? parseInTime(String value) {
+                  if (status == 'COMP_OFF_PENDING' || status == 'CO') {
+                    ToastServices.error("Error", "You have already applied comp-off request");
+                    return;
+                  }
+
+                  TimeOfDay? parseInTime(String value) {
                 if (value.isEmpty || value == '--' || value.toUpperCase() == 'N/A') return null;
-                            final parts = value.split(' ');
-                            int hour = int.parse(parts[0].split(':')[0]);
-                            int minute = int.parse(parts[0].split(':')[1]);
+                    final parts = value.split(' ');
+                    int hour = int.parse(parts[0].split(':')[0]);
+                    int minute = int.parse(parts[0].split(':')[1]);
                 final ampm = parts.length > 1 ? parts[1].toUpperCase() : '';
-                            if (ampm == 'PM' && hour < 12) hour += 12;
-                            if (ampm == 'AM' && hour == 12) hour = 0;
-                            return TimeOfDay(hour: hour, minute: minute);
-                          }
+                    if (ampm == 'PM' && hour < 12) hour += 12;
+                    if (ampm == 'AM' && hour == 12) hour = 0;
+                    return TimeOfDay(hour: hour, minute: minute);
+                  }
 
               regularizationController.startTime = parseInTime(inTime);
-              regularizationController.endTime = regularizationController.endTime;
               regularizationController.update([regularizationController.timePickerWidgetKey]);
 
-                          regularizationController.isRegularizeBottomSheetOpen = true;
+                  regularizationController.isRegularizeBottomSheetOpen = true;
 
-                          await shiftController.fetchShifts();
-                          await profileController.getAllProfileUserData();
+                  await shiftController.fetchShifts();
+                  await profileController.getAllProfileUserData();
 
-                          CommonBottomSheet.show(
-                            body: const AttendanceRegularizationBottomSheet(),
-                            constraints: BoxConstraints(
-                              maxWidth: MediaQuery.of(context).size.width,
-                              maxHeight: MediaQuery.of(context).size.height * 0.8,
+                  CommonBottomSheet.show(
+                    body: const AttendanceRegularizationBottomSheet(),
+                    constraints: BoxConstraints(
+                      maxWidth: MediaQuery.of(context).size.width,
+                      maxHeight: MediaQuery.of(context).size.height * 0.8,
+                    ),
+                  ).whenComplete(() {
+                    regularizationController.resetForm();
+                  });
+                }
+
+                if (attendance == null) return const SizedBox.shrink();
+
+                if (isPresent) {
+                  if (!hasInvalidAttendancePermission) return const SizedBox.shrink();
+                  return InkWell(
+                    onTap: onInvalidAttendanceTap,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+                      child: Text(
+                        "Invalid Attendance",
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.parentBgColor,
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  );
+                } else {
+                  return PopupMenuButton<String>(
+                    elevation: 1,
+                    color: AppColors.bottomBarBackColor,
+                    padding: EdgeInsets.zero,
+                    onSelected: (value) {
+                      if (value == 'invalid') {
+                        onInvalidAttendanceTap();
+                      } else if (value == 'regularize') {
+                        onRegularizeTap();
+                      }
+                    },
+                    icon: const Icon(Icons.more_vert, color: AppColors.white),
+                    itemBuilder: (context) => [
+                      if (hasInvalidAttendancePermission)
+                        PopupMenuItem(
+                          value: 'invalid',
+                          child: Text(
+                            "Invalid Attendance",
+                            style: AppTextStyle.largeNormalText.copyWith(
+                              fontSize: 14,
+                              color: AppColors.white,
                             ),
-                          ).whenComplete(() {
-                            regularizationController.resetForm();
-                          });
-                        },
-                        child: Text(
-                          AppStrings.regularizeText,
-                          style: AppTextStyle.mediumNormalText.copyWith(
-                            color: AppColors.parentBgColor,
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                      )
-                    : const SizedBox.shrink();
+                      if (isRegularizationEnabled &&
+                          status != 'REGULARIZE_PENDING' &&
+                          status != 'CO' &&
+                          status != 'COMP_OFF_PENDING')
+                        PopupMenuItem(
+                          value: 'regularize',
+                          child: Text(
+                            "Regularize",
+                            style: AppTextStyle.largeNormalText.copyWith(
+                              fontSize: 14,
+                              color: AppColors.white,
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                }
+
               },
             )
           ],
