@@ -22,6 +22,7 @@ import '../../../utils/networks/app_interceptor.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart' as ShowLoadingDialog;
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../dashboard/controller/calendar_controller.dart';
 import '../../dashboard/controller/shift_controller.dart';
@@ -45,6 +46,7 @@ import '../../leave/model/get_my_own_break_attachment_model.dart'
     as own_break_model;
 import '../../leave/model/get_hybrid_requests_model.dart' as hybrid_model;
 import '../../regulation_request/repo/regulation_repo.dart';
+import '../model/invalid_attendance_response_model.dart';
 
 class LeaveController extends GetxController {
   final ILeaveRepo _leaveRepo = LeaveRepo();
@@ -60,6 +62,7 @@ class LeaveController extends GetxController {
   static const String compensatoryOffWidgetKey = 'compensatoryOffWidgetKey';
   static const String breakAdjustmentWidgetKey = 'breakAdjustmentWidgetKey';
   static const String hybridWorkWidgetKey = 'hybridWorkWidgetKey';
+  static const String invalidAttendanceWidgetKey = 'invalidAttendanceWidgetKey';
   static const String hybridFormKey = 'hybridForm';
 
   final TextEditingController reasonController = TextEditingController();
@@ -113,6 +116,14 @@ class LeaveController extends GetxController {
   int hybridWorkCurrentPage = 1;
   int hybridWorkLastFetchedPage = 0;
   bool isFetchingMoreHybridWork = false;
+
+  // Invalid Attendance data
+  List<InvalidAttendanceData> invalidAttendanceData = [];
+  bool isLoadingInvalidAttendance = false;
+  int invalidAttendanceTotalItems = 0;
+  int invalidAttendanceCurrentPage = 1;
+  int invalidAttendanceLastFetchedPage = 0;
+  bool isFetchingMoreInvalidAttendance = false;
 
   final IRegulationRepo _regulationRepo = RegulationRepo();
 
@@ -2656,7 +2667,9 @@ class LeaveController extends GetxController {
       compensatoryOffWidgetKey,
       leaveRequestWidgetKey,
       regularizationWidgetKey,
-      breakAdjustmentWidgetKey
+      breakAdjustmentWidgetKey,
+      hybridWorkWidgetKey,
+      invalidAttendanceWidgetKey
     ]);
   }
 
@@ -2808,7 +2821,8 @@ class LeaveController extends GetxController {
       regularizationWidgetKey,
       compensatoryOffWidgetKey,
       breakAdjustmentWidgetKey,
-      hybridWorkWidgetKey // Updated to include hybridWorkWidgetKey
+      hybridWorkWidgetKey,
+      invalidAttendanceWidgetKey
     ]);
 
     // Fetch data based on selected tab
@@ -2834,8 +2848,90 @@ class LeaveController extends GetxController {
       case 4: // Hybrid Work
         getHybridWorkData(isInitial: true);
         break;
+      case 5: // Invalid Attendance Requests
+        getInvalidAttendanceData(isInitial: true);
+        break;
     }
   }
+
+Future<void> getInvalidAttendanceData({bool isInitial = true}) async {
+  try {
+    if (isInitial) {
+      resetCardExpansion();
+      invalidAttendanceCurrentPage = 1;
+      invalidAttendanceLastFetchedPage = 0;
+      invalidAttendanceData.clear();
+      isLoadingInvalidAttendance = true;
+    } else {
+      if (isFetchingMoreInvalidAttendance ||
+          invalidAttendanceData.length >= invalidAttendanceTotalItems) {
+        return;
+      }
+      invalidAttendanceCurrentPage++;
+      isFetchingMoreInvalidAttendance = true;
+    }
+
+    update([invalidAttendanceWidgetKey]);
+
+    final Map<String, dynamic> data = {
+      'page': invalidAttendanceCurrentPage.toString(),
+      'limit': '10',
+    };
+
+    final response = await _leaveRepo.getInvalidAttendanceRequests(data: data);
+
+    if (response != null && response.success == true && response.data != null) {
+      if (isInitial) {
+        invalidAttendanceData = response.data!;
+      } else {
+        invalidAttendanceData.addAll(response.data!);
+      }
+      invalidAttendanceTotalItems = response.pagination?.totalItems ?? invalidAttendanceData.length;
+      invalidAttendanceLastFetchedPage = invalidAttendanceCurrentPage;
+    }
+
+    isLoadingInvalidAttendance = false;
+    isFetchingMoreInvalidAttendance = false;
+    update([invalidAttendanceWidgetKey]);
+  } catch (e) {
+    isLoadingInvalidAttendance = false;
+    isFetchingMoreInvalidAttendance = false;
+    update([invalidAttendanceWidgetKey]);
+    LoggerService.error("Error fetching invalid attendance data: $e");
+  }
+}
+
+Future<void> loadMoreInvalidAttendance() async {
+  if (invalidAttendanceData.length >= invalidAttendanceTotalItems) {
+    return;
+  }
+  await getInvalidAttendanceData(isInitial: false);
+}
+
+Future<void> deleteInvalidAttendance(String requestId) async {
+  try {
+    ShowLoadingDialog.showLoadingDialog();
+    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId) ?? '';
+    
+    final bool success = await _leaveRepo.deleteInvalidAttendanceRequest(
+      clientId: clientId,
+      requestId: requestId,
+    );
+
+    ShowLoadingDialog.hideLoadingDialog();
+
+    if (success) {
+      ToastServices.success('Success', 'Invalid attendance request deleted successfully');
+      getInvalidAttendanceData(isInitial: true); // Refresh list
+    } else {
+      ToastServices.error('Error', 'Failed to delete request');
+    }
+  } catch (e) {
+    ShowLoadingDialog.hideLoadingDialog();
+    ToastServices.error('Error', e.toString());
+    LoggerService.error("Error deleting invalid attendance request: $e");
+  }
+}
 
   Future<void> getBreakAdjustmentData({bool isInitial = true}) async {
     try {
@@ -2935,7 +3031,14 @@ class LeaveController extends GetxController {
   // Reset tab selection to default (Leave tab)
   void resetToDefaultTab() {
     selectedTabIndex = 0;
-    update([leaveRequestWidgetKey, regularizationWidgetKey, compensatoryOffWidgetKey]);
+    update([
+    leaveRequestWidgetKey,
+    regularizationWidgetKey,
+    compensatoryOffWidgetKey,
+    breakAdjustmentWidgetKey,
+    hybridWorkWidgetKey,
+    invalidAttendanceWidgetKey
+  ]);
   }
 
   // Regularization methods

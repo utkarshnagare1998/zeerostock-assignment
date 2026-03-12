@@ -19,6 +19,7 @@ import '../model/regularization_response_model.dart';
 import '../model/compensatory_off_response_model.dart';
 import '../model/update_leave_request_model.dart';
 import '../model/get_hybrid_requests_model.dart';
+import '../model/invalid_attendance_response_model.dart';
 
 abstract class ILeaveRepo {
   Future<LeaveMasterResponseModel?> getLeaveData({required Map<String, dynamic> data});
@@ -45,6 +46,10 @@ abstract class ILeaveRepo {
   Future<RegularizationData?> getRegularizationDetails({required String regularizationId});
   Future<bool> updateRegularizationRequest({required Map<String, dynamic> data, required String regularizationId});
   Future<bool> cancelRegularization({required Map<String, dynamic> data});
+  Future<InvalidAttendanceResponseModel?> getInvalidAttendanceRequests(
+      {required Map<String, dynamic> data});
+  Future<dynamic> deleteInvalidAttendanceRequest(
+      {required String clientId, required String requestId});
   Future<UpdateLeaveRequestModel?> updateLeave(
       {required String leaveId, required String clientId});
 
@@ -355,6 +360,38 @@ class LeaveRepo implements ILeaveRepo {
       return false;
     }
   }
+
+  @override
+  Future<InvalidAttendanceResponseModel?> getInvalidAttendanceRequests({required Map<String, dynamic> data}) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      final response = await _service.getRequest(
+        "${EndPoint.invalidAttendanceRequestUrl}$clientId",
+        queryParameters: data,
+      );
+      return InvalidAttendanceResponseModel.fromJson(response);
+    } catch (e) {
+      LoggerService.log("Error in getInvalidAttendanceRequests: $e");
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> deleteInvalidAttendanceRequest({required String clientId, required String requestId}) async {
+    try {
+      final response = await _service.deleteRequest(
+        "${EndPoint.invalidAttendanceRequestUrl}$clientId/request/$requestId",
+      );
+      if (response != null && response is Map) {
+        return response['success'] == true;
+      }
+      return true; // If no error thrown by _service, assume success
+    } catch (e) {
+      LoggerService.log("Error in deleteInvalidAttendanceRequest: $e");
+      rethrow;
+    }
+  }
+
   @override
   Future<UpdateLeaveRequestModel?> updateLeave({
     required String leaveId,
