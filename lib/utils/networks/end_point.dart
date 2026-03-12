@@ -141,6 +141,8 @@ class EndPoint {
 
   // Admission
   static const String academicSessionUrl = '/auth/api/addmissions/client/';
+
+  // Invalid Attendance Request
   static const String invalidAttendanceRequestUrl = '/auth/api/invalid-attendance-request/client/';
 }
 
