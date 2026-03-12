@@ -9,9 +9,7 @@ import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import '../controller/getpass_controller.dart';
 import '../../../../utils/constants/app_images.dart';
 import '../../../../utils/widgets/backgourn_image_widget.dart';
-import 'package:collection/collection.dart';
 import '../../../../utils/widgets/hc_normal_appbar_widget.dart';
-import '../model/getpass_response_model.dart';
 
 class GatepassWorkflowScreen extends StatelessWidget {
   final String gatepassId;

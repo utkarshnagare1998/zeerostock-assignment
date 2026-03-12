@@ -4,8 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/asset_managment/controller/asset_checkout_controller.dart';
-import 'package:office_book_app/features/asset_managment/model/get_checkout_by_id_response.dart'
-    as checkout_details;
+ 
 import 'package:office_book_app/features/asset_managment/controller/new_assets_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/repair_manager_action_controller.dart';
 import 'package:office_book_app/features/asset_managment/controller/replacement_manager_action_controller.dart';
@@ -19,7 +18,6 @@ import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../controller/assets_requiest_controller.dart';
 import '../controller/new_asset_manager_action_controller.dart';
 import '../controller/retired_manager_action_controller.dart';
-import '../model/asset_request_details_model.dart';
 import '../model/workflow_trigger_response_model.dart';
 import 'new_asset_manager_action_widget.dart';
 
@@ -216,7 +214,7 @@ class _AssetRequestDetailWithTabsScreenState
                           indicatorColor: AppColors.white,
                           indicatorWeight: 3,
                           labelColor: AppColors.white,
-                          unselectedLabelColor: AppColors.white.withOpacity(0.6),
+                          unselectedLabelColor: AppColors.white.withValues(alpha:0.6),
                           labelStyle: AppTextStyle.mediumNormalText.copyWith(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -292,8 +290,8 @@ class _AssetRequestDetailWithTabsScreenState
         String requestName = '';
         if (requestDetails != null && requestDetails.items.isNotEmpty) {
           final category = requestDetails.items.first.assetCategory;
-          final name = category.name ?? '';
-          final subType = category.subType ?? '';
+          final name = category.name ;
+          final subType = category.subType ;
 
           if (name.isNotEmpty && subType.isNotEmpty) {
             requestName = ' - $name - $subType';
@@ -429,7 +427,7 @@ class _AssetRequestDetailWithTabsScreenState
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: AppColors.textGreyColor.withOpacity(0.3),
+                                color: AppColors.textGreyColor.withValues(alpha:0.3),
                               ),
                             ),
                             child: Text(
@@ -470,7 +468,7 @@ class _AssetRequestDetailWithTabsScreenState
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
+             const   Icon(
                   Icons.error_outline,
                   size: 60,
                   color: AppColors.textGreyColor,
@@ -524,14 +522,14 @@ class _AssetRequestDetailWithTabsScreenState
                 title: 'Requested by',
                 children: [
                   _buildDetailRow('Name',
-                      '${request.user.firstName ?? ''} ${request.user.middleName ?? ''} ${request.user.lastName ?? ''}'
+                      '${request.user.firstName } ${request.user.middleName ?? ''} ${request.user.lastName }'
                               .trim()
                               .isEmpty
                           ? 'N/A'
-                          : '${request.user.firstName ?? ''} ${request.user.middleName ?? ''} ${request.user.lastName ?? ''}'
+                          : '${request.user.firstName } ${request.user.middleName ?? ''} ${request.user.lastName }'
                               .trim().replaceAll(RegExp(r'\s+'), ' ')),
-                  _buildDetailRow('Email', request.user.email ?? 'N/A'),
-                  _buildDetailRow('Phone', request.user.phone ?? 'N/A'),
+                  _buildDetailRow('Email', request.user.email),
+                  _buildDetailRow('Phone', request.user.phone ),
                 ],
               ),
               20.height,
@@ -605,7 +603,7 @@ class _AssetRequestDetailWithTabsScreenState
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: AppColors.textGreyColor.withOpacity(0.3),
+                              color: AppColors.textGreyColor.withValues(alpha:0.3),
                             ),
                           ),
                           child: Text(
@@ -657,7 +655,7 @@ class _AssetRequestDetailWithTabsScreenState
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
+              const    Icon(
                     Icons.error_outline,
                     size: 60,
                     color: AppColors.textGreyColor,
@@ -768,12 +766,12 @@ class _AssetRequestDetailWithTabsScreenState
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: isCompleted
-                    ? Colors.green.withOpacity(0.5)
+                    ? Colors.green.withValues(alpha:0.5)
                     : isRejected
-                        ? Colors.red.withOpacity(0.5)
+                        ? Colors.red.withValues(alpha:0.5)
                         : isPending
-                            ? Colors.orange.withOpacity(0.5)
-                            : AppColors.textGreyColor.withOpacity(0.3),
+                            ? Colors.orange.withValues(alpha:0.5)
+                            : AppColors.textGreyColor.withValues(alpha:0.3),
                 width: 2,
               ),
             ),
@@ -785,7 +783,7 @@ class _AssetRequestDetailWithTabsScreenState
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: _getStatusColor(actualStatus).withOpacity(0.2),
+                        color: _getStatusColor(actualStatus).withValues(alpha:0.2),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -829,7 +827,7 @@ class _AssetRequestDetailWithTabsScreenState
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
-                        color: _getStatusColor(actualStatus).withOpacity(0.2),
+                        color: _getStatusColor(actualStatus).withValues(alpha:0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
@@ -876,7 +874,7 @@ class _AssetRequestDetailWithTabsScreenState
             margin: const EdgeInsets.symmetric(vertical: 8),
             height: 30,
             width: 2,
-            color: AppColors.textGreyColor.withOpacity(0.3),
+            color: AppColors.textGreyColor.withValues(alpha:0.3),
           ),
       ],
     );
@@ -999,7 +997,7 @@ class _AssetRequestDetailWithTabsScreenState
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
+              const  Icon(
                   Icons.error_outline,
                   size: 60,
                   color: AppColors.textGreyColor,
@@ -1066,7 +1064,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
             children: [
               CircleAvatar(
                 radius: 24,
-                backgroundColor: AppColors.parentBgColor.withOpacity(0.3),
+                backgroundColor: AppColors.parentBgColor.withValues(alpha:0.3),
                 child: Text(
                   fullName != '-' && fullName.isNotEmpty
                       ? fullName[0].toUpperCase()
@@ -1139,7 +1137,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
                             style: TextStyle(fontSize: 12),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Color(0xff4ade80),
+                            backgroundColor:const Color(0xff4ade80),
                             foregroundColor: AppColors.white,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
@@ -1169,7 +1167,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
                             style: TextStyle(fontSize: 12),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Color(0xffef4444),
+                            backgroundColor: const Color(0xffef4444),
                             foregroundColor: AppColors.white,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,
@@ -1246,16 +1244,16 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
               width: double.infinity,
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Color(0xffef4444).withOpacity(0.1),
+                color: const Color(0xffef4444).withValues(alpha:0.3),
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(
-                  color: Color(0xffef4444).withOpacity(0.3),
+                  color: const Color(0xffef4444).withValues(alpha:0.3),
                 ),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
+             const     Icon(
                     Icons.info_outline,
                     size: 16,
                     color: Color(0xffef4444),
@@ -1292,7 +1290,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha:0.1),
             spreadRadius: 1,
             blurRadius: 5,
             offset: const Offset(0, 2),
@@ -1338,7 +1336,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
                 color: AppColors.backgroundColor,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: AppColors.textGreyColor.withOpacity(0.3),
+                  color: AppColors.textGreyColor.withValues(alpha:0.3),
                 ),
               ),
               child: Column(
@@ -1361,7 +1359,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(
-                          color: _getStatusColor(status).withOpacity(0.2),
+                          color: _getStatusColor(status).withValues(alpha:0.2),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -1435,7 +1433,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 5,
             offset: const Offset(0, 2),
@@ -1522,32 +1520,32 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
 
     switch (status.toLowerCase()) {
       case 'not started':
-        return Color(0xff6b7280);
+        return const Color(0xff6b7280);
       case 'pending':
-        return Color(0xfffacc15);
+        return const Color(0xfffacc15);
       case 'allocated':
-        return Color(0xff60a5fa);
+        return const Color(0xff60a5fa);
       case 'approved':
       case 'completed':
-        return Color(0xff4ade80);
+        return const Color(0xff4ade80);
       case 'rejected':
-        return Color(0xffef4444);
+        return const Color(0xffef4444);
       case 'replaced':
-        return Color(0xff22d3ee);
+        return const Color(0xff22d3ee);
       case 'in_progress':
       case 'in progress':
-        return Color(0xffc084fc);
+        return const Color(0xffc084fc);
       case 'returned':
-        return Color(0xff818cf8);
+        return const Color(0xff818cf8);
       case 'pending approval':
       case 'pending_approval':
-        return Color(0xfffacc15);
+        return const Color(0xfffacc15);
       case 'disallocated':
-        return Color(0xfffb923c);
+        return const Color(0xfffb923c);
       case 'resolved':
-        return Color(0xff22c55e);
+        return const Color(0xff22c55e);
       case 'repaired':
-        return Color(0xff2dd4bf);
+        return const Color(0xff2dd4bf);
       default:
         return AppColors.lightGrey;
     }

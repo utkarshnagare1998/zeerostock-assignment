@@ -199,7 +199,7 @@ void onInit() {
         );
 
         if (config.value != null) {
-          final days = int.tryParse(config.value!);
+          final days = int.tryParse(config.value);
           if (days != null) {
             noticePeriodDays = days;
             LoggerService.log(" Fetched notice period days: $days");
@@ -785,7 +785,7 @@ void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
         errorMessage = response?.message ??
             "Failed to load workflow details (Unknown error).";
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       errorMessage = "An error occurred: $e";
     } finally {
       isLoading = false;
@@ -984,7 +984,7 @@ void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
       return approver.userId;
     }
 
-    if (approver.levelApprover.approverUser?.id != null &&
+    if (approver.levelApprover.approverUser.id != null &&
         approver.levelApprover.approverUser.id.isNotEmpty) {
       return approver.levelApprover.approverUser.id;
     }

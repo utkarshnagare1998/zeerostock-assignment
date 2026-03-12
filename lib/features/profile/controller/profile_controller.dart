@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -660,20 +659,20 @@ class ProfileController extends GetxController {
       final response = userModel.GetAllUsersResponseModel.fromJson(raw);
 
       if (response != null && response.data != null) {
-        for (final u in response.data!) {
-          final String? uid = u.user?.id ?? u.userId;
+        for (final u in response.data) {
+          final String? uid = u.user.id ?? u.userId;
           if (uid == null) {
             continue;
           }
 
           final List<userModel.Shift> shifts =
-              List<userModel.Shift>.from(u.user?.shifts ?? []);
+              List<userModel.Shift>.from(u.user.shifts ?? []);
 
           if (u.attendanceShift != null && u.attendanceShift?.id != null) {
             if (!shifts.any((s) => s.id == u.attendanceShift!.id)) {
               shifts.add(userModel.Shift(
                 id: u.attendanceShift!.id,
-                shiftType: u.attendanceShift!.name ?? "",
+                shiftType: u.attendanceShift!.name ,
                 isCurrent: false,
               ));
             }
@@ -710,10 +709,10 @@ class ProfileController extends GetxController {
         if (page == 1) {
           allUsers = response.data;
         } else {
-          allUsers.addAll(response.data!);
+          allUsers.addAll(response.data);
         }
-        totalPages = response.pagination?.totalPages ?? 1;
-        totalUsers = response.pagination?.totalCount ?? 0;
+        totalPages = response.pagination.totalPages ;
+        totalUsers = response.pagination.totalCount ;
       }
 
       isUsersLoading = false;
@@ -764,7 +763,7 @@ class ProfileController extends GetxController {
       final response = userModel.GetAllUsersResponseModel.fromJson(raw);
 
       if (response != null && response.data != null) {
-        usersForSelection = response.data!;
+        usersForSelection = response.data;
         LoggerService.log("Fetched ${usersForSelection.length} users for selection");
       } else {
         usersForSelection = [];
@@ -797,23 +796,23 @@ class ProfileController extends GetxController {
     final String originalStatusUpper = originalStatus.trim().toUpperCase();
 
     String? originalHalfDayType;
-    if (user.leave?.id != null) {
+    if (user.leave.id != null) {
       final date = user.dateInIsoFormat;
-      final from = user.leave?.leaveFrom;
-      final till = user.leave?.leaveTill;
+      final from = user.leave.leaveFrom;
+      final till = user.leave.leaveTill;
 
       if (from != null &&
           date != null &&
           date.year == from.year &&
           date.month == from.month &&
           date.day == from.day) {
-        originalHalfDayType = user.leave?.startHalfDayType;
+        originalHalfDayType = user.leave.startHalfDayType;
       } else if (till != null &&
           date != null &&
           date.year == till.year &&
           date.month == till.month &&
           date.day == till.day) {
-        originalHalfDayType = user.leave?.endHalfDayType?.toString();
+        originalHalfDayType = user.leave.endHalfDayType?.toString();
       }
     }
 
@@ -1152,7 +1151,7 @@ class ProfileController extends GetxController {
       final String? uid = selectedUserForAttendance?.userId;
       if (uid == null) return;
       final List<userModel.Shift> shiftsForUser =
-          userShiftsByUser[uid] ?? (selectedUserForAttendance?.user?.shifts ?? []);
+          userShiftsByUser[uid] ?? (selectedUserForAttendance?.user.shifts ?? []);
       final String? shiftIdForUser = userShiftSelection[uid];
 
       if (shiftsForUser.isNotEmpty &&

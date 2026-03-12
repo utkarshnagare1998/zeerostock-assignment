@@ -203,7 +203,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                     decoration: BoxDecoration(
                                       color: AppColors.cardBackgroundColor,
                                       borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(color: AppColors.parentBgColor.withOpacity(0.3)),
+                                      border: Border.all(color: AppColors.parentBgColor.withValues(alpha:0.3)),
                                     ),
                                     child: controller.isLoading
                                         ? const Center(
@@ -344,7 +344,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
                                           color: AppColors.parentBgColor
-                                              .withOpacity(0.3)),
+                                              .withValues(alpha: 0.3)),
                                     ),
                                     child: ListView.builder(
                                       shrinkWrap: true,
@@ -440,8 +440,8 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                       color: AppColors.cardBackgroundColor,
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
-                                          color: AppColors.parentBgColor
-                                              .withOpacity(0.3)),
+                                         color: AppColors.parentBgColor
+                                              .withValues(alpha: 0.3)),
                                     ),
                                     child: ListView.builder(
                                       shrinkWrap: true,
@@ -561,17 +561,17 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                                       fontSize: 14,
                                     ),
                                     fillColor:
-                                        AppColors.white.withOpacity(0.06),
+                                        AppColors.white.withValues(alpha: 0.06),
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(8),
                                       borderSide: BorderSide(
-                                        color: Colors.grey.withOpacity(0.4),
+                                        color: Colors.grey.withValues(alpha: 0.4),
                                       ),
                                     ),
                                     disabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(8),
                                       borderSide: BorderSide(
-                                        color: Colors.grey.withOpacity(0.4),
+                                        color: Colors.grey.withValues(alpha: 0.4),
                                       ),
                                     ),
                                     focusedBorder: OutlineInputBorder(
@@ -714,11 +714,11 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                               color: AppColors.textGreyColor,
                               fontSize: 14,
                             ),
-                            fillColor: AppColors.white.withOpacity(0.06),
+                            fillColor: AppColors.white.withValues(alpha: 0.06),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
                               borderSide: BorderSide(
-                                color: Colors.grey.withOpacity(0.4),
+                                color: Colors.grey.withValues(alpha: 0.4),
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(

@@ -201,9 +201,9 @@ class AssetController extends GetxController {
       userIdByName = {};
 
       if (_assetUserResponseModel?.data != null) {
-        for (final user in _assetUserResponseModel!.data!) {
+        for (final user in _assetUserResponseModel!.data) {
           final fullName =
-              '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim();
+              '${user.firstName } ${user.lastName }'.trim();
           final userId = user.userMappings.first.userId;
 
           if (fullName.isNotEmpty && userId != null) {
@@ -372,7 +372,7 @@ class AssetController extends GetxController {
             : null,
         "serial_number": serialNoController.text.trim(),
         "is_active": isActive,
-        "notes": notesController.text ?? null,
+        "notes": notesController.text ,
         "metadata": assetResponse!.data!.first.metadata,
       };
 

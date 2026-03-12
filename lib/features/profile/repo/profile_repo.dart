@@ -14,7 +14,6 @@ import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../../../utils/profile_data_saver_helper.dart';
 import '../model/admission_details_response_model.dart';
-import '../model/get_all_users_response_model.dart';
 import '../model/get_my_own_approval_resignation_request_model.dart';
 import '../model/get_resignation_request_model.dart';
 import '../model/profile_user_model.dart';

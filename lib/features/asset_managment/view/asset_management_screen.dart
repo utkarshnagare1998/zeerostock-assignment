@@ -69,7 +69,7 @@ class AssetManagementScreen extends StatelessWidget with BackNavigationHandler {
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
                  const Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding:  EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
                     children: [
                       Text(
