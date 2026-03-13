@@ -260,12 +260,9 @@ class LeaveDashboardWidget extends StatelessWidget {
                                 controller.selectedTabIndex,
                                 controller.selectTab),
                           ],
-                          8.width,
-                          _buildTabButton(
-                              "Hybrid Work Request",
-                              4,
-                              controller.selectedTabIndex,
-                              controller.selectTab),
+                        
+                         
+                         
                           8.width,
                           if (hasINVPPermission) _buildTabButton(
                               "Invalid Attendance Requests",
@@ -307,12 +304,9 @@ class LeaveDashboardWidget extends StatelessWidget {
                                 controller.selectedTabIndex,
                                 controller.selectTab),
                           ],
-                           8.width,
-                          _buildTabButton(
-                              "Hybrid Work Request",
-                              4,
-                              controller.selectedTabIndex,
-                              controller.selectTab),
+                          
+                        
+                          
                           8.width,
                           if (hasINVPPermission) _buildTabButton(
                               "Invalid Attendance Requests",
@@ -460,12 +454,17 @@ Widget _buildHybridWorkContent(LeaveController controller) {
                   itemBuilder: (context, index) {
                     final hybridData = controller.hybridWorkData[index];
                     final isExpanded = controller.isCardExpanded(index);
+                    final isRejectedReasonExpanded =
+                        controller.isRejectedReasonExpanded(index);
 
                     return CustomHybridWorkCardWidget(
                       hybridData: hybridData,
                       index: index,
                       isExpanded: isExpanded,
                       onToggle: () => controller.toggleCardExpansion(index),
+                      isRejectedReasonExpanded: isRejectedReasonExpanded,
+                      onToggleRejectedReason: () =>
+                          controller.toggleRejectedReasonExpansion(index),
                       onEdit: () => controller.openUpdateHybridWorkRequest(hybridData),
                       onDelete: () {
                         DeleteConfirmationDialog.show(
