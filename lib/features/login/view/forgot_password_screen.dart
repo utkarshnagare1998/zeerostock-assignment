@@ -253,6 +253,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                                               focusNode: controller.newPasswordFocusNode,  
                                               inputFormatters: [
                                                 FilteringTextInputFormatter.allow(RegExp(r'[\S]')),
+                                                LengthLimitingTextInputFormatter(17)
                                               ],
                                               isPassword: true,
                                               obscureText: controller.isNewPasswordObscure,
@@ -289,6 +290,7 @@ class ForgotPasswordScreen extends StatelessWidget {
                                               focusNode: controller.confirmPasswordFocusNode,
                                               inputFormatters: [
                                                 FilteringTextInputFormatter.allow(RegExp(r'[\S]')),
+                                                LengthLimitingTextInputFormatter(17)
                                               ],
                                               isPassword: true,
                                               obscureText: controller.isConfirmPasswordObscure,

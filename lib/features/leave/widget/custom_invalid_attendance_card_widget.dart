@@ -180,6 +180,17 @@ class CustomInvalidAttendanceCardWidget extends StatelessWidget {
                 onToggle: onToggle,
                 labelColor: AppColors.white.withValues(alpha: 0.7),
               ),
+
+            if (status.toLowerCase() == 'rejected' || status.toLowerCase() == 'r') ...[
+              12.height,
+              _ReasonTextWidget(
+                label: "Reject Reason:",
+                text: (data.cancelReason ?? '').isEmpty ? "-" : data.cancelReason!,
+                isExpanded: isExpanded,
+                onToggle: onToggle,
+                labelColor: AppColors.white.withValues(alpha: 0.7),
+              ),
+            ],
           ],
         ),
       ),
@@ -243,34 +254,31 @@ class _ReasonTextWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return GestureDetector(
       onTap: onToggle,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: AppTextStyle.smallNormalText.copyWith(
-              color: labelColor,
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
+      child: RichText(
+        maxLines: isExpanded ? null : 1,
+        overflow: isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+        text: TextSpan(
+          children: [
+            TextSpan(
+              text: label,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: labelColor,
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
             ),
-          ),
-          6.width,
-          Expanded(
-            child: Text(
-              text,
+            const TextSpan(text: " "),
+            TextSpan(
+              text: text,
               style: AppTextStyle.mediumNormalText.copyWith(
                 color: AppColors.white,
                 fontSize: 14,
               ),
-              maxLines: isExpanded ? null : 1,
-              overflow:
-                  isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

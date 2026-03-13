@@ -1,4 +1,5 @@
-
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -83,35 +84,41 @@ class ApplyHybridWorkRequestScreen extends StatelessWidget {
                                       controller.update([LeaveController.hybridFormKey]);
                                     },
                                   ),
+                                  
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 20.0),
+                                    child: SafeArea(
+                                      bottom: kIsWeb ? true : Platform.isAndroid,
+                                      maintainBottomViewPadding: true,
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        children: [
+                                          Expanded(
+                                            child: PrimaryElevatedButton(
+                                              label: "Cancel",
+                                              onPressed: () => LocalStorageKeyStrings.appNavKey.currentContext!.pop(),
+                                              buttonColor: AppColors.cardBackgroundColor,
+                                              borderColor: AppColors.textGreyColor,
+                                              textColor: AppColors.white,
+                                            ),
+                                          ),
+                                          20.width,
+                                          Expanded(
+                                            child: PrimaryElevatedButton(
+                                              label: controller.isHybridEditMode ? "Update" : "Save",
+                                              onPressed: () {
+                                                controller.submitHybridWorkRequest();
+                                              },
+                                              buttonColor: AppColors.parentBgColor,
+                                              textColor: AppColors.white,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
                                 ],
                               ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 20.0),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: PrimaryElevatedButton(
-                                    label: "Cancel",
-                                    onPressed: () => LocalStorageKeyStrings.appNavKey.currentContext!.pop(),
-                                    buttonColor: AppColors.cardBackgroundColor,
-                                    borderColor: AppColors.textGreyColor,
-                                    textColor: AppColors.white,
-                                  ),
-                                ),
-                                20.width,
-                                Expanded(
-                                  child: PrimaryElevatedButton(
-                                    label: controller.isHybridEditMode ? "Update" : "Save",
-                                    onPressed: () {
-                                      controller.submitHybridWorkRequest();
-                                    },
-                                    buttonColor: AppColors.parentBgColor,
-                                    textColor: AppColors.white,
-                                  ),
-                                ),
-                              ],
                             ),
                           ),
                         ],

@@ -153,22 +153,29 @@ class CustomAttendanceLogWidget extends StatelessWidget {
 
                 if (attendance == null) return const SizedBox.shrink();
 
-                if (isPresent) {
-                  if (!hasInvalidAttendancePermission) return const SizedBox.shrink();
-                  return InkWell(
-                    onTap: onInvalidAttendanceTap,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
-                      child: Text(
-                        "Invalid Attendance",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.parentBgColor,
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
+                final isInvalidAttendance = attendance.isInvalidAttendance ?? false;
+
+                if (isInvalidAttendance == false) {
+                  if (isRegularizationEnabled &&
+                      status != 'REGULARIZE_PENDING' &&
+                      status != 'CO' &&
+                      status != 'COMP_OFF_PENDING') {
+                    return InkWell(
+                      onTap: onRegularizeTap,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+                        child: Text(
+                          "Regularize",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.parentBgColor,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
-                    ),
-                  );
+                    );
+                  }
+                  return const SizedBox.shrink();
                 } else {
                   return PopupMenuButton<String>(
                     elevation: 1,

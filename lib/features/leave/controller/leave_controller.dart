@@ -175,6 +175,7 @@ class LeaveController extends GetxController {
   }
 
   int? expandedCancelReasonIndex;
+  int? expandedRejectedReasonIndex;
 
   void toggleCancelReasonExpansion(int index) {
     if (expandedCancelReasonIndex == index) {
@@ -187,6 +188,19 @@ class LeaveController extends GetxController {
 
   bool isCancelReasonExpanded(int index) {
     return expandedCancelReasonIndex == index;
+  }
+
+  void toggleRejectedReasonExpansion(int index) {
+    if (expandedRejectedReasonIndex == index) {
+      expandedRejectedReasonIndex = null;
+    } else {
+      expandedRejectedReasonIndex = index;
+    }
+    update([hybridWorkWidgetKey]);
+  }
+
+  bool isRejectedReasonExpanded(int index) {
+    return expandedRejectedReasonIndex == index;
   }
 
   bool _isLeaveTypesExpanded = false;
@@ -2660,6 +2674,7 @@ class LeaveController extends GetxController {
     expandedCardIndex = null;
     expandedSection = null;
     expandedCancelReasonIndex = null;
+    expandedRejectedReasonIndex = null;
     expandedInfoKey = null;
     update([
       compensatoryOffWidgetKey,
