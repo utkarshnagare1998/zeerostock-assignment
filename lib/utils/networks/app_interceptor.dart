@@ -85,7 +85,6 @@ class AppInterceptor extends Interceptor {
           actions: [
             ElevatedButton(
               onPressed: () async {
-                _isSessionDialogShowing = false;
                 LocalStorageKeyStrings.appNavKey.currentContext!.pop();
                 await logout();
               },
@@ -244,7 +243,9 @@ logout() async {
   if (context != null) {
     context.go('/');
   }
+  AppInterceptor._isSessionDialogShowing = false;
 }
+
 
 class Logging extends Interceptor {
   final Dio dio;

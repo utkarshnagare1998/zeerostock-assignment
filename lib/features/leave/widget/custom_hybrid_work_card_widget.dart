@@ -208,7 +208,7 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
                       text: TextSpan(
                         children: [
                           TextSpan(
-                            text: "Rejected Reason: ",
+                            text: "Cancel Reason: ",
                             style: AppTextStyle.mediumNormalText.copyWith(
                               color:AppColors.textGreyColor,
                               fontSize: 13,

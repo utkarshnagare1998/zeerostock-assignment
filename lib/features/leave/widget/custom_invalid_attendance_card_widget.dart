@@ -77,8 +77,8 @@ class CustomInvalidAttendanceCardWidget extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        DateTimeConversion.formatDateDynamic(date,
-                            outputFormat: 'dd/MM/yyyy'),
+                        DateTimeConversion.formatBackendDateWithIST(date,
+                           ),
                         style: AppTextStyle.mediumNormalText.copyWith(
                           color: AppColors.white,
                           fontSize: 16,
@@ -149,7 +149,7 @@ class CustomInvalidAttendanceCardWidget extends StatelessWidget {
                       decoration: BoxDecoration(
                         color:
                             _getStatusColor(status).withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color:
                               _getStatusColor(status).withValues(alpha: 0.5),

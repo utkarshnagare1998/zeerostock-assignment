@@ -35,6 +35,7 @@ class Datum {
     DateTime date;
     String reason;
     String status;
+    String? workflowLevelStatus;
     bool isDeleted;
     dynamic deletedBy;
     dynamic deletedAt;
@@ -52,6 +53,7 @@ class Datum {
         required this.date,
         required this.reason,
         required this.status,
+        this.workflowLevelStatus,
         required this.isDeleted,
         required this.deletedBy,
         required this.deletedAt,
@@ -70,6 +72,7 @@ class Datum {
         date: DateTime.parse(json["date"]),
         reason: json["reason"],
         status: json["status"],
+        workflowLevelStatus: json["workflow_level_status"],
         isDeleted: json["is_deleted"],
         deletedBy: json["deleted_by"],
         deletedAt: json["deleted_at"],
@@ -88,6 +91,7 @@ class Datum {
         "date": "${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}",
         "reason": reason,
         "status": status,
+        "workflow_level_status": workflowLevelStatus,
         "is_deleted": isDeleted,
         "deleted_by": deletedBy,
         "deleted_at": deletedAt,
