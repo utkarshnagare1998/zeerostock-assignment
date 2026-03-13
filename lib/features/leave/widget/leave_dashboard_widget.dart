@@ -260,12 +260,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                                 controller.selectedTabIndex,
                                 controller.selectTab),
                           ],
-                          8.width,
-                          _buildTabButton(
-                              "Hybrid Work Request",
-                              4,
-                              controller.selectedTabIndex,
-                              controller.selectTab),
+                         
                           8.width,
                           if (hasINVPPermission) _buildTabButton(
                               "Invalid Attendance Requests",
@@ -307,12 +302,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                                 controller.selectedTabIndex,
                                 controller.selectTab),
                           ],
-                           8.width,
-                          _buildTabButton(
-                              "Hybrid Work Request",
-                              4,
-                              controller.selectedTabIndex,
-                              controller.selectTab),
+                          
                           8.width,
                           if (hasINVPPermission) _buildTabButton(
                               "Invalid Attendance Requests",
