@@ -208,7 +208,7 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                "Rejected Reason: ",
+                "Cancle Reason: ",
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 13,
                   color: AppColors.textGreyColor,
