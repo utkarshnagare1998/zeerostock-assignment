@@ -260,6 +260,8 @@ class LeaveDashboardWidget extends StatelessWidget {
                                 controller.selectedTabIndex,
                                 controller.selectTab),
                           ],
+                        
+                         
                          
                           8.width,
                           if (hasINVPPermission) _buildTabButton(
@@ -302,6 +304,8 @@ class LeaveDashboardWidget extends StatelessWidget {
                                 controller.selectedTabIndex,
                                 controller.selectTab),
                           ],
+                          
+                        
                           
                           8.width,
                           if (hasINVPPermission) _buildTabButton(
