@@ -9,7 +9,7 @@ import '../../../utils/networks/network_service.dart';
 import '../model/app_version_model_response.dart';
 import '../model/get_user_model_repsponse.dart';
 import '../model/get_user_permission_response.dart';
-
+ 
 abstract class BottomRepo {
   Future<GetUserModelResponse?> getBottomModel({required String? clienId});
   Future<UserPermissionResponseModel?> getBottomUserPermission({
@@ -19,15 +19,15 @@ abstract class BottomRepo {
   Future<AppVersionModelResponse?> getAppVersionCheck();
   Future<DateFormatDeviceCheck?> dateformatDeviceCheck( String ?clienId);
 }
-
+ 
 /// Singleton implementation of BottomRepo
 class BottomRepoImpl implements BottomRepo {
   static final BottomRepoImpl _instance = BottomRepoImpl._internal();
   BottomRepoImpl._internal();
   factory BottomRepoImpl() => _instance;
-
+ 
   final NetworkService _service = getIt<NetworkService>();
-
+ 
   @override
   Future<GetUserModelResponse?> getBottomModel(
       {required String? clienId}) async {
@@ -41,7 +41,7 @@ class BottomRepoImpl implements BottomRepo {
       return null;
     }
   }
-
+ 
   @override
   Future<UserPermissionResponseModel?> getBottomUserPermission({
     required String? clienId,
@@ -50,7 +50,7 @@ class BottomRepoImpl implements BottomRepo {
     const int maxAttempts = 3;
     int attempt = 0;
     dynamic lastError;
-
+ 
     while (attempt < maxAttempts) {
       attempt++;
       try {
@@ -69,11 +69,11 @@ class BottomRepoImpl implements BottomRepo {
         await Future<void>.delayed(const Duration(milliseconds: 120));
       }
     }
-
+ 
     LoggerService.log("getBottomUserPermission exhausted retries: $lastError");
     return null;
   }
-
+ 
   @override
   Future<AppVersionModelResponse?> getAppVersionCheck() async {
     try {
@@ -86,7 +86,7 @@ class BottomRepoImpl implements BottomRepo {
       return null;
     }
   }
-
+ 
 @override
 Future<DateFormatDeviceCheck?> dateformatDeviceCheck(String? clientId) async {
   try {
@@ -97,7 +97,7 @@ Future<DateFormatDeviceCheck?> dateformatDeviceCheck(String? clientId) async {
     }
  
     final endpoint = "${EndPoint.dateFormatDeviceCheck}$deviceId/setup";
-
+ 
     final requestBody = {
       "client_id": clientId,
     };
@@ -105,7 +105,7 @@ Future<DateFormatDeviceCheck?> dateformatDeviceCheck(String? clientId) async {
     final response = await _service.putRequest(endpoint, body: requestBody);
     LoggerService.log("dateformatDeviceCheck success");
     return DateFormatDeviceCheck.fromJson(response);
-  } on DioException catch (dioError) {
+  } on DioError catch (dioError) {
     if (dioError.response != null && dioError.response?.data is Map) {
       String? errorMessage;
       if (dioError.response?.data['message'] != null) {
@@ -128,5 +128,5 @@ Future<DateFormatDeviceCheck?> dateformatDeviceCheck(String? clientId) async {
     return null;
   }
 }
-
+ 
 }
