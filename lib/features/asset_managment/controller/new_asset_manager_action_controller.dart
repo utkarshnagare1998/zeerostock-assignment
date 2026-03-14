@@ -506,8 +506,9 @@ class NewAssetManagerActionController extends GetxController {
 
       await newAssetsController.getAssetRequestDetails(requestId ?? '');
       await assetsController.getAllRequiest();
-      allocationData = null;
+      await fetchAllocationData();
 
+      selectedImageFile = null;
       hideLoadingDialog();
       ToastServices.dismissProgress();
       isSaving = false;

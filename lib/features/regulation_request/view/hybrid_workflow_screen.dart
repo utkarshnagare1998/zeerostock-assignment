@@ -48,7 +48,7 @@ class HybridWorkflowScreen extends StatelessWidget {
                     final levels = _mapToWorkflowLevels(ctrl.levels, currentUserId);
     
                     return SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                       child: Column(
                         
                         crossAxisAlignment: CrossAxisAlignment.start,

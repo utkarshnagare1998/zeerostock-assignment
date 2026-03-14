@@ -159,7 +159,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   if (isRegularizationEnabled &&
                       status != 'REGULARIZE_PENDING' &&
                       status != 'CO' &&
-                      status != 'COMP_OFF_PENDING') {
+                      status != 'COMP_OFF_PENDING' &&
+                      status != 'PL') {
                     return InkWell(
                       onTap: onRegularizeTap,
                       child: Padding(
@@ -177,6 +178,14 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                   }
                   return const SizedBox.shrink();
                 } else {
+                  final bool showRegularize = isRegularizationEnabled &&
+                      status != 'REGULARIZE_PENDING' &&
+                      status != 'CO' &&
+                      status != 'COMP_OFF_PENDING' &&
+                      status != 'P' &&
+                      status != 'PL';
+
+                  if (showRegularize) {
                   return PopupMenuButton<String>(
                     elevation: 1,
                     color: AppColors.bottomBarBackColor,
@@ -201,10 +210,6 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                             ),
                           ),
                         ),
-                      if (isRegularizationEnabled &&
-                          status != 'REGULARIZE_PENDING' &&
-                          status != 'CO' &&
-                          status != 'COMP_OFF_PENDING')
                         PopupMenuItem(
                           value: 'regularize',
                           child: Text(
@@ -217,6 +222,23 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                         ),
                     ],
                   );
+                  } else if (hasInvalidAttendancePermission) {
+                    return InkWell(
+                      onTap: onInvalidAttendanceTap,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+                        child: Text(
+                          "Invalid Attendance",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.parentBgColor,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  return const SizedBox.shrink();
                 }
 
               },

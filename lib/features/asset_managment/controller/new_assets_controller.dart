@@ -35,6 +35,7 @@ class NewAssetsController extends GetxController {
 
   // Pagination properties
   int currentPage = 1;
+  int assetNamesPage = 1; 
   int pageSize = 10;
   int pageAssetSize = 1000;
   int totalRecords = 0;
@@ -355,7 +356,7 @@ void onInit() {
     try {
       if (isRefresh) {
         assetsIdByName.clear();
-        currentPage = 1;
+        assetNamesPage = 1;
       }
       isLoading = true;
       update([listKey]);
