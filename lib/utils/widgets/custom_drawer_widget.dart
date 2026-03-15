@@ -668,24 +668,23 @@ final bool isManager =
                             },
                           ),
 
-                          // Daily Check IN/OUT
-                          if (_hasModule(logic, 'Asset Management'))
-                            Builder(builder: (context) {
-                              if (logic.hasPermissionAction('ASCH', 'daily_checkout') ||
-                                  logic.hasPermissionAction('ASCH', 'activity_logs')) {
-                                return _buildDrawerItem(
-                                  title: "Daily Asset Check In/Out",
-                                  icon: Icons.schedule_outlined,
-                                  onTap: () {
-                                    _navigateAndPop(
-                                      context,
-                                      AppRoutes.assetCheckoutInOutScreen,
-                                    );
-                                  },
-                                );
-                              }
-                              return const SizedBox.shrink();
-                            }),
+                        // Daily Check IN/OUT
+                        if (_hasModule(logic, 'Asset Management'))
+                          Builder(builder: (context) {
+                              if (logic.hasPermissionAction('ASCH', 'daily_checkout')) {
+                              return _buildDrawerItem(
+                                title: "Daily Asset Check In/Out",
+                                icon: Icons.schedule_outlined,
+                                onTap: () {
+                                  _navigateAndPop(
+                                    context,
+                                    AppRoutes.assetCheckoutInOutScreen,
+                                  );
+                                },
+                              );
+                            }
+                            return const SizedBox.shrink();
+                          }),
 
 
 
