@@ -409,8 +409,8 @@ class RepairManagerActionController extends GetxController {
 
             if (!uniqueAssets.containsKey(assetId)) {
               String uniqueIdentifier;
-              if (asset.uniqueIdentifier != null && asset.uniqueIdentifier!.isNotEmpty) {
-                uniqueIdentifier = asset.uniqueIdentifier!.trim();
+              if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.isNotEmpty) {
+                uniqueIdentifier = asset.uniqueIdentifier.trim();
               } else if (asset.serialNumber != null &&
                   asset.serialNumber.toString().trim().isNotEmpty) {
                 uniqueIdentifier = asset.serialNumber.toString().trim();

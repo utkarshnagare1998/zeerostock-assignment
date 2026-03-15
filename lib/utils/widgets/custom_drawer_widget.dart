@@ -496,11 +496,11 @@ class CustomDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final BottomNavBarController controller =
         Get.find<BottomNavBarController>();
-
+    
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
-    final profileController = Get.find<ProfileController>();
-    final bool isManager =
-        profileController.profileUserDataResponse?.user?.isManager ?? false;
+                       final profileController = Get.find<ProfileController>();
+final bool isManager =
+    profileController.profileUserDataResponse?.user?.isManager ?? false;
 
     return Drawer(
       // width: MediaQuery.of(context).size.width * 0.75,
@@ -599,7 +599,7 @@ class CustomDrawer extends StatelessWidget {
                         //       _navigateAndPop(context, AppRoutes.leaveRequest);
                         //     },
                         //   ),
-
+                        
                         //if (isManager && _hasModule(logic, 'My HRMS'))
                         if (_hasModule(logic,'My HRMS'))
                           EnhancedDrawerItem(
@@ -648,17 +648,17 @@ class CustomDrawer extends StatelessWidget {
                                   context, AppRoutes.addAssetRequiestScreen);
                             },
                           ),
-                        EnhancedDrawerItem(
-                          permissionCode: 'MA',
-                          requiredActions: const ['read'],
-                          title: "Resign Request",
-                          icon: Icons.logout_outlined,
-                          onTap: () {
+                           EnhancedDrawerItem(
+                            permissionCode: 'MA',
+                            requiredActions: const ['read'],
+                            title: "Resign Request",
+                            icon: Icons.laptop_mac_outlined,
+                            onTap: () {
                               _navigateAndPop(
                                   context, AppRoutes.myApprovalResignationRequestScreen);
-                          },
-                        ),
-                        if (_hasModule(logic, 'Exam'))
+                            },
+                          ),
+                            if (_hasModule(logic, 'Exam'))
                           EnhancedDrawerItem(
                             permissionCode: "EXR",
                             title: "Result",
@@ -738,10 +738,10 @@ class CustomDrawer extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(left: 16),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16),
                         child: _buildSectionHeader("(${GetStorage().read(LocalStorageKeyStrings.clientName)})"),
-            ),
+                      ),
 
             if (GroupHelper.hasMultipleGroups())
               Padding(
@@ -1522,10 +1522,10 @@ class EnhancedDrawerItem extends StatelessWidget {
         requiredActions!.isNotEmpty) {
       if (matchAnyAction) {
         hasPermission = requiredActions!.any(
-            (action) => controller.hasPermissionAction(permissionCode, action));
+          (action) => controller.hasPermissionAction(permissionCode, action));
       } else {
         hasPermission = requiredActions!.every(
-            (action) => controller.hasPermissionAction(permissionCode, action));
+          (action) => controller.hasPermissionAction(permissionCode, action));
       }
     }
 

@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
@@ -25,7 +24,6 @@ import 'calendar_controller.dart';
 import '../../profile/controller/profile_controller.dart';
 import '../../employeepip/repo/employee_pip_repo.dart';
 import '../../../utils/logger_service.dart';
-import '../../profile/model/profile_user_model.dart' hide Shift;
 
 class DashboardController extends GetxController {
   final IDashboardRepo dashboardRepo = DashboardRepo();
@@ -587,8 +585,6 @@ Future<void> fetchPipAndHostelPermission() async {
         data["longitude"] = position.longitude.toString();
       }
 
-      await _addNetworkIpAddress(data, user);
-
       switch (action.toLowerCase().trim()) {
         case 'punch_in':
           data["in_time"] = hhmmss;
@@ -738,8 +734,6 @@ Future<void> fetchPipAndHostelPermission() async {
         data["longitude"] = position.longitude.toString();
       }
 
-      await _addNetworkIpAddress(data, user);
-
       final response = await dashboardRepo.puntchInOut(data: data,clientID: clientID);
 
       if (response['success'] == true) {
@@ -816,48 +810,6 @@ Future<void> fetchPipAndHostelPermission() async {
     }
     attendance.outTime = latestPunchOutTime;
     attendance.status = "O";
-  }
-
-  Future<void> _addNetworkIpAddress(Map<String, dynamic> data, User? user) async {
-    if (user == null) {
-      return;
-    }
-    
-    final userHrmsConfiguration = user.userHrmsConfiguration;
-    final userMapping = (user.userMappings != null && user.userMappings!.isNotEmpty) 
-        ? user.userMappings!.first 
-        : null;
-
-    final bool isIpBasedConfig = userHrmsConfiguration?.isIpAddressBased == true;
-    final bool isIpBasedMapping = userMapping?.isIpAddressBased == true;
-    final bool isIpAddressBased = isIpBasedConfig || isIpBasedMapping;
-    
-    if (isIpAddressBased) {
-      try {
-        String? networkIp;
-        final interfaces = await NetworkInterface.list(
-          includeLoopback: false,
-          type: InternetAddressType.IPv4,
-        );
-        for (final iface in interfaces) {
-          for (final addr in iface.addresses) {
-            if (!addr.isLoopback) {
-              networkIp = addr.address;
-              break;
-            }
-          }
-          if (networkIp != null) break;
-        }
-        if (networkIp != null && networkIp.isNotEmpty) {
-          data["ip_address"] = networkIp;
-        } else {
-        }
-      } catch (e) {
-        LoggerService.log("Error in network IP: $e");
-      }
-    } else {
-      LoggerService.log("isIpAddressBased is false, skipping IP resolution");
-    }
   }
 
   void setPunchInState(bool isPunchedIn) {

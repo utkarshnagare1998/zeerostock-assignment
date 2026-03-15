@@ -63,14 +63,18 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
     }
 
     assetFocusNode.addListener(() {
-      if (!assetFocusNode.hasFocus) {
+      if (assetFocusNode.hasFocus) {
+        controller.setVisibility('asset', true);
+      } else {
         Future.delayed(const Duration(milliseconds: 200), () {
           if (mounted) controller.setVisibility('asset', false);
         });
       }
     });
     priorityFocusNode.addListener(() {
-      if (!priorityFocusNode.hasFocus) {
+      if (priorityFocusNode.hasFocus) {
+        controller.setVisibility('priority', true);
+      } else {
         Future.delayed(const Duration(milliseconds: 200), () {
           if (mounted) controller.setVisibility('priority', false);
         });
@@ -78,7 +82,9 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
     });
 
     requestTypeFocusNode.addListener(() {
-      if (!requestTypeFocusNode.hasFocus) {
+      if (requestTypeFocusNode.hasFocus) {
+        controller.setVisibility('requestType', true);
+      } else {
         Future.delayed(const Duration(milliseconds: 200), () {
           if (mounted) controller.setVisibility('requestType', false);
         });

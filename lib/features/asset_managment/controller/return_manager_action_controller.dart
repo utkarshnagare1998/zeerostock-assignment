@@ -144,7 +144,7 @@ class ReturnManagerActionController extends GetxController {
               try {
                 if (asset.uniqueIdentifier != null &&
                     asset.uniqueIdentifier.toString().isNotEmpty) {
-                  uniqueIdentifier = asset.uniqueIdentifier!.trim();
+                  uniqueIdentifier = asset.uniqueIdentifier.trim();
                 } else if (asset.serialNumber != null &&
                     asset.serialNumber.toString().trim().isNotEmpty &&
                     asset.serialNumber.toString().trim() != 'null') {

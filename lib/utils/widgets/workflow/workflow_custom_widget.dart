@@ -78,7 +78,6 @@ class WorkflowCustomWidget extends StatefulWidget {
   final VoidCallback? onRefresh;
   final bool shrinkWrap;
   final ScrollPhysics? physics;
-  final EdgeInsetsGeometry listPadding;
 
   const WorkflowCustomWidget({
     super.key,
@@ -91,7 +90,6 @@ class WorkflowCustomWidget extends StatefulWidget {
     this.onRefresh,
     this.shrinkWrap = false,
     this.physics,
-    this.listPadding = const EdgeInsets.all(20.0),
   });
 
   @override
@@ -178,7 +176,7 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
     }
 
     return ListView(
-      padding: widget.listPadding,
+      padding: const EdgeInsets.all(20.0),
       shrinkWrap: widget.shrinkWrap,
       physics: widget.physics,
       children: [

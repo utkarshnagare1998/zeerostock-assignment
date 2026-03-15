@@ -61,7 +61,7 @@ class HybridWorkflowScreen extends StatelessWidget {
                             errorMessage: ctrl.errorMessage,
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
-                            listPadding: EdgeInsets.zero,
+                            // listPadding: EdgeInsets.zero,
                             onRefresh: () => ctrl.fetchWorkflowDetails(triggerId),
                             onApprove: isReadOnly
                                 ? null

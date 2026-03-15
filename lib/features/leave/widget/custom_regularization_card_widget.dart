@@ -30,11 +30,6 @@ class CustomRegularizationCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasTotalHours = regularizationData.logs != null &&
-        regularizationData.logs!.isNotEmpty &&
-        regularizationData.logs!.last.totalHours != null &&
-        regularizationData.logs!.last.totalHours!.trim().isNotEmpty;
-
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -130,7 +125,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
               ),
             ],
           ),
-         10.height,
+          12.height,
 
           // In & Out Time Row
           _buildInfoRow(
@@ -144,7 +139,10 @@ class CustomRegularizationCardWidget extends StatelessWidget {
               regularizationData.approverNames!.isNotEmpty)
             Column(
               children: [
-          if (hasTotalHours) ...[
+          if (regularizationData.logs != null &&
+    regularizationData.logs!.isNotEmpty &&
+    (regularizationData.logs!.last.totalHours != null &&
+        regularizationData.logs!.last.totalHours!.trim().isNotEmpty))
   Row(
     children: [
       Text(
@@ -164,8 +162,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
       ),
     ],
   ),
-           10.height,
-          ],
+           8.height,
                 Row(
                   children: [
                     Expanded(
@@ -194,7 +191,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                     ),
                   ],
                 ),
-                10.height,
+                8.height,
               ],
             ),
           
@@ -211,7 +208,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                   onToggle: onToggleCancelReason ?? onToggle,
                   labelColor: AppColors.white.withValues(alpha:0.7),
                 ),
-               10.height,
+                8.height,
               ],
             ),
           
@@ -226,7 +223,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                   onToggle: onToggle,
                   labelColor: AppColors.white.withValues(alpha:0.7),
                 ),
-                10.height,
+                8.height,
               ],
             ),
         ],
