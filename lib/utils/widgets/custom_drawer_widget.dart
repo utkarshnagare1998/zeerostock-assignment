@@ -671,8 +671,7 @@ class CustomDrawer extends StatelessWidget {
                         // Daily Check IN/OUT
                         if (_hasModule(logic, 'Asset Management'))
                           Builder(builder: (context) {
-                              if (logic.hasPermissionAction('ASCH', 'daily_checkout') ||
-                                  logic.hasPermissionAction('ASCH', 'activity_logs')) {
+                              if (logic.hasPermissionAction('ASCH', 'daily_checkout')) {
                               return _buildDrawerItem(
                                 title: "Daily Asset Check In/Out",
                                 icon: Icons.schedule_outlined,
