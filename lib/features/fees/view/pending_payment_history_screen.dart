@@ -4,13 +4,11 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/fees/controller/fees_details_controller.dart';
-import 'package:office_book_app/features/fees/controller/fees_payment_history_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
 import 'package:office_book_app/utils/widgets/footer_widget.dart';
@@ -61,7 +59,7 @@ class PendingPaymentHistoryScreen extends StatelessWidget {
                             icon: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: AppColors.white.withOpacity(0.1),
+                                color: AppColors.white.withValues(alpha:0.1),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(Icons.arrow_back, color: AppColors.white, size: 20),
@@ -172,7 +170,7 @@ class _SummaryCards extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: AppColors.white.withOpacity(0.15),
+                      color: AppColors.white.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
@@ -189,7 +187,7 @@ class _SummaryCards extends StatelessWidget {
                         Text(
                           'Total Fees',
                           style: AppTextStyle.mediumNormalText.copyWith(
-                            color: AppColors.white.withOpacity(0.8),
+                            color: AppColors.white.withValues(alpha: 0.8),
                             fontSize: 14,
                           ),
                         ),
@@ -210,7 +208,7 @@ class _SummaryCards extends StatelessWidget {
               20.height,
               Container(
                 height: 1,
-                color: AppColors.white.withOpacity(0.2),
+                color: AppColors.white.withValues(alpha: 0.2),
               ),
               20.height,
               Row(
@@ -226,7 +224,7 @@ class _SummaryCards extends StatelessWidget {
                   Container(
                     width: 1,
                     height: 40,
-                    color: AppColors.white.withOpacity(0.2),
+                    color: AppColors.white.withValues(alpha: 0.2),
                   ),
                   Expanded(
                     child: _buildMiniStat(
@@ -253,7 +251,7 @@ class _SummaryCards extends StatelessWidget {
         Text(
           label,
           style: AppTextStyle.smallNormalText.copyWith(
-            color: AppColors.white.withOpacity(0.7),
+            color: AppColors.white.withValues(alpha: 0.7),
             fontSize: 12,
           ),
         ),
@@ -372,12 +370,12 @@ class _InstallmentCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isPaid
-              ? AppColors.greenColor.withOpacity(0.3)
-              : AppColors.divideColor.withOpacity(0.3),
+              ? AppColors.greenColor.withValues(alpha: 0.3)
+              : AppColors.divideColor.withValues(alpha: 0.3),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -403,8 +401,8 @@ class _InstallmentCard extends StatelessWidget {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: isPaid
-                            ? AppColors.greenColor.withOpacity(0.15)
-                            : AppColors.orangeColor.withOpacity(0.15),
+                            ? AppColors.greenColor.withValues(alpha: 0.15)
+                            : AppColors.orangeColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
@@ -446,7 +444,7 @@ class _InstallmentCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.backgroundColor.withOpacity(0.5),
+                    color: AppColors.backgroundColor.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Column(
@@ -586,7 +584,7 @@ class _StatusChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(

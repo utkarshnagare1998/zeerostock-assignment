@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
-import '../../leave/controller/leave_controller.dart';
-import 'package:get/get.dart';
 
 class BreakAdjustmentCardWidget extends StatelessWidget {
   final String employeeName;
@@ -83,12 +79,12 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.bottomBarBackColor,
         borderRadius: BorderRadius.circular(10),
-        border: showStatusBorder 
-          ? Border.all(
-              color: statusColor.withOpacity(0.5),
-              width: 1,
-            )
-          : null,
+        border: showStatusBorder
+            ? Border.all(
+                color: statusColor.withValues(alpha: 0.5),
+                width: 1,
+              )
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,17 +124,18 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
               ],
             ),
           12.height,
-
           Row(
             children: [
-              Expanded(child: _buildInfoRow("Break Time", breakStartTime ?? "--", "break-$index")),
+              Expanded(
+                  child: _buildInfoRow(
+                      "Break Time", breakStartTime ?? "--", "break-$index")),
               12.width,
-              Expanded(child: _buildInfoRow("Resume Time", resumedTime ?? "--", "resume-$index")),
+              Expanded(
+                  child: _buildInfoRow(
+                      "Resume Time", resumedTime ?? "--", "resume-$index")),
             ],
           ),
           8.height,
-
-
           if (showFullDetails) ...[
             Row(
               children: [
@@ -165,18 +162,21 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
             ),
             8.height,
           ],
-
           Row(
             children: [
               Expanded(child: _buildInfoRow("Date", date, "date-$index")),
-              if (approvedBy != null && approvedBy!.isNotEmpty && approvedBy != " " && approvedBy != "null null") ...[
+              if (approvedBy != null &&
+                  approvedBy!.isNotEmpty &&
+                  approvedBy != " " &&
+                  approvedBy != "null null") ...[
                 12.width,
-                Expanded(child: _buildInfoRow("Approved By", approvedBy!, "approved-$index")),
+                Expanded(
+                    child: _buildInfoRow(
+                        "Approved By", approvedBy!, "approved-$index")),
               ],
             ],
           ),
           12.height,
-
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -203,39 +203,36 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
               ),
             ],
           ),
-
-         8.height,
-Row(
-  crossAxisAlignment: CrossAxisAlignment.start,
-  children: [
-    Text(
-      "Rejected Reason: ",
-      style: AppTextStyle.mediumNormalText.copyWith(
-        fontSize: 13,
-        color: AppColors.textGreyColor,
-      ),
-    ),
-    Expanded(
-      child: GestureDetector(
-        onTap: onToggle,
-        child: Text(
-          (rejectionReason != null && rejectionReason!.isNotEmpty)
-              ? rejectionReason!
-              : "-",
-          maxLines: isExpanded ? null : 1,
-          overflow: isExpanded ? null : TextOverflow.ellipsis,
-          style: AppTextStyle.mediumNormalText.copyWith(
-            fontSize: 14,
-            color: AppColors.white,
+          8.height,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Cancle Reason: ",
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 13,
+                  color: AppColors.textGreyColor,
+                ),
+              ),
+              Expanded(
+                child: GestureDetector(
+                  onTap: onToggle,
+                  child: Text(
+                    (rejectionReason != null && rejectionReason!.isNotEmpty)
+                        ? rejectionReason!
+                        : "-",
+                    maxLines: isExpanded ? null : 1,
+                    overflow: isExpanded ? null : TextOverflow.ellipsis,
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      fontSize: 14,
+                      color: AppColors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
-      ),
-    ),
-  ],
-),
-
           15.height,
-
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -244,7 +241,9 @@ Row(
                   onViewProof ?? () {},
                   "View Proof",
                 ),
-              if (status?.toLowerCase() == 'pending' && onApprove != null && onReject != null) ...[
+              if (status?.toLowerCase() == 'pending' &&
+                  onApprove != null &&
+                  onReject != null) ...[
                 if (proof != null && proof!.isNotEmpty) 12.width,
                 _breakAttachmentActionButtons(
                   onApprove!,
@@ -308,7 +307,7 @@ Row(
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: statusColor.withOpacity(0.15),
+        color: statusColor.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: statusColor, width: 1),
       ),

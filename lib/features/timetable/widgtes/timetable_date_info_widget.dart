@@ -27,7 +27,7 @@ class TimetableDateInfoWidget extends StatelessWidget {
         gradient: LinearGradient(
           colors: [
             AppColors.parentBgColor,
-            AppColors.parentBgColor.withOpacity(0.8),
+            AppColors.parentBgColor.withValues(alpha:0.8),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -35,7 +35,7 @@ class TimetableDateInfoWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
           BoxShadow(
-            color: AppColors.parentBgColor.withOpacity(0.3),
+            color: AppColors.parentBgColor.withValues(alpha:0.3),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -60,7 +60,7 @@ class TimetableDateInfoWidget extends StatelessWidget {
                 "$classCount Lecture scheduled",
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 14,
-                  color: AppColors.white.withOpacity(0.9),
+                  color: AppColors.white.withValues(alpha:0.9),
                 ),
               ),
             ],
@@ -72,7 +72,7 @@ class TimetableDateInfoWidget extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.white.withOpacity(0.2),
+                color: AppColors.white.withValues(alpha:0.2),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const Icon(

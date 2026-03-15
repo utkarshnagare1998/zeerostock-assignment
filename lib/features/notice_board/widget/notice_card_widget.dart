@@ -38,8 +38,8 @@ class NoticeCardWidget extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           side: BorderSide(
             color: isActive
-                ? Colors.green.withOpacity(0.3)
-                : Colors.grey.withOpacity(0.3),
+                ? Colors.green.withValues(alpha:0.3)
+                : Colors.grey.withValues(alpha:0.3),
             width: 1,
           ),
         ),
@@ -101,26 +101,26 @@ class NoticeCardWidget extends StatelessWidget {
                     Icon(
                       Icons.access_time,
                       size: 14,
-                      color: AppColors.textGreyColor.withOpacity(0.7),
+                      color: AppColors.textGreyColor.withValues(alpha:0.7),
                     ),
                     4.width,
                     Text(
                       'Created: ${DateTimeConversion.formatDateString(createdAt)}',                      style: AppTextStyle.mediumNormalText.copyWith(
                         fontSize: 12,
-                        color: AppColors.textGreyColor.withOpacity(0.8),
+                        color: AppColors.textGreyColor.withValues(alpha:0.8),
                       ),
                     ),
                     const Spacer(),
                     Icon(
                       Icons.event,
                       size: 14,
-                      color: AppColors.textGreyColor.withOpacity(0.7),
+                      color: AppColors.textGreyColor.withValues(alpha:0.7),
                     ),
                     4.width,
                     Text(
           'Valid till: ${DateTimeConversion.formatDateString(validTill)}',                      style: AppTextStyle.mediumNormalText.copyWith(
                         fontSize: 12,
-                        color: AppColors.textGreyColor.withOpacity(0.8),
+                        color: AppColors.textGreyColor.withValues(alpha:0.8),
                       ),
                     ),
                   ],
@@ -140,17 +140,17 @@ class NoticeCardWidget extends StatelessWidget {
 
     switch (status.toLowerCase()) {
       case 'active':
-        chipColor = Colors.green.withOpacity(0.1);
+        chipColor = Colors.green.withValues(alpha:0.1);
         textColor = Colors.green;
         displayStatus = 'Active';
         break;
       case 'inactive':
-        chipColor = Colors.red.withOpacity(0.1);
+        chipColor = Colors.red.withValues(alpha:0.1);
         textColor = Colors.red;
         displayStatus = 'Inactive';
         break;
       default:
-        chipColor = Colors.orange.withOpacity(0.1);
+        chipColor = Colors.orange.withValues(alpha:0.1);
         textColor = Colors.orange;
         displayStatus = status;
     }
@@ -178,7 +178,7 @@ class NoticeCardWidget extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: AppColors.parentBgColor.withOpacity(0.1),
+          color: AppColors.parentBgColor.withValues(alpha:0.1),
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
@@ -204,7 +204,7 @@ class NoticeCardWidget extends StatelessWidget {
                   child: Icon(
                     _getAttachmentIcon(type),
                     size: 16,
-                    color: AppColors.parentBgColor.withOpacity(0.8),
+                    color: AppColors.parentBgColor.withValues(alpha:0.8),
                   ),
                 )),
             if (attachmentTypes.length > 3) ...[
@@ -213,7 +213,7 @@ class NoticeCardWidget extends StatelessWidget {
                 '+${attachmentTypes.length - 3}',
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 11,
-                  color: AppColors.parentBgColor.withOpacity(0.8),
+                  color: AppColors.parentBgColor.withValues(alpha:0.8),
                   fontWeight: FontWeight.w500,
                 ),
               ),

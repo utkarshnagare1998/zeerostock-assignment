@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
@@ -154,7 +153,7 @@ class _MyAssetRequestSheetState extends State<MyAssetRequestList> {
                           color: AppColors.bottomBarBackColor,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                              color: AppColors.divideColor.withOpacity(0.3)),
+                              color: AppColors.divideColor.withValues(alpha:0.3)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,14 +161,14 @@ class _MyAssetRequestSheetState extends State<MyAssetRequestList> {
                             _buildRow(
                               "Asset Category",
                               item.asset.assetCategory.subType == null ||
-                                      item.asset.assetCategory.subType!.isEmpty
+                                      item.asset.assetCategory.subType.isEmpty
                                   ? item.asset.assetCategory.name
                                   : "${item.asset.assetCategory.name} - ${item.asset.assetCategory.subType}",
                             ),
                             const Divider(
                                 color: AppColors.divideColor, height: 16),
                             _buildRow("Unique ID",
-                                item.asset.uniqueIdentifier ?? "-"),
+                                item.asset.uniqueIdentifier),
                             8.height,
                             _buildRow("Serial Number",
                                 item.asset.serialNumber ?? "-"),

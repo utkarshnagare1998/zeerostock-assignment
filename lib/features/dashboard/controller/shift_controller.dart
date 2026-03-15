@@ -1,10 +1,8 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:developer';
+
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:get/state_manager.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -13,7 +11,6 @@ import '../../../utils/date_conversion.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../model/shift_response_model.dart';
 import '../repo/dashboard_repo.dart';
-import 'package:collection/collection.dart';
 
 class ShiftController extends GetxController {
   static const String shiftDropdownKey = "shiftDropdownKey";
@@ -173,7 +170,7 @@ class ShiftController extends GetxController {
                                      
                                       borderRadius: BorderRadius.circular(8),
                                       border: Border.all(
-                                          color: AppColors.white.withOpacity(0.1)
+                                          color: AppColors.white.withValues(alpha:0.1),
                                     ),),
                               child: Row(
                                 children: [
@@ -184,7 +181,7 @@ class ShiftController extends GetxController {
                                         setState(() => selectedId = s.id),
                                     activeColor: AppColors.parentBgColor,
                                     side: BorderSide(         
-    color: AppColors.white.withOpacity(00.1),    
+    color: AppColors.white.withValues(alpha:0.1),    
     width: 2.0,            
   ),
                                   ),
@@ -200,11 +197,11 @@ class ShiftController extends GetxController {
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
-                                          'In Time: ${formatToHoursMinutess(DateTimeConversion.formatTimeStringWithIST(s.inTime.toString())) ?? '--'}    Out Time: ${formatToHoursMinutess(DateTimeConversion.formatTimeStringWithIST(s.outTime.toString())) ?? '--'}',
+                                          'In Time: ${formatToHoursMinutess(DateTimeConversion.formatTimeStringWithIST(s.inTime.toString())) ?? '--'}    Out Time: ${formatToHoursMinutess(DateTimeConversion.formatTimeStringWithIST(s.outTime.toString()))}',
                                           style: AppTextStyle.smallNormalText
                                               .copyWith(
-                                                  color: AppColors.white
-                                                      .withOpacity(0.7)),
+                                                  color: AppColors.white.
+                                                      withValues(alpha:0.7)),
                                         ),
                                       ],
                                     ),
@@ -230,7 +227,7 @@ class ShiftController extends GetxController {
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10),
                                 side:  BorderSide(
-                                  color: AppColors.whiteColor.withOpacity(0.1),
+                                  color: AppColors.whiteColor.withValues(alpha:0.1),
                                   width: 1,
                                 ),
                               ),
@@ -256,7 +253,7 @@ class ShiftController extends GetxController {
                             style: TextButton.styleFrom(
                               backgroundColor: AppColors.parentBgColor,
                               disabledBackgroundColor:
-                                  AppColors.textGreyColor.withOpacity(0.2),
+                                  AppColors.textGreyColor.withValues(alpha:0.2),
                               padding: const EdgeInsets.symmetric(vertical: 12),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(10)),
@@ -331,7 +328,7 @@ class ShiftController extends GetxController {
       (s) => s.id?.toString() == shiftId,
       orElse: () => Shift(),
     );
-    return shift?.shiftType ?? 'Unknown Shift';
+    return shift.shiftType ?? 'Unknown Shift';
   }
 
   bool isShiftDropdownEnabled() {

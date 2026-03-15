@@ -13,7 +13,6 @@ import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../profile/controller/profile_controller.dart';
-import 'mark_attendance_sheet.dart';
 import '../controller/dashboard_controller.dart';
 import '../controller/calendar_controller.dart';
 import '../controller/shift_controller.dart';
@@ -124,7 +123,7 @@ Row(
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF4CAF50).withOpacity(0.3),
+                    color: const Color(0xFF4CAF50).withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 4),
                   ),
@@ -141,7 +140,7 @@ Row(
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.white.withOpacity(0.8),
+                          color: Colors.white.withValues(alpha: 0.8),
                           blurRadius: 4,
                           spreadRadius: 1,
                         ),
@@ -171,7 +170,7 @@ Row(
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -193,7 +192,7 @@ Row(
       GetBuilder<ShiftController>(
   id: ShiftController.shiftDropdownKey,
   builder: (_) {
-    if (_.availableShifts.isEmpty) return SizedBox.shrink();
+    if (_.availableShifts.isEmpty) return const SizedBox.shrink();
 
     final String? storedShiftId =
         GetStorage().read(LocalStorageKeyStrings.shiftId)?.toString();
@@ -532,24 +531,25 @@ Row(
                     userHrmsConfiguration.isGeofencing == 1));
 
         bool shouldShowButtons() {
-  if (isIpAddressBased) return true;
+          if (attendance?.isHybridOverrideApplied ?? false) return true;
+          if (isIpAddressBased) return true;
   if (isOfficeIpAddressBased && !isRemoteTracker && !isMachinePunch && !isRemote && !isGeoFencing) {
-    return false;
-  }
+            return false;
+          }
     if (isRemoteTracker && !isOfficeIpAddressBased && !isMachinePunch && !isRemote && !isGeoFencing) {
-    return false;
-  }
-  
-  if (isGeoFencing && isOfficeIpAddressBased) return true;
-    if (isGeoFencing && isRemoteTracker) return true;
-    if (isRemote && isOfficeIpAddressBased) return true;
-    if (isRemote && isRemoteTracker) return true;
+            return false;
+          }
+
+          if (isGeoFencing && isOfficeIpAddressBased) return true;
+          if (isGeoFencing && isRemoteTracker) return true;
+          if (isRemote && isOfficeIpAddressBased) return true;
+          if (isRemote && isRemoteTracker) return true;
     if (!isRemoteTracker && !isOfficeIpAddressBased && (!isMachinePunch || (isMachinePunch && (isRemote || isGeoFencing || isIpAddressBased)))) {
-    return true;
-  }
-  
-  return false;
-}
+            return true;
+          }
+
+          return false;
+        }
 
             return SingleChildScrollView(
               child:
@@ -570,15 +570,15 @@ Row(
                         _StatusHalf? mapHalf(String half) {
                           switch (half) {
                             case 'HPL':
-                              return _StatusHalf('Half Paid Leave', yellow);
+                              return const _StatusHalf('Half Paid Leave', yellow);
                             case 'HUL':
-                              return _StatusHalf('Half Unpaid Leave', red);
+                              return const _StatusHalf('Half Unpaid Leave', red);
                             case 'HR':
-                              return _StatusHalf('Half Regularize', green);
+                              return const _StatusHalf('Half Regularize', green);
                               case 'HCO':
-                              return _StatusHalf('Half Comp Off', Color(0xff7c4dff));
+                              return const _StatusHalf('Half Comp Off', Color(0xff7c4dff));
                               case 'HP':                             
-                                     return _StatusHalf('Half Present', green);
+                                     return const _StatusHalf('Half Present', green);
                             default:
                               return null;
                           }

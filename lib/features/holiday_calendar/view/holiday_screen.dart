@@ -39,7 +39,7 @@ class HolidayScreen extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2C2E3E).withOpacity(0.3),
+                  color: const Color(0xFF2C2E3E).withValues(alpha:0.3),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: PopupMenuButton<int>(
@@ -51,7 +51,7 @@ class HolidayScreen extends StatelessWidget {
                         style: AppTextStyle.mediumNormalText.copyWith(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF2C2E3E),
+                          color: const Color(0xFF2C2E3E),
                         ),
                       ),
                      4.width,
@@ -151,7 +151,7 @@ class HolidayScreen extends StatelessWidget {
                   color: const Color(0xFF3A3D50),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: AppColors.parentBgColor.withOpacity(0.3),
+                    color: AppColors.parentBgColor.withValues(alpha:0.3),
                     width: 1,
                   ),
                 ),
@@ -166,7 +166,7 @@ class HolidayScreen extends StatelessWidget {
                     Container(
                       width: 1,
                       height: 40,
-                      color: Colors.white.withOpacity(0.2),
+                      color: Colors.white.withValues(alpha:0.2),
                     ),
                      _buildStatItem(
                       'Total Holidays',
@@ -294,8 +294,8 @@ class _HolidayCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isFuture
-              ? AppColors.parentBgColor.withOpacity(0.5)
-              : Colors.white.withOpacity(0.1),
+              ? AppColors.parentBgColor.withValues(alpha:0.5)
+              : Colors.white.withValues(alpha:0.1),
           width: 1,
         ),
       ),
@@ -374,8 +374,8 @@ class _HolidayCard extends StatelessWidget {
                               ),
                               decoration: BoxDecoration(
                                 color: holiday.type == 'mandatory'
-                                    ? Colors.orange.withOpacity(0.2)
-                                    : const Color(0xFF6B9EFF).withOpacity(0.2),
+                                    ? Colors.orange.withValues(alpha:0.2)
+                                    : const Color(0xFF6B9EFF).withValues(alpha:0.2),
                                 borderRadius: BorderRadius.circular(6),
                                 border: Border.all(
                                   color: holiday.type == 'mandatory'
@@ -404,7 +404,7 @@ class _HolidayCard extends StatelessWidget {
                      8.height,
                       Row(
                         children: [
-                          Icon(Icons.calendar_today,
+                          const Icon(Icons.calendar_today,
                               size: 14, color: Colors.white54),
                          6.width,
                           Text(
@@ -423,7 +423,7 @@ class _HolidayCard extends StatelessWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.parentBgColor.withOpacity(0.2),
+                                color: AppColors.parentBgColor.withValues(alpha:0.2),
                                 borderRadius: BorderRadius.circular(4),
                                 border: Border.all(
                                   color: AppColors.parentBgColor,
@@ -433,7 +433,7 @@ class _HolidayCard extends StatelessWidget {
                               child:  Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.upcoming,
+                                  const Icon(Icons.upcoming,
                                       size: 10, color: AppColors.parentBgColor),
                                   3.width,
                                   Text(
@@ -441,7 +441,7 @@ class _HolidayCard extends StatelessWidget {
                                     style: AppTextStyle.mediumNormalText.copyWith(
                                       fontSize: 9,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFFADD500),
+                                      color: const Color(0xFFADD500),
                                     ),
                                   ),
                                 ],
@@ -574,8 +574,8 @@ class _HolidayCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: holiday.type == 'mandatory'
-                                ? Colors.orange.withOpacity(0.2)
-                                : const Color(0xFF6B9EFF).withOpacity(0.2),
+                                ? Colors.orange.withValues(alpha:0.2)
+                                : const Color(0xFF6B9EFF).withValues(alpha:0.2),
                             borderRadius: BorderRadius.circular(6),
                             border: Border.all(
                               color: holiday.type == 'mandatory'
@@ -604,7 +604,7 @@ class _HolidayCard extends StatelessWidget {
               ],
             ),
             24.height,
-            Divider(color: Colors.white.withOpacity(0.1)),
+            Divider(color: Colors.white.withValues(alpha:0.1)),
             16.height,
             _detailRow(Icons.calendar_month, 'Date', formattedDate),
             if (holiday.location != null && holiday.location!.name != null)

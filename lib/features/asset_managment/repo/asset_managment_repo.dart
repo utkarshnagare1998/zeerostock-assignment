@@ -4,7 +4,6 @@ import 'package:office_book_app/features/asset_managment/model/get_asset_allocat
 import '../../../../utils/dependency_locator.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/networks/network_service.dart';
-import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/asset_response_model.dart';
 import '../model/asset_user_response_model.dart';
 import '../model/asset_allocation_response_model.dart';
@@ -23,6 +22,7 @@ abstract class IAssetRepo {
     required String clientId,
     int page = 1,
     int limit = 20,
+    Map<String, dynamic>? data,
   });
 
   Future<List<dynamic>> fetchAssets(Map<String, dynamic> data, String clientId);
@@ -80,10 +80,12 @@ class AssetRepo implements IAssetRepo {
     required String clientId,
     int page = 1,
     int limit = 20,
+    Map<String, dynamic>? data,
   }) async {
     try {
       final response = await _service.getRequest(
         "/auth/api/users/client/$clientId/users",
+        queryParameters: data,
       );
       return AssetUserResponseModel.fromJson(response);
     } catch (e) {

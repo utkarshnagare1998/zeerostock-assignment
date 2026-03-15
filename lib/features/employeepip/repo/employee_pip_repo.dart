@@ -5,7 +5,7 @@ import '../model/employee_pip_model.dart' hide Pip;
 import '../model/get_pip_permission_model.dart';
 
 abstract class IPipRepo {
-  Future<Welcome?> getAllPip({
+  Future<EmployeePip?> getAllPip({
     required String clientId,
     int page,
     int limit,
@@ -18,12 +18,21 @@ abstract class IPipRepo {
     required String pipId,
   });
 
-  Future<bool> submitTaskFeedback({
+  Future<Map<String, dynamic>?> submitTaskFeedback({
     required String clientId,
     required String taskId,
     required String feedback,
     required String date,
+    List<String>? attachments,
   });
+
+  Future<Map<String, dynamic>?> uploadPipAttachment({
+    required String clientId,
+    required String pipId,
+    required String? filePath,
+  });
+
+  Future<EmployeePip?> getAllPipForTaskOpen({required String clientId});
 }
 
 class EmployeePipRepo implements IPipRepo {
@@ -34,7 +43,7 @@ class EmployeePipRepo implements IPipRepo {
   final NetworkService _service = getIt<NetworkService>();
 
   @override
-  Future<Welcome?> getAllPip({
+  Future<EmployeePip?> getAllPip({
     required String clientId,
     int page = 1,
     int limit = 10,
@@ -54,8 +63,12 @@ class EmployeePipRepo implements IPipRepo {
       );
 
       if (response == null) return null;
+      final payload = response is Map && response['data'] is Map
+          ? response['data']
+          : response;
+      if (payload is! Map<String, dynamic>) return null;
 
-      final parsed = Welcome.fromJson(response);
+      final parsed = EmployeePip.fromJson(payload);
 
       return parsed;
     } catch (e) {
@@ -87,33 +100,75 @@ class EmployeePipRepo implements IPipRepo {
       final response = await _service.getRequest(
         "${EndPoint.getAllEmployeePIP}$clientId/pip/$pipId",
       );
-      return Pip.fromJson(response);
+      if (response == null) return null;
+      final payload = response is Map && response['data'] is Map
+          ? response['data']
+          : response;
+      if (payload is! Map<String, dynamic>) return null;
+      return Pip.fromJson(payload);
     } catch (e) {
       return null;
     }
   }
   @override
-  Future<bool> submitTaskFeedback({
+  Future<Map<String, dynamic>?> submitTaskFeedback({
     required String clientId,
     required String taskId,
     required String feedback,
     required String date,
+    List<String>? attachments,
   }) async {
+    try {
       final response = await _service.putRequest(
         "${EndPoint.getAllEmployeePIP}$clientId/task/$taskId",
         body: {
           "feedback": feedback,
           "date": date,
+          if (attachments != null && attachments.isNotEmpty) ...{
+            "attachments": attachments,
+            "attachment": attachments,
+            "proof": attachments,
+            "proofs": attachments,
+          },
         },
       );
 
       if (response is Map<String, dynamic>) {
-        if (response["success"] == false) return false;
-        return true;
+        return response;
       }
-      // Some APIs return empty body (204/200 with null) on successful PUT.
-      return true;
-    } 
+      return {"success": true};
+    } catch (e) {
+      return {
+        "success": false,
+        "error": e.toString(),
+      };
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>?> uploadPipAttachment({
+    required String clientId,
+    required String pipId,
+    required String? filePath,
+  }) async {
+    if (filePath == null || filePath.isEmpty) return null;
+    try {
+      final response = await _service.postFileRequest(
+        "${EndPoint.getAllEmployeePIP}$clientId/pip/$pipId/attachments",
+        filePath: filePath,
+      );
+
+      if (response is Map<String, dynamic>) return response;
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  Future<EmployeePip?> getAllPipForTaskOpen({required String clientId}) async {
+    return getAllPip(clientId: clientId, page: 1, limit: 1000);
+  }
 }
 
   

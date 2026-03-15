@@ -235,7 +235,7 @@ final bool showCount = widget.controller.isDropdownOpen;
                     ),
                   ),
             borderRadius: widget.border ? BorderRadius.circular(8) : null,
-            color: widget.disabled ? Colors.grey.shade800.withOpacity(0.3) : Colors.transparent,
+            color: widget.disabled ? Colors.grey.shade800.withValues(alpha:0.3) : Colors.transparent,
           ),
           child: Builder(
             builder: (context) {
@@ -275,7 +275,7 @@ final bool showCount = widget.controller.isDropdownOpen;
                         left,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: widget.disabled ? AppColors.white.withOpacity(0.5) : AppColors.white,
+                          color: widget.disabled ? AppColors.white.withValues(alpha:0.5) : AppColors.white,
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
@@ -298,7 +298,7 @@ final bool showCount = widget.controller.isDropdownOpen;
                     6.width,
                     Icon(
                         _isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-                      color: widget.disabled ? Colors.white.withOpacity(0.5) : Colors.white,
+                      color: widget.disabled ? Colors.white.withValues(alpha:0.5) : Colors.white,
                     ),
                   ],
                 ),

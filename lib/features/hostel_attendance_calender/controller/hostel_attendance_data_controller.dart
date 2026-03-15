@@ -2,7 +2,6 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import '../model/hostel_attendance_response_model.dart';
-import '../model/hostel_permission_response_model.dart';
 import '../repo/hostel_attendence_data_repo.dart';  
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';

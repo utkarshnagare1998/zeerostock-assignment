@@ -18,8 +18,6 @@ import '../../notice_board/widget/search_widget.dart';
 import '../controller/add_allocation_controller.dart';
 import '../controller/asset_filter_controller.dart';
 import '../controller/assets_requiest_controller.dart';
-import '../controller/new_assets_controller.dart';
-import '../model/asset_request_details_model.dart';
 import '../widget/all_requiest_card.dart';
 import '../widget/allocated_asset_card.dart';
 import '../widget/asset_draggable_filter_fad.dart';
@@ -269,7 +267,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                                 ),
                                 indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
                                 labelColor: AppColors.white,
-                                unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                                unselectedLabelColor: AppColors.white.withValues(alpha:0.75),
                                 labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                                 unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                                 dividerColor: Colors.transparent,
@@ -373,9 +371,9 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
             onRefresh: () async {
               await controller.getAllAssetCheckoutRequest();
             },
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: const DataNotFoundButtonWidget(
+            child: const SingleChildScrollView(
+              physics:  AlwaysScrollableScrollPhysics(),
+              child:  DataNotFoundButtonWidget(
                 title: "No Checkout Requests Found",
                 buttonActive: false,
               ),
@@ -405,9 +403,9 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                   color: AppColors.parentBgColor,
                 ),
               ),
-              noResultFound: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: const DataNotFoundButtonWidget(
+              noResultFound:const SingleChildScrollView(
+                physics:  AlwaysScrollableScrollPhysics(),
+                child:  DataNotFoundButtonWidget(
                   title: "No Checkout Requests Found",
                   buttonActive: false,
                 ),
@@ -417,8 +415,8 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                 
                 String assetName = '';
                 try {
-                   final categoryName = request.asset?.assetCategory?.name ?? 'Unknown';
-                   final subType = request.asset?.assetCategory?.subType;
+                   final categoryName = request.asset.assetCategory.name ;
+                   final subType = request.asset.assetCategory.subType;
                    assetName = (subType != null && subType.toString().isNotEmpty)
                       ? '$categoryName - $subType'
                       : categoryName;
@@ -447,16 +445,16 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                       },
                       child: AddAssetCheckoutCard(
                         assetName: assetName,
-                        uniqueIdentifier: request.asset?.uniqueIdentifier ?? '-',
-                        status: request.status ?? 'Unknown',
+                        uniqueIdentifier: request.asset.uniqueIdentifier ,
+                        status: request.status,
                         description: request.description ?? '',
                         validTill: request.validTill,
                         validFrom: request.validFrom,
-                        userName: (request.user?.firstName != null)
+                        userName: (request.user.firstName != null)
                             ? [
-                                request.user!.firstName,
-                                request.user!.middleName?.toString(),
-                                '${request.user!.lastName}'
+                                request.user.firstName,
+                                request.user.middleName?.toString(),
+                                '${request.user.lastName}'
                               ].where((e) => e != null && e.isNotEmpty).join(' ')
                             : '-',
                         checkoutRequest: request,
@@ -545,7 +543,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
           final allocatedAsset = controller.allocatedAssets[index];
           try {
             request = controller.assetsApprovedRequiersResponseModel?.requests?.firstWhere(
-              (r) => r.assetRequestId == (allocatedAsset.assetRequestId ?? ''),
+              (r) => r.assetRequestId == (allocatedAsset.assetRequestId ),
               orElse: () => null as dynamic,
             );
           } catch (e) {
@@ -557,7 +555,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
           }
           status = allocatedAsset.status.toLowerCase();
         } else {
-          request = controller.getAllRequiersResponseModel?.requests?[index];
+          request = controller.getAllRequiersResponseModel?.requests[index];
           status = _getStatusAsString(request?.status).toLowerCase();
         }
 
@@ -623,7 +621,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     } catch (e) {}
 
     if (assetType.isEmpty) {
-      assetType = _getStatusAsString(request.assetCategory?.name) ?? '';
+      assetType = _getStatusAsString(request.assetCategory?.name) ;
       try {
         if (request.assetCategory?.subType != null && request.assetCategory!.subType.toString().isNotEmpty) {
           assetType = '$assetType - ${request.assetCategory!.subType.toString().toUpperCase()}';
@@ -814,9 +812,9 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
         onAllocate: () async {
           await LocalStorageKeyStrings.appNavKey.currentContext!
               .push(AppRoutes.addAllocationScreen, extra: {
-            'memberName': allocatedAsset?.memberName ?? '',
-            'assetType': allocatedAsset?.assetType ?? '',
-            'assetRequestId': allocatedAsset?.assetRequestId ?? '',
+            'memberName': allocatedAsset.memberName ,
+            'assetType': allocatedAsset.assetType ,
+            'assetRequestId': allocatedAsset.assetRequestId,
           });
           controller.clearSearch();
         },
@@ -1109,7 +1107,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
+                    color: Colors.black.withValues(alpha:0.3),
                     blurRadius: 20,
                     offset: const Offset(0, -5),
                   ),
@@ -1131,7 +1129,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                         height: 4,
                         margin: const EdgeInsets.only(bottom: 20),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withValues(alpha:0.3),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -1140,10 +1138,10 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.parentBgColor.withOpacity(0.15),
+                              color: AppColors.parentBgColor.withValues(alpha:0.15),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Icon(
+                            child: const Icon(
                               Icons.filter_list_rounded,
                               color: AppColors.parentBgColor,
                               size: 24,
@@ -1164,7 +1162,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                             icon: Container(
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.1),
+                                color: Colors.white.withValues(alpha:0.1),
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
@@ -1209,13 +1207,13 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                                     decoration: BoxDecoration(
                                       color: selected
                                           ? AppColors.parentBgColor
-                                              .withOpacity(0.15)
-                                          : Colors.white.withOpacity(0.05),
+                                              .withValues(alpha:0.15)
+                                          : Colors.white.withValues(alpha:0.05),
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
                                         color: selected
                                             ? AppColors.parentBgColor
-                                            : Colors.white.withOpacity(0.1),
+                                            : Colors.white.withValues(alpha:0.1),
                                         width: selected ? 2 : 1,
                                       ),
                                     ),
@@ -1225,7 +1223,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                                           padding: const EdgeInsets.all(10),
                                           decoration: BoxDecoration(
                                             color: (statusData['color'] as Color)
-                                                    .withOpacity(0.15),
+                                                    .withValues(alpha:0.15),
                                             borderRadius: BorderRadius.circular(12),
                                           ),
                                           child: Icon(
@@ -1262,7 +1260,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                                               color: selected
                                                   ? AppColors.parentBgColor
                                                   : Colors.white
-                                                      .withOpacity(0.4),
+                                                      .withValues(alpha:0.4),
                                               width: 2,
                                             ),
                                           ),
@@ -1291,13 +1289,13 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                             gradient: LinearGradient(
                               colors: [
                                 AppColors.parentBgColor,
-                                AppColors.parentBgColor.withOpacity(0.8),
+                                AppColors.parentBgColor.withValues(alpha:0.8),
                               ],
                             ),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.parentBgColor.withOpacity(0.4),
+                                color: AppColors.parentBgColor.withValues(alpha:0.4),
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),

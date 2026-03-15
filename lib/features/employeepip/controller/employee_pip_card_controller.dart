@@ -67,4 +67,5 @@ class PipCardController extends GetxController {
     }
     update([assetWidgetKey]);
   }
+
 }

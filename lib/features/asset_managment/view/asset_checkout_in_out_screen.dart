@@ -7,7 +7,6 @@ import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
 import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
-import 'package:office_book_app/utils/widgets/custom_calendar_widget.dart';
 import 'package:office_book_app/features/notice_board/widget/search_widget.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:go_router/go_router.dart';
@@ -122,7 +121,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                               ),
                           indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
                               labelColor: AppColors.white,
-                          unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                          unselectedLabelColor: AppColors.white.withValues(alpha:0.75),
                           labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                           unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                               dividerColor: Colors.transparent,
@@ -196,14 +195,18 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                   id: controller.assetCheckoutKey,
                   builder: (ctrl) {
                     if (!hasCheckInOutPermission ||
-                        ctrl.checkInOutTabIndex != 0)
+                        ctrl.checkInOutTabIndex != 0) {
                       return const SizedBox.shrink();
+                    }
 
                     if (!Get.isRegistered<AssetDraggableFabController>()) {
                       Get.put(AssetDraggableFabController());
                     }
 
+                    int filterCount = ctrl.selectedCheckInOutAssetCategoryIds.length;
+
                     return AssetDraggableFilterFab(
+                      filterCount: filterCount,
                       onTap: () {
                         FocusScope.of(context).requestFocus(FocusNode());
                         ctrl.initCheckInOutTempFilters();
@@ -267,7 +270,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                 onTap: () async {
                   await context.push(AppRoutes.userAssetCheckInOutLogs, extra: {
                     'userId': item.userId,
-                    'userName': [item.user.firstName ?? '', item.user.middleName?.toString() ?? '', item.user.lastName ?? ''].where((e) => e.isNotEmpty).join(' '),
+                    'userName': [item.user.firstName , item.user.middleName?.toString() ?? '', item.user.lastName ].where((e) => e.isNotEmpty).join(' '),
                   });
                   ctrl.clearCheckInOutFilters();
                   await ctrl.getApprovedCheckoutsDetails();
@@ -297,7 +300,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                         color: AppColors.bottomBarBackColor,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: Colors.white.withOpacity(0.1),
+                          color: Colors.white.withValues(alpha:0.1),
                         ),
                       ),
                       child: Row(

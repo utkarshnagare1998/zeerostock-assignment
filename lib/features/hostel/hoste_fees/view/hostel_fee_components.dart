@@ -127,7 +127,7 @@ class _HostelFeesComponentState extends State<HostelFeesComponent> {
                           "Message: ${controller.feesDetailsModelResponseComponents?.message}\n"
                           "Total Records: ${controller.feesDetailsModelResponseComponents}",
                           style: AppTextStyle.smallNormalText.copyWith(
-                            color: AppColors.white.withOpacity(0.7),
+                            color: AppColors.white.withValues(alpha:0.7),
                           ),
                         ),
                       ),
@@ -163,7 +163,7 @@ class _HostelFeesComponentState extends State<HostelFeesComponent> {
               Text(
                 "Session: ${templates.academicSession?.session ?? 'N/A'}",
                 style: AppTextStyle.smallNormalText.copyWith(
-                    color: AppColors.white.withOpacity(0.8),
+                    color: AppColors.white.withValues(alpha:0.8),
                     overflow: TextOverflow.ellipsis),
               ),
             ],

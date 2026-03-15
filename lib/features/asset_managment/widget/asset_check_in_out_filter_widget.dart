@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../controller/asset_checkout_controller.dart';
-import '../../../utils/mic/calenadar_helper.dart';
 
 class AssetCheckInOutFilterWidget extends StatelessWidget {
   const AssetCheckInOutFilterWidget({Key? key}) : super(key: key);
@@ -17,75 +15,42 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
     return GetBuilder<AssetCheckoutController>(
       id: AssetCheckoutController.checkInOutFilterUpdateKey,
       builder: (controller) {
-        return Container(
-          height: MediaQuery.of(context).size.height * 0.72,
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-          ),
-          decoration:const BoxDecoration(
-            color: AppColors.cardBackgroundColor,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(28),
+        return Padding(
+      padding:  EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+          child: Container(
+            height: MediaQuery.of(context).size.height * 0.72,
+            padding: EdgeInsets.only(
+              left: 20,
+              right: 20,
+              top: 20,
+              bottom: MediaQuery.of(context).viewInsets.bottom + 20,
             ),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.max,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(context, controller),
-              const Divider(color: Colors.white24, height: 30),
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildAssetCategoryFilter(controller),
-                      16.height,
-                      _buildDateField(
-                        context: context,
-                        label: "Start Date",
-                        value: controller.tempCheckInOutStartDate,
-                        onTap: () async {
-                          final DateTime? picked = await CalendarHelper.showCustomCalendar(
-                            context: context,
-                            initialDate: controller.tempCheckInOutStartDate ?? DateTime.now(),
-                            firstDate: DateTime(2000),
-                            lastDate: DateTime(2101),
-                            title: "Select Start Date",
-                          );
-                          if (picked != null) {
-                            controller.setCheckInOutStartDate(picked);
-                          }
-                        },
-                      ),
-                      16.height,
-                      _buildDateField(
-                        context: context,
-                        label: "End Date",
-                        value: controller.tempCheckInOutEndDate,
-                        onTap: () async {
-                          final DateTime? picked = await CalendarHelper.showCustomCalendar(
-                            context: context,
-                            initialDate: controller.tempCheckInOutEndDate ?? controller.tempCheckInOutStartDate ?? DateTime.now(),
-                            firstDate: controller.tempCheckInOutStartDate ?? DateTime(2000),
-                            lastDate: DateTime(2101),
-                            title: "Select End Date",
-                          );
-                          if (picked != null) {
-                            controller.setCheckInOutEndDate(picked);
-                          }
-                        },
-                      ),
-                      20.height,
-                    ],
+            decoration:const BoxDecoration(
+              color: AppColors.cardBackgroundColor,
+              borderRadius:  BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.max,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildHeader(context, controller),
+                const Divider(color: Colors.white24, height: 30),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildAssetCategoryFilter(controller),
+                        20.height,
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              _buildActionButtons(context, controller),
-            ],
+                _buildActionButtons(context, controller),
+              ],
+            ),
           ),
         );
       },
@@ -93,42 +58,107 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context, AssetCheckoutController controller) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
       children: [
-        Text(
-          'Asset Check In Out Filter',
-          style: AppTextStyle.mediumHeader.copyWith(
-            color: AppColors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
+        Container(
+          width: 40,
+          height: 4,
+          margin: const EdgeInsets.only(bottom: 16),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha:0.3),
+            borderRadius: BorderRadius.circular(2),
           ),
         ),
-        IconButton(
-          onPressed: () {
-            controller.clearCheckInOutFilters();
-            controller.getApprovedCheckoutsDetails();
-            LocalStorageKeyStrings.appNavKey.currentContext!.pop();
-          },
-          icon: const Icon(Icons.cancel, color: AppColors.white, size: 28),
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.parentBgColor.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Icon(
+                Icons.filter_list_rounded,
+                color: AppColors.parentBgColor,
+                size: 24,
+              ),
+            ),
+            12.width,
+            Text(
+              'Filter Requests',
+              style: AppTextStyle.mediumHeader.copyWith(
+                color: AppColors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Builder(
+              builder: (context) {
+                int count = 0;
+                count += controller.tempCheckInOutAssetCategoryIds.length;
+                if (count == 0) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(left: 12),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: const BoxDecoration(
+                      color: AppColors.parentBgColor,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      count.toString(),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            const Spacer(),
+            IconButton(
+              onPressed: () {
+                controller.clearCheckInOutFilters();
+                controller.getApprovedCheckoutsDetails();
+                LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+              },
+              icon: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha:0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.close_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+            ),
+          ],
         ),
       ],
     );
   }
 
   Widget _buildAssetCategoryFilter(AssetCheckoutController controller) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          "Asset Category",
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white.withOpacity(0.7),
-            fontSize: 14,
-          ),
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        "Asset Category",
+        style: AppTextStyle.mediumNormalText.copyWith(
+          color: AppColors.white.withValues(alpha: 0.7),
+          fontSize: 14,
         ),
-        8.height,
-        TextFormField(
+      ),
+      8.height,
+
+      SizedBox(
+        width: double.infinity,
+        child: TextFormField(
           onTap: () {
             if (!controller.isCheckInOutAssetCategoryListVisible) {
               controller.toggleCheckInOutAssetCategoryList();
@@ -142,25 +172,25 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
             hintStyle: AppTextStyle.smallNormalText.copyWith(
               color: AppColors.textGreyColor,
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: AppColors.divideColor, width: 1.2),
+              borderSide:
+                  const BorderSide(color: AppColors.divideColor, width: 1.2),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: const BorderSide(color: AppColors.divideColor, width: 1.5),
+              borderSide:
+                  const BorderSide(color: AppColors.divideColor, width: 1.5),
             ),
-            suffixIcon: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (controller.tempCheckInOutAssetCategoryId != null)
-                  GestureDetector(
+            suffixIcon: controller.tempCheckInOutAssetCategoryIds.isNotEmpty
+                ? GestureDetector(
                     onTap: controller.clearCheckInOutAssetCategorySelection,
-                    child: const Icon(Icons.close, color: AppColors.white, size: 18),
+                    child: const Icon(Icons.close,
+                        color: AppColors.white, size: 18),
                   )
-                else
-                  GestureDetector(
+                : GestureDetector(
                     onTap: controller.toggleCheckInOutAssetCategoryList,
                     child: Icon(
                       controller.isCheckInOutAssetCategoryListVisible
@@ -169,101 +199,107 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
                       color: AppColors.white,
                     ),
                   ),
-                6.width,
-              ],
-            ),
           ),
         ),
-        if (controller.isCheckInOutAssetCategoryListVisible)
-          Container(
-            margin: const EdgeInsets.only(top: 4),
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            constraints: const BoxConstraints(maxHeight: 200),
-            decoration: BoxDecoration(
-              color: AppColors.cardBackgroundColor,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.divideColor),
-            ),
-            child: Column(
-              children: [
-                SizedBox(
-                  height: 170,
-                  child: controller.filteredCheckInOutAssetTypes.isEmpty
-                      ? Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                          child: Text(
-                            "No asset category",
-                            style: AppTextStyle.smallNormalText.copyWith(color: AppColors.textGreyColor),
-                          ),
-                        )
-                      : ListView(
-                          shrinkWrap: true,
-                          padding: EdgeInsets.zero,
-                          children: controller.filteredCheckInOutAssetTypes.map((item) {
-                            return InkWell(
-                              onTap: () => controller.setCheckInOutAssetCategory(item['id']),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                                child: Text(
-                                  item['name'] ?? '',
-                                  style: AppTextStyle.smallNormalText.copyWith(color: Colors.white),
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
+      ),
 
-  Widget _buildDateField({
-    required BuildContext context,
-    required String label,
-    required DateTime? value,
-    required VoidCallback onTap,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.white.withOpacity(0.7),
-            fontSize: 14,
+      if (controller.isCheckInOutAssetCategoryListVisible)
+        Container(
+          width: double.infinity,
+          margin: const EdgeInsets.only(top: 4),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          constraints: const BoxConstraints(maxHeight: 200),
+          decoration: BoxDecoration(
+            color: AppColors.cardBackgroundColor,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.divideColor),
           ),
-        ),
-        8.height,
-        InkWell(
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.white24),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  value != null ? DateTimeConversion.formatBackendDateWithIST(value.toString()) : "Select date",
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: value != null ? Colors.white : Colors.white54,
+          child: controller.filteredCheckInOutAssetTypes.isEmpty
+              ? 
+              SizedBox(
+                  width: double.infinity,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
+                    child: Text(
+                      "No asset category",
+                      style: AppTextStyle.smallNormalText
+                          .copyWith(color: AppColors.textGreyColor),
+                    ),
                   ),
+                )
+              : Builder(
+                  builder: (context) {
+                    final uniqueItems = <String, dynamic>{};
+                    for (var item
+                        in controller.filteredCheckInOutAssetTypes) {
+                      final name = item['name'] ?? '';
+                      if (name.toString().trim().isNotEmpty) {
+                        uniqueItems[name] = item;
+                      }
+                    }
+                    final itemsToDisplay = uniqueItems.values.toList();
+
+                    return ListView(
+                      shrinkWrap: true,
+                      padding: EdgeInsets.zero,
+                      children: itemsToDisplay.map((item) {
+                        return InkWell(
+                          onTap: () => controller
+                              .setCheckInOutAssetCategory(item['id']),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 12),
+                            child: Text(
+                              item['name'] ?? '',
+                              style: AppTextStyle.smallNormalText
+                                  .copyWith(color: Colors.white),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    );
+                  },
                 ),
-                const Icon(Icons.calendar_month, color:AppColors.textGreyColor),
-              ],
-            ),
-          ),
+        ),
+
+      if (controller.tempCheckInOutAssetCategoryIds.isNotEmpty) ...[
+        12.height,
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: controller.tempCheckInOutAssetCategoryIds.map((id) {
+            final name =
+                controller.getCheckInOutAssetCategoryNameById(id) ?? '';
+            return Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.white24),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(name,
+                      style: const TextStyle(
+                          color: Colors.white, fontSize: 12)),
+                  6.width,
+                  GestureDetector(
+                    onTap: () =>
+                        controller.removeCheckInOutAssetCategory(id),
+                    child: const Icon(Icons.close,
+                        color: Colors.white, size: 14),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
         ),
       ],
-    );
-  }
-
-
+    ],
+  );
+}
 
   Widget _buildActionButtons(BuildContext context, AssetCheckoutController controller) {
     return Row(

@@ -15,7 +15,6 @@ import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/mic/download_utility.dart';
-import '../../../utils/mic/office_book_webluncher.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
@@ -173,8 +172,8 @@ void onInit() {
 
       final response = await _profileRepo.getResignationRequests();
 
-      if (response != null && response.data != null) {
-        resignationRequests = response.data!;
+      if (response != null) {
+        resignationRequests = response.data;
       } else {
         resignationRequests = [];
       }
@@ -194,19 +193,17 @@ void onInit() {
         type: 'resignation_configuration',
       );
 
-      if (response != null && response.data != null) {
-        final config = response.data!.firstWhere(
+      if (response != null) {
+        final config = response.data.firstWhere(
           (element) => element.subType == 'notice_period_day',
         );
 
-        if (config.value != null) {
-          final days = int.tryParse(config.value!);
-          if (days != null) {
-            noticePeriodDays = days;
-            LoggerService.log(" Fetched notice period days: $days");
-          }
+        final days = int.tryParse(config.value);
+        if (days != null) {
+          noticePeriodDays = days;
+          LoggerService.log(" Fetched notice period days: $days");
         }
-      }
+            }
       isResignationRevokeAllowed = await _profileRepo.getConfigurationValue('allow_resignation_revoke');
       update(['resignation_list']);
     } catch (e) {
@@ -311,7 +308,7 @@ void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
                               child: Container(
                                 padding: const EdgeInsets.all(4),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.1),
+                                  color: Colors.white.withValues(alpha:0.1),
                                   shape: BoxShape.circle,
                                 ),
                                 child: const Icon(
@@ -330,7 +327,7 @@ void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
                           decoration: BoxDecoration(
                             color: AppColors.cardBackgroundColor,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.grey.withOpacity(0.2)),
+                            border: Border.all(color: Colors.grey.withValues(alpha:0.2)),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -422,7 +419,7 @@ void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
                           decoration: InputDecoration(
                             hintText: "Please provide a detailed reason for revoking your resignation",
                             hintStyle: TextStyle(
-                              color: AppColors.textGreyColor.withOpacity(0.2),
+                              color: AppColors.textGreyColor.withValues(alpha:0.2),
                               fontSize: 12,
                             ),
                             filled: true,
@@ -433,7 +430,7 @@ void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
                               borderSide: BorderSide(
                                 color: errorMessage != null
                                     ? Colors.red
-                                    : Colors.grey.withOpacity(0.3),
+                                    : Colors.grey.withValues(alpha:0.3),
                               ),
                             ),
                             enabledBorder: OutlineInputBorder(
@@ -441,7 +438,7 @@ void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
                               borderSide: BorderSide(
                                 color: errorMessage != null
                                     ? Colors.red
-                                    : Colors.grey.withOpacity(0.3),
+                                    : Colors.grey.withValues(alpha:0.3),
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(
@@ -479,7 +476,7 @@ void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
                           children: [
                             TextButton(
                               style: TextButton.styleFrom(
-                                backgroundColor: Colors.grey.withOpacity(0.2),
+                                backgroundColor: Colors.grey.withValues(alpha:0.2),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 20,
                                   vertical: 12,
@@ -741,7 +738,7 @@ void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
       final response = await ProfileRepo()
           .getMyOwnApprovalResignationRequests(page: 1, limit: 20);
 
-      if (response != null && response.data != null) {
+      if (response != null) {
         approvalRequests = response.data;
       } else {
         approvalRequests = [];
@@ -786,7 +783,7 @@ void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
         errorMessage = response?.message ??
             "Failed to load workflow details (Unknown error).";
       }
-    } catch (e, stackTrace) {
+    } catch (e) {
       errorMessage = "An error occurred: $e";
     } finally {
       isLoading = false;
@@ -947,8 +944,8 @@ void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
                   // Ensure we pass the Approver ID from the model, not the User ID
                   id: approver.id,
                   firstName:
-                      approver.levelApprover.approverUser?.firstName ?? '',
-                  lastName: approver.levelApprover.approverUser?.lastName ?? '',
+                      approver.levelApprover.approverUser.firstName ,
+                  lastName: approver.levelApprover.approverUser.lastName ,
                   recipientType: level.recipientType.name,
                   status: approver.status,
                   canApprove: approver.canApprove,
@@ -980,18 +977,16 @@ void showRevokeConfirmationDialog(BuildContext context, dynamic request) {
     if (approver.approvedBy.id.isNotEmpty) {
       return approver.approvedBy.id;
     }
-    if (approver.userId != null && approver.userId!.isNotEmpty) {
+    if (approver.userId.isNotEmpty) {
       LoggerService.log('Using approver.userId: ${approver.userId}');
       return approver.userId;
     }
 
-    if (approver.levelApprover.approverUser?.id != null &&
-        approver.levelApprover.approverUser!.id.isNotEmpty) {
-      return approver.levelApprover.approverUser!.id;
+    if (approver.levelApprover.approverUser.id.isNotEmpty) {
+      return approver.levelApprover.approverUser.id;
     }
 
-    if (approver.levelApprover.value != null &&
-        approver.levelApprover.value!.isNotEmpty) {
+    if (approver.levelApprover.value.isNotEmpty) {
       return approver.levelApprover.value;
     }
     return null;

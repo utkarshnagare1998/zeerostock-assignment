@@ -297,7 +297,7 @@ class GatepassController extends GetxController {
       final response =
           await _gatepassRepo.getGatepassApprovers(clientId, gatepassId);
 
-      if (response != null && response.data != null) {
+      if (response != null) {
         approversData = response.data;
       }
 
@@ -323,7 +323,6 @@ class GatepassController extends GetxController {
           await _gatepassRepo.getGatepassApprovers(clientId, gatepassId);
 
       if (response != null &&
-          response.data != null &&
           response.data.approvals.isNotEmpty) {
         final approvals = response.data.approvals;
         gatepassApprovers[gatepassId] = approvals;

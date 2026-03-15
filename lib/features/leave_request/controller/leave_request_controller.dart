@@ -418,7 +418,7 @@ Future<void> viewLeaveAttachment(dynamic attachmentData, BuildContext context) a
     if (attachmentData is List<LeaveAttachmentMapping>) {      
       for (var mapping in attachmentData) {
         final url = mapping.leaveAttachment;
-        if (url != null && url.isNotEmpty) {
+        if (url.isNotEmpty) {
           attachmentUrls.add(url);
         }
       }
@@ -451,7 +451,7 @@ Future<void> viewLeaveAttachment(dynamic attachmentData, BuildContext context) a
     }
     else if (attachmentData is LeaveAttachmentMapping) {
       final url = attachmentData.leaveAttachment;
-      if (url != null && url.isNotEmpty) {
+      if (url.isNotEmpty) {
         attachmentUrls.add(url);
       }
     }
@@ -600,7 +600,7 @@ Future<void> viewLeaveAttachment(dynamic attachmentData, BuildContext context) a
                      margin: const EdgeInsets.symmetric(vertical: 6), 
           decoration: BoxDecoration(
             border: Border.all(
-              color: AppColors.textGreyColor.withOpacity(0.3),
+              color: AppColors.textGreyColor.withValues(alpha:0.3),
               width: 1, 
             ),
             borderRadius: BorderRadius.circular(10),
@@ -616,7 +616,7 @@ Future<void> viewLeaveAttachment(dynamic attachmentData, BuildContext context) a
                        
                         padding:const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: AppColors.textGreyColor.withOpacity(0.2),
+                          color: AppColors.textGreyColor.withValues(alpha:0.2),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child:const Icon(

@@ -452,7 +452,6 @@ Future<void> updateUserAvailabilityOnLogin({
 
       final validClients = clients
           .where((client) =>
-              client != null &&
               client.orgnDetails != null &&
               client.orgnDetails!.isNotEmpty &&
               client.orgnDetails!.first.orgnName != null &&

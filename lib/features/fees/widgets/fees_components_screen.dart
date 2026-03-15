@@ -216,7 +216,7 @@ class _FeeComponentsScreenState extends State<FeeComponentsScreen> {
                   child: Text(
                     "No components available for this template",
                     style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.white.withOpacity(0.7),
+                      color: AppColors.white.withValues(alpha:0.7),
                     ),
                   ),
                 ),
@@ -409,7 +409,7 @@ class _FeeComponentsScreenState extends State<FeeComponentsScreen> {
           label,
           style: AppTextStyle.smallNormalText.copyWith(
             fontSize: 13,
-            color: AppColors.white.withOpacity(0.7),
+            color: AppColors.white.withValues(alpha:0.7),
           ),
         ),
         const SizedBox(height: 4),
@@ -430,7 +430,7 @@ class _FeeComponentsScreenState extends State<FeeComponentsScreen> {
         Icon(
           isEnabled ? Icons.check_circle : Icons.cancel,
           size: 20,
-          color: isEnabled ? Colors.green : Colors.red.withOpacity(0.7),
+          color: isEnabled ? Colors.green : Colors.red.withValues(alpha:0.7),
         ),
         const SizedBox(width: 8),
         Text(

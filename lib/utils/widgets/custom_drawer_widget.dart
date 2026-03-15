@@ -477,8 +477,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import 'package:office_book_app/features/login/controller/group_helper.dart';
-import 'package:office_book_app/features/login/controller/login_controller.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+  import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../features/profile/controller/profile_controller.dart';
 import '../../features/visitor/controller/image_upload_controller.dart';
 import '../constants/app_colors.dart';
@@ -486,6 +485,7 @@ import '../constants/local_storage_key_strings.dart';
 import '../logger_service.dart';
 import '../navigation/app_routes.dart';
 import '../themes/app_text_style.dart';
+import '../networks/app_interceptor.dart';
 
 class CustomDrawer extends StatelessWidget {
   const CustomDrawer({
@@ -668,24 +668,23 @@ final bool isManager =
                             },
                           ),
 
-                          // Daily Check IN/OUT
-                          if (_hasModule(logic, 'Asset Management'))
-                            Builder(builder: (context) {
-                              if (logic.hasPermissionAction('ASCH', 'daily_checkout') ||
-                                  logic.hasPermissionAction('ASCH', 'activity_logs')) {
-                                return _buildDrawerItem(
-                                  title: "Daily Asset Check In/Out",
-                                  icon: Icons.schedule_outlined,
-                                  onTap: () {
-                                    _navigateAndPop(
-                                      context,
-                                      AppRoutes.assetCheckoutInOutScreen,
-                                    );
-                                  },
-                                );
-                              }
-                              return const SizedBox.shrink();
-                            }),
+                        // Daily Check IN/OUT
+                        if (_hasModule(logic, 'Asset Management'))
+                          Builder(builder: (context) {
+                              if (logic.hasPermissionAction('ASCH', 'daily_checkout')) {
+                              return _buildDrawerItem(
+                                title: "Daily Asset Check In/Out",
+                                icon: Icons.schedule_outlined,
+                                onTap: () {
+                                  _navigateAndPop(
+                                    context,
+                                    AppRoutes.assetCheckoutInOutScreen,
+                                  );
+                                },
+                              );
+                            }
+                            return const SizedBox.shrink();
+                          }),
 
 
 
@@ -928,7 +927,7 @@ final bool isManager =
           ),
           border: Border(
             bottom: BorderSide(
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha: 20.1),
               width: 1,
             ),
           ),
@@ -992,7 +991,7 @@ final bool isManager =
                           Text(
                             _getdesignationName(),
                             style: AppTextStyle.smallNormalText.copyWith(
-                              color: Colors.white.withOpacity(0.7),
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
                             ),
                           ),
@@ -1067,19 +1066,19 @@ final bool isManager =
           shape: BoxShape.circle,
           gradient: LinearGradient(
             colors: [
-              AppColors.parentBgColor.withOpacity(0.8),
-              AppColors.parentBgColor.withOpacity(0.6),
+              AppColors.parentBgColor.withValues(alpha: 0.8),
+              AppColors.parentBgColor.withValues(alpha: 0.6),
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           border: Border.all(
-            color: Colors.white.withOpacity(0.3),
+            color: Colors.white.withValues(alpha: 0.3),
             width: 2,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -1137,13 +1136,13 @@ final bool isManager =
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
           ],
           border: Border.all(
-            color: Colors.white.withOpacity(0.3),
+            color: Colors.white.withValues(alpha: 0.3),
             width: 2,
           ),
         ),
@@ -1236,8 +1235,8 @@ final bool isManager =
         shape: BoxShape.circle,
         gradient: LinearGradient(
           colors: [
-            AppColors.parentBgColor.withOpacity(0.8),
-            AppColors.parentBgColor.withOpacity(0.6),
+            AppColors.parentBgColor.withValues ( alpha: 0.8),
+            AppColors.parentBgColor.withValues(alpha: 0.6),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -1299,7 +1298,7 @@ final bool isManager =
         style: AppTextStyle.mediumNormalText.copyWith(
           fontSize: 14,
           fontWeight: FontWeight.w600,
-          color: Colors.white.withOpacity(0.6),
+          color: Colors.white.withValues(alpha: 0.6),
           letterSpacing: 0.5,
         ),
       ),
@@ -1332,8 +1331,8 @@ final bool isManager =
                   height: 36,
                   decoration: BoxDecoration(
                     color: isDestructive
-                        ? Colors.red.withOpacity(0.1)
-                        : Colors.white.withOpacity(0.1),
+                        ? Colors.red.withValues(alpha: 0.1)
+                        : Colors.white.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
@@ -1373,7 +1372,7 @@ final bool isManager =
                 8.width,
                 Icon(
                   Icons.chevron_right,
-                  color: Colors.white.withOpacity(0.3),
+                  color: Colors.white.withValues(alpha: 0.3),
                   size: 20,
                 ),
               ],
@@ -1436,7 +1435,7 @@ final bool isManager =
           content: Text(
             "Are you sure you want to logout?",
             style: AppTextStyle.smallNormalText.copyWith(
-              color: Colors.white.withOpacity(0.8),
+              color: Colors.white.withValues(alpha: 0.8),
             ),
           ),
           actions: [
@@ -1447,19 +1446,14 @@ final bool isManager =
               child: Text(
                 "Cancel",
                 style: AppTextStyle.mediumNormalText.copyWith(
-                  color: Colors.white.withOpacity(0.7),
+                  color: Colors.white.withValues(alpha:0.7),
                 ),
               ),
             ),
             ElevatedButton(
               onPressed: () async {
-                await GetStorage().erase();
-                await Get.deleteAll(force: true);
-                // ignore: use_build_context_synchronously
                 Navigator.pop(context);
-                LocalStorageKeyStrings.appNavKey.currentContext
-                    ?.go(AppRoutes.splash);
-                // Add logout logic here
+                await logout();
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
@@ -1557,7 +1551,7 @@ class EnhancedDrawerItem extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.1),
+                    color: Colors.white.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
@@ -1597,7 +1591,7 @@ class EnhancedDrawerItem extends StatelessWidget {
                 8.width,
                 Icon(
                   Icons.chevron_right,
-                  color: Colors.white.withOpacity(0.3),
+                  color: Colors.white.withValues(alpha:0.3),
                   size: 20,
                 ),
               ],

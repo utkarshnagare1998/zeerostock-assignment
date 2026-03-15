@@ -10,15 +10,12 @@ import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../model/asset_list_response.dart' as asset_list;
-import '../model/asset_list_response.dart';
-import '../model/asset_request_details_model.dart';
 import '../model/asset_request_response.dart' as asset_request;
-import '../model/asset_request_response.dart';
+import '../model/asset_request_details_model.dart' as asset_details;
 import '../model/get_asset_allocation_response_model.dart' as asset_data;
 import '../repo/new_asset_management_repo.dart';
-import '../model/asset_request_details_model.dart' as asset_details;
 import 'asset_filter_controller.dart';
 import 'assets_requiest_controller.dart';
 import '../model/get_asset_category_model.dart' as asset_category_model;
@@ -38,6 +35,7 @@ class NewAssetsController extends GetxController {
 
   // Pagination properties
   int currentPage = 1;
+  int assetNamesPage = 1; 
   int pageSize = 10;
   int pageAssetSize = 1000;
   int totalRecords = 0;
@@ -54,8 +52,27 @@ class NewAssetsController extends GetxController {
   String? editingRequestId; 
 List<String> requestTypeList = ['new', 'return', 'replacement', 'repair', 'retired'];
 
-List<Map<String, String>> get requestTypeDropdownItems =>
-    requestTypeList.map((p) => {"id": p, "name": p}).toList();
+List<Map<String, String>> get requestTypeDropdownItems {
+  try {
+    if (Get.isRegistered<BottomNavBarController>()) {
+      final bottomNavController = Get.find<BottomNavBarController>();
+      bool hasRetirePermission =
+          bottomNavController.hasPermissionAction('MAR', 'retire');
+
+      return requestTypeList
+          .where((p) => p != 'retired' || hasRetirePermission)
+          .map((p) => {"id": p, "name": p})
+          .toList();
+    }
+  } catch (e) {
+    LoggerService.log("Error checking retire permission: $e");
+  }
+  
+  return requestTypeList
+      .where((p) => p != 'retired') 
+      .map((p) => {"id": p, "name": p})
+      .toList();
+}
 
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController resolutionNotesController =
@@ -98,6 +115,13 @@ List<Map<String, String>> get requestTypeDropdownItems =>
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () {
       getAllAssetCategories(search: query);
+    });
+  }
+
+  void onAssetSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      getAssetsNames(1, pageAssetSize, search: query, isRefresh: true);
     });
   }
 
@@ -146,8 +170,8 @@ void onInit() {
     super.dispose();
   }
 
-  AssetRequestResponse? assetRequestResponse;
-  AssetListResponse? assetListResponse;
+  asset_request.AssetRequestResponse? assetRequestResponse;
+  asset_list.AssetListResponse? assetListResponse;
 
   final INewAssetManagementRepo _assetRepo = NewAssetManagementRepo();
   final INewAssetCheckoutRepo checkoutRepo = NewAssetCheckoutRepo();
@@ -240,7 +264,7 @@ void onInit() {
         requestId: requestId,
       );
 
-      if (response != null && response.request != null) {
+      if (response != null) {
         selectedAssetDetails = response.request;
         isLoadingDetails = false;
         update([assetDetailsKey, listKey, applyButtonKey]);
@@ -328,25 +352,31 @@ void onInit() {
   }
 
   Future<void> getAssetsNames(int page, int pageSize,
-      {bool isRefresh = false}) async {
+      {bool isRefresh = false, String? search}) async {
     try {
       if (isRefresh) {
         assetsIdByName.clear();
-        currentPage = 1;
+        assetNamesPage = 1;
       }
       isLoading = true;
       update([listKey]);
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       final response = await _assetRepo.getAssetNames(
-          clientId: clientId, page: page, limit: pageAssetSize);
+          clientId: clientId,
+          page: page,
+          limit: pageAssetSize,
+          search: search);
 
       if (response != null && response.data != null) {
         for (var asset in response.data!) {
-          String name = asset.name ?? '';
-          if (asset.subType != null && asset.subType!.isNotEmpty) {
-          name = "$name - ${asset.subType}";
+          String? id = asset.assetCategoryId;
+          if (id != null) {
+            String name = asset.name ?? '';
+            if (asset.subType != null && asset.subType!.isNotEmpty) {
+              name = "$name - ${asset.subType}";
+            }
+            assetsIdByName[id] = name;
           }
-          assetsIdByName[asset.assetCategoryId ?? (asset as dynamic).id] = name;
         }
       }
 
@@ -421,7 +451,7 @@ void onInit() {
     } catch (e) {
       isCreating = false;
       update([applyButtonKey]);
-      ToastServices.error("Error", "Failed to create asset request: ${e.toString()}");
+      ToastServices.error("Error", _getErrorMessage(e));
     } finally {
       hideLoadingDialog();
       isCreating = false;
@@ -450,29 +480,29 @@ void onInit() {
 
     switch (status.toLowerCase()) {
       case 'pending':
-        return Color(0xfffacc15);
+        return const Color(0xfffacc15);
       case 'allocated':
-        return Color(0xff60a5fa);
+        return const Color(0xff60a5fa);
       case 'approved':
-        return Color(0xff4ade80);
+        return const Color(0xff4ade80);
       case 'rejected':
-        return Color(0xffef4444);
+        return const Color(0xffef4444);
       case 'replaced':
-        return Color(0xff22d3ee);
+        return const Color(0xff22d3ee);
       case 'in_progress' || 'in progress':
-        return Color(0xffc084fc);
+        return const Color(0xffc084fc);
       case 'replaced':
-        return Color(0xff22d3ee);
+        return const Color(0xff22d3ee);
       case 'returned':
-        return Color(0xff818cf8);
+        return const Color(0xff818cf8);
       case 'pending approval' || 'pending_approval':
-        return Color(0xfffacc15);
+        return const Color(0xfffacc15);
       case 'disallocated':
-        return Color(0xfffb923c);
+        return const Color(0xfffb923c);
         case 'resolved':
-        return Color(0xff22c55e);
+        return const Color(0xff22c55e);
         case 'repaired':
-        return Color(0xff2dd4bf);
+        return const Color(0xff2dd4bf);
 
       default:
         return AppColors.lightGrey;
@@ -679,7 +709,7 @@ void onInit() {
       }
     } catch (e) {
       LoggerService.log("Error updating asset request: $e");
-      ToastServices.error("Error", "Failed to update asset request: ${e.toString()}");
+      ToastServices.error("Error", _getErrorMessage(e));
       return false;
     }
   }
@@ -707,8 +737,23 @@ void onInit() {
         return false;
       }
     } catch (e) {
-      ToastServices.error("Error", "Failed to delete asset request: ${e.toString()}");
+      ToastServices.error("Error", _getErrorMessage(e));
       return false;
     }
+  }
+
+  String _getErrorMessage(dynamic e) {
+    if (e is DioException) {
+      if (e.response != null &&
+          e.response?.data != null &&
+          e.response?.data is Map) {
+        return e.response?.data['message'] ??
+            e.response?.data['error'] ??
+            e.message ??
+            "Unknown error";
+      }
+      return e.message ?? "Unknown error";
+    }
+    return e.toString().replaceAll("Exception:", "").trim();
   }
 }

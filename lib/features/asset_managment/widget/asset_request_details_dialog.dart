@@ -92,14 +92,14 @@ class AssetRequestDetailsDialog {
       builder: (_) => _DetailsDialog(
         title: 'Asset Request Details',
         mode: _DetailsMode.all,
-        assetName: req.items.first.assetCategory.name ?? '-',
-        assetSubtype: req.items.first.assetCategory.subType ?? '-',
-        priority: req.priority.toString() ?? '-',
-        requestType: req.requestType.toString() ?? '-',
+        assetName: req.items.first.assetCategory.name ,
+        assetSubtype: req.items.first.assetCategory.subType ?? "_",
+        priority: req.priority.toString() ,
+        requestType: req.requestType.toString() ,
         description: (req.description?.toString().isNotEmpty == true)
             ? req.description.toString()
             : '-',
-        status: req.status.toString() ?? '-',
+        status: req.status.toString() ,
         createdAt: DateTimeConversion.formatDateTimeWithIST(req.createdAt),
         updatedAt: DateTimeConversion.formatDateTimeWithIST(req.updatedAt),
         assignedAt: DateTimeConversion.formatDateTimeWithIST(req.createdAt),
@@ -325,9 +325,9 @@ class _DetailsDialog extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.white.withOpacity(0.05),
+        color: AppColors.white.withValues(alpha:0.05),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.white.withOpacity(0.08)),
+        border: Border.all(color: AppColors.white.withValues(alpha:0.08)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

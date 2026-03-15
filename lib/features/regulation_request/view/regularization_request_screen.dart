@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
@@ -18,25 +17,25 @@ import '../../leave/widget/enhanced_cancel_reason_sheet.dart';
 import '../../leave_request/controller/leave_request_controller.dart';
 import '../../leave_request/widget/comment_bottom_sheet_widget.dart';
 import '../../leave_request/widget/leave_request_container_widget.dart';
-import '../controller/regulation_controller.dart';
+import '../controller/regularization_controller.dart';
 import '../controller/draggable_fab_controller.dart';
 import '../widget/regulation_widget.dart';
 import '../widget/draggable_filter_fab.dart';
 import '../model/regulation_request_response_model.dart';
-import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 import '../widget/cancel_regularization_bottom_sheet.dart';
 import '../widget/break_adjustment_card_widget.dart';
 import 'leave_workflow_screen.dart';
+import 'hybrid_workflow_screen.dart';
 
 
-class RegulationRequestScreen extends StatefulWidget {
-  const RegulationRequestScreen({super.key});
+class RegularizationRequestScreen extends StatefulWidget {
+  const RegularizationRequestScreen({super.key});
 
   @override
-  State<RegulationRequestScreen> createState() => _RegulationRequestScreenState();
+  State<RegularizationRequestScreen> createState() => _RegulationRequestScreenState();
 }
 
-class _RegulationRequestScreenState extends State<RegulationRequestScreen> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+class _RegulationRequestScreenState extends State<RegularizationRequestScreen> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late TabController _tabController;
   int _lastTabIndex = -1;
 
@@ -89,12 +88,12 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
           gradient: LinearGradient(
             colors: value
                 ? [
-                    AppColors.parentBgColor.withOpacity(0.2),
-                    AppColors.parentBgColor.withOpacity(0.1),
+                    AppColors.parentBgColor.withValues(alpha: 0.2),
+                    AppColors.parentBgColor.withValues(alpha: 0.1),
                   ]
                 : [
-                    Colors.white.withOpacity(0.05),
-                    Colors.white.withOpacity(0.02),
+                    Colors.white.withValues(alpha: 0.05),
+                    Colors.white.withValues(alpha: 0.02),
                   ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -103,7 +102,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
           border: Border.all(
             color: value 
                 ? AppColors.parentBgColor
-                : Colors.white.withOpacity(0.2),
+                : Colors.white.withValues(alpha: 0.2),
             width: 1.5,
           ),
         ),
@@ -124,7 +123,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                 borderRadius: BorderRadius.circular(6),
               ),
               child: value
-                  ? Icon(
+                  ? const Icon(
                       Icons.check_rounded,
                       size: 16,
                       color: Colors.white,
@@ -164,7 +163,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: Colors.green.withOpacity(0.3),
+            color: Colors.green.withValues(alpha:0.3),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -227,7 +226,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     final TextEditingController reasonController = TextEditingController();
     final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
-    final Duration istOffset = const Duration(hours: 5, minutes: 30);
+    const Duration istOffset = Duration(hours: 5, minutes: 30);
 
     String formatTime(DateTime? utc) {
       if (utc == null) return "00:00";
@@ -300,7 +299,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         'Are you sure you want to ${isApprove ? 'approve' : 'reject'} this regularization request?',
                         textAlign: TextAlign.center,
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: Colors.white.withOpacity(0.7),
+                          color: Colors.white.withValues(alpha:0.7),
                           fontSize: 14,
                         ),
                       ),
@@ -312,7 +311,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
                             decoration: BoxDecoration(
                               border: Border.all(
-                                color: Colors.white.withOpacity(0.1),
+                                color: Colors.white.withValues(alpha:0.7),
                                 width: 1,
                               ),
                               borderRadius: BorderRadius.circular(12),
@@ -322,7 +321,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                 Text(
                                   "Previous Time :",
                                   style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: Colors.white.withOpacity(0.7),
+                                    color: Colors.white.withValues(alpha:0.7),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -336,7 +335,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                         Text(
                                           "Previous In",
                                       style: AppTextStyle.mediumNormalText.copyWith(
-                                        color: Colors.white.withOpacity(0.4),
+                                        color: Colors.white.withValues(alpha:0.4),
                                             fontSize: 10,
                                           ),
                                         ),
@@ -356,7 +355,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                         Text(
                                           "Previous Out",
                                       style: AppTextStyle.mediumNormalText.copyWith(
-                                        color: Colors.white.withOpacity(0.4),
+                                        color: Colors.white.withValues(alpha:0.4),
                                             fontSize: 10,
                                           ),
                                         ),
@@ -382,7 +381,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
                             decoration: BoxDecoration(
                               border: Border.all(
-                                color: Colors.white.withOpacity(0.1),
+                                color: Colors.white.withValues(alpha:0.1),
                                 width: 1,
                               ),
                               borderRadius: BorderRadius.circular(12),
@@ -392,7 +391,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                 Text(
                                   "Regularization Time :",
                                   style: AppTextStyle.mediumNormalText.copyWith(
-                                    color: Colors.white.withOpacity(0.7),
+                                    color: Colors.white.withValues(alpha:0.7),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -406,7 +405,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                         Text(
                                           "In Time",
                                       style: AppTextStyle.mediumNormalText.copyWith(
-                                        color: Colors.white.withOpacity(0.4),
+                                        color: Colors.white.withValues(alpha:0.4),
                                             fontSize: 10,
                                           ),
                                         ),
@@ -426,7 +425,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                         Text(
                                           "Out Time",
                                       style: AppTextStyle.mediumNormalText.copyWith(
-                                        color: Colors.white.withOpacity(0.4),
+                                        color: Colors.white.withValues(alpha:0.4),
                                             fontSize: 10,
                                           ),
                                         ),
@@ -456,11 +455,11 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                             text: TextSpan(
                               text: 'Reason for Rejection ',
                               style: AppTextStyle.mediumNormalText.copyWith(
-                                color: Colors.white.withOpacity(0.7),
+                                color: Colors.white.withValues(alpha:0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
-                              children: [
+                             children: const [
                                 TextSpan(
                                   text: '*',
                                   style: TextStyle(color: Colors.red),
@@ -472,12 +471,12 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         8.height,
                         Container(
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.05),
+                            color: Colors.white.withValues(alpha:0.05),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: errorMessage != null
                                   ? Colors.red
-                                  : Colors.white.withOpacity(0.1),
+                                  : Colors.white.withValues(alpha:0.1),
                             ),
                           ),
                           child: TextFormField(
@@ -487,7 +486,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                             decoration: InputDecoration(
                               hintText: "Enter reason for rejection...",
                               hintStyle: TextStyle(
-                                color: Colors.white.withOpacity(0.3),
+                                color: Colors.white.withValues(alpha:0.3),
                                 fontSize: 13,
                               ),
                               border: InputBorder.none,
@@ -532,7 +531,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                               onPressed: () => Navigator.pop(context, false),
                               style: OutlinedButton.styleFrom(
                                 side: BorderSide(
-                                    color: Colors.white.withOpacity(0.3),
+                                    color: Colors.white.withValues(alpha:0.3),
                                     width: 1.5),
                                 shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12)),
@@ -542,7 +541,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                               child: Text(
                                 'Cancel',
                                 style: AppTextStyle.mediumNormalText.copyWith(
-                                  color: Colors.white.withOpacity(0.9),
+                                  color: Colors.white.withValues(alpha:0.9),
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -621,10 +620,10 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.green.withOpacity(0.2),
+                  color: Colors.green.withValues(alpha:0.2),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
+                child:const  Icon(
                   Icons.check_circle_outline_rounded,
                   color: Colors.green,
                   size: 48,
@@ -644,7 +643,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                 'Are you sure you want to approve the selected requests?',
                 textAlign: TextAlign.center,
                 style: AppTextStyle.mediumNormalText.copyWith(
-                  color: Colors.white.withOpacity(0.8),
+                  color: Colors.white.withValues(alpha:0.8),
                   fontSize: 15,
                 ),
               ),
@@ -656,7 +655,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       onPressed: () => Navigator.pop(context, false),
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withValues(alpha:0.3),
                           width: 1.5,
                         ),
                         shape: RoundedRectangleBorder(
@@ -666,7 +665,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       child: Text(
                         'Cancel',
                         style: AppTextStyle.mediumNormalText.copyWith(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha:0.9),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -711,23 +710,22 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     
     final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
     final bool hasBreakAdjustmentPermission = bottomNavController.hasPermissionAction('BA', 'read');
-    final int tabLength = hasBreakAdjustmentPermission ? 4 : 3;
-    final RegulationController controller = Get.find<RegulationController>();
+    final bool hasHybridPermission = bottomNavController.hasPermissionAction('HW', 'approve');
+    final bool hasInvpPermission = bottomNavController.hasPermissionAction('INVP', 'request');
+    int tabLength = 3; 
+    if (hasBreakAdjustmentPermission) tabLength++;
+    if (hasHybridPermission) tabLength++;
+    if (hasInvpPermission) tabLength++;
+
+    final RegularizationController controller = Get.find<RegularizationController>();
     final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
 
     int initialIndex = 0;
-    if (controller.selectedType == 'comp-off') {
-      initialIndex = 1;
-    } else if (controller.selectedType == 'leaves') {
-      initialIndex = 2;
-    } else if (controller.selectedType == 'break-adjustment' && hasBreakAdjustmentPermission) {
-      initialIndex = 3;
-    }
+    controller.selectedType = 'regularization';
     
-    _tabController = TabController(length: tabLength, vsync: this, initialIndex: initialIndex);
+    _tabController = TabController(length: tabLength, vsync: this, initialIndex: 0);
     _lastTabIndex = _tabController.index;
 
-    // Add listener for tab changes - this fires both during and after animation
     _tabController.addListener(_handleTabChange);
 
     controller.clearSelectionsForCurrentTab();
@@ -738,8 +736,26 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
       controller.getAllComOffRequest(page: 1, pageSize: controller.pageSize, reset: true);
     } else if (initialIndex == 2) {
       leaveController.getAllLeaveRequest(searchQuery: controller.searchQuery);
-    } else if (initialIndex == 3) {
-      controller.getAllBreakAdjustmentRequest(page: 1, pageSize: controller.pageSize, reset: true);
+    } else {
+      int currentIndex = 3;
+      if (hasBreakAdjustmentPermission) {
+        if (initialIndex == currentIndex) {
+          controller.getAllBreakAdjustmentRequest(page: 1, pageSize: controller.pageSize, reset: true);
+        }
+        currentIndex++;
+      }
+      if (hasHybridPermission) {
+        if (initialIndex == currentIndex) {
+          controller.getAllHybridApprovalRequest(page: 1, pageSize: controller.pageSize, reset: true);
+        }
+        currentIndex++;
+      }
+      if (hasInvpPermission) {
+        if (initialIndex == currentIndex) {
+          controller.getAllInvalidAttendanceRequest(page: 1, pageSize: controller.pageSize, reset: true);
+        }
+        currentIndex++;
+      }
     }
 
     if (!Get.isRegistered<DraggableFabController>()) {
@@ -753,13 +769,15 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
   }
 
   void _handleTabChange() {
-    final RegulationController controller = Get.find<RegulationController>();
+    final RegularizationController controller = Get.find<RegularizationController>();
     final LeaveRequestController leaveController =
         Get.find<LeaveRequestController>();
     final int currentIndex = _tabController.index;
             final BottomNavBarController navController = Get.find<BottomNavBarController>();
 
-     final bool hasBreakAdjustmentPermission = navController.hasPermissionAction('BA', 'read');
+      final bool hasBreakAdjustmentPermission = navController.hasPermissionAction('BA', 'read');
+      final bool hasHybridPermission = navController.hasPermissionAction('HW', 'approve');
+      final bool hasInvpPermission = navController.hasPermissionAction('INVP', 'request');
 
     // If tab index is changing, immediately clear all selections
     if (_tabController.indexIsChanging) {
@@ -769,7 +787,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         leaveController.clearSelections();
 
         // Force immediate UI update
-        controller.update([RegulationController.uiUpdate]);
+        controller.update([RegularizationController.uiUpdate]);
         controller.update();
         leaveController.update([LeaveRequestController.leaveRequestWidgetKey]);
         leaveController.update();
@@ -786,7 +804,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
       leaveController.clearSelections();
 
       // Force immediate UI update to ensure state is reflected immediately, especially on mobile
-      controller.update([RegulationController.uiUpdate]);
+      controller.update([RegularizationController.uiUpdate]);
       controller.update();
       leaveController.update([LeaveRequestController.leaveRequestWidgetKey]);
       leaveController.update();
@@ -798,8 +816,26 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
       } else if (index == 2) {
         controller.setSelectedType('leaves');
         leaveController.getAllLeaveRequest(searchQuery: controller.searchQuery);
-      } else if (index == 3 && hasBreakAdjustmentPermission) {
-          controller.setSelectedType('break-adjustment');
+      } else {
+        int currentIndex = 3;
+        if (hasBreakAdjustmentPermission) {
+          if (index == currentIndex) {
+            controller.setSelectedType('break-adjustment');
+          }
+          currentIndex++;
+        }
+        if (hasHybridPermission) {
+          if (index == currentIndex) {
+            controller.setSelectedType('hybrid-work');
+          }
+          currentIndex++;
+        }
+        if (hasInvpPermission) {
+          if (index == currentIndex) {
+            controller.setSelectedType('invalid-attendance');
+          }
+          currentIndex++;
+        }
       }
 
       _lastTabIndex = index;
@@ -812,7 +848,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     _tabController.removeListener(_handleTabChange);
     _tabController.dispose();
 
-    final RegulationController controller = Get.find<RegulationController>();
+    final RegularizationController controller = Get.find<RegularizationController>();
     final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
 
     controller.clearAllSelections();
@@ -823,13 +859,18 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
 
   @override
   Widget build(BuildContext context) {
-    final RegulationController controller = Get.find<RegulationController>();
+    final RegularizationController controller = Get.find<RegularizationController>();
     final BottomNavBarController bottomNavController =
         Get.find<BottomNavBarController>();
     final double screenHeight = MediaQuery.of(context).size.height;
     final double headerHeight = screenHeight * 0.17;
     final bool hasBreakAdjustmentPermission = bottomNavController.hasPermissionAction('BA', 'read');
-    final int tabLength = hasBreakAdjustmentPermission ? 4 : 3;
+    final bool hasHybridPermission = bottomNavController.hasPermissionAction('HW', 'approve');
+    final bool hasInvpPermission = bottomNavController.hasPermissionAction('INVP', 'request');
+    int tabLength = 3;
+    if (hasBreakAdjustmentPermission) tabLength++;
+    if (hasHybridPermission) tabLength++;
+    if (hasInvpPermission) tabLength++;
     
     // if (controller.selectedType != 'regularization') {
     //   controller.resetToDefaultTab();
@@ -869,7 +910,22 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         ? 1
                         : controller.selectedType == 'leaves'
                             ? 2
-                            : (hasBreakAdjustmentPermission ? 3 : 2),
+                            : () {
+                                int idx = 3;
+                                if (hasBreakAdjustmentPermission) {
+                                  if (controller.selectedType == 'break-adjustment') return idx;
+                                  idx++;
+                                }
+                                if (hasHybridPermission) {
+                                  if (controller.selectedType == 'hybrid-work') return idx;
+                                  idx++;
+                                }
+                                if (hasInvpPermission) {
+                                  if (controller.selectedType == 'invalid-attendance') return idx;
+                                  idx++;
+                                }
+                                return 0;
+                              }(),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -891,7 +947,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       ),
                       indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
                       labelColor: AppColors.white,
-                      unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                      unselectedLabelColor: AppColors.white.withValues(alpha: 0.75),
                       labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                       unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                       dividerColor: Colors.transparent,
@@ -977,10 +1033,58 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                 );
                               },
                             ),
-                    ),],
-                    ),
-                    GetBuilder<RegulationController>(
-                      id: RegulationController.uiUpdate,
+                          ),
+                        if (hasHybridPermission)
+                          Tab(
+                              child: AnimatedBuilder(
+                                animation: _tabController.animation!,
+                                builder: (context, child) {
+                                  int idx = 3;
+                                  if (hasBreakAdjustmentPermission) idx++;
+                                  final isSelected = _tabController.index == idx;
+                                  return Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(22),
+                                      border: Border.all(
+                                        width: 1.5,
+                                        color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                      ),
+                                    ),
+                                    child: const Center(child: Text('Hybrid Work Request')),
+                                  );
+                                },
+                              ),
+                            ),
+                          if (hasInvpPermission)
+                          Tab(
+                            child: AnimatedBuilder(
+                              animation: _tabController.animation!,
+                              builder: (context, child) {
+                                int idx = 3;
+                                if (hasBreakAdjustmentPermission) idx++;
+                                if (hasHybridPermission) idx++;
+                                final isSelected = _tabController.index == idx;
+                                return Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(22),
+                                    border: Border.all(
+                                      width: 1.5,
+                                      color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
+                                    ),
+                                  ),
+                                  child: const Center(child: Text('Invalidate Attendance Request')),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    GetBuilder<RegularizationController>(
+                      id: RegularizationController.uiUpdate,
                       builder: (c) {
                         return Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 12),
@@ -989,7 +1093,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                               color: AppColors.cardBackgroundColor,
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: AppColors.white.withOpacity(0.1),
+                                color: AppColors.white.withValues(alpha:0.1),
                                 width: 1,
                               ),
                             ),
@@ -1002,19 +1106,19 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                               decoration: InputDecoration(
                                 hintText: c.getSearchHintForCurrentTab(),
                                 hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                                  color: AppColors.white.withOpacity(0.5),
+                                  color: AppColors.white.withValues(alpha: 0.5),
                                   fontSize: 14,
                                 ),
                                 prefixIcon: Icon(
                                   Icons.search,
-                                  color: AppColors.white.withOpacity(0.5),
+                                  color: AppColors.white.withValues(alpha: 0.5),
                                   size: 20,
                                 ),
                                 suffixIcon: c.searchQuery.isNotEmpty
                                     ? IconButton(
                                         icon: Icon(
                                           Icons.clear,
-                                          color: AppColors.white.withOpacity(0.5),
+                                          color: AppColors.white.withValues(alpha: 0.5),
                                           size: 20,
                                         ),
                                         onPressed: () {
@@ -1061,6 +1165,16 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                               child: _buildBreakAdjustmentTab(
                                   controller, bottomNavController),
                             ),
+                           if (hasHybridPermission)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 9),
+                              child: _buildHybridWorkTab(controller, bottomNavController),
+                            ),
+                          if (hasInvpPermission)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            child: _buildInvalidAttendanceTab(controller, bottomNavController),
+                          ),
                         ],
                       ),
                     ),
@@ -1077,16 +1191,16 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     );
   }
 
-  Widget _buildRegularizationTab(RegulationController controller, BottomNavBarController bottomNavController) {
+  Widget _buildRegularizationTab(RegularizationController controller, BottomNavBarController bottomNavController) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         15.height,
-        GetBuilder<RegulationController>(
-          id: RegulationController.uiUpdate,
+        GetBuilder<RegularizationController>(
+          id: RegularizationController.uiUpdate,
           builder: (_) {
-            return GetBuilder<RegulationController>(
-              id: RegulationController.selectionUpdate,
+            return GetBuilder<RegularizationController>(
+              id: RegularizationController.selectionUpdate,
               builder: (_) {
                 final currentStatus = controller.currentSelectedStatus;
 
@@ -1136,8 +1250,8 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
         ),
 
         Expanded(
-          child: GetBuilder<RegulationController>(
-            id: RegulationController.uiUpdate,
+          child: GetBuilder<RegularizationController>(
+            id: RegularizationController.uiUpdate,
             builder: (ctrl) {
               if (ctrl.isLoading && ctrl.allregularizationrequests.isEmpty) {
                 return const Center(
@@ -1169,8 +1283,8 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                     reset: true,
                   );
                 },
-                child: GetBuilder<RegulationController>(
-                  id: RegulationController.selectionUpdate,
+                child: GetBuilder<RegularizationController>(
+                  id: RegularizationController.selectionUpdate,
                   builder: (selectionCtrl) {
                     final rebuildKey = selectionCtrl.selectionRebuildKey;
                     final selectedCount = selectionCtrl.selectionCountForCurrentTab;
@@ -1198,7 +1312,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
 
                         DateTime? inUtc = request.inTime;
                         DateTime? outUtc = request.outTime;
-                    final Duration istOffset = const Duration(hours: 5, minutes: 30);
+                    const Duration istOffset = Duration(hours: 5, minutes: 30);
 
                         final inTime = inUtc != null
                         ? DateFormat('hh:mm a').format((inUtc.isUtc ? inUtc : inUtc.toUtc()).add(istOffset))
@@ -1225,10 +1339,10 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                 ? ctrl.canSelectRegularization(request)
                                 : isPending;
 
-                        return GetBuilder<RegulationController>(
-                          id: RegulationController.selectionUpdate,
+                        return GetBuilder<RegularizationController>(
+                          id: RegularizationController.selectionUpdate,
                           builder: (_) {
-                        final currentController = Get.find<RegulationController>();
+                        final currentController = Get.find<RegularizationController>();
                             final requestId = request.id ?? '';
                         final currentIsSelected = currentController.isCardSelected(requestId, forceTab: 'regularization');
 
@@ -1348,16 +1462,16 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     );
   }
 
-  Widget _buildCompensatoryOffTab(RegulationController controller, BottomNavBarController bottomNavController) {
+  Widget _buildCompensatoryOffTab(RegularizationController controller, BottomNavBarController bottomNavController) {
     return Padding(
       padding: const EdgeInsets.only(top: 15),
       child: Column(
         children: [
-          GetBuilder<RegulationController>(
-            id: RegulationController.uiUpdate,
+          GetBuilder<RegularizationController>(
+            id: RegularizationController.uiUpdate,
             builder: (_) {
-              return GetBuilder<RegulationController>(
-                id: RegulationController.selectionUpdate,
+              return GetBuilder<RegularizationController>(
+                id: RegularizationController.selectionUpdate,
                 builder: (_) {
                   final currentStatus = controller.currentSelectedStatus;
                   if (currentStatus.toLowerCase() == 'all') return const SizedBox.shrink();
@@ -1399,8 +1513,8 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
             },
           ),
           Expanded(
-            child: GetBuilder<RegulationController>(
-              id: RegulationController.uiUpdate,
+            child: GetBuilder<RegularizationController>(
+              id: RegularizationController.uiUpdate,
               builder: (ctrl) {
                 if (ctrl.isLoading && ctrl.allcompensatoryOffRequests.isEmpty) {
                   return const Center(
@@ -1431,8 +1545,8 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       reset: true,
                     );
                   },
-                  child: GetBuilder<RegulationController>(
-                    id: RegulationController.selectionUpdate,
+                  child: GetBuilder<RegularizationController>(
+                    id: RegularizationController.selectionUpdate,
                     builder: (selectionCtrl) {
                       final rebuildKey = selectionCtrl.selectionRebuildKey;
                       final selectedCount = selectionCtrl.selectionCountForCurrentTab;
@@ -1472,10 +1586,10 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                       final isCancelExpanded = ctrl.isCancelReasonExpanded(index);
                           final currentStatus = ctrl.currentSelectedStatus;
 
-                          return GetBuilder<RegulationController>(
-                            id: RegulationController.selectionUpdate,
+                          return GetBuilder<RegularizationController>(
+                            id: RegularizationController.selectionUpdate,
                             builder: (_) {
-                          final currentController = Get.find<RegulationController>();
+                          final currentController = Get.find<RegularizationController>();
                               final requestId = request.id ?? '';
                           final currentIsSelected = currentController.isCardSelected(requestId, forceTab: 'comp-off');
 
@@ -1516,7 +1630,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                                       ? () {
                                           AddReasonSheet.showCommentSheet(
                                             addCallBack: (value) async {
-                                          if (value != null && value.isNotEmpty) {
+                                          if (value.isNotEmpty) {
                                                 await ctrl.updateComOffRequest(
                                                   request.id,
                                                   "rejected",
@@ -1552,7 +1666,7 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
     );
   }
 
-  Widget _buildLeaveRequestsTab(RegulationController controller, BottomNavBarController bottomNavController) {
+  Widget _buildLeaveRequestsTab(RegularizationController controller, BottomNavBarController bottomNavController) {
     final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1741,13 +1855,11 @@ class _RegulationRequestScreenState extends State<RegulationRequestScreen> with 
                         },
                         showViewButton: (request.leaveAttachmentMapping != null &&
                                 request.leaveAttachmentMapping!.isNotEmpty &&
-                request.leaveAttachmentMapping!.first.leaveAttachment != null &&
-                request.leaveAttachmentMapping!.first.leaveAttachment!.isNotEmpty &&
+                request.leaveAttachmentMapping!.first.leaveAttachment.isNotEmpty &&
                                 (canApprove || canReject)),
 onViewAttachment: (request.leaveAttachmentMapping != null &&
                                 request.leaveAttachmentMapping!.isNotEmpty &&
-                request.leaveAttachmentMapping!.first.leaveAttachment != null &&
-                request.leaveAttachmentMapping!.first.leaveAttachment!.isNotEmpty)
+                request.leaveAttachmentMapping!.first.leaveAttachment.isNotEmpty)
                             ? () {
                                 controller.viewLeaveAttachment(
                                   request.leaveAttachmentMapping,
@@ -1775,7 +1887,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
   }
 
   void _openFilterBottomSheet(BuildContext context) {
-    final RegulationController regCtrl = Get.find<RegulationController>();
+    final RegularizationController regCtrl = Get.find<RegularizationController>();
     final LeaveRequestController leaveCtrl = Get.find<LeaveRequestController>();
 
     final List<Map<String, dynamic>> statuses = [
@@ -1838,7 +1950,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
+                    color: Colors.black.withValues(alpha:0.3),
                     blurRadius: 20,
                     offset: const Offset(0, -5),
                   ),
@@ -1860,7 +1972,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                         height: 4,
                         margin: const EdgeInsets.only(bottom: 20),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withValues(alpha:0.3),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -1869,10 +1981,10 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.parentBgColor.withOpacity(0.15),
+                              color: AppColors.parentBgColor.withValues(alpha:0.15),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Icon(
+                            child: const  Icon(
                               Icons.filter_list_rounded,
                               color: AppColors.parentBgColor,
                               size: 24,
@@ -1911,7 +2023,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                             icon: Container(
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.1),
+                                color: Colors.white.withValues(alpha:0.1),
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
@@ -1963,13 +2075,13 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                     ),
                                     decoration: BoxDecoration(
                                       color: selected
-                                          ? AppColors.parentBgColor.withOpacity(0.15)
-                                          : Colors.white.withOpacity(0.05),
+                                          ? AppColors.parentBgColor.withValues(alpha:0.15)
+                                          : Colors.white.withValues(alpha:0.05),
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
                                         color: selected
                                             ? AppColors.parentBgColor
-                                            : Colors.white.withOpacity(0.1),
+                                            : Colors.white.withValues(alpha:0.1),
                                         width: selected ? 2 : 1,
                                       ),
                                     ),
@@ -1978,7 +2090,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                         Container(
                                           padding: const EdgeInsets.all(10),
                                           decoration: BoxDecoration(
-                                            color: (statusData['color'] as Color).withOpacity(0.15),
+                                            color: (statusData['color'] as Color).withValues(alpha:0.15),
                                             borderRadius: BorderRadius.circular(12),
                                           ),
                                           child: Icon(
@@ -2008,7 +2120,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                             border: Border.all(
                                               color: selected
                                                   ? AppColors.parentBgColor
-                                                  : Colors.white.withOpacity(0.4),
+                                                  : Colors.white.withValues(alpha:0.4),
                                               width: 2,
                                             ),
                                           ),
@@ -2037,13 +2149,13 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                             gradient: LinearGradient(
                               colors: [
                                 AppColors.parentBgColor,
-                                AppColors.parentBgColor.withOpacity(0.8),
+                                AppColors.parentBgColor.withValues(alpha:0.8),
                               ],
                             ),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.parentBgColor.withOpacity(0.4),
+                                color: AppColors.parentBgColor.withValues(alpha:0.4),
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),
@@ -2086,6 +2198,20 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                   pageSize: regCtrl.pageSize,
                                   reset: true,
                                 );
+                              } else if (regCtrl.selectedType == 'hybrid-work') {
+                                regCtrl.setSelectedStatusForCurrentTab(tempSelection);
+                                await regCtrl.getAllHybridApprovalRequest(
+                                  page: 1,
+                                  pageSize: regCtrl.pageSize,
+                                  reset: true,
+                                );
+                              } else if (regCtrl.selectedType == 'invalid-attendance') {
+                                regCtrl.setSelectedStatusForCurrentTab(tempSelection);
+                                await regCtrl.getAllInvalidAttendanceRequest(
+                                  page: 1,
+                                  pageSize: regCtrl.pageSize,
+                                  reset: true,
+                                );
                               }
                               if (context.mounted) Navigator.of(context).pop();
                             },
@@ -2122,15 +2248,15 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
     );
   }
 
-  Widget _buildBreakAdjustmentTab(RegulationController controller,
+  Widget _buildBreakAdjustmentTab(RegularizationController controller,
       BottomNavBarController bottomNavController) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         15.height,
         Expanded(
-          child: GetBuilder<RegulationController>(
-            id: RegulationController.uiUpdate,
+          child: GetBuilder<RegularizationController>(
+            id: RegularizationController.uiUpdate,
             builder: (ctrl) {
               if (ctrl.isLoading && ctrl.allBreakAdjustmentRequests.isEmpty) {
                 return const Center(
@@ -2183,16 +2309,14 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                   ),
                   itemBuilder: (context, index) {
                     final request = allRequests[index];
-                    final date = request.date != null
-                        ? DateTimeConversion.formatBackendDateWithIST(
-                            request.date.toString())
-                        : "-";
+                    final date = DateTimeConversion.formatBackendDateWithIST(
+                            request.date.toString());
 
                     final isPending =
-                        request.status?.toLowerCase() == "pending";
+                        request.status.toLowerCase() == "pending";
                     final isExpanded = ctrl.isCardExpanded(index);
                     final List<String> proofUrls = request.proofs
-                        .map((proof) => proof.url?.toString() ?? '')
+                        .map((proof) => proof.url.toString() )
                         .where((url) => url.isNotEmpty)
                         .toList();
                         
@@ -2212,12 +2336,8 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                         existingHours: request.existingLogs.isNotEmpty
           ? request.existingLogs.first.breakPeriod.durationFormatted 
                             : "-",
-                        breakStartTime: request.breakStartTime != null
-          ? DateTimeConversion.formatTimeWithIST(request.breakStartTime) 
-                            : "-",
-                        resumedTime: request.resumedTime != null
-          ? DateTimeConversion.formatTimeWithIST(request.resumedTime) 
-                            : "-",
+                        breakStartTime: DateTimeConversion.formatTimeWithIST(request.breakStartTime),
+                        resumedTime: DateTimeConversion.formatTimeWithIST(request.resumedTime),
       adjustedHours: request.adjustLog.adjustmentPeriod.durationFormatted,
                         reason: request.reason ?? "No reason provided",
                         rejectionReason: request.rejectedReason,
@@ -2237,7 +2357,7 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                             ? () {
                                 AddReasonSheet.showCommentSheet(
                                   addCallBack: (value) async {
-                                    if (value != null && value.isNotEmpty) {
+                                    if (value.isNotEmpty) {
                                       await ctrl.updateBreakAdjustmentRequest(
                                         request.id,
                                         "rejected",
@@ -2265,6 +2385,263 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
       ],
     );
   }
+
+  Widget _buildHybridWorkTab(RegularizationController controller,
+      BottomNavBarController bottomNavController) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        15.height,
+        Expanded(
+          child: GetBuilder<RegularizationController>(
+            id: RegularizationController.uiUpdate,
+            builder: (ctrl) {
+              if (ctrl.isLoading && ctrl.allHybridApprovalRequests.isEmpty) {
+                return const Center(
+                  child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                );
+              }
+
+              final allRequests = ctrl.allHybridApprovalRequests;
+
+              if (!ctrl.isLoading && allRequests.isEmpty) {
+                return const SingleChildScrollView(
+                  child: Center(
+                    child: DataNotFoundButtonWidget(
+                      title: "No hybrid work requests available",
+                      des: "",
+                      buttonActive: false,
+                    ),
+                  ),
+                );
+              }
+
+              final totalRecords = ctrl.totalRequests;
+
+              return RefreshIndicator(
+                color: AppColors.parentBgColor,
+                backgroundColor: AppColors.cardBackgroundColor,
+                onRefresh: () async {
+                  await ctrl.getAllHybridApprovalRequest(
+                    page: 1,
+                    pageSize: ctrl.pageSize,
+                    reset: true,
+                  );
+                },
+                child: PaginationWidget(
+                  key: ValueKey('${ctrl.searchQuery}_${ctrl.currentSelectedStatus}_hybrid'),
+                  totalRecords: totalRecords,
+                  itemCount: allRequests.length,
+                  fetchData: ctrl.fetchHybridApprovalRequests,
+                  shimmer: ctrl.isPaginationLoading
+                      ? const Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: Center(
+                            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                  noResultFound: const DataNotFoundButtonWidget(
+                    des: "",
+                    buttonActive: false,
+                  ),
+                  itemBuilder: (context, index) {
+                    final request = allRequests[index];
+                    final startDate = DateTimeConversion.formatBackendDateWithIST(request.workStartDate.toString());
+                    final endDate = DateTimeConversion.formatBackendDateWithIST(request.workEndDate.toString());
+                    
+                    String formattedStatus = request.status;
+                    if (request.status.toUpperCase() == 'PA') {
+                      formattedStatus = 'Pending';
+                    } else if (request.status.toUpperCase() == 'A') {
+                      formattedStatus = 'Approved';
+                    } else if (request.status.toUpperCase() == 'R') {
+                      formattedStatus = 'Rejected';
+                    }
+
+                    final isExpanded = ctrl.isCardExpanded(index);
+                    
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 15.0),
+                      child: RegulationWidget(
+                        index: index,
+                        isExpanded: isExpanded,
+                        onToggle: () => ctrl.toggleCardExpansion(index),
+                        employeeName: "${request.user.firstName} ${request.user.lastName}",
+                        status: formattedStatus,
+                        showStatusInHeader: true,
+                        showDateInHeader: false,
+                        dateLabel: "Start Date",
+                        date: startDate,
+                        inTimeLabel: "End Date",
+                        inTime: endDate,
+                        outTime: '',
+                        showInAndOutTime: true,
+                        reason: request.reason,
+                        isApproved: formattedStatus.toLowerCase() == 'approved',
+                        onApprove: null,
+                        onReject: null,
+                        isCancelReasonExpanded: false,
+                        onCancelReasonToggle: () {},
+                        onTap: () async {
+                          await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => HybridWorkflowScreen(
+                                triggerId: request.id,
+                                title: 'Hybrid Approval Workflow',
+                              ),
+                            ),
+                          );
+                          ctrl.getAllHybridApprovalRequest(
+                            page: 1,
+                            pageSize: ctrl.pageSize,
+                            reset: true,
+                          );
+                                                },
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildInvalidAttendanceTab(RegularizationController controller, BottomNavBarController bottomNavController) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        15.height,
+        Expanded(
+          child: GetBuilder<RegularizationController>(
+            id: RegularizationController.uiUpdate,
+            builder: (ctrl) {
+              if (ctrl.isLoading && ctrl.allInvalidAttendanceRequests.isEmpty) {
+                return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor));
+              }
+
+              final allRequests = ctrl.allInvalidAttendanceRequests;
+
+              if (!ctrl.isLoading && allRequests.isEmpty) {
+                return const SingleChildScrollView(
+                  child: Center(
+                    child: DataNotFoundButtonWidget(
+                      title: "No Invalidate Requests Found",
+                      des: "",
+                      buttonActive: false,
+                    ),
+                  ),
+                );
+              }
+
+              final totalRecords = ctrl.totalRequests;
+
+              return RefreshIndicator(
+                color: AppColors.parentBgColor,
+                backgroundColor: AppColors.cardBackgroundColor,
+                onRefresh: () async {
+                  await ctrl.getAllInvalidAttendanceRequest(
+                    page: 1,
+                    pageSize: ctrl.pageSize,
+                    reset: true,
+                  );
+                },
+                child: PaginationWidget(
+                  key: ValueKey('${ctrl.searchQuery}_${ctrl.currentSelectedStatus}_invalid_attendance'),
+                  totalRecords: totalRecords,
+                  itemCount: allRequests.length,
+                  fetchData: ctrl.fetchInvalidAttendanceRequests,
+                  shimmer: ctrl.isPaginationLoading
+                      ? const Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: Center(
+                            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                  noResultFound: const DataNotFoundButtonWidget(
+                    des: "",
+                    buttonActive: false,
+                  ),
+                  itemBuilder: (context, index) {
+                    final request = allRequests[index];
+                    final date = DateTimeConversion.formatBackendDateWithIST(request.date.toString());
+
+                    String formattedStatus = request.status;
+                    String statusLower = request.status.toLowerCase().trim();
+                    if (statusLower == 'pending' || statusLower == 'p') {
+                      formattedStatus = 'Pending';
+                    } else if (statusLower == 'approved' || statusLower == 'approve' || statusLower == 'a') {
+                      formattedStatus = 'Approved';
+                    } else if (statusLower == 'rejected' || statusLower == 'reject' || statusLower == 'r') {
+                      formattedStatus = 'Rejected';
+                    } else if (statusLower == 'cancelled' || statusLower == 'cancel' || statusLower == 'c') {
+                      formattedStatus = 'Cancelled';
+                    }
+
+                    final isExpanded = ctrl.isCardExpanded(index);
+                    final userName = '${request.user.firstName} ${request.user.lastName}'.trim();
+
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 15.0),
+                      child: RegulationWidget(
+                        index: index,
+                        isExpanded: isExpanded,
+                        onToggle: () => ctrl.toggleCardExpansion(index),
+                        employeeName: userName.isEmpty ? 'Unknown Employee' : userName,
+                        status: formattedStatus,
+                        showStatusInHeader: true,
+                        showDateInHeader: false,
+                        dateLabel: "Date",
+                        date: date,
+                        inTimeLabel: "",
+                        inTime: "",
+                        outTime: '',
+                        showInAndOutTime: true,
+                        reason: request.reason.isNotEmpty ? request.reason : "No reason provided",
+                        cancelReason: "",
+                        isCancelReasonExpanded: false,
+                        onCancelReasonToggle: () {},
+                        isApproved: formattedStatus.toLowerCase() == 'approved',
+                        onApprove: null,
+                        onReject: null,
+                        totalHours: null,
+                        shiftTotalTime: null,
+                        onTap: () async {
+                          if (request.id.isNotEmpty) {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => HybridWorkflowScreen(
+                                  triggerId: request.id,
+                                  title: 'Invalid Attendance Workflow',
+                                ),
+                              ),
+                            );
+                            ctrl.getAllInvalidAttendanceRequest(
+                              page: 1,
+                              pageSize: ctrl.pageSize,
+                              reset: true,
+                            );
+                          }
+                        },
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+
 
 
 

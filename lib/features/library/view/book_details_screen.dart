@@ -6,7 +6,6 @@ import '../../../utils/date_conversion.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
-import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../controller/library_controller.dart';
 
 class BookDetailsScreen extends StatelessWidget {
@@ -70,7 +69,7 @@ class BookDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Permissions removed: allow reserve button
-    final bool canReserveBooks = true;
+    const bool canReserveBooks = true;
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
@@ -137,10 +136,10 @@ class BookDetailsScreen extends StatelessWidget {
       width: 120,
       height: 160,
       decoration: BoxDecoration(
-        color: AppColors.parentBgColor.withOpacity(0.1),
+        color: AppColors.parentBgColor.withValues(alpha:0.1),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppColors.parentBgColor.withOpacity(0.3),
+          color: AppColors.parentBgColor.withValues(alpha:0.3),
         ),
       ),
       child: bookImageUrl != null && bookImageUrl!.isNotEmpty
@@ -196,7 +195,7 @@ class BookDetailsScreen extends StatelessWidget {
         vertical: 6,
       ),
       decoration: BoxDecoration(
-        color: Colors.blue.withOpacity(0.1),
+        color: Colors.blue.withValues(alpha:0.1),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
@@ -289,7 +288,7 @@ class BookDetailsScreen extends StatelessWidget {
         Get.snackbar(
           'Permission Denied',
           'You don\'t have permission to reserve books',
-          backgroundColor: Colors.red.withOpacity(0.8),
+          backgroundColor: Colors.red.withValues(alpha:0.1),
           colorText: Colors.white,
           snackPosition: SnackPosition.BOTTOM,
         );

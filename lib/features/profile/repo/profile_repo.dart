@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -15,7 +14,6 @@ import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../../../utils/profile_data_saver_helper.dart';
 import '../model/admission_details_response_model.dart';
-import '../model/get_all_users_response_model.dart';
 import '../model/get_my_own_approval_resignation_request_model.dart';
 import '../model/get_resignation_request_model.dart';
 import '../model/profile_user_model.dart';
@@ -103,7 +101,7 @@ class ProfileRepo implements IProfileRepo {
 
       Map<String, dynamic> userData = response['user'];
 
-      final String userStatus = userData['status'].toString().trim() ?? "";
+      final String userStatus = userData['status'].toString().trim() ;
 
       if (userStatus.toLowerCase() == "inactive") {
         ToastServices.error("Error !","User is inactive — logging out...");

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
@@ -170,7 +169,7 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                           color: controller
                               .getStatusColor(status,
                                   cancelReason: leaveRequest?.cancelReason)
-                              .withOpacity(0.2),
+                              .withValues(alpha:0.2),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                             color: controller.getStatusColor(status,

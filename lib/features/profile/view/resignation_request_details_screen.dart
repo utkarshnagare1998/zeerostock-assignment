@@ -147,7 +147,7 @@ class _ResignationRequestDetailsScreenState
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(alpha:0.1),
                       blurRadius: 8,
                       offset: const Offset(0, 2),
                     ),
@@ -157,7 +157,7 @@ class _ResignationRequestDetailsScreenState
                   children: [
                     CircleAvatar(
                       radius: 32,
-                      backgroundColor: AppColors.redColorDark.withOpacity(0.2),
+                      backgroundColor: AppColors.redColorDark.withValues(alpha:0.2),
                       child: Text(
                         "${user.firstName[0]}${user.lastName[0]}",
                         style: AppTextStyle.mediumNormalText.copyWith(
@@ -210,7 +210,7 @@ class _ResignationRequestDetailsScreenState
                   color: AppColors.cardBackgroundColor,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: _getStatusColor(details.status).withOpacity(0.3),
+                    color: _getStatusColor(details.status).withValues(alpha:0.3),
                     width: 1,
                   ),
                 ),
@@ -234,7 +234,7 @@ class _ResignationRequestDetailsScreenState
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: _getStatusColor(details.status).withOpacity(0.2),
+                        color: _getStatusColor(details.status).withValues(alpha:0.2),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
                           color: _getStatusColor(details.status),
@@ -350,16 +350,16 @@ class _ResignationRequestDetailsScreenState
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColors.redColorDark.withOpacity(0.1),
+                    color: AppColors.redColorDark.withValues(alpha:0.1),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.redColorDark.withOpacity(0.3),
+                      color: AppColors.redColorDark.withValues(alpha:0.3),
                     ),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
+                    const  Icon(
                         Icons.info_outline,
                         color: AppColors.redColorDark,
                         size: 20,
@@ -523,13 +523,13 @@ class _ResignationRequestDetailsScreenState
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
       case 'pending':
-        return Color(0xfffacc15);
+        return const Color(0xfffacc15);
       case 'approved':
         return Colors.green;
       case 'rejected':
         return Colors.red;
       case 'revoked':
-        return Color(0xfff1c40f);
+        return const Color(0xfff1c40f);
       default:
         return Colors.grey;
     }

@@ -219,7 +219,7 @@ Future<void> _uploadCapturedImage(File imageFile,String mode, String action) asy
   isProcessingAttendance = true;
   showLoadingDialog();
   try {
-    if (imageFile == null || !(await imageFile.exists())) {
+    if (!(await imageFile.exists())) {
       ToastServices.error("Error", "Image file not found. Please capture again.");
       return;
     }
@@ -289,7 +289,7 @@ LocalStorageKeyStrings.appNavKey.currentContext?.push(
 Future<bool> puntchInOut(String mode, String action, String shiftId) async {
   try {
     // Get current location
-    Position? position = await LocationUtilityHelper().getCurrentLocation();;
+    Position? position = await LocationUtilityHelper().getCurrentLocation();
 
     final now = DateTime.now();
     final isoFormattedTime = now.toIso8601String();

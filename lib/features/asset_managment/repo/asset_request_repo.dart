@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -109,7 +108,7 @@ class AssetRequestRepo implements IAssetRequestRepo {
       return response;
     } catch (e) {
       LoggerService.log("Error in getAssetRequests: $e");
-      return null;
+      rethrow;
     }
   }
 

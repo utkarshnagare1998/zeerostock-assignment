@@ -20,7 +20,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Permissions removed: allow returning books
-    final bool canReturnBooks = true;
+    const bool canReturnBooks = true;
 
     return GetBuilder<LibraryController>(
       id: LibraryController.libraryShimmerKey,
@@ -73,7 +73,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
 
                         return IssuedBookCard(
                           onDownload: () {
-                  controller.downloadPaymentRecipt(controller.issuedBooks[index].payment!.id.toString(), controller?.issuedBooks[index].allotmentId.toString() ?? "");
+                  controller.downloadPaymentRecipt(controller.issuedBooks[index].payment!.id.toString(), controller.issuedBooks[index].allotmentId.toString());
                           },
                           allotmentId: allotment.allotmentId ?? '',
                 fineCancelReason:allotment.fineCancelReason,
@@ -125,7 +125,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: AppColors.black.withOpacity(0.2),
+                color: AppColors.black.withValues(alpha:0.2),
                 blurRadius: 10,
                 offset: const Offset(0, 5),
               ),
@@ -137,7 +137,7 @@ class IssuedBooksTabWidget extends StatelessWidget {
               children: [
                 Container(
                   decoration: BoxDecoration(
-                    color: AppColors.parentBgColor.withOpacity(0.3),
+                    color: AppColors.parentBgColor.withValues(alpha:0.3),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: AppColors.parentBgColor,

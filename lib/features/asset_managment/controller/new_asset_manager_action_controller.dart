@@ -4,7 +4,6 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/environment_config/env_paths.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/date_conversion.dart';
@@ -95,14 +94,8 @@ class NewAssetManagerActionController extends GetxController {
     final requestStatus = requestDetails.status.toLowerCase();
 
     if (requestStatus == 'allocated' &&
-        requestDetails.allocations != null &&
         requestDetails.allocations.isNotEmpty) {
-      await fetchAllocationData();
-
-      if (allocationData != null) {
-        update([managerActionKey]);
-        return;
-      }
+          await fetchAllocationData();
     }
 
     if (requestDetails.items.isEmpty) {
@@ -120,12 +113,10 @@ class NewAssetManagerActionController extends GetxController {
         try {
           final allocationMap = allocations.first;
 
-          if (allocationMap.assignedDate != null) {
-          selectedAssignedDate = DateTime.parse(allocationMap.assignedDate.toString());
-            final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
-          assignedDateController.text = dateFormatter.format(selectedAssignedDate!);
-          }
-
+        selectedAssignedDate = DateTime.parse(allocationMap.assignedDate.toString());
+          final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
+        assignedDateController.text = dateFormatter.format(selectedAssignedDate!);
+        
         } catch (e) {
           LoggerService.error('Error occur to allocation data: $e');
         }
@@ -229,7 +220,7 @@ class NewAssetManagerActionController extends GetxController {
     final asset = allocationData!.data.asset;
     String uniqueIdentifier;
 
-    if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.isNotEmpty) {
+    if (asset.uniqueIdentifier.isNotEmpty) {
       uniqueIdentifier = asset.uniqueIdentifier.trim();
     } else if (asset.serialNumber != null &&
         asset.serialNumber.toString().trim().isNotEmpty &&
@@ -244,8 +235,8 @@ class NewAssetManagerActionController extends GetxController {
         "id": asset.id,
         "name": uniqueIdentifier,
         "enable": true,
-        "categoryId": asset.category.assetCategoryId ?? '',
-        "assetName": asset.category.name ?? '',
+        "categoryId": asset.category.assetCategoryId ,
+        "assetName": asset.category.name ,
       }
     ];
 
@@ -254,7 +245,7 @@ class NewAssetManagerActionController extends GetxController {
   }
 
   Future<void> loadAssets() async {
-    if (allocationData != null && allocationData!.data.asset != null) {
+    if (allocationData != null) {
       loadAssetsFromAllocationData();
       update([managerActionKey]);
       return;
@@ -515,9 +506,9 @@ class NewAssetManagerActionController extends GetxController {
 
       await newAssetsController.getAssetRequestDetails(requestId ?? '');
       await assetsController.getAllRequiest();
-      allocationData = null;
       await fetchAllocationData();
 
+      selectedImageFile = null;
       hideLoadingDialog();
       ToastServices.dismissProgress();
       isSaving = false;

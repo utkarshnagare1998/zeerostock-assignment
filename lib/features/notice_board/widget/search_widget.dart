@@ -54,7 +54,7 @@ class _SearchTextFieldState extends State<SearchTextField> {
       decoration: BoxDecoration(
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.parentBgColor.withOpacity(0.2)),
+        border: Border.all(color: AppColors.parentBgColor.withValues(alpha:0.2)),
       ),
       child: TextField(
         controller: widget.controller,
@@ -63,7 +63,7 @@ class _SearchTextFieldState extends State<SearchTextField> {
         style: const TextStyle(color: Colors.white),
         decoration: InputDecoration(
           hintText: widget.hintText,
-          hintStyle: TextStyle(color: AppColors.textGreyColor.withOpacity(0.6)),
+          hintStyle: TextStyle(color: AppColors.textGreyColor.withValues(alpha:0.6)),
           border: InputBorder.none,
           icon: const Icon(Icons.search, color: AppColors.textGreyColor),
           suffixIcon: widget.controller.text.isNotEmpty

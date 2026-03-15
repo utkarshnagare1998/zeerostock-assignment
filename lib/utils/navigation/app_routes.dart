@@ -63,8 +63,11 @@ class AppRoutes {
   static const String breakAdjustmentScreen = '/break-adjustment-screen';
   static const String markAttendanceScreen = '/mark-attendance-screen';
   static const String pendingFeesScreen = '/pending-fees-screen';
-  static const String myNewTabScreen = '/my-new-tab-screen';
+  static const String employeePipScreen = '/employee-pip-screen';
   static const String employeePipTaskScreen = '/employee-pip-task-screen';
   static const String assetCheckoutInOutScreen = '/asset-checkout-in-out-screen';
   static const String userAssetCheckInOutLogs = '/user-asset-check-in-out-logs';
+  static const String hybridApplyScreen = '/hybrid-apply-screen';
+  static const String invalidAttendanceScreen = '/invalid-attendance-screen';
+  static const String invalidAttendanceWorkflowScreen = '/invalid-attendance-workflow-screen';
 }

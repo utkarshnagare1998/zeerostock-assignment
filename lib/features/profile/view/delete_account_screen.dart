@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -9,6 +7,7 @@ import '../../../utils/constants/regex_strings.dart';
 import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/themes/app_text_style.dart';
 import 'package:go_router/go_router.dart';
+import '../../../utils/networks/app_interceptor.dart';
 
 class DeleteAccountScreen extends StatefulWidget {
   const DeleteAccountScreen({super.key});
@@ -68,9 +67,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.parentBgColor.withOpacity(0.1),
+        color: AppColors.parentBgColor.withValues(alpha:0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.parentBgColor.withOpacity(0.3)),
+        border: Border.all(color: AppColors.parentBgColor.withValues(alpha:00.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,7 +164,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
             decoration: InputDecoration(
               hintText: "Type DELETE here",
               hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor.withOpacity(0.7),
+                color: AppColors.textGreyColor.withValues(alpha:00.7),
                 fontSize: 14,
               ),
                
@@ -173,11 +172,11 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               fillColor: AppColors.backgroundColor,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: AppColors.textGreyColor.withOpacity(0.3)),
+                borderSide: BorderSide(color: AppColors.textGreyColor.withValues(alpha:00.3)),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide(color: AppColors.textGreyColor.withOpacity(0.3)),
+                borderSide: BorderSide(color: AppColors.textGreyColor.withValues(alpha:00.3)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -233,9 +232,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: AppColors.parentBgColor.withOpacity(0.1),
+                  color: AppColors.parentBgColor.withValues(alpha:00.1),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.parentBgColor.withOpacity(0.3)),
+                  border: Border.all(color: AppColors.parentBgColor.withValues(alpha:00.3)),
                 ),
                 child: Text(
                   "This action is irreversible and cannot be undone.",
@@ -297,8 +296,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       await Future.delayed(const Duration(seconds: 2));
       
       // Clear all local storage
-      await GetStorage().erase();
-      await Get.deleteAll(force: true);
+      await logout();
       
       // Show success message
       if (mounted) {
@@ -393,7 +391,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _isDeleteEnabled 
                       ? AppColors.parentBgColor  
-                      : AppColors.textGreyColor.withOpacity(0.3),
+                      : AppColors.textGreyColor.withValues(alpha:00.3),
                   foregroundColor: AppColors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -426,7 +424,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               child: OutlinedButton(
                 onPressed: _isLoading ? null : () => LocalStorageKeyStrings.appNavKey.currentContext?.pop(),
                 style: OutlinedButton.styleFrom(
-                  side: BorderSide(color: AppColors.textGreyColor.withOpacity(0.5)),
+                  side: BorderSide(color: AppColors.textGreyColor.withValues(alpha:00.5)),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),

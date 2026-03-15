@@ -98,19 +98,19 @@ class ReturnManagerActionController extends GetxController {
         requestId: requestId!,
       );
 
-      if (response != null && response.detail != null) {
+      if (response != null) {
         final detail = response.detail;
         returnRequestStatus = detail.status.toLowerCase().trim();
         hasExistingData = true;
         
-        reasonController.text = detail.reason?.toString().trim() ?? '';
-        assetConditionController.text = detail.condition?.trim() ?? '';
+        reasonController.text = detail.reason.toString().trim() ;
+        assetConditionController.text = detail.condition.trim() ;
         
         
         if (detail.asset.isNotEmpty) {
           selectedAssetIds = detail.asset.map((asset) {
             if (asset is Map) {
-              return asset.id.toString() ?? '';
+              return asset.id.toString() ;
             }
             try {
               return asset.id.toString();
@@ -134,11 +134,11 @@ class ReturnManagerActionController extends GetxController {
             String categoryName = '';
 
             if (asset is Map) {
-              assetId = asset.id.toString() ?? '';
+              assetId = asset.id.toString() ;
               uniqueIdentifier = asset.uniqueIdentifier?.toString() ??
                   asset.serialNumber ??
                   assetId;
-              categoryName = asset.categoryName?.toString() ?? '';
+              categoryName = asset.categoryName.toString() ;
             } else {
               assetId = asset.id.toString();
               try {
@@ -152,7 +152,7 @@ class ReturnManagerActionController extends GetxController {
                 } else {
                   uniqueIdentifier = assetId;
                 }
-                categoryName = asset.categoryName ?? '';
+                categoryName = asset.categoryName ;
               } catch (e) {
                 uniqueIdentifier = assetId;
               }
@@ -230,29 +230,27 @@ class ReturnManagerActionController extends GetxController {
 
         for (var datum in assetAllocationResponseModel!.data) {
           final asset = datum.asset;
-          if (asset != null) {
-            String uniqueIdentifier;
-            if (asset.uniqueIdentifier.isNotEmpty) {
-              uniqueIdentifier = asset.uniqueIdentifier.trim();
-            } else if (asset.serialNumber != null &&
-                asset.serialNumber.toString().trim().isNotEmpty &&
-                asset.serialNumber.toString().trim() != 'null') {
-              uniqueIdentifier = asset.serialNumber.toString().trim();
-            } else {
-              uniqueIdentifier = datum.assetId;
-            }
-
-            if (!uniqueAssets.containsKey(datum.assetId)) {
-              uniqueAssets[datum.assetId] = {
-                "id": datum.assetId,
-                "name": uniqueIdentifier,
-                "enable": true,
-                "categoryId": asset.assetCategory.assetCategoryId,
-                "assetName": asset.assetCategory.name ?? '',
-              };
-            }
+          String uniqueIdentifier;
+          if (asset.uniqueIdentifier.isNotEmpty) {
+            uniqueIdentifier = asset.uniqueIdentifier.trim();
+          } else if (asset.serialNumber != null &&
+              asset.serialNumber.toString().trim().isNotEmpty &&
+              asset.serialNumber.toString().trim() != 'null') {
+            uniqueIdentifier = asset.serialNumber.toString().trim();
+          } else {
+            uniqueIdentifier = datum.assetId;
           }
-        }
+
+          if (!uniqueAssets.containsKey(datum.assetId)) {
+            uniqueAssets[datum.assetId] = {
+              "id": datum.assetId,
+              "name": uniqueIdentifier,
+              "enable": true,
+              "categoryId": asset.assetCategory.assetCategoryId,
+              "assetName": asset.assetCategory.name ,
+            };
+          }
+                }
 
         uniqueIdentifierDropdownItems = uniqueAssets.values.toList();
         LoggerService.info('Loaded ${uniqueIdentifierDropdownItems.length} unique identifiers');

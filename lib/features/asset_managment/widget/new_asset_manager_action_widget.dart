@@ -5,7 +5,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:office_book_app/features/asset_managment/widget/retired_manager_action_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/extension/sized_box_extension.dart';
-import '../../../utils/logger_service.dart';
 import '../../../utils/mic/calenadar_helper.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
@@ -18,6 +17,9 @@ import '../controller/new_assets_controller.dart';
 import 'repair_manager_action_widget.dart';
 import 'return_manager_action_widget.dart';
 import 'replacement_manager_action_widget.dart';
+import '../repo/asset_checkout_repo.dart';
+import 'package:get_storage/get_storage.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 
 class NewAssetManagerActionWidget extends StatefulWidget {
   final String requestId;
@@ -44,7 +46,26 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
   void initState() {
     super.initState();
     managerController = Get.find<NewAssetManagerActionController>();
-    managerController.initializeData(widget.requestId);
+    _fetchAssetDetails();
+  }
+
+  Future<void> _fetchAssetDetails() async {
+    final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+    final repo = NewAssetCheckoutRepo();
+    final response = await repo.getAssetDetailsData(
+      clientId: clientId ?? '',
+      requestId: widget.requestId,
+    );
+
+    if (response != null) {
+      newAssetsController.selectedAssetDetails = response.request;
+      newAssetsController.update([newAssetsController.assetDetailsKey]);
+      managerController.initializeData(widget.requestId);
+      managerController.update([managerController.managerActionKey]);
+    } else {
+      managerController.initializeData(widget.requestId);
+      managerController.update([managerController.managerActionKey]);
+    }
   }
 
   @override
@@ -66,7 +87,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
+             const   Icon(
                   Icons.lock_outline,
                   size: 60,
                   color: AppColors.textGreyColor,
@@ -85,7 +106,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
           );
         }
 
-      final requestType = (requestDetails.requestType ?? '').toLowerCase().trim();
+      final requestType = (requestDetails.requestType).toLowerCase().trim();
         if (requestType == 'repair') {
           return RepairManagerActionWidget(
             requestId: widget.requestId,
@@ -124,7 +145,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
         }
 
         final bool isReadOnly = (controller.allocationData != null &&
-                              controller.allocationData!.success) || (requestDetails.status?.toLowerCase() == 'allocated');
+                              controller.allocationData!.success) || (requestDetails.status.toLowerCase() == 'allocated');
 
         final item = requestDetails.items.first;
         final quantity = item.quantity;
@@ -132,18 +153,18 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
         String userName;
         if (isReadOnly && controller.allocationData != null) {
           final allocationUser = controller.allocationData!.data.user;
-        userName = '${allocationUser.firstName ?? ''} ${allocationUser.lastName ?? ''}'.trim();
+        userName = '${allocationUser.firstName } ${allocationUser.lastName }'.trim() ;
           if (userName.isEmpty) userName = 'Unknown User';
         } else {
           final user = requestDetails.user;
-          userName = '${user.firstName ?? ''} ${user.lastName ?? ''}'.trim();
+          userName = '${user.firstName } ${user.lastName }'.trim();
           if (userName.isEmpty) userName = 'Unknown User';
         }
 
         final assetCategory = item.assetCategory;
       final assetTypeName = (assetCategory.subType?.toString() ?? '').isNotEmpty
-            ? '${assetCategory.name ?? 'Unknown'} - ${assetCategory.subType}'
-            : (assetCategory.name ?? 'Unknown');
+            ? '${assetCategory.name } - ${assetCategory.subType}'
+            : (assetCategory.name );
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(20.0),
@@ -227,7 +248,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
               color: AppColors.cardBackgroundColor,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: AppColors.textGreyColor.withOpacity(0.3),
+                color: AppColors.textGreyColor.withValues(alpha:0.3),
               ),
             ),
             child: isReadOnly && displayImageUrl != null
@@ -277,11 +298,11 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
+                                  decoration: const BoxDecoration(
                                     color: Colors.red,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: Icon(
+                                  child: const Icon(
                                     Icons.close,
                                     color: Colors.white,
                                     size: 20,
@@ -336,7 +357,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
           hintText: userName,
           readOnly: true,
           border: true,
-          suffixIcon: Icon(
+          suffixIcon: const Icon(
             Icons.search,
             color: AppColors.textGreyColor,
           ),
@@ -366,7 +387,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
           hintText: assetTypeName,
           readOnly: true,
           border: true,
-          suffixIcon: Icon(
+          suffixIcon: const Icon(
             Icons.search,
             color: AppColors.textGreyColor,
           ),
@@ -503,7 +524,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
                 ),
                 Icon(
                   Icons.calendar_today,
-                  color: AppColors.textGreyColor.withOpacity(0.5),
+                  color: AppColors.textGreyColor.withValues(alpha:0.5),
                 ),
               ],
             ),
@@ -529,7 +550,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
                 readOnly: true,
                 border: true,
                 enabled: true,
-                suffixIcon: Icon(
+                suffixIcon: const Icon(
                   Icons.calendar_today,
                   color: AppColors.textGreyColor,
                 ),
@@ -598,7 +619,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
                       onPressed: () {
                         controller.addAssetDropdown(quantity);
                       },
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.add_circle_outline,
                         color: AppColors.parentBgColor,
                         size: 28,
@@ -613,7 +634,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
                       onPressed: () {
                         controller.removeAssetDropdown(index);
                       },
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.remove_circle_outline,
                         color: Colors.red,
                         size: 28,
@@ -624,7 +645,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
               ],
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }
@@ -665,6 +686,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
             items: dropdownItems,
             selectedValue: selectedValue,
       onChanged: isReadOnly ? null : (value) {
+        
                     controller.selectAsset(index, value, quantity);
                   },
             hintTextColor: AppColors.white,
@@ -768,7 +790,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
                 borderRadius: BorderRadius.circular(8),
                 color: AppColors.cardBackgroundColor,
                 border: Border.all(
-                  color: AppColors.textGreyColor.withOpacity(0.3),
+                  color: AppColors.textGreyColor.withValues(alpha: 0.3),
                 ),
               ),
               child: const Icon(
@@ -781,9 +803,9 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
 
           _buildVerticalInfoField(
             label: 'User',
-            value: '${allocation.user.firstName ?? ''} ${allocation.user.lastName ?? ''}'.trim().isEmpty 
+            value: '${allocation.user.firstName } ${allocation.user.lastName }'.trim().isEmpty 
                 ? 'Unknown User'
-                : '${allocation.user.firstName ?? ''} ${allocation.user.lastName ?? ''}'.trim(),
+                : '${allocation.user.firstName } ${allocation.user.lastName }'.trim(),
             isRequired: true,
           ),
           16.height,
@@ -801,15 +823,15 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
             label: 'Asset Type',
             value: (allocation.asset.category.subType != null &&
                     allocation.asset.category.subType!.trim().isNotEmpty)
-                ? '${allocation.asset.category.name ?? ''} - ${allocation.asset.category.subType}'
-                : (allocation.asset.category.name ?? 'N/A'),
+                ? '${allocation.asset.category.name } - ${allocation.asset.category.subType}'
+                : (allocation.asset.category.name),
             isRequired: true,
           ),
           16.height,
 
           _buildVerticalInfoField(
             label: 'Assets (Quantity: 1)',
-            value: (allocation.asset.uniqueIdentifier != null && allocation.asset.uniqueIdentifier!.isNotEmpty)
+            value: (allocation.asset.uniqueIdentifier.isNotEmpty)
                 ? allocation.asset.uniqueIdentifier
                 : allocation.asset.serialNumber ?? 'N/A',
             isRequired: true,
@@ -832,16 +854,16 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
               color: AppColors.cardBackgroundColor,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: AppColors.textGreyColor.withOpacity(0.3),
+                color: AppColors.textGreyColor.withValues(alpha: 0.3),
               ),
             ),
             child: Text(
-              (allocation.notes != null && allocation.notes!.isNotEmpty)
+              (allocation.notes.isNotEmpty)
                   ? allocation.notes.toString()
                   : 'No notes provided'.toString(),
               style: AppTextStyle.mediumNormalText.copyWith(
                 fontSize: 14,
-                color: (allocation.notes != null && allocation.notes!.isNotEmpty)
+                color: (allocation.notes.isNotEmpty)
                         ? AppColors.white
                         : AppColors.textGreyColor,
                 height: 1.5,
@@ -892,7 +914,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
             color: AppColors.cardBackgroundColor,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: AppColors.textGreyColor.withOpacity(0.3),
+              color: AppColors.textGreyColor.withValues(alpha:0.3),
             ),
           ),
           child: Row(
@@ -966,7 +988,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
             color: AppColors.cardBackgroundColor,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
-              color: AppColors.textGreyColor.withOpacity(0.3),
+              color: AppColors.textGreyColor.withValues(alpha:0.3),
             ),
           ),
           child: ClipRRect(
@@ -974,7 +996,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
             child: CachedNetworkImage(
               imageUrl: imageUrl.toString(),
               fit: BoxFit.cover,
-              placeholder: (context, url) => Center(
+              placeholder: (context, url) => const Center(
                 child: CircularProgressIndicator(
                   color: AppColors.parentBgColor,
                 ),
@@ -983,7 +1005,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
+                 const   Icon(
                       Icons.error_outline,
                       color: AppColors.textGreyColor,
                       size: 40,
@@ -1013,7 +1035,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: AppColors.textGreyColor.withOpacity(0.1),
+          color: AppColors.textGreyColor.withValues(alpha:0.1),
         ),
       ),
       child: Row(
@@ -1022,7 +1044,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: AppColors.parentBgColor.withOpacity(0.2),
+              color: AppColors.parentBgColor.withValues(alpha:0.2),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(

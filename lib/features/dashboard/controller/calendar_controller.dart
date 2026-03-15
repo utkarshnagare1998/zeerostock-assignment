@@ -721,7 +721,7 @@ Color getColorForStatus(String status, {bool isLate = false}) {
     case 'wo':
       return const Color(0xffffa1ad); 
       case 'w':
-      return Color(0xFFB85AFF);
+      return const Color(0xFFB85AFF);
     case 'p':
     case 'rr':
       return const Color(0xff3fe817); // Present
@@ -731,7 +731,7 @@ Color getColorForStatus(String status, {bool isLate = false}) {
     case 'hfd':
     case 'fh':
     case 'sh':
-      return Color(0xffff8c00);   // Half Day
+      return const Color(0xffff8c00);   // Half Day
        case 'ul':
       return const Color(0xffFFC107);
       case 'ob':

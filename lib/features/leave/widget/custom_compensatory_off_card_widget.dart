@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:office_book_app/features/leave/controller/leave_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import '../model/compensatory_off_response_model.dart';
-import 'reason_popup_widget.dart';
 
 class CustomCompensatoryOffCardWidget extends StatelessWidget {
   final CompensatoryOffData compensatoryOffData;
@@ -53,10 +50,10 @@ final VoidCallback onToggle;
                 Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: _getStatusColor().withOpacity(0.2),
+                    color: _getStatusColor().withValues(alpha:0.2),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: _getStatusColor().withOpacity(0.5),
+                      color: _getStatusColor().withValues(alpha:0.5),
                       width: 1,
                     ),
                   ),
@@ -92,7 +89,7 @@ final VoidCallback onToggle;
                             TextSpan(
                               text: "Cancel Reason: ",
                               style: AppTextStyle.smallNormalText.copyWith(
-                                color: AppColors.white.withOpacity(0.7),
+                                color: AppColors.white.withValues(alpha:0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -113,7 +110,7 @@ final VoidCallback onToggle;
                             TextSpan(
                               text: "Cancel Reason: ",
                               style: AppTextStyle.smallNormalText.copyWith(
-                                color: AppColors.white.withOpacity(0.7),
+                                color: AppColors.white.withValues(alpha:0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -143,17 +140,12 @@ final VoidCallback onToggle;
       Text(
         "Valid Till: ",
         style: AppTextStyle.smallNormalText.copyWith(
-          color: AppColors.white.withOpacity(0.7),
+          color: AppColors.white.withValues(alpha:0.7),
           fontSize: 12,
         ),
       ),
       Text(
-        compensatoryOffData.validityMapping!.isNotEmpty &&
-                compensatoryOffData
-                        .validityMapping!
-                        .first
-                        .validTill !=
-                    null
+        compensatoryOffData.validityMapping!.isNotEmpty
             ? DateTimeConversion.formatBackendDateWithIST(
                 compensatoryOffData.validityMapping!.first.validTill.toString(),
               )
@@ -187,7 +179,7 @@ final VoidCallback onToggle;
                             TextSpan(
                               text: "Reason: ",
                               style: AppTextStyle.smallNormalText.copyWith(
-                                color: AppColors.white.withOpacity(0.7),
+                                color: AppColors.white.withValues(alpha:0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -208,7 +200,7 @@ final VoidCallback onToggle;
                             TextSpan(
                               text: "Reason: ",
                               style: AppTextStyle.smallNormalText.copyWith(
-                                color: AppColors.white.withOpacity(0.7),
+                                color: AppColors.white.withValues(alpha:0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -237,7 +229,7 @@ final VoidCallback onToggle;
                     child: Text(
                       "Approver: ${compensatoryOffData.approverNames!.join(", ")}",
                       style: AppTextStyle.smallNormalText.copyWith(
-                        color: AppColors.white.withOpacity(0.8),
+                        color: AppColors.white.withValues(alpha:0.8),
                         fontSize: 12,
                       ),
                     ),

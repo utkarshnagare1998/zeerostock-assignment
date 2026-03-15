@@ -30,7 +30,7 @@ class CheckoutFilterWidget extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.3),
+                color: Colors.black.withValues(alpha:0.3),
                 blurRadius: 20,
                 offset: const Offset(0, -5),
               ),
@@ -52,7 +52,7 @@ class CheckoutFilterWidget extends StatelessWidget {
                     height: 4,
                     margin: const EdgeInsets.only(bottom: 20),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.3),
+                      color: Colors.white.withValues(alpha:0.3),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -96,10 +96,10 @@ class CheckoutFilterWidget extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: AppColors.parentBgColor.withOpacity(0.15),
+            color: AppColors.parentBgColor.withValues(alpha:0.15),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: Icon(
+          child: const Icon(
             Icons.filter_alt_rounded,
             color: AppColors.parentBgColor,
             size: 24,
@@ -120,7 +120,7 @@ class CheckoutFilterWidget extends StatelessWidget {
           icon: Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.1),
+              color: Colors.white.withValues(alpha:0.1),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -239,7 +239,7 @@ class CheckoutFilterWidget extends StatelessWidget {
                     color: AppColors.backgroundColor,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.textGreyColor.withOpacity(0.3),
+                      color: AppColors.textGreyColor.withValues(alpha:0.3),
                       width: 1,
                     ),
                   ),
@@ -289,7 +289,7 @@ class CheckoutFilterWidget extends StatelessWidget {
                     color: AppColors.backgroundColor,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.textGreyColor.withOpacity(0.3),
+                      color: AppColors.textGreyColor.withValues(alpha:0.3),
                       width: 1,
                     ),
                   ),
@@ -326,7 +326,7 @@ class CheckoutFilterWidget extends StatelessWidget {
               color: AppColors.backgroundColor,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: AppColors.textGreyColor.withOpacity(0.3),
+                color: AppColors.textGreyColor.withValues(alpha:0.3),
                 width: 1,
               ),
             ),
@@ -342,7 +342,7 @@ class CheckoutFilterWidget extends StatelessWidget {
                       : AppColors.textGreyColor,
                 ),
               ),
-              trailing: Icon(
+              trailing: const Icon(
                 Icons.calendar_today,
                 color: AppColors.textGreyColor,
                 size: 20,
@@ -356,7 +356,7 @@ class CheckoutFilterWidget extends StatelessWidget {
                   builder: (BuildContext datePickerContext, Widget? child) {
                     return Theme(
                       data: ThemeData.light().copyWith(
-                        colorScheme: ColorScheme.light(
+                        colorScheme: const ColorScheme.light(
                           primary: AppColors.parentBgColor,
                           onPrimary: Colors.white,
                           surface: Colors.white,
@@ -389,7 +389,7 @@ class CheckoutFilterWidget extends StatelessWidget {
               color: AppColors.backgroundColor,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: AppColors.textGreyColor.withOpacity(0.3),
+                color: AppColors.textGreyColor.withValues(alpha:0.3),
                 width: 1,
               ),
             ),
@@ -405,7 +405,7 @@ class CheckoutFilterWidget extends StatelessWidget {
                       : AppColors.textGreyColor,
                 ),
               ),
-              trailing: Icon(
+              trailing: const Icon(
                 Icons.calendar_today,
                 color: AppColors.textGreyColor,
                 size: 20,
@@ -419,7 +419,7 @@ class CheckoutFilterWidget extends StatelessWidget {
                   builder: (BuildContext datePickerContext, Widget? child) {
                     return Theme(
                       data: ThemeData.light().copyWith(
-                        colorScheme: ColorScheme.light(
+                        colorScheme: const ColorScheme.light(
                           primary: AppColors.parentBgColor,
                           onPrimary: Colors.white,
                           surface: Colors.white,
@@ -446,7 +446,7 @@ class CheckoutFilterWidget extends StatelessWidget {
       padding: const EdgeInsets.all(16.0),
       child: Row(
         children: [
-          SizedBox(
+          const SizedBox(
             width: 20,
             height: 20,
             child: CircularProgressIndicator(
@@ -511,7 +511,7 @@ class CheckoutFilterWidget extends StatelessWidget {
           child: OutlinedButton(
             style: OutlinedButton.styleFrom(
               backgroundColor: Colors.transparent,
-              side: BorderSide(color: AppColors.redColor),
+              side: const BorderSide(color: AppColors.redColor),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -538,13 +538,13 @@ class CheckoutFilterWidget extends StatelessWidget {
               gradient: LinearGradient(
                 colors: [
                   AppColors.parentBgColor,
-                  AppColors.parentBgColor.withOpacity(0.8),
+                  AppColors.parentBgColor.withValues(alpha:0.8),
                 ],
               ),
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.parentBgColor.withOpacity(0.4),
+                  color: AppColors.parentBgColor.withValues(alpha:0.4),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),

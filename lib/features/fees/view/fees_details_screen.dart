@@ -6,7 +6,6 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
@@ -23,7 +22,6 @@ import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../../payement_gateway/widget/payment_bottom_sheet.dart';
 import '../controller/fees_details_controller.dart';
-import '../model/admission_seation_model.dart';
 import 'package:go_router/go_router.dart';
 import '../model/get_academic_session_model.dart';
 
@@ -782,20 +780,15 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                       16.height,
                       InkWell(
                         onTap: () {
-                          if (template.id != null) {
-                            LocalStorageKeyStrings.appNavKey.currentContext
-                                ?.push(
-                              AppRoutes.feesDetailsComponentsScreen,
-                              extra: {
-                                'templateId': template.templeteId,
-                                'templateName': template.templateName,
-                              },
-                            );
-                          } else {
-                            ToastServices.error(
-                                "Error", "Template ID is not found!");
-                          }
-                        },
+                          LocalStorageKeyStrings.appNavKey.currentContext
+                              ?.push(
+                            AppRoutes.feesDetailsComponentsScreen,
+                            extra: {
+                              'templateId': template.templeteId,
+                              'templateName': template.templateName,
+                            },
+                          );
+                                                },
                         child: Container(
                           width: double.infinity,
                           alignment: Alignment.center,
@@ -859,7 +852,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                             template.installments[installmentIndex];
                         Color statusColor;
                         String statusLabel;
-                        final status = installment.status?.toLowerCase() ?? "";
+                        final status = installment.status.toLowerCase() ;
 
                         switch (status) {
                           case "paid":
@@ -880,7 +873,7 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                             break;
                           default:
                             statusColor = AppColors.orangeColor;
-                            statusLabel = installment.status ?? "";
+                            statusLabel = installment.status ;
                         }
 
                         return Container(

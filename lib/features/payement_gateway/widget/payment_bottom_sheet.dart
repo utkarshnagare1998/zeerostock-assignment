@@ -169,7 +169,7 @@ class PaymentBottomSheet extends StatelessWidget {
                 ),
               ),
               Container(
-                padding:  EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding:  const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.parentBgColor,
                   borderRadius: BorderRadius.circular(12),
@@ -241,7 +241,7 @@ class PaymentBottomSheet extends StatelessWidget {
           decoration: BoxDecoration(
             color: cardBackground,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.red.withOpacity(0.5)),
+            border: Border.all(color: Colors.red.withValues(alpha:0.5)),
           ),
           child: Column(
             children: [
@@ -291,12 +291,12 @@ class PaymentBottomSheet extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           child:  Column(
             children: [
-              Icon(
+              const Icon(
                 Icons.payment_outlined,
                 size: 48,
                 color: textSecondary,
               ),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               Text(
                 'No Payment Gateways Available',
                 style: AppTextStyle.mediumNormalText.copyWith(
@@ -304,7 +304,7 @@ class PaymentBottomSheet extends StatelessWidget {
                   color: textPrimary,
                 ),
               ),
-              SizedBox(height: 4),
+              const SizedBox(height: 4),
               Text(
                 'Please contact support for assistance',
                 style: AppTextStyle.mediumNormalText.copyWith(
@@ -355,7 +355,7 @@ class PaymentBottomSheet extends StatelessWidget {
                 color: isSelected ? AppColors.parentBgColor : borderColor,
                 width: isSelected ? 2 : 1,
               ),
-              color: isSelected ? AppColors.parentBgColor.withOpacity(0.1) : cardBackground,
+              color: isSelected ? AppColors.parentBgColor.withValues(alpha:0.1) : cardBackground,
             ),
             child: Row(
               children: [

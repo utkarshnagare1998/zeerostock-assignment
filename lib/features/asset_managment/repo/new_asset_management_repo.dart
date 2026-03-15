@@ -17,7 +17,7 @@ abstract class INewAssetManagementRepo {
   });
 
   Future<AssetListResponse?> getAssetNames(
-      {required String clientId,required int page ,required int limit });
+      {required String clientId, required int page, required int limit, String? search});
   Future<Map<String, dynamic>> createRequest(
       {Map<String, dynamic> data, required String clientId});
   Future<Map<String, dynamic>> updateAssetRequest(
@@ -67,12 +67,19 @@ class NewAssetManagementRepo implements INewAssetManagementRepo {
 
   @override
   Future<AssetListResponse?> getAssetNames(
-      {required String clientId,required int page ,required int limit }) async {
+      {required String clientId,
+      required int page,
+      required int limit,
+      String? search}) async {
     try {
-      Map<String, dynamic> data = {'page': page, 'limit': limit};
+      Map<String, dynamic> data = {
+        'page': page,
+        'limit': limit,
+        if (search != null && search.isNotEmpty) 'k': search,
+      };
       final response = await _service.postRequest(
-        '${EndPoint.assetCategories}$clientId/list',body: data
-      );
+          '${EndPoint.assetCategories}$clientId/list',
+          body: data);
       return AssetListResponse.fromJson(response);
     } catch (e) {
       ToastServices.error("error", "Error to Fetching asset Names");
@@ -102,9 +109,27 @@ class NewAssetManagementRepo implements INewAssetManagementRepo {
         "message": message ?? "Request created successfully",
       };
     } catch (e) {
-       final displayMessage = e.toString().replaceAll("Exception:", "").trim();
-       return {"success": false, "message": displayMessage.isEmpty ? "Failed to process request" : displayMessage};
+      return _handleError(e, "Failed to process request");
     }
+  }
+
+  Map<String, dynamic> _handleError(dynamic e, String defaultMessage) {
+    String message = defaultMessage;
+    if (e is DioException) {
+      if (e.response != null &&
+          e.response?.data != null &&
+          e.response?.data is Map) {
+        message = e.response?.data['message'] ??
+            e.response?.data['error'] ??
+            e.message ??
+            defaultMessage;
+      } else {
+        message = e.message ?? defaultMessage;
+      }
+    } else {
+      message = e.toString().replaceAll("Exception:", "").trim();
+    }
+    return {"success": false, "message": message};
   }
 
   @override
@@ -125,8 +150,7 @@ class NewAssetManagementRepo implements INewAssetManagementRepo {
         "message": message ?? "Asset request updated successfully"
       };
     } catch (e) {
-      final displayMessage = e.toString().replaceAll("Exception:", "").trim();
-      return {"success": false, "message": displayMessage.isEmpty ? "Failed to update asset request" : displayMessage};
+      return _handleError(e, "Failed to update asset request");
     }
   }
 
@@ -146,13 +170,8 @@ class NewAssetManagementRepo implements INewAssetManagementRepo {
         "success": true,
         "message": message ?? "Asset request deleted successfully"
       };
-    } on DioException catch (e) {
-      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
-      LoggerService.error("API Error: $errorMessage");
-      throw errorMessage;
     } catch (e) {
-      final displayMessage = e.toString().replaceAll("Exception:", "").trim();
-      return {"success": false, "message": displayMessage};
+      return _handleError(e, "Failed to delete asset request");
     }
   }
 }

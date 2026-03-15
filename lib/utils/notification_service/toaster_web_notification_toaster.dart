@@ -152,7 +152,7 @@ class _WebNotificationToastState extends State<WebNotificationToast>
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(alpha:0.1),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -172,7 +172,7 @@ class _WebNotificationToastState extends State<WebNotificationToast>
                             value: 1 - _animationController.value,
                             backgroundColor: Colors.transparent,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              Theme.of(context).primaryColor.withOpacity(0.3),
+                              Theme.of(context).primaryColor.withValues(alpha:0.3),
                             ),
                             minHeight: 3,
                           );
@@ -191,7 +191,7 @@ class _WebNotificationToastState extends State<WebNotificationToast>
                             width: 40,
                             height: 40,
                             decoration: BoxDecoration(
-                              color: Theme.of(context).primaryColor.withOpacity(0.1),
+                              color: Theme.of(context).primaryColor.withValues(alpha:0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: widget.iconUrl != null

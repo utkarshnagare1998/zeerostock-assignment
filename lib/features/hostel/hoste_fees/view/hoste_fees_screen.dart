@@ -582,20 +582,15 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                       16.height,
                       InkWell(
                         onTap: () {
-                          if (template.id != null) {
-                            LocalStorageKeyStrings.appNavKey.currentContext
-                                ?.push(
-                              AppRoutes.feesDetailsComponentsScreen,
-                              extra: {
-                                'templateId': template.templeteId,
-                                'templateName': template.templateName,
-                              },
-                            );
-                          } else {
-                            ToastServices.error(
-                                "Error", "Template ID is not found!");
-                          }
-                        },
+                          LocalStorageKeyStrings.appNavKey.currentContext
+                              ?.push(
+                            AppRoutes.feesDetailsComponentsScreen,
+                            extra: {
+                              'templateId': template.templeteId,
+                              'templateName': template.templateName,
+                            },
+                          );
+                                                },
                         child: Container(
                           width: double.infinity,
                           alignment: Alignment.center,
@@ -657,7 +652,7 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                       final installment = template.installments[installmentIndex];
                         Color statusColor;
                         String statusLabel;
-                      final status = (installment.status ?? "").toLowerCase().trim();
+                      final status = (installment.status ).toLowerCase().trim();
                       final remainingAmount = double.tryParse(installment.amount.toString()) ?? 0;
                       final totalAmount = double.tryParse(installment.totalAmount.toString()) ?? 0;
                         if (remainingAmount == 0) {
@@ -817,7 +812,6 @@ class _HostelFeeDetailScreenState extends State<HostelFeeDetailScreen>
                                 ),
                                 // FIXED: Show payment date for paid installments (when remaining = 0)
                                 if (remainingAmount == 0 &&
-                                    installment.paymentDate != null &&
                                     installment.paymentDate.isNotEmpty)
                                   Padding(
                                     padding: const EdgeInsets.only(top: 12),

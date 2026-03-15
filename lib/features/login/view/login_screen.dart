@@ -190,7 +190,7 @@ class LoginScreen extends StatelessWidget {
                                             controller: controller.passTextEditingController,
                                             inputFormatters: [
                                               FilteringTextInputFormatter.allow(RegExp(
-                                                  r'[\S]')),
+                                                  r'[\S]')),LengthLimitingTextInputFormatter(17)
                                             ],
                                             isPassword: true,
                                             focusNode: controller.passwordFocusNode,

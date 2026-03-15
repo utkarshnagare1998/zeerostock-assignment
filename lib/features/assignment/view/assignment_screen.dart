@@ -201,9 +201,9 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: AppColors.parentBgColor.withOpacity(0.1),
+        color: AppColors.parentBgColor.withValues(alpha:0.1),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: AppColors.parentBgColor.withOpacity(0.3)),
+        border: Border.all(color: AppColors.parentBgColor.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -227,7 +227,7 @@ class AssignmentScreen extends StatelessWidget with BackNavigationHandler {
             child: Container(
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.2),
+                color: Colors.red.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(4),
               ),
               child: const Icon(

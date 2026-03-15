@@ -16,12 +16,13 @@ import '../../utils/navigation/app_routes.dart';
 import '../../utils/networks/end_point.dart';
 import '../../utils/networks/toast_services/toast_services.dart';
 import '../../utils/themes/app_text_style.dart';
+import '../../utils/networks/app_interceptor.dart';
 import '../../features/dashboard/controller/calendar_controller.dart';
 import '../../features/dashboard/controller/shift_controller.dart';
 import '../../features/profile/controller/profile_controller.dart';
 import '../../features/leave/controller/leave_controller.dart';
 import '../../features/leave_request/controller/leave_request_controller.dart';
-import '../../features/regulation_request/controller/regulation_controller.dart';
+import '../regulation_request/controller/regularization_controller.dart';
 import 'model/app_version_model_response.dart';
 import 'model/get_user_model_repsponse.dart';
 import 'model/get_user_permission_response.dart';
@@ -202,7 +203,7 @@ class BottomNavBarController extends GetxController {
     NavigationItem(
       moduleName: 'My HRMS',
       iconIndex: 20,
-      route: AppRoutes.myNewTabScreen,
+      route: AppRoutes.employeePipScreen,
       permissionCode: 'LM',
       isPip: true,
     ),
@@ -763,22 +764,9 @@ class BottomNavBarController extends GetxController {
     ToastServices.error("Error", errorMessage);
   }
 
-  // Handle unauthorized access
-  void _handleUnauthorizedError() {
-    // Clear user data and cache
-    GetStorage().erase();
-    _clearCachedData();
-
-    // Navigate to login screen
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      try {
-        if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
-          LocalStorageKeyStrings.appNavKey.currentContext!.go(AppRoutes.splash);
-        }
-      } catch (e) {
-        LoggerService.log("Error navigating to splash: $e");
-      }
-    });
+  void _handleUnauthorizedError() async {
+    // Navigate to login screen and clear tokens through centralized logout
+    await logout();
   }
 
   void _setLoading(bool value) {
@@ -1028,8 +1016,8 @@ class BottomNavBarController extends GetxController {
         await leaveRequestController.getAllLeaveRequest();
       }
 
-      if (Get.isRegistered<RegulationController>()) {
-        final regulationController = Get.find<RegulationController>();
+      if (Get.isRegistered<RegularizationController>()) {
+        final regulationController = Get.find<RegularizationController>();
         regulationController.allregularizationrequests.clear();
         regulationController.allcompensatoryOffRequests.clear();
         regulationController.totalRequests = 0;
@@ -1201,7 +1189,7 @@ class BottomNavBarController extends GetxController {
       }
 
       return permission.actions!.any(
-          (a) => (a ?? '').toLowerCase().trim() == action.toLowerCase().trim());
+          (a) => (a ).toLowerCase().trim() == action.toLowerCase().trim());
     } catch (e) {
       LoggerService.log("Error checking permission action: $e");
       return false;

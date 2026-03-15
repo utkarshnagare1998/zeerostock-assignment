@@ -55,7 +55,7 @@ List<Chapter> chapter =[];
 
   void selectChapter(String value, {String? lectureId}) {
   selectedChapterId = value;
-  selectedChapterName = value != null ? chapterIdByName[value] : null;
+  selectedChapterName = chapterIdByName[value];
 
   if (lectureId != null) {
     GetStorage().write("chapter_$lectureId", selectedChapterId);

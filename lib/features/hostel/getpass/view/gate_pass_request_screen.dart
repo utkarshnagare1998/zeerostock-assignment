@@ -19,12 +19,10 @@ import 'package:intl/intl.dart';
 import '../../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
-import '../../../leave_request/widget/comment_bottom_sheet_widget.dart';
 import '../../../shimmer/leave_request_shimmer_lodder.dart';
 import '../controller/gatepass_request_controller.dart';
 import '../controller/getpass_controller.dart';
 import '../widgets/gatepass_request_widget.dart';
-import '../model/get_all_in_out_gatepass_model.dart' as in_out_model;
 import 'gatepass_workflow_screen.dart';
 
 class GatePassRequestScreen extends StatefulWidget {
@@ -149,11 +147,11 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                     ),
                     indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
                     labelColor: AppColors.white,
-                    unselectedLabelColor: AppColors.white.withOpacity(0.75),
+                    unselectedLabelColor: AppColors.white.withValues(alpha:0.75),
                   labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                   unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
                     dividerColor: Colors.transparent,
-                    overlayColor: MaterialStatePropertyAll(Colors.transparent),
+                    overlayColor: const MaterialStatePropertyAll(Colors.transparent),
                     tabs: [
                       Tab(
                         child: AnimatedBuilder(
@@ -206,7 +204,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                     color: AppColors.cardBackgroundColor,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.white.withOpacity(0.2),
+                      color: AppColors.white.withValues(alpha:0.2),
                     ),
                   ),
                   child: TextFormField(
@@ -223,11 +221,11 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                     decoration: InputDecoration(
                       hintText: 'Search gatepass',
                       hintStyle: TextStyle(
-                        color: AppColors.white.withOpacity(0.5),
+                        color: AppColors.white.withValues(alpha:0.5),
                       ),
                       prefixIcon: Icon(
                         Icons.search,
-                        color: AppColors.white.withOpacity(0.5),
+                        color: AppColors.white.withValues(alpha:0.5),
                       ),
                       suffixIcon: GetBuilder<GatepassRequestController>(
                         id: 'search_clear_icon',
@@ -242,7 +240,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                                   },
                                   child: Icon(
                                     Icons.clear,
-                                    color: AppColors.white.withOpacity(0.5),
+                                    color: AppColors.white.withValues(alpha:0.5),
                                     size: 20,
                                   ),
                                 )
@@ -610,7 +608,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
             final gatepassRequests = controller.allInOutGatepassRequests;
 
             if (gatepassRequests.isEmpty) {
-              return Center(
+              return const Center(
                   child: SingleChildScrollView(
                       child: DataNotFoundButtonWidget(
                 title: 'No In/Out Gatepass Available',
@@ -664,7 +662,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                 final bool isRejected =
                     request.status.toLowerCase() == "rejected";
 
-                final bool shouldShowButtons = false;
+                const bool shouldShowButtons = false;
 
                 final bool isFineCancelled =
                     gatepassRequestController.isFineCancelled(request);
@@ -696,8 +694,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                   onReject: () {},
                   canShowOut: canCheckInOut &&
                       isApproved &&
-                      (request.startDate != null &&
-                          DateTime(
+                      (DateTime(
                                   request.startDate.toLocal().year,
                                   request.startDate.toLocal().month,
                                   request.startDate.toLocal().day)
@@ -872,7 +869,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
+                    color: Colors.black.withValues(alpha:0.3),
                     blurRadius: 20,
                     offset: const Offset(0, -5),
                   ),
@@ -894,7 +891,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                         height: 4,
                         margin: const EdgeInsets.only(bottom: 20),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withValues(alpha:0.3),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -903,11 +900,11 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.parentBgColor.withOpacity(0.15),
+                              color: AppColors.parentBgColor.withValues(alpha:0.15),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Icon(
-                              Icons.filter_list_rounded,
+                            child: const Icon(
+                           Icons.filter_list_rounded,
                               color: AppColors.parentBgColor,
                               size: 24,
                             ),
@@ -927,7 +924,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                             icon: Container(
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.1),
+                                color: Colors.white.withValues(alpha:0.1),
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
@@ -969,13 +966,13 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                                     ),
                                     decoration: BoxDecoration(
                                       color: selected
-                                        ? AppColors.parentBgColor.withOpacity(0.15)
-                                          : Colors.white.withOpacity(0.05),
+                                        ? AppColors.parentBgColor.withValues(alpha:0.15)
+                                          : Colors.white.withValues(alpha:0.05),
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
                                         color: selected
                                             ? AppColors.parentBgColor
-                                            : Colors.white.withOpacity(0.1),
+                                            : Colors.white.withValues(alpha:0.1),
                                         width: selected ? 2 : 1,
                                       ),
                                     ),
@@ -984,7 +981,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                                         Container(
                                           padding: const EdgeInsets.all(10),
                                           decoration: BoxDecoration(
-                                          color: (statusData['color'] as Color).withOpacity(0.15),
+                                          color: (statusData['color'] as Color).withValues(alpha:0.15),
                                           borderRadius: BorderRadius.circular(12),
                                           ),
                                           child: Icon(
@@ -1014,7 +1011,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                                             border: Border.all(
                                               color: selected
                                                   ? AppColors.parentBgColor
-                                                : Colors.white.withOpacity(0.4),
+                                                : Colors.white.withValues(alpha:0.4),
                                               width: 2,
                                             ),
                                           ),
@@ -1043,13 +1040,13 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                             gradient: LinearGradient(
                               colors: [
                                 AppColors.parentBgColor,
-                                AppColors.parentBgColor.withOpacity(0.8),
+                                AppColors.parentBgColor.withValues(alpha:0.8),
                               ],
                             ),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.parentBgColor.withOpacity(0.4),
+                                color: AppColors.parentBgColor.withValues(alpha:0.4),
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),
@@ -1179,7 +1176,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.3),
+                    color: Colors.black.withValues(alpha:0.3),
                     blurRadius: 20,
                     offset: const Offset(0, -5),
                   ),
@@ -1201,7 +1198,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                         height: 4,
                         margin: const EdgeInsets.only(bottom: 20),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.3),
+                          color: Colors.white.withValues(alpha:0.3),
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
@@ -1210,10 +1207,10 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.parentBgColor.withOpacity(0.15),
+                              color: AppColors.parentBgColor.withValues(alpha:0.15),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Icon(
+                            child: const Icon(
                               Icons.filter_list_rounded,
                               color: AppColors.parentBgColor,
                               size: 24,
@@ -1234,7 +1231,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                             icon: Container(
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.1),
+                                color: Colors.white.withValues(alpha:0.1),
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
@@ -1276,13 +1273,13 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                                     ),
                                     decoration: BoxDecoration(
                                       color: selected
-                                        ? AppColors.parentBgColor.withOpacity(0.15)
-                                          : Colors.white.withOpacity(0.05),
+                                        ? AppColors.parentBgColor.withValues(alpha:0.15)
+                                          : Colors.white.withValues(alpha:0.05),
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
                                         color: selected
                                             ? AppColors.parentBgColor
-                                            : Colors.white.withOpacity(0.1),
+                                            : Colors.white.withValues(alpha:0.1),
                                         width: selected ? 2 : 1,
                                       ),
                                     ),
@@ -1291,7 +1288,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                                         Container(
                                           padding: const EdgeInsets.all(10),
                                           decoration: BoxDecoration(
-                                          color: (statusData['color'] as Color).withOpacity(0.15),
+                                          color: (statusData['color'] as Color).withValues(alpha:0.15),
                                           borderRadius: BorderRadius.circular(12),
                                           ),
                                           child: Icon(
@@ -1321,7 +1318,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                                             border: Border.all(
                                               color: selected
                                                   ? AppColors.parentBgColor
-                                                : Colors.white.withOpacity(0.4),
+                                                : Colors.white.withValues(alpha:0.4),
                                               width: 2,
                                             ),
                                           ),
@@ -1350,13 +1347,13 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                             gradient: LinearGradient(
                               colors: [
                                 AppColors.parentBgColor,
-                                AppColors.parentBgColor.withOpacity(0.8),
+                                AppColors.parentBgColor.withValues(alpha:0.8),
                               ],
                             ),
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.parentBgColor.withOpacity(0.4),
+                                color: AppColors.parentBgColor.withValues(alpha:0.4),
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),
@@ -1458,7 +1455,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
               icon: Container(
                 padding: const EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.1),
+                  color: Colors.white.withValues(alpha:0.1),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -1516,7 +1513,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: AppColors.textGreyColor.withOpacity(0.4), width: 1.5),
+                      borderSide: BorderSide(color: AppColors.textGreyColor.withValues(alpha:0.4), width: 1.5),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -1551,7 +1548,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                             ),
                             textButtonTheme: TextButtonThemeData(
                               style: TextButton.styleFrom(
-                                foregroundColor: Color(0xFFCDDC39),
+                                foregroundColor:const Color(0xFFCDDC39),
                               ),
                             ),
                           ),
@@ -1617,7 +1614,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(color: AppColors.textGreyColor.withOpacity(0.4), width: 1.5),
+                      borderSide: BorderSide(color: AppColors.textGreyColor.withValues(alpha:0.4), width: 1.5),
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -1657,7 +1654,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                               dayPeriodColor: MaterialStateColor.resolveWith((states) => 
                                       states.contains(MaterialState.selected)
                                           ? const Color(0xFFCDDC39)
-                                  : Colors.white.withOpacity(0.1)
+                                  : Colors.white.withValues(alpha:0.1)
                               ),
                               dayPeriodTextColor: MaterialStateColor.resolveWith((states) => 
                                       states.contains(MaterialState.selected)
@@ -1665,11 +1662,11 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                                   : Colors.white
                               ),
                               dialHandColor: const Color(0xFFCDDC39),
-                              dialBackgroundColor: Colors.white.withOpacity(0.1),
+                              dialBackgroundColor: Colors.white.withValues(alpha:0.1),
                               hourMinuteColor: MaterialStateColor.resolveWith((states) => 
                                       states.contains(MaterialState.selected)
                                           ? const Color(0xFFCDDC39)
-                                  : Colors.white.withOpacity(0.1)
+                                  : Colors.white.withValues(alpha:0.1)
                               ),
                               hourMinuteTextColor: MaterialStateColor.resolveWith((states) => 
                                       states.contains(MaterialState.selected)
@@ -1728,7 +1725,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
         ? "No number available" 
         : null,
     hintStyle: AppTextStyle.mediumNormalText.copyWith(
-      color: AppColors.textGreyColor.withOpacity(0.6),
+      color: AppColors.textGreyColor.withValues(alpha:0.6),
       fontSize: 16,
       fontWeight: FontWeight.normal,
     ),
@@ -1736,11 +1733,11 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
     disabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(8),
-      borderSide: BorderSide(color: AppColors.textGreyColor.withOpacity(0.4), width: 1.5),
+      borderSide: BorderSide(color: AppColors.textGreyColor.withValues(alpha:0.4), width: 1.5),
     ),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(8),
-      borderSide: BorderSide(color: AppColors.textGreyColor.withOpacity(0.4), width: 1.5),
+      borderSide: BorderSide(color: AppColors.textGreyColor.withValues(alpha:0.4), width: 1.5),
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(8),
@@ -1821,9 +1818,9 @@ void _showCancelFineBottomSheet(
             bottom: MediaQuery.of(context).padding.bottom,
              top: MediaQuery.of(context).padding.top,
           ),
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: AppColors.cardBackgroundColor,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            borderRadius:  BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -1934,7 +1931,7 @@ void _showCancelFineBottomSheet(
                         hintText: 'Enter reason for cancelling the fine...',
                         hintStyle: const TextStyle(color: Colors.white38),
                         filled: true,
-                        fillColor: Colors.white.withOpacity(0.05),
+                        fillColor: Colors.white.withValues(alpha:0.05),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: const BorderSide(color: Colors.white12),

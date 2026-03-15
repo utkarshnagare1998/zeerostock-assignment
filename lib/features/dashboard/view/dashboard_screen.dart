@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/configuration/controller/configuration_controller.dart';
 import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
@@ -11,7 +10,6 @@ import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/date_conversion.dart';
 import '../../../utils/logger_service.dart';
-import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/custom_drawer_widget.dart';
 import '../../../utils/widgets/footer_widget.dart';
@@ -290,7 +288,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             'time': period.punchInTime,
             'buttonText': "Punch In",
             'displayText': "Work Start",
-            'color': Color(0xFF1CE55A),
+            'color': const Color(0xFF1CE55A),
             'status': "punch_in",
             'statusIndex': punchInCount,
           });
@@ -350,7 +348,7 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             'time': breakItem.resumeTime,
             'buttonText': "Resume",
             'displayText': "Break End",
-            'color':Color(0xFF1CE55A),
+            'color': const Color(0xFF1CE55A),
             'status': "resume",
             'statusIndex': breakEndCount,
           });

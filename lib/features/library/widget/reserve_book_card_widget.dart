@@ -128,10 +128,10 @@ class ReserveBookCard extends StatelessWidget {
       width: 80,
       height: 100,
       decoration: BoxDecoration(
-        color: AppColors.parentBgColor.withOpacity(0.1),
+        color: AppColors.parentBgColor.withValues(alpha:0.1),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: AppColors.parentBgColor.withOpacity(0.3),
+          color: AppColors.parentBgColor.withValues(alpha:0.3),
         ),
       ),
       child: bookImageUrl != null && bookImageUrl!.isNotEmpty
@@ -175,8 +175,8 @@ class ReserveBookCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
             color: isAllocated
-                ? Colors.green.withOpacity(0.1)
-                : Colors.orange.withOpacity(0.1),
+                ? Colors.green.withValues(alpha:0.1)
+                : Colors.orange.withValues(alpha:0.1),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(

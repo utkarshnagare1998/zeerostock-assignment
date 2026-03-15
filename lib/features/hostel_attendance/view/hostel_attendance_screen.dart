@@ -17,11 +17,9 @@ import '../../../utils/widgets/user_header_widget.dart';
 import '../../bottom_nav_bar/bottom_navigation_handler.dart';
 import '../controller/hostel_attendance_controller.dart';
 import '../model/student_attendence_model.dart' as bottomsheet_model;
-import '../model/hostel_attendance_data_model.dart';
 import '../widget/hostel_attendance_card.dart';
 import '../widget/hostel_attendance_shimmer_loader.dart';
 import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
-import '../../../utils/widgets/title_dropdown_widget/title_dropdown_widget.dart';
 
 class HostelAttendanceScreen extends StatefulWidget {
   const HostelAttendanceScreen({super.key});
@@ -153,7 +151,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                               student: student,
                               index: index,
                             );
-                          }, noResultFound: DataNotFoundButtonWidget(
+                          }, noResultFound: const DataNotFoundButtonWidget(
                             title: "No students found ",
                             buttonActive: false,
                           ),
@@ -284,7 +282,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
           color: AppColors.cardBackgroundColor,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: AppColors.divideColor.withOpacity(0.2),
+            color: AppColors.divideColor.withValues(alpha:0.2),
           ),
         ),
         child: Row(
@@ -325,7 +323,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
           color: AppColors.cardBackgroundColor,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: AppColors.divideColor.withOpacity(0.2),
+            color: AppColors.divideColor.withValues(alpha: 0.2),
           ),
         ),
         child: const Icon(
@@ -389,7 +387,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                           width: 40,
                           height: 4,
                           decoration: BoxDecoration(
-                            color: AppColors.hintTextColor.withOpacity(0.5),
+                            color: AppColors.hintTextColor.withValues(alpha:0.5),
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
@@ -458,16 +456,16 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                 )
                               : null,
                           filled: true,
-                          fillColor: AppColors.backgroundColor.withOpacity(0.45),
+                          fillColor: AppColors.backgroundColor.withValues(alpha:0.45),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(
+                            borderSide: const BorderSide(
                               color: AppColors.hintTextColor,
                             ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(10),
-                            borderSide: BorderSide(
+                            borderSide: const BorderSide(
                               color: AppColors.hintTextColor,
                             ),
                           ),
@@ -574,11 +572,11 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                       horizontal: 12, vertical: 10),
                                   decoration: BoxDecoration(
                                     color: AppColors.backgroundColor
-                                        .withOpacity(0.45),
+                                        .withValues(alpha:0.45),
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
                                       color:
-                                          AppColors.divideColor.withOpacity(0.25),
+                                          AppColors.divideColor.withValues(alpha:0.25),
                                     ),
                                   ),
                                   child: Row(
@@ -592,7 +590,7 @@ class _HostelAttendanceScreenState extends State<HostelAttendanceScreen>
                                           color: AppColors.cardBackgroundColor,
                                           border: Border.all(
                                             color: AppColors.divideColor
-                                                .withOpacity(0.4),
+                                                .withValues(alpha:0.4),
                                           ),
                                         ),
                                         child: Text(
@@ -1164,7 +1162,7 @@ Widget _buildFilterHeader(BuildContext context) {
     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
     decoration: BoxDecoration(
       border: Border(
-        bottom: BorderSide(color: AppColors.divideColor.withOpacity(0.1)),
+        bottom: BorderSide(color: AppColors.divideColor.withValues(alpha:0.1)),
       ),
     ),
     child: Row(
@@ -1194,7 +1192,7 @@ Widget _buildFilterActions(
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
       border: Border(
-          top: BorderSide(color: AppColors.divideColor.withOpacity(0.1))),
+          top: BorderSide(color: AppColors.divideColor.withValues(alpha:0.1))),
     ),
     child: Row(
       children: [
@@ -1252,11 +1250,11 @@ Widget _buildExpandableFiltersSection(
           color: AppColors.cardBackgroundColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: AppColors.divideColor.withOpacity(0.2),
+            color: AppColors.divideColor.withValues(alpha:0.2),
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha:0.1),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -1274,7 +1272,7 @@ Widget _buildExpandableFiltersSection(
                     Container(
                       padding: const EdgeInsets.all(5),
                       decoration: BoxDecoration(
-                        color: AppColors.parentBgColor.withOpacity(0.15),
+                        color: AppColors.parentBgColor.withValues(alpha:0.15),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(
@@ -1307,7 +1305,7 @@ Widget _buildExpandableFiltersSection(
             if (isExpanded) ...[
               Divider(
                 height: 1,
-                color: AppColors.divideColor.withOpacity(0.2),
+                color: AppColors.divideColor.withValues(alpha:0.2),
               ),
               Padding(
                 padding: const EdgeInsets.all(14),
@@ -1346,10 +1344,10 @@ Widget _buildExpandableFiltersSection(
                           child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                             decoration: BoxDecoration(
-                              color: AppColors.backgroundColor.withOpacity(0.5),
+                              color: AppColors.backgroundColor.withValues(alpha:0.5),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: AppColors.parentBgColor.withOpacity(0.3),
+                                color: AppColors.parentBgColor.withValues(alpha:0.3),
                               ),
                             ),
                             child: Row(
@@ -1357,7 +1355,7 @@ Widget _buildExpandableFiltersSection(
                                 Container(
                                   padding: const EdgeInsets.all(5),
                                   decoration: BoxDecoration(
-                        color: AppColors.parentBgColor.withOpacity(0.2),
+                        color: AppColors.parentBgColor.withValues(alpha:0.2),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: const Icon(
@@ -1462,17 +1460,17 @@ Widget _buildExpandableFiltersSection(
                           },
                         ),
                         filled: true,
-                        fillColor: AppColors.backgroundColor.withOpacity(0.5),
+                        fillColor: AppColors.backgroundColor.withValues(alpha:0.5),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                           borderSide: BorderSide(
-                            color: AppColors.divideColor.withOpacity(0.2),
+                            color: AppColors.divideColor.withValues(alpha:0.2),
                           ),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(10),
                           borderSide: BorderSide(
-                            color: AppColors.divideColor.withOpacity(0.2),
+                            color: AppColors.divideColor.withValues(alpha:0.2),
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
@@ -1532,13 +1530,13 @@ Widget _buildCompactBottomActions(
             color: AppColors.cardBackgroundColor,
             border: Border(
               top: BorderSide(
-                color: AppColors.divideColor.withOpacity(0.2),
+                color: AppColors.divideColor.withValues(alpha:0.2),
                 width: 1,
               ),
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.15),
+                color: Colors.black.withValues(alpha:0.15),
                 blurRadius: 10,
                 offset: const Offset(0, -3),
               ),
@@ -1607,7 +1605,7 @@ Widget _buildCompactBottomActions(
                                           controller.cancelChanges();
                                         },
                                         style: TextButton.styleFrom(
-                                            backgroundColor: AppColors.redColorDark.withOpacity(0.2),
+                                            backgroundColor: AppColors.redColorDark.withValues(alpha:0.2),
                                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                           shape: RoundedRectangleBorder(
                                               borderRadius: BorderRadius.circular(8),
@@ -1632,7 +1630,7 @@ Widget _buildCompactBottomActions(
                             },
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(
-                          color: AppColors.divideColor.withOpacity(0.5),
+                          color: AppColors.divideColor.withValues(alpha:0.5),
                           width: 1.5,
                         ),
                         shape: RoundedRectangleBorder(

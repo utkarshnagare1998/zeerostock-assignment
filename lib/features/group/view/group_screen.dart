@@ -17,7 +17,6 @@ import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../bottom_nav_bar/repo/bottom_bar_repo.dart';
 import '../../profile/repo/profile_repo.dart';
-import '../../login/controller/login_controller.dart';
 import '../controller/group_controller.dart';
 import '../widget/custom_group_card_widget.dart';
 
@@ -44,8 +43,8 @@ class GroupScreen extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(
-                      left: 16, right: 16, bottom: 16, top: 8.0),
+                  padding:  EdgeInsets.only(
+                      left: 16, right: 16, bottom: MediaQuery.of(context).padding.bottom, top: 8.0),
                   child: Column(
                     children: [
                       // Search Filter Widget
@@ -55,7 +54,7 @@ class GroupScreen extends StatelessWidget {
                           return Container(
                             margin: const EdgeInsets.only(bottom: 10.0),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.1),
+                              color: AppColors.white.withValues(alpha:0.1),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: TextField(
@@ -141,7 +140,7 @@ class GroupScreen extends StatelessWidget {
                                       size: 64,
                                       color: Colors.grey.shade400,
                                     ),
-                                    const SizedBox(height: 16),
+16.height,
                                     Text(
                                       "No valid organizations found",
                                       style: TextStyle(

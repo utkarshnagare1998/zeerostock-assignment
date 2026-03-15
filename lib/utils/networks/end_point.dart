@@ -3,7 +3,7 @@ import '../../environment_config/environment_config.dart';
 class EndPoint {
   // dev appId
   static const int appId = 3498234234232;
-  static const String currentAppVersion = '4.0.2';
+  static const String currentAppVersion = '4.0.8';
   static const String faveBaseUrl = '13.127.215.111:8000';
 
   // static const String baseUrl = 'ssp-dev.simplifysandbox.net';
@@ -76,6 +76,8 @@ class EndPoint {
   static const String shiftGetUrl = 'auth/api/shifts/client/';
   static const String updateLeave = '/auth/api/leave-management/';
   static const String breakAttachmentUrl='/auth/api/attendance-adjustment/client/';
+   static const String hybridWorkRequestUrl =
+      '/auth/api/hybrid-overide-request/client/';
   // hostel urls
   static const String getAllGatepassesUrl = '/auth/api/hostel/gatepass/client/';
   static const String getAllHostelFeesUrl = '/auth/api/fees-installment/getalldetails';
@@ -86,6 +88,7 @@ class EndPoint {
     static const String getdivisionUrl = '/auth/api/divisions/client/';
       static const String getClassesUrl = '/auth/api/classes/client/';
       static const String getPipPermissonUrl='/auth/api/hostel/admissions/client/';  
+      
   // trips Urls
   static const String getAllRecentTripsUrl =  '/auth/api/transport-trips/client';
   static const String getTripParticipantsUrl = '/auth/api/route-participants/client';
@@ -138,6 +141,9 @@ class EndPoint {
 
   // Admission
   static const String academicSessionUrl = '/auth/api/addmissions/client/';
+
+  // Invalid Attendance Request
+  static const String invalidAttendanceRequestUrl = '/auth/api/invalid-attendance-request/client/';
 }
 
 // schoolbook://certificates/certificates/request?certificateId=5b57c4a4-dbdd-42cb-9d38-65d3ca3c7b6aproduct_details=&payload=oV05dfntXol__hKHoj_hM122dMmYaRM5ma2vL8RnQFrrC_ZQjCRC3MYwttd8oPQdgZlxj23O--qZbWkmpwIEVfk2gMi4ppPVN2t3fwQ-pXD5VzY5E56JfM5fNUR2D7izp37vkfDoEK7fdnKL7B8q-RUnzx_JxykDCHuM16n6J6rzG-iIjv0ECrT8ZrVIC_CPJQAoLgnK603yITxeT-_3mlJ-NPbe0ZN1CLQGYkUkSPA&merchant_code=PERP00276&scheme_code=PERP00276_S1

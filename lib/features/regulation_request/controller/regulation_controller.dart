@@ -1,7 +1,7 @@
+
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
@@ -19,9 +19,10 @@ import '../../leave_request/controller/leave_request_controller.dart';
 import '../model/comoff_request_responce_model.dart';
 import '../model/regulation_request_response_model.dart';
 import '../model/get_break_adjustment_requests.dart';
+import '../../leave/model/get_hybrid_work_approval_request_model.dart';
 import '../repo/regulation_repo.dart';
 
-class RegulationController extends GetxController {
+class RegularizationController extends GetxController {
   static String uiUpdate = 'regulationUpdate';
   static String selectionUpdate = 'selectionUpdate';
   
@@ -41,6 +42,7 @@ class RegulationController extends GetxController {
     'comp-off': 'pending',
     'leaves': 'pending',
     'break-adjustment': 'pending',
+    'hybrid-work': 'pending',
   };
 
   String breakAdjustmentSearch = '';
@@ -72,6 +74,9 @@ class RegulationController extends GetxController {
       } else if (selectedType == 'break-adjustment') {
         allBreakAdjustmentRequests.clear();
         getAllBreakAdjustmentRequest(page: 1, pageSize: pageSize, reset: true);
+      } else if (selectedType == 'hybrid-work') {
+        allHybridApprovalRequests.clear();
+        getAllHybridApprovalRequest(page: 1, pageSize: pageSize, reset: true);
       }
       update([uiUpdate]);
     });
@@ -95,6 +100,8 @@ class RegulationController extends GetxController {
         return 'Search leave requests...';
       case 'break-adjustment':
         return 'Search break adjustment requests...';
+      case 'hybrid-work':
+        return 'Search hybrid work requests...';
       default:
         return 'Search...';
     }
@@ -127,6 +134,7 @@ class RegulationController extends GetxController {
   final List<RegularizationRequest> allregularizationrequests = [];
   final List<CompensatoryOffRequest> allcompensatoryOffRequests = [];
   final List<Datum> allBreakAdjustmentRequests = [];
+  final List<HybridApprovalRequest> allHybridApprovalRequests = [];
 
   final Set<String> _selectedRegularizationIds = {};
   final Set<String> _selectedComOffIds = {};
@@ -645,6 +653,8 @@ class RegulationController extends GetxController {
     _masterComOffChecked = false;
     _comOffSelectionMode = false;
     
+    allHybridApprovalRequests.clear();
+    
     selectedType = type;
     _selectedStatusByTab[type] = 'pending';
     currentPage = 1;
@@ -667,6 +677,8 @@ class RegulationController extends GetxController {
       leaveCtrl.getAllLeaveRequest();
     } else if (type == 'break-adjustment') {
       getAllBreakAdjustmentRequest(page: 1, pageSize: pageSize, reset: true);
+    } else if (type == 'hybrid-work') {
+      getAllHybridApprovalRequest(page: 1, pageSize: pageSize, reset: true);
     }
     
     Future.microtask(() {
@@ -1048,8 +1060,8 @@ class RegulationController extends GetxController {
         return;
       }
 
-      if (response != null && response.data != null) {
-        allBreakAdjustmentRequests.addAll(response.data!);
+      if (response != null) {
+        allBreakAdjustmentRequests.addAll(response.data);
         totalRequests = response.pagination.total;
         hasMoreData = allBreakAdjustmentRequests.length < totalRequests;
         currentPage = page;
@@ -1262,7 +1274,7 @@ class RegulationController extends GetxController {
                           margin: const EdgeInsets.symmetric(vertical: 6),
                           decoration: BoxDecoration(
                             border: Border.all(
-                              color: AppColors.textGreyColor.withOpacity(0.3),
+                              color: AppColors.textGreyColor.withValues(alpha:0.3),
                               width: 1,
                             ),
                             borderRadius: BorderRadius.circular(10),
@@ -1277,7 +1289,7 @@ class RegulationController extends GetxController {
                             leading: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: AppColors.textGreyColor.withOpacity(0.2),
+                                color: AppColors.textGreyColor.withValues(alpha:0.2),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Icon(
@@ -1324,5 +1336,104 @@ class RegulationController extends GetxController {
       ToastServices.error("Error", "Failed to open attachment");
     }
   }
+
+  Future<void> getAllHybridApprovalRequest({
+    required int page,
+    required int pageSize,
+    bool reset = false,
+  }) async {
+    final originalSearchQuery = searchQuery;
+    try {
+      if (page == 1 || reset) {
+        isLoading = true;
+        allHybridApprovalRequests.clear();
+        totalRequests = 0;
+        currentPage = 1;
+      } else {
+        isPaginationLoading = true;
+      }
+      update([uiUpdate]);
+
+      final String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      if (clientId == null || clientId.isEmpty) return;
+
+      final String status = getSelectedStatusForTab('hybrid-work');
+      final Map<String, dynamic> queryParams = {
+        "page": page.toString(),
+        "limit": pageSize.toString(),
+      };
+
+      if (status.toLowerCase() != 'all') {
+        String apiStatus = status;
+        if (status.toLowerCase() == 'rejected') {
+          apiStatus = 'cancelled';
+        } else if (status.toLowerCase() == 'cancelled') {
+          apiStatus = 'rejected';
+        }
+        queryParams["status"] = apiStatus;
+      }
+
+      if (searchQuery.isNotEmpty) {
+        queryParams["k"] = searchQuery;
+      }
+
+      final response = await _regulationRepo.getHybridApprovalRequestsData(data: queryParams, clientId: clientId);
+
+      if (searchQuery != originalSearchQuery && page == 1) {
+        return;
+      }
+
+      if (response != null) {
+        allHybridApprovalRequests.addAll(response.data);
+        totalRequests = response.pagination.total;
+        hasMoreData = allHybridApprovalRequests.length < totalRequests;
+        currentPage = page;
+      } else {
+        totalRequests = 0;
+        hasMoreData = false;
+      }
+      resetCardExpansion();
+    } catch (e) {
+      ToastServices.error("Error", "Something went wrong. Please try again later!");
+    } finally {
+      isLoading = false;
+      isPaginationLoading = false;
+      update([uiUpdate]);
+    }
   }
 
+  Future<void> fetchHybridApprovalRequests(int page, int limit) async {
+    if (isPaginationLoading || !hasMoreData) return;
+    await getAllHybridApprovalRequest(page: page, pageSize: limit);
+  }
+
+  Future<void> updateHybridApprovalStatus(String id, String status, {String? reason}) async {
+    try {
+      showLoadingDialog();
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      if (clientId == null || clientId.isEmpty) {
+        hideLoadingDialog();
+        ToastServices.error("Error", "Client ID is missing");
+        return;
+      }
+
+      final Map<String, dynamic> data = {"status": status};
+      if (reason != null && reason.isNotEmpty) {
+        data["reason"] = reason;
+      }
+
+      await _regulationRepo.updateHybridApprovalStatus(
+        clientId: clientId.toString(),
+        id: id,
+        data: data,
+      );
+
+      hideLoadingDialog();
+      ToastServices.success("Success", "Hybrid request $status successfully");
+      await getAllHybridApprovalRequest(page: 1, pageSize: pageSize, reset: true);
+    } catch (e) {
+      hideLoadingDialog();
+      ToastServices.error("Error", "Failed to update hybrid request status");
+    }
+  }
+}

@@ -91,8 +91,8 @@ class TripLiveTrackingMapController extends GetxController {
       );
     } else {
       LoggerService.log(' Initial camera: default (Pune)');
-      return CameraPosition(
-        target: const LatLng(18.5204, 73.8567),
+      return const CameraPosition(
+        target:  LatLng(18.5204, 73.8567),
         zoom: 12.0,
       );
     }
@@ -173,15 +173,15 @@ class TripLiveTrackingMapController extends GetxController {
       final ui.PictureRecorder pictureRecorder = ui.PictureRecorder();
       final Canvas canvas = Canvas(pictureRecorder);
       final Paint paint = Paint()..color = const Color(0xFFFFC107); // Amber/Yellow
-      final double size = 100.0;
+      const double size = 100.0;
       
-      canvas.drawCircle(Offset(size / 2, size / 2), size / 2, paint);
+      canvas.drawCircle(const Offset(size / 2, size / 2), size / 2, paint);
       
       final Paint borderPaint = Paint()
         ..color = Colors.black
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4.0;
-      canvas.drawCircle(Offset(size / 2, size / 2), (size / 2) - 2, borderPaint);
+      canvas.drawCircle(const Offset(size / 2, size / 2), (size / 2) - 2, borderPaint);
 
      TextPainter textPainter = TextPainter(textDirection: TextDirection.ltr);
       textPainter.text = TextSpan(
@@ -315,7 +315,7 @@ class TripLiveTrackingMapController extends GetxController {
       }
 
       final dio = Dio(); 
-      final url = 'https://maps.googleapis.com/maps/api/directions/json';
+      const url = 'https://maps.googleapis.com/maps/api/directions/json';
       
       final response = await dio.get(
         url,
@@ -529,19 +529,19 @@ class TripLiveTrackingMapController extends GetxController {
     try {
       final ui.PictureRecorder pictureRecorder = ui.PictureRecorder();
       final Canvas canvas = Canvas(pictureRecorder);
-      final double size = 120.0; 
+      const double size = 120.0; 
       
-      final Paint shadowPaint = Paint()..color = Colors.orange.withOpacity(0.3);
-      canvas.drawCircle(Offset(size / 2, size / 2), size / 2, shadowPaint);
+      final Paint shadowPaint = Paint()..color = Colors.orange.withValues(alpha:0.3);
+      canvas.drawCircle(const Offset(size / 2, size / 2), size / 2, shadowPaint);
 
       final Paint bgPaint = Paint()..color = Colors.white;
-      canvas.drawCircle(Offset(size / 2, size / 2), (size / 2) - 8, bgPaint);
+      canvas.drawCircle(const Offset(size / 2, size / 2), (size / 2) - 8, bgPaint);
       
       final Paint borderPaint = Paint()
         ..color = Colors.deepOrange
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4.0;
-      canvas.drawCircle(Offset(size / 2, size / 2), (size / 2) - 10, borderPaint);
+      canvas.drawCircle(const Offset(size / 2, size / 2), (size / 2) - 10, borderPaint);
 
       TextPainter textPainter = TextPainter(textDirection: TextDirection.ltr);
       textPainter.text = TextSpan(
@@ -758,7 +758,7 @@ class TripLiveTrackingMapController extends GetxController {
       final lngPadding = lngRange * 0.20;
 
 
-      final minPadding = 0.005;
+      const minPadding = 0.005;
       final finalLatPadding = latPadding < minPadding ? minPadding : latPadding;
       final finalLngPadding = lngPadding < minPadding ? minPadding : lngPadding;
 

@@ -39,7 +39,7 @@ class AttendanceBottomSheetWidget extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "${user.user!.firstName} ${user.user!.middleName} ${user.user!.lastName}",
+                          "${user.user.firstName} ${user.user.middleName} ${user.user.lastName}",
                           style: AppTextStyle.largeHeader.copyWith(
                             color: Colors.white,
                             fontSize: 20,
@@ -90,7 +90,7 @@ class AttendanceBottomSheetWidget extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.05),
+                  color: Colors.white.withValues(alpha:0.05),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Row(
@@ -117,7 +117,7 @@ class AttendanceBottomSheetWidget extends StatelessWidget {
                   child: ListView.separated(
                     itemCount: days.length,
                     separatorBuilder: (context, index) => Divider(
-                        color: Colors.white.withOpacity(0.1), height: 1),
+                        color: Colors.white.withValues(alpha:0.1), height: 1),
                     itemBuilder: (context, index) {
                       final date = days[index];
                       final dateKey =
@@ -254,7 +254,7 @@ class AttendanceBottomSheetWidget extends StatelessWidget {
             shape: BoxShape.circle,
             color: isSelected ? color : Colors.transparent,
             border: Border.all(
-              color: isSelected ? color : Colors.white.withOpacity(0.3),
+              color: isSelected ? color : Colors.white.withValues(alpha:0.3),
             ),
           ),
           child: Center(

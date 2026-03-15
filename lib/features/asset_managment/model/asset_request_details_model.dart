@@ -105,6 +105,10 @@ class Allocation {
     DateTime assignedDate;
     dynamic returnDate;
     String status;
+    String? notes;
+    String? imageUrl;
+    String? presignedImageUrl;
+    User? user;
     Asset asset;
 
     Allocation({
@@ -113,6 +117,10 @@ class Allocation {
         required this.assignedDate,
         required this.returnDate,
         required this.status,
+        this.notes,
+        this.imageUrl,
+        this.presignedImageUrl,
+        this.user,
         required this.asset,
     });
 
@@ -122,6 +130,10 @@ class Allocation {
         assignedDate: DateTime.parse(json["assigned_date"]),
         returnDate: json["return_date"],
         status: json["status"],
+        notes: json["notes"],
+        imageUrl: json["image_url"],
+        presignedImageUrl: json["presigned_image_url"],
+        user: json["user"] == null ? null : User.fromJson(json["user"]),
         asset: Asset.fromJson(json["asset"]),
     );
 
@@ -131,6 +143,10 @@ class Allocation {
         "assigned_date": "${assignedDate.year.toString().padLeft(4, '0')}-${assignedDate.month.toString().padLeft(2, '0')}-${assignedDate.day.toString().padLeft(2, '0')}",
         "return_date": returnDate,
         "status": status,
+        "notes": notes,
+        "image_url": imageUrl,
+        "presigned_image_url": presignedImageUrl,
+        "user": user?.toJson(),
         "asset": asset.toJson(),
     };
 }

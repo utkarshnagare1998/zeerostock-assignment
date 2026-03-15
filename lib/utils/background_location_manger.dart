@@ -72,10 +72,6 @@ class BackgroundLocationManager {
     try {
       final BackgroundServiceHelper locationHelper = BackgroundServiceHelper();
       _locationSubscription = locationHelper.locationStream.listen((position) async {
-        if (position == null) {
-          LoggerService.log("BackgroundServiceHelper: Received null position");
-          return;
-        }
         LoggerService.log("BackgroundServiceHelper: New position received: Lat=${position.latitude}, Lng=${position.longitude}");
         await _addLocationToQueue(position.latitude, position.longitude, "BackgroundServiceHelper");
       }, onError: (error) {

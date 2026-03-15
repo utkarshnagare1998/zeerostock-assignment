@@ -3,7 +3,6 @@ import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
-import 'asset_request_details_dialog.dart';
 import '../model/get_all_requiest_model.dart' as allreq;
 import '../model/asset_request_response.dart' as assetResp;
 import 'assets_alloketed.dart';
@@ -108,40 +107,40 @@ class GetAllAssetCard extends StatelessWidget {
 
     switch (status.toLowerCase()) {
       case 'pending':
-        bgColor = Color(0xfffacc15);
+        bgColor = const Color(0xfffacc15);
         break;
       case 'allocated':
-        bgColor = Color(0xff60a5fa);
+        bgColor = const Color(0xff60a5fa);
         break;
       case 'approved':
-        bgColor = Color(0xff4ade80);
+        bgColor = const Color(0xff4ade80);
         break;
       case 'rejected':
-        bgColor = Color(0xffef4444);
+        bgColor = const Color(0xffef4444);
         break;
       case 'replaced':
-        bgColor = Color(0xff22d3ee);
+        bgColor = const Color(0xff22d3ee);
         break;
       case 'in_progress' || 'in progress':
-        bgColor = Color(0xffc084fc);
+        bgColor = const Color(0xffc084fc);
         break;
       case 'replaced':
-        bgColor = Color(0xff22d3ee);
+        bgColor = const Color(0xff22d3ee);
         break;
       case 'returned':
-        bgColor = Color(0xff818cf8);
+        bgColor = const Color(0xff818cf8);
         break;
       case 'pending approval' || 'pending_approval':
-        bgColor = Color(0xfffacc15);
+        bgColor = const Color(0xfffacc15);
         break;
       case 'disallocated':
-        bgColor = Color(0xfffb923c);
+        bgColor = const Color(0xfffb923c);
         break;
       case 'resolved':
-        bgColor = Color(0xff22c55e);
+        bgColor = const Color(0xff22c55e);
         break;
       case 'repaired':
-        bgColor = Color(0xff2dd4bf);
+        bgColor = const Color(0xff2dd4bf);
         break;
 
       default:
@@ -153,7 +152,7 @@ class GetAllAssetCard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: bgColor.withOpacity(0.1),
+            color: bgColor.withValues(alpha:0.1),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: bgColor,
@@ -243,29 +242,29 @@ class GetAllAssetCard extends StatelessWidget {
 
     switch (status.toLowerCase()) {
       case 'pending':
-        return Color(0xfffacc15);
+        return const Color(0xfffacc15);
       case 'allocated':
-        return Color(0xff60a5fa);
+        return const Color(0xff60a5fa);
       case 'approved':
-        return Color(0xff4ade80);
+        return const Color(0xff4ade80);
       case 'rejected':
-        return Color(0xffef4444);
+        return const Color(0xffef4444);
       case 'replaced':
-        return Color(0xff22d3ee);
+        return const Color(0xff22d3ee);
       case 'in_progress' || 'in progress':
-        return Color(0xffc084fc);
+        return const Color(0xffc084fc);
       case 'replaced':
-        return Color(0xff22d3ee);
+        return const Color(0xff22d3ee);
       case 'returned':
-        return Color(0xff818cf8);
+        return const Color(0xff818cf8);
       case 'pending approval' || 'pending_approval':
-        return Color(0xfffacc15);
+        return const Color(0xfffacc15);
       case 'disallocated':
-        return Color(0xfffb923c);
+        return const Color(0xfffb923c);
       case 'resolved':
-        return Color(0xff22c55e);
+        return const Color(0xff22c55e);
       case 'repaired':
-        return Color(0xff2dd4bf);
+        return const Color(0xff2dd4bf);
 
       default:
         return AppColors.lightGrey;

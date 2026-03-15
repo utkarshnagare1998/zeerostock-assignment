@@ -41,7 +41,7 @@ class EmployeePipTaskScreen extends StatelessWidget {
             init: PipTaskController(pip: pip)..fetchTaskDetails(),
             builder: (controller) {
               final taskHeader =
-                  "PIP Tasks (${controller.completedTasks}/${controller.totalTasks})";
+                  "PIP Tasks (${controller.completedTasksCount}/${controller.totalTasks})";
               if (controller.isLoading) {
                 return const Center(
                   child:
@@ -84,6 +84,7 @@ class EmployeePipTaskScreen extends StatelessWidget {
                         itemBuilder: (context, index) {
                           final task = controller.tasks[index];
                           return PipTaskCardWidget(
+                            controller: controller,
                             task: task,
                             responseController:
                                 controller.responseControllerForTask(task),
@@ -100,9 +101,12 @@ class EmployeePipTaskScreen extends StatelessWidget {
                             isTitleExpanded:
                                 controller.isTaskTitleExpanded(task),
                             onTitleTap: () => controller.toggleTaskTitle(task),
-                            onSendTap: () =>
+                            isDescriptionExpanded:
+                                controller.isTaskDescriptionExpanded(task),
+                            onDescriptionTap: () =>
+                                controller.toggleTaskDescription(task),
+                            onSendTap: (_) =>
                                 controller.submitTaskResponse(task),
-
                             daysText: controller.taskDaysText(task),
                           );
                         },
@@ -115,7 +119,7 @@ class EmployeePipTaskScreen extends StatelessWidget {
           ),
           Positioned(
             top: 10,
-            left: 14,
+            left: 18,
             right: 14,
             child: Row(
               children: [
@@ -133,12 +137,16 @@ class EmployeePipTaskScreen extends StatelessWidget {
                   ),
                 ),
                 8.width,
-                Text(
-                  "PIP Tasks Requests",
-                  style: AppTextStyle.largeHeader.copyWith(
-                    color: AppColors.black,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w600,
+                Expanded(
+                  child: Text(
+                    "PIP Tasks Requests",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyle.largeHeader.copyWith(
+                      color: AppColors.black,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],

@@ -76,11 +76,11 @@ class UserHeaderWidget extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.3),
+          color: Colors.white.withValues(alpha:0.3),
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha:0.05),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -91,7 +91,7 @@ class UserHeaderWidget extends StatelessWidget {
           height: 24,
           width: 24,
           colorFilter: ColorFilter.mode(
-            AppColors.black.withOpacity(0.7),
+            AppColors.black.withValues(alpha:0.7),
             BlendMode.srcIn,
           ),
         ),
@@ -106,7 +106,7 @@ class UserHeaderWidget extends StatelessWidget {
         Text(
           _getGreeting(),
           style: AppTextStyle.mediumNormalText.copyWith(
-            color: AppColors.black.withOpacity(0.6),
+            color: AppColors.black.withValues(alpha:0.6),
             fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
@@ -182,11 +182,11 @@ class UserHeaderWidget extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.3),
+          color: Colors.white.withValues(alpha:0.3),
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha:0.05),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -199,7 +199,7 @@ class UserHeaderWidget extends StatelessWidget {
               height: 24,
               width: 24,
               colorFilter: ColorFilter.mode(
-                AppColors.black.withOpacity(0.7),
+                AppColors.black.withValues(alpha:0.7),
                 BlendMode.srcIn,
               ),
             ),
@@ -267,7 +267,7 @@ Widget _buildProfileImageContent(String? profileImageUrl) {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.15),
+                      color: Colors.black.withValues(alpha:0.15),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -410,7 +410,7 @@ Widget _buildSafeProfileImage() {
               width: 40,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.grey.withOpacity(0.3),
+                color: Colors.grey.withValues(alpha:0.3),
                 border: Border.all(
                   color: Colors.white,
                   width: 2.5,
@@ -464,15 +464,15 @@ Widget _buildDefaultProfileLogo() {
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
                     colors: [
-                      AppColors.parentBgColor.withOpacity(0.9),
-                      AppColors.parentBgColor.withOpacity(0.7),
+                      AppColors.parentBgColor.withValues(alpha:0.9),
+                      AppColors.parentBgColor.withValues(alpha:0.7),
                     ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.15),
+                      color: Colors.black.withValues(alpha:0.15),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -515,8 +515,8 @@ Widget _buildDefaultProfileContent() {
       shape: BoxShape.circle,
       gradient: LinearGradient(
         colors: [
-          AppColors.parentBgColor.withOpacity(0.9),
-          AppColors.parentBgColor.withOpacity(0.7),
+          AppColors.parentBgColor.withValues(alpha:0.9),
+          AppColors.parentBgColor.withValues(alpha:0.7),
         ],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,

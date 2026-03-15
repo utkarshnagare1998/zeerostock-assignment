@@ -138,8 +138,7 @@ class _ReturnManagerActionWidgetState extends State<ReturnManagerActionWidget> {
                         item.quantity,
                         requestDetails.allocations.isNotEmpty
                             ? requestDetails.allocations
-                                .map((a) => (a.asset.uniqueIdentifier != null &&
-                                        a.asset.uniqueIdentifier.isNotEmpty)
+                                .map((a) => (a.asset.uniqueIdentifier.isNotEmpty)
                                     ? a.asset.uniqueIdentifier
                                     : (a.asset.serialNumber != null &&
                                             a.asset.serialNumber!.isNotEmpty)
@@ -291,7 +290,7 @@ class _ReturnManagerActionWidgetState extends State<ReturnManagerActionWidget> {
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: AppColors.textGreyColor.withOpacity(0.3),
+                  color: AppColors.textGreyColor.withValues(alpha:0.3),
                 ),
               ),
             ),
@@ -323,7 +322,7 @@ class _ReturnManagerActionWidgetState extends State<ReturnManagerActionWidget> {
               color: AppColors.cardBackgroundColor,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: AppColors.textGreyColor.withOpacity(0.3),
+                color: AppColors.textGreyColor.withValues(alpha:0.3),
               ),
             ),
             child: Row(
@@ -398,7 +397,7 @@ class _ReturnManagerActionWidgetState extends State<ReturnManagerActionWidget> {
                 ],
               ),
             );
-          }).toList(),
+          }),
       ],
     );
   }

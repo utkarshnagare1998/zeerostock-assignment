@@ -3,8 +3,7 @@ import 'package:office_book_app/features/hostel_attendance/model/get_division_mo
 import 'package:office_book_app/features/hostel_attendance/model/hostel_attendance_status_model.dart';
 import 'package:office_book_app/features/hostel_attendance/model/hostel_user_attendance_model.dart';
 import 'package:office_book_app/features/hostel_attendance/model/student_count_model.dart';
-import 'package:office_book_app/features/hostel_attendance/model/student_attendence_model.dart'
-    as bottomsheet_model;
+
 import 'package:office_book_app/utils/logger_service.dart';
 
 import '../../../utils/dependency_locator.dart';

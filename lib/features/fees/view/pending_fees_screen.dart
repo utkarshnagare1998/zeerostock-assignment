@@ -7,7 +7,6 @@ import 'package:office_book_app/utils/constants/app_images.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
@@ -211,7 +210,7 @@ class _PendingFeesScreenState extends State<PendingFeesScreen> {
                 "Academic Session:",
                 style: AppTextStyle.mediumNormalText.copyWith(
                   fontSize: 14,
-                  color: AppColors.white.withOpacity(0.7),
+                  color: AppColors.white.withValues(alpha: 0.7),
                 ),
               ),
               Text(
@@ -282,7 +281,7 @@ class _PendingFeesScreenState extends State<PendingFeesScreen> {
             label,
             style: AppTextStyle.smallNormalText.copyWith(
               fontSize: 13,
-              color: AppColors.white.withOpacity(0.7),
+              color: AppColors.white.withValues(alpha: 0.7),
             ),
           ),
           4.height,
@@ -487,7 +486,7 @@ class _PendingFeesScreenState extends State<PendingFeesScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.bottomBarBackColor.withOpacity(0.3),
+        color: AppColors.bottomBarBackColor.withValues(alpha: 0.3),
         border: Border(
           bottom: BorderSide(
             color: isLast ? Colors.transparent : Colors.white12,
@@ -515,7 +514,7 @@ class _PendingFeesScreenState extends State<PendingFeesScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.1),
+                    color: statusColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
@@ -566,7 +565,7 @@ class _PendingFeesScreenState extends State<PendingFeesScreen> {
                     Text(
                       "Payment Date: ",
                       style: AppTextStyle.smallNormalText.copyWith(
-                        color: AppColors.white.withOpacity(0.7),
+                        color: AppColors.white.withValues(alpha: 0.7),
                       ),
                     ),
                     Text(
@@ -619,7 +618,7 @@ class _PendingFeesScreenState extends State<PendingFeesScreen> {
           label,
           style: AppTextStyle.smallNormalText.copyWith(
             fontSize: 12,
-            color: AppColors.white.withOpacity(0.6),
+            color: AppColors.white.withValues(alpha: 0.6),
           ),
         ),
         4.height,
