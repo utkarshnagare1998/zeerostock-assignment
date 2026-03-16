@@ -112,7 +112,7 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
     if (widget.errorMessage != null) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.all(10.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -151,7 +151,7 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
     if (widget.levels.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.all(10.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -176,7 +176,7 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
     }
 
     return ListView(
-      padding: const EdgeInsets.all(20.0),
+      padding: const EdgeInsets.all(7.0),
       shrinkWrap: widget.shrinkWrap,
       physics: widget.physics,
       children: [

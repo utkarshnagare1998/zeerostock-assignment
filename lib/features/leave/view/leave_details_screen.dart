@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:office_book_app/features/leave/controller/leave_details_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/widgets/workflow/workflow_custom_widget.dart';
@@ -102,12 +103,7 @@ class LeaveDetailsScreen extends StatelessWidget {
                 }
 
                 final request = ctrl.leaveRequest!;
-                final fromDate = request.leaveFrom != null
-                    ? DateFormat('dd/MM/yyyy').format(request.leaveFrom!)
-                    : '-';
-                final toDate = request.leaveTill != null
-                    ? DateFormat('dd/MM/yyyy').format(request.leaveTill!)
-                    : '-';
+                
 
                 return SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -213,14 +209,14 @@ class LeaveDetailsScreen extends StatelessWidget {
                                 Expanded(
                                   child: _buildDetailField(
                                     label: "From Date",
-                                    value: fromDate,
+                                    value: DateTimeConversion.formatBackendDateWithIST(request.leaveFrom.toString()),
                                   ),
                                 ),
                                 16.width,
                                 Expanded(
                                   child: _buildDetailField(
                                     label: "To Date",
-                                    value: toDate,
+                                    value: DateTimeConversion.formatBackendDateWithIST(request.leaveTill.toString()),
                                   ),
                                 ),
                               ],
@@ -283,7 +279,7 @@ class LeaveDetailsScreen extends StatelessWidget {
                       else
                         Center(
                           child: Padding(
-                            padding: const EdgeInsets.all(20.0),
+                            padding: const EdgeInsets.all(10.0),
                             child: Column(
                               children: [
                                 const Icon(
@@ -316,7 +312,7 @@ class LeaveDetailsScreen extends StatelessWidget {
 
             Positioned(
               top: 40,
-              left: 20,
+              left: 15,
               right: 20,
               child: HcNormalAppbarWidget(
                 title: 'Leave Details',

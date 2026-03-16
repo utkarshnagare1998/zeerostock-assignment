@@ -1372,9 +1372,9 @@ class RegularizationController extends GetxController {
         "limit": pageSize.toString(),
       };
 
-      if (status.toLowerCase() != 'all') {
-        queryParams["status"] = status;
-      }
+    if (status.toLowerCase() != 'all') {
+      queryParams["status"] = status.toLowerCase(); 
+    }
 
       if (searchQuery.isNotEmpty) {
         queryParams["k"] = searchQuery;
@@ -1466,10 +1466,9 @@ class RegularizationController extends GetxController {
         "limit": pageSize.toString(),
       };
 
-      if (status.toLowerCase() != 'all') {
-        queryParams["status"] = status;
-      }
-
+     if (status.toLowerCase() != 'all') {
+      queryParams["status"] = status.toLowerCase();
+    }
       if (searchQuery.isNotEmpty) {
         queryParams["k"] = searchQuery;
       }

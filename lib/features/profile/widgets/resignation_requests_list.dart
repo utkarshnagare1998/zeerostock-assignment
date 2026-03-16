@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:get/get.dart';
 import 'package:office_book_app/features/profile/controller/resignation_controller.dart';
 import 'package:office_book_app/utils/constants/app_colors.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
@@ -165,8 +166,7 @@ class ResignationRequestsList extends StatelessWidget {
                                           child: _buildInfoRow(
                                             Icons.calendar_today_outlined,
                                             "Resignation Date",
-                                            DateFormat('dd/MM/yyyy')
-                                                .format(item.resignationDate),
+                                            DateTimeConversion.formatBackendDateWithIST(item.resignationDate.toString()),
                                           ),
                                         ),
                                         12.width,
@@ -174,8 +174,7 @@ class ResignationRequestsList extends StatelessWidget {
                                           child: _buildInfoRow(
                                             Icons.calendar_today_outlined,
                                             "Last Working Date",
-                                            DateFormat('dd/MM/yyyy')
-                                                .format(item.lastWorkingDate),
+                                            DateTimeConversion.formatBackendDateWithIST(item.lastWorkingDate.toString()),
                                           ),
                                         ),
                                       ],

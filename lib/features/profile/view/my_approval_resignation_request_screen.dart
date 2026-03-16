@@ -5,6 +5,7 @@ import 'package:office_book_app/features/profile/controller/resignation_controll
 import 'package:office_book_app/utils/constants/app_colors.dart';
 import 'package:office_book_app/utils/constants/app_images.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import 'package:office_book_app/utils/extension/sized_box_extension.dart';
 import 'package:office_book_app/utils/themes/app_text_style.dart';
 import 'package:intl/intl.dart';
@@ -440,6 +441,6 @@ class MyApprovalResignationRequestScreen extends StatelessWidget {
   }
 
   String _formatDate(DateTime date) {
-    return DateFormat('dd/MM/yyyy').format(date);
+    return DateTimeConversion.formatBackendDateWithIST(date.toString());
   }
 }
