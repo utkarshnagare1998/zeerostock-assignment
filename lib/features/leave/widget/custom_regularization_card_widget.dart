@@ -134,7 +134,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
             DateTimeConversion.formatTimeStringWithIST(
                 regularizationData.outTime),
           ),
-          10.height,
+          8.height,
           if (regularizationData.approverNames != null &&
               regularizationData.approverNames!.isNotEmpty)
             Column(
@@ -149,7 +149,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
         "Total Hours : ",
         style: AppTextStyle.smallNormalText.copyWith(
           color: AppColors.white.withValues(alpha:0.7),
-          fontSize: 15,
+          fontSize: 13,
           fontWeight: FontWeight.w500,
         ),
       ),
@@ -158,6 +158,8 @@ class CustomRegularizationCardWidget extends StatelessWidget {
         style: AppTextStyle.smallNormalText.copyWith(
           color: AppColors.white,
           fontSize: 14,
+          fontWeight: FontWeight.w600,
+
         ),
       ),
     ],
@@ -173,7 +175,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                               text: "Approver: ",
                               style: AppTextStyle.smallNormalText.copyWith(
                                 color: AppColors.white.withValues(alpha:0.7),
-                                fontSize: 15,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -182,7 +184,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                               style: AppTextStyle.smallNormalText.copyWith(
                                 color: AppColors.white,
                                 fontSize: 14,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -355,6 +357,7 @@ class ReasonTextWidget extends StatelessWidget {
               style: AppTextStyle.mediumNormalText.copyWith(
                 color: AppColors.white,
                 fontSize: 14,
+                fontWeight: FontWeight.w600,
               ),
               maxLines: isExpanded ? null : 1,
               overflow: isExpanded
