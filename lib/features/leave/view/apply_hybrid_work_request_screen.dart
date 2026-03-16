@@ -49,14 +49,14 @@ class ApplyHybridWorkRequestScreen extends StatelessWidget {
                                   Text(
                                     "Submit your hybrid work arrangement request",
                                     style: AppTextStyle.mediumNormalText.copyWith(
-                                      color: AppColors.textGreyColor,
+                                      color: AppColors.white,
                                       fontSize: 15,
                                     ),
                                   ),
                                   15.height,
-                                  const Divider(color: AppColors.textGreyColor),
-                                  20.height,
-                                  _buildLabel("START DATE", isRequired: true),
+                                  // const Divider(color: AppColors.textGreyColor),
+                                  15.height,
+                                  _buildLabel("Start Date", isRequired: true),
                                   8.height,
                                   HybridDatePickerField(
                                     id: 'startDate',
@@ -64,7 +64,7 @@ class ApplyHybridWorkRequestScreen extends StatelessWidget {
                                     controller: controller,
                                   ),
                                   20.height,
-                                  _buildLabel("END DATE", isRequired: true),
+                                  _buildLabel("End Date", isRequired: true),
                                   8.height,
                                   HybridDatePickerField(
                                     id: 'endDate',
@@ -72,7 +72,7 @@ class ApplyHybridWorkRequestScreen extends StatelessWidget {
                                     controller: controller,
                                   ),
                                   20.height,
-                                  _buildLabel("REASON", isRequired: true),
+                                  _buildLabel("Reason", isRequired: true),
                                   8.height,
                                   CustomTextField(
                                     controller: controller.hybridReasonController,

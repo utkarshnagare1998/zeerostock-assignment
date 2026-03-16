@@ -59,7 +59,7 @@ class LeaveScreen extends StatelessWidget with BackNavigationHandler {
                       children: [
                         Expanded(
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            padding: const EdgeInsets.symmetric(horizontal: 13),
                             child: GetBuilder<LeaveController>(
                               id: LeaveController().leaveShimmerKey,
                               builder: (controller) {
