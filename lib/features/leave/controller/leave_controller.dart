@@ -142,6 +142,13 @@ class LeaveController extends GetxController {
         reason = reasonController.text.trim();
       },
     );
+     hybridReasonController.addListener(() {
+      if (hybridReasonController.text.trim().isNotEmpty && hybridReasonError.isNotEmpty) {
+        hybridReasonError = '';
+        update([hybridFormKey]);
+      }
+    });
+
     super.onInit();
     Timer(const Duration(seconds: 1), () {
       isLoading = false;
