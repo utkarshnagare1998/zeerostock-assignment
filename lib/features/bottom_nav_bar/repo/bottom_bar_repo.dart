@@ -106,27 +106,26 @@ Future<DateFormatDeviceCheck?> dateformatDeviceCheck(String? clientId) async {
     LoggerService.log("dateformatDeviceCheck success");
     return DateFormatDeviceCheck.fromJson(response);
   } on DioError catch (dioError) {
-    if (dioError.response != null && dioError.response?.data is Map) {
-      String? errorMessage;
-      if (dioError.response?.data['message'] != null) {
-        errorMessage = dioError.response?.data['message'];
-      } else if (dioError.response?.data['error'] != null) {
-        errorMessage = dioError.response?.data['error'];
-      }
-       if (errorMessage != null) {
+    final data = dioError.response?.data;
+    LoggerService.log("TYPE: ${dioError.response?.data.runtimeType}");
+    String errorMessage = "Something went wrong";
+    if (data is Map) {
+      errorMessage = data['message'] ??
+          data['error'] ??
+          errorMessage;
+    }
     LoggerService.log("dateformatDeviceCheck failed: $errorMessage");
-    ToastServices.error("Device Error", errorMessage);
-      } else {
-        LoggerService.log("dateformatDeviceCheck failed: No error message in response");
-      }
-      } else {
-       LoggerService.log("dateformatDeviceCheck failed: ${dioError.message}");
-       }  
+    ToastServices.error("Error", errorMessage);
     return null;
-  } catch (e, stackTrace) {
-    LoggerService.log("dateformatDeviceCheck failed: $e\n$stackTrace");
-    return null;
+  } catch (e) {
+  LoggerService.log("dateformatDeviceCheck failed: $e");
+  String errorMessage = "Unexpected error occurred";
+  if (e.toString().contains("Exception:")) {
+    errorMessage = e.toString().replaceFirst("Exception: ", "");
   }
+  ToastServices.error("Error", errorMessage);
+  return null;
+}
 }
  
 }
