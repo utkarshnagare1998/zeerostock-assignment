@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:office_book_app/features/asset_managment/model/asset_request_details_model.dart';
+import '../model/asset_request_details_model.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/network_service.dart';

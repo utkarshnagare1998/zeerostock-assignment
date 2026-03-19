@@ -1,6 +1,6 @@
 // asset_repo.dart
 import 'package:dio/dio.dart';
-import 'package:office_book_app/features/asset_managment/model/get_asset_allocation_response_model.dart';
+import '../model/get_asset_allocation_response_model.dart';
 import '../../../../utils/dependency_locator.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/networks/network_service.dart';

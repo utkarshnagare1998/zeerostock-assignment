@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import '../../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../controller/library_controller.dart';

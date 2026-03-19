@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/pagination/pagination_widget.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/pagination/pagination_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -43,8 +43,8 @@ class GroupScreen extends StatelessWidget {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.only(
-                      left: 16, right: 16, bottom: 16, top: 8.0),
+                  padding:  EdgeInsets.only(
+                      left: 16, right: 16, bottom: MediaQuery.of(context).padding.bottom, top: 8.0),
                   child: Column(
                     children: [
                       // Search Filter Widget
@@ -54,7 +54,7 @@ class GroupScreen extends StatelessWidget {
                           return Container(
                             margin: const EdgeInsets.only(bottom: 10.0),
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha:0.1),
+                              color: AppColors.white.withValues(alpha:0.1),
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: TextField(
@@ -125,6 +125,7 @@ class GroupScreen extends StatelessWidget {
 // Filter out any null or invalid clients
                             final validClients = clients
                                 .where((client) =>
+                                    client != null &&
                                     client.orgnDetails != null &&
                                     client.orgnDetails!.isNotEmpty)
                                 .toList();
@@ -139,7 +140,7 @@ class GroupScreen extends StatelessWidget {
                                       size: 64,
                                       color: Colors.grey.shade400,
                                     ),
-                                    const SizedBox(height: 16),
+16.height,
                                     Text(
                                       "No valid organizations found",
                                       style: TextStyle(

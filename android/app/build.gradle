@@ -107,23 +107,23 @@ android {
     namespace "com.school.book.app"
     compileSdk 36
 
-    ndkVersion localProperties.getProperty('flutter.ndkVersion', '26.1.10909125')
+    ndkVersion "27.0.12077973"
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
         coreLibraryDesugaringEnabled true
     }
 
     kotlinOptions {
-        jvmTarget = "1.8"
+        jvmTarget = "17"
     }
 
     defaultConfig {
         applicationId "com.school.book.app"
         // minSdk 23 
         minSdkVersion flutter.minSdkVersion
-        targetSdk 36
+        targetSdk 35
         versionCode flutterVersionCode
         versionName flutterVersionName
     }
@@ -137,6 +137,10 @@ android {
                 storePassword keystoreProperties['storePassword']
             }
         }
+    }
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/java'
     }
 
     buildTypes {
@@ -156,9 +160,10 @@ flutter {
 }
 
 dependencies {
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
-    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.0.4"
-    implementation "androidx.core:core-ktx:1.12.0"
-    implementation "androidx.core:core:1.12.0"
+    // Kotlin is still needed for many plugins, but we moved MainActivity to Java
+    implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlin_version"
+    coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.1.4"
+    implementation "androidx.core:core-ktx:1.13.1"
+    implementation "androidx.core:core:1.13.1"
 }
 

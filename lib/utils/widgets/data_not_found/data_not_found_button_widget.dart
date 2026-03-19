@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../extension/sized_box_extension.dart';
 
 import '../../constants/app_colors.dart';
 import '../../constants/local_storage_key_strings.dart';
@@ -23,7 +23,7 @@ const DataNotFoundButtonWidget({super.key, this.buttonActive = true,this.title, 
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           SvgPicture.asset(
-            "assets/images/marketing_no_data_found.svg",
+            "assets/svg/marketing_no_data_found.svg",
             colorFilter: const ColorFilter.mode(
               AppColors.parentBgColor,
               BlendMode.srcIn,

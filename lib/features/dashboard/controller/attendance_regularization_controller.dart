@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/profile/controller/profile_controller.dart';
+import '../../profile/controller/profile_controller.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/constants/app_strings.dart';

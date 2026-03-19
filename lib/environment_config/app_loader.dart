@@ -11,20 +11,19 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/environment_config/security/security_status_model.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+import './security/security_status_model.dart';
+import '../utils/extension/sized_box_extension.dart';
+import '../utils/themes/app_text_style.dart';
 import 'package:safe_device/safe_device.dart';
-import 'package:office_book_app/firebase_options.dart';
-import 'package:office_book_app/utils/background_location_manger.dart';
-import 'package:office_book_app/utils/background_service_helper.dart';
+import '../firebase_options.dart';
+import '../utils/background_location_manger.dart';
+import '../utils/background_service_helper.dart';
 
 import '../utils/constants/app_colors.dart';
-import '../utils/deep_links/deep_link_handler.dart';
 import '../utils/dependency_locator.dart';
 import '../utils/logger_service.dart';
 import '../utils/mic/network_connectivity_service.dart';
-import '../utils/navigation/route_manager.dart';
+import '../utils/navigation/app_router.dart';
 import '../utils/notification_service/get_server_key.dart';
 import '../utils/notification_service/notification_service.dart';
 import '../utils/notification_service/toaster_web_notification_toaster.dart';
@@ -154,21 +153,20 @@ Future<void> _preInit() async {
 
   FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
 
-  await FirebaseCrashlytics.instance
-      .setCrashlyticsCollectionEnabled(kReleaseMode);
+  // await FirebaseCrashlytics.instance
+  //     .setCrashlyticsCollectionEnabled(kReleaseMode);
 
-  if (kReleaseMode) {
-    FlutterError.onError = FirebaseCrashlytics.instance
-        .recordFlutterFatalError;
+  // if (kReleaseMode) {
+  //   FlutterError.onError = FirebaseCrashlytics.instance
+  //       .recordFlutterFatalError;
 
-    PlatformDispatcher.instance.onError = (error, stack) {
-      FirebaseCrashlytics.instance
-          .recordError(error, stack, fatal: true);
-      return true;
-    };
-  }
+  //   PlatformDispatcher.instance.onError = (error, stack) {
+  //     FirebaseCrashlytics.instance
+  //         .recordError(error, stack, fatal: true);
+  //     return true;
+  //   };
+  // }
   initDependencyLocator();
-  await DeepLinkHandler().init();
   await getIt.allReady();
 }
 

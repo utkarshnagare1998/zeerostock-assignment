@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/features/dashboard/model/shift_response_model.dart';
-import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
-import 'package:office_book_app/features/dashboard/model/attendance_regularizetion_configration_model.dart';
-import 'package:office_book_app/utils/logger_service.dart';
+import '../model/shift_response_model.dart';
+import './shift_controller.dart';
+import '../model/attendance_regularizetion_configration_model.dart';
+import '../../../utils/logger_service.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';

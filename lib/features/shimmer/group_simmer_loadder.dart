@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
+import '../../utils/constants/app_colors.dart';
 
 class GroupShimmerEffect extends StatelessWidget {
   const GroupShimmerEffect({super.key});

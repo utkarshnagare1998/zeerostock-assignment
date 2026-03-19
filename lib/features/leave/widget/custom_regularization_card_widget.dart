@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/date_conversion.dart';
 import '../model/regularization_response_model.dart';
 
 class CustomRegularizationCardWidget extends StatelessWidget {
@@ -30,11 +30,6 @@ class CustomRegularizationCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasTotalHours = regularizationData.logs != null &&
-        regularizationData.logs!.isNotEmpty &&
-        regularizationData.logs!.last.totalHours != null &&
-        regularizationData.logs!.last.totalHours!.trim().isNotEmpty;
-
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -130,7 +125,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
               ),
             ],
           ),
-         10.height,
+          12.height,
 
           // In & Out Time Row
           _buildInfoRow(
@@ -139,19 +134,22 @@ class CustomRegularizationCardWidget extends StatelessWidget {
             DateTimeConversion.formatTimeStringWithIST(
                 regularizationData.outTime),
           ),
-          10.height,
+          8.height,
           if (regularizationData.approverNames != null &&
               regularizationData.approverNames!.isNotEmpty)
             Column(
               children: [
-          if (hasTotalHours) ...[
+          if (regularizationData.logs != null &&
+    regularizationData.logs!.isNotEmpty &&
+    (regularizationData.logs!.last.totalHours != null &&
+        regularizationData.logs!.last.totalHours!.trim().isNotEmpty))
   Row(
     children: [
       Text(
         "Total Hours : ",
         style: AppTextStyle.smallNormalText.copyWith(
           color: AppColors.white.withValues(alpha:0.7),
-          fontSize: 15,
+          fontSize: 13,
           fontWeight: FontWeight.w500,
         ),
       ),
@@ -160,12 +158,13 @@ class CustomRegularizationCardWidget extends StatelessWidget {
         style: AppTextStyle.smallNormalText.copyWith(
           color: AppColors.white,
           fontSize: 14,
+          fontWeight: FontWeight.w600,
+
         ),
       ),
     ],
   ),
-           10.height,
-          ],
+           8.height,
                 Row(
                   children: [
                     Expanded(
@@ -176,7 +175,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                               text: "Approver: ",
                               style: AppTextStyle.smallNormalText.copyWith(
                                 color: AppColors.white.withValues(alpha:0.7),
-                                fontSize: 15,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -185,7 +184,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                               style: AppTextStyle.smallNormalText.copyWith(
                                 color: AppColors.white,
                                 fontSize: 14,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ],
@@ -194,7 +193,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                     ),
                   ],
                 ),
-                10.height,
+                8.height,
               ],
             ),
           
@@ -211,7 +210,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                   onToggle: onToggleCancelReason ?? onToggle,
                   labelColor: AppColors.white.withValues(alpha:0.7),
                 ),
-               10.height,
+                8.height,
               ],
             ),
           
@@ -226,7 +225,7 @@ class CustomRegularizationCardWidget extends StatelessWidget {
                   onToggle: onToggle,
                   labelColor: AppColors.white.withValues(alpha:0.7),
                 ),
-                10.height,
+                8.height,
               ],
             ),
         ],
@@ -358,6 +357,7 @@ class ReasonTextWidget extends StatelessWidget {
               style: AppTextStyle.mediumNormalText.copyWith(
                 color: AppColors.white,
                 fontSize: 14,
+                fontWeight: FontWeight.w600,
               ),
               maxLines: isExpanded ? null : 1,
               overflow: isExpanded

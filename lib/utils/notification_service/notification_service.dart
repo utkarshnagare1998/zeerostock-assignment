@@ -13,7 +13,7 @@ import '../constants/local_storage_key_strings.dart';
 import '../logger_service.dart';
 import '../navigation/app_routes.dart';
 
-import '../navigation/route_manager.dart';
+import '../navigation/app_router.dart';
 import 'toaster_web_notification_toaster.dart';
 
 
@@ -381,7 +381,7 @@ class NotificationService {
           await bottomNavController.navigateToTabByRoute(AppRoutes.gatePassScreen);
           break;
         case "gatepass-reaquest-screen":
-          AppRouter.router.push(AppRoutes.gatepassRequestScreen);
+          AppRouter.router.push(AppRoutes.gatePassRequestScreen);
           break;
         case AppRoutes.currentTripScreen:
           AppRouter.router.push(AppRoutes.currentTripScreen);
@@ -396,7 +396,7 @@ class NotificationService {
           await bottomNavController.navigateToTabByRoute(AppRoutes.documentScreen);
           break;
         case "hostel-fess-screen":
-          await bottomNavController.navigateToTabByRoute(AppRoutes.hostelFess);
+          await bottomNavController.navigateToTabByRoute(AppRoutes.hostelFees);
           break;
         case AppRoutes.hostelFeesDetailsScreen:
           await bottomNavController.navigateToTabByRoute(AppRoutes.hostelFeesDetailsScreen);
@@ -406,7 +406,7 @@ class NotificationService {
           break;
         case "assignment-details-screen":
         // Navigate to assignment screen tab Id 
-          await bottomNavController.navigateToTabByRoute(AppRoutes.assigmentScreen);
+          await bottomNavController.navigateToTabByRoute(AppRoutes.assignmentScreen);
           break;
         case AppRoutes.noticeBoardScreen:
           await bottomNavController.navigateToTabByRoute(AppRoutes.noticeBoardScreen);
@@ -420,16 +420,16 @@ class NotificationService {
         case AppRoutes.timeTableScreen:
           await bottomNavController.navigateToTabByRoute(AppRoutes.timeTableScreen);
           break;
-        case AppRoutes.assetManagmentScreen:
-          await bottomNavController.navigateToTabByRoute(AppRoutes.assetManagmentScreen);
+        case AppRoutes.assetManagementScreen:
+          await bottomNavController.navigateToTabByRoute(AppRoutes.assetManagementScreen);
           break;
 
         case AppRoutes.assignAssetScreen:
           AppRouter.router.push(AppRoutes.assignAssetScreen);
           break;
 
-        case AppRoutes.addAssetRequiestScreen:
-          AppRouter.router.push(AppRoutes.addAssetRequiestScreen);
+        case AppRoutes.addAssetRequestScreen:
+          AppRouter.router.push(AppRoutes.addAssetRequestScreen);
           break;
 
         case AppRoutes.addAllocationScreen:

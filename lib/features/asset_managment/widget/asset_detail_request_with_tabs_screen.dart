@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
-import 'package:office_book_app/features/asset_managment/controller/asset_checkout_controller.dart';
+import '../controller/asset_checkout_controller.dart';
  
-import 'package:office_book_app/features/asset_managment/controller/new_assets_controller.dart';
-import 'package:office_book_app/features/asset_managment/controller/repair_manager_action_controller.dart';
-import 'package:office_book_app/features/asset_managment/controller/replacement_manager_action_controller.dart';
-import 'package:office_book_app/features/asset_managment/controller/return_manager_action_controller.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import '../controller/new_assets_controller.dart';
+import '../controller/repair_manager_action_controller.dart';
+import '../controller/replacement_manager_action_controller.dart';
+import '../controller/return_manager_action_controller.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/date_conversion.dart';
+import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../controller/assets_requiest_controller.dart';
@@ -404,13 +404,13 @@ class _AssetRequestDetailWithTabsScreenState
                   children: [
                     if (checkout.validFrom != null)
                     _buildDetailRow(
-                        'Valid From', _formatDate(checkout.validFrom.toString())),
+                        'Valid From', DateTimeConversion.formatBackendDateWithIST(checkout.validFrom.toString())),
                     if (checkout.validTill != null)
                       _buildDetailRow(
-                          'Valid Till', _formatDate(checkout.validTill.toString())),
+                          'Valid Till', DateTimeConversion.formatBackendDateWithIST(checkout.validTill.toString())),
                     if (checkout.createdAt != null)
                     _buildDetailRow(
-                        'Created Date', _formatDate(checkout.createdAt.toString())),
+                        'Created Date', DateTimeConversion.formatBackendDateWithIST(checkout.createdAt.toString())),
                   ],
                 ),
                 20.height,
@@ -560,9 +560,9 @@ class _AssetRequestDetailWithTabsScreenState
                 title: 'Date Information',
                 children: [
                   _buildDetailRow(
-                      'Request Date', _formatDate(request.createdAt.toString())),
+                      'Request Date', DateTimeConversion.formatBackendDateWithIST(request.createdAt.toString())),
                   _buildDetailRow(
-                      'Last Updated', _formatDate(request.updatedAt.toString())),
+                      'Last Updated', DateTimeConversion.formatBackendDateWithIST(request.updatedAt.toString())),
                 ],
               ),
               20.height,
@@ -742,11 +742,9 @@ class _AssetRequestDetailWithTabsScreenState
     final isCompleted = actualStatus.toLowerCase() == 'completed';
     final isRejected = actualStatus.toLowerCase() == 'rejected';
     final isPending = actualStatus.toLowerCase() == 'pending';
-    final isNotStarted = actualStatus.toLowerCase() == 'not started';
     final isExpanded = expandedLevels.contains(levelIndex);
 
-    final currentUserId =
-        GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
 
     return Column(
       children: [
@@ -1227,7 +1225,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
                 ),
                 6.width,
                 Text(
-                  _formatWorkFlowDate(approver.updatedAt.toString()),
+                  DateTimeConversion.formatBackendDateTimeWithIST(approver.updatedAt?.toString()),
                   style: AppTextStyle.mediumNormalText.copyWith(
                     fontSize: 11,
                     color: AppColors.textGreyColor,
@@ -1313,7 +1311,6 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
             final asset = allocation.asset;
             final assetCategory = asset.assetCategory;
 
-            final assetName = assetCategory.name ?? 'N/A';
             final status = allocation.status;
             final serialNumber = asset.serialNumber ?? 'N/A';
             final uniqueIdentifier = asset.uniqueIdentifier;
@@ -1377,9 +1374,9 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
                   _buildItemDetailRow('Serial Number', serialNumber),
                   _buildItemDetailRow('Unique ID', uniqueIdentifier),
                   if (createdAtStr != null)
-                  _buildItemDetailRow('Assigned Date', _formatDate(createdAtStr)),
+                  _buildItemDetailRow('Assigned Date',DateTimeConversion.formatBackendDateWithIST(createdAtStr.toString())),
                   if (updatedAtStr != null)
-                  _buildItemDetailRow('Return Date', _formatDate(updatedAtStr)),
+                  _buildItemDetailRow('Return Date', DateTimeConversion.formatBackendDateWithIST(updatedAtStr.toString())),
                   _buildItemDetailRow('Asset Status', status),
                 ],
               ),
@@ -1490,30 +1487,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
     );
   }
 
-  String _formatDate(String? isoDate) {
-    if (isoDate == null || isoDate.isEmpty || isoDate == 'null') {
-      return 'N/A';
-    }
 
-    try {
-    return DateFormat('MM/dd/yyyy')
-        .format(DateTime.parse(isoDate).toLocal());
-    } catch (e) {
-      return 'Invalid Date';
-    }
-  }
-  String _formatWorkFlowDate(String? isoDate) {
-    if (isoDate == null || isoDate.isEmpty || isoDate == 'null') {
-      return 'N/A';
-    }
-
-    try {
-      return DateFormat('MM/dd/yyyy, hh:mm a')
-          .format(DateTime.parse(isoDate).toLocal());
-    } catch (e) {
-      return 'Invalid Date';
-    }
-  }
 
   Color _getStatusColor(String? status) {
     if (status == null) return Colors.grey;

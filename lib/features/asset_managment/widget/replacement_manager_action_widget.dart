@@ -412,8 +412,8 @@ Widget _buildUniqueIdentifierDropdown(
         );
         if (existingItem.isEmpty) {
           String uniqueIdentifier;
-          if (asset.uniqueIdentifier != null && asset.uniqueIdentifier!.isNotEmpty) {
-            uniqueIdentifier = asset.uniqueIdentifier!.trim();
+          if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.isNotEmpty) {
+            uniqueIdentifier = asset.uniqueIdentifier.trim();
           } else if (asset.serialNumber != null &&
               asset.serialNumber.toString().trim().isNotEmpty &&
               asset.serialNumber.toString().trim() != 'null') {
@@ -606,7 +606,7 @@ Widget _buildUniqueIdentifierDropdown(
                   allocationQuantity: quantity,
                 );
                 if (success && context.mounted) {
-                  context.push(AppRoutes.addAssetRequiestScreen);
+                  context.push(AppRoutes.addAssetRequestScreen);
                 }
               },
         buttonColor: AppColors.parentBgColor,
@@ -1067,18 +1067,11 @@ Widget _buildAllocationAssetDropdown(
           ? "No assets available for this asset type" 
           : "Select Unique Identifier",
       validator: (value) {
-  if (value == null || value.toString().isEmpty) {
-    final filledCount = controller.allocationSelectedAssetIds
-        .where((id) => id != null && id.toString().trim().isNotEmpty)
-        .length;
-    final totalRequired = quantity; 
-    if (filledCount < totalRequired) {
-      return "Please select all requested assets before saving";
-    }
-    return "Asset Selection is required";
-  }
-  return null;
-},
+        if (value == null || value.toString().isEmpty) {
+          return "Asset Selection is required";
+        }
+        return null;
+      },
       autovalidateMode: AutovalidateMode.onUserInteraction,
     ),
   );

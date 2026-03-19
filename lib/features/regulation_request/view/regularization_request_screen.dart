@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/pagination/pagination_widget.dart';
+import '../../../utils/date_conversion.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/pagination/pagination_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -2450,14 +2450,10 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                     final startDate = DateTimeConversion.formatBackendDateWithIST(request.workStartDate.toString());
                     final endDate = DateTimeConversion.formatBackendDateWithIST(request.workEndDate.toString());
                     
-                    String formattedStatus = request.status;
-                    if (request.status.toUpperCase() == 'PA') {
-                      formattedStatus = 'Pending';
-                    } else if (request.status.toUpperCase() == 'A') {
-                      formattedStatus = 'Approved';
-                    } else if (request.status.toUpperCase() == 'R') {
-                      formattedStatus = 'Rejected';
-                    }
+                   final workflowStatus = (request.workflowLevelStatus ?? request.status).trim();
+                   String formattedStatus = workflowStatus.isNotEmpty
+                       ? workflowStatus[0].toUpperCase() + workflowStatus.substring(1).toLowerCase()
+                       : 'Unknown';
 
                     final isExpanded = ctrl.isCardExpanded(index);
                     
@@ -2571,18 +2567,10 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                     final request = allRequests[index];
                     final date = DateTimeConversion.formatBackendDateWithIST(request.date.toString());
 
-                    String formattedStatus = request.status;
-                    String statusLower = request.status.toLowerCase().trim();
-                    if (statusLower == 'pending' || statusLower == 'p') {
-                      formattedStatus = 'Pending';
-                    } else if (statusLower == 'approved' || statusLower == 'approve' || statusLower == 'a') {
-                      formattedStatus = 'Approved';
-                    } else if (statusLower == 'rejected' || statusLower == 'reject' || statusLower == 'r') {
-                      formattedStatus = 'Rejected';
-                    } else if (statusLower == 'cancelled' || statusLower == 'cancel' || statusLower == 'c') {
-                      formattedStatus = 'Cancelled';
-                    }
-
+                 final getStatus = request.workflowLevelStatus!.trim();
+                 String formattedStatus = getStatus.isNotEmpty
+                     ? getStatus[0].toUpperCase() + getStatus.substring(1)
+                     : 'Unknown';
                     final isExpanded = ctrl.isCardExpanded(index);
                     final userName = '${request.user.firstName} ${request.user.lastName}'.trim();
 

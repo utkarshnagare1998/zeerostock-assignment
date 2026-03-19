@@ -1,8 +1,11 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/dashboard/controller/invalid_attendance_controller.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../controller/invalid_attendance_controller.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -51,7 +54,7 @@ class InvalidAttendanceScreen extends StatelessWidget {
           bottom: true,
           top: false,
           child: Scaffold(
-            resizeToAvoidBottomInset: true,
+            resizeToAvoidBottomInset: false,
             drawer: const CustomDrawer(),
             backgroundColor: AppColors.backgroundColor,
             body: Stack(
@@ -152,33 +155,46 @@ class InvalidAttendanceScreen extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.all(20),
-                              child: Column(
-                                children: [
-                                  SizedBox(
-                                    width: double.infinity,
-                                    child: PrimaryElevatedButton(
-                                      label: controller.isEditMode ? 'Update' : 'Save',
-                                      onPressed: () => controller.submitRequest(context),
-                                      buttonColor: AppColors.parentBgColor,
-                                      borderRadius: 10,
-                                      height: 50,
+                            SafeArea(
+                              bottom: kIsWeb ? true : Platform.isAndroid,
+                              maintainBottomViewPadding: true,
+                              child: Container(
+                                padding: const EdgeInsets.all(20),
+                                child: Row(
+                                        
+                                
+                                  children: [
+                                    Expanded(
+                                      child: SizedBox(
+                                       
+                                        child: PrimaryElevatedButton(
+                                          label: controller.isEditMode ? 'Update' : 'Save',
+                                          onPressed: () => controller.submitRequest(context),
+                                          buttonColor: AppColors.parentBgColor,
+                                          borderRadius: 10,
+                                          height: 50,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                  16.height,
-                                  SizedBox(
-                                    width: double.infinity,
-                                    child: PrimaryOutlinedButton(
-                                      onPressed: () {
-                                        LocalStorageKeyStrings.appNavKey.currentContext?.pop();
-                                      },
-                                      borderColor: AppColors.greyTextColor,
-                                      textColor: AppColors.textGreyColor,
-                                      label: 'Cancel',
+                                    16.height,
+                                    5.width,
+                                    Expanded(
+                                      child: SizedBox(
+                                       
+                                        child: PrimaryOutlinedButton(
+                                          onPressed: () {
+                                            LocalStorageKeyStrings.appNavKey.currentContext?.pop();
+                                          },
+                                          borderColor: AppColors.greyTextColor,
+                                          textColor: AppColors.textGreyColor,
+                                          borderRadius: 10,
+                                
+                                          label: 'Cancel',
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ],

@@ -40,6 +40,7 @@ class InvalidAttendanceData {
   String? attendanceId;
   String? date;
   String? reason;
+  String? cancelReason;
   String? status;
   String? approverBy;
   String? clientId;
@@ -52,6 +53,7 @@ class InvalidAttendanceData {
     this.attendanceId,
     this.date,
     this.reason,
+    this.cancelReason,
     this.status,
     this.approverBy,
     this.clientId,
@@ -66,6 +68,13 @@ class InvalidAttendanceData {
       attendanceId: json['attendance_id'],
       date: json['date'],
       reason: json['reason'],
+      cancelReason: json['cancel_reason'] ??
+          json['rejection_reason'] ??
+          json['remarks'] ??
+          json['reject_reason'] ??
+          json['rejection_remarks'] ??
+          json['reject_remarks'] ??
+          json['approver_reason'],
       status: json['status'],
       approverBy: json['approver_by'],
       clientId: json['client_id'],
@@ -83,6 +92,7 @@ class InvalidAttendanceData {
       'attendance_id': attendanceId,
       'date': date,
       'reason': reason,
+      'cancel_reason': cancelReason,
       'status': status,
       'approver_by': approverBy,
       'client_id': clientId,

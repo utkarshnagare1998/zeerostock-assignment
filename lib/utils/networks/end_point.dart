@@ -1,149 +1,164 @@
 import '../../environment_config/environment_config.dart';
 
 class EndPoint {
-  // dev appId
-  static const int appId = 3498234234232;
-  static const String currentAppVersion = '4.0.2';
-  static const String faveBaseUrl = '13.127.215.111:8000';
+  const EndPoint._();
 
-  // static const String baseUrl = 'ssp-dev.simplifysandbox.net';
+  // --- App Details ---
+  static const int appId = 3498234234232;
+  static const String currentAppVersion = '4.0.8';
+
+  // --- Environment URLs ---
   static var appBaseUrl = EnvironmentConfiguration.baseUrlApi!;
   static var faceBaseUrl = EnvironmentConfiguration.faceUrlApi!;
-  static const String loginUrl = '/auth/api/auth/login';
-  static const String groupUrl = '/auth/api/clients';
-  static const String attendanceInOut = '/auth/api/attendance/';
-  static const String getUserRolePermission = '/auth/api/permissions/client/';
-  static const String leaveUrl = '/auth/api/leave-management/';
-  static const String getAllShiftUrl = '/teai/worker/shifts';
-  static const String shiftLog = '/teai/shift-log';
-  static const String getUserInfo = '/auth/v1/api/user';
-  static const String refreshTokenUrl = '/auth/api/auth/refresh-token';
-  static const String applyShift = 'teai/shift';
-  static const String acceptRejectShift = 'teai/shift';
-  static const String leaveMasterUrl = '/auth/api/leave-config';
-  static const String attendanceGetUrl = '/auth/api/attendance';
-  static const String taskDetailsUrl = '/auth/api/task';
-  // static const String leaveApproveRejectRequestsUrl =
-  //     '/auth/api/leave-management/pending-approvals';
+  static const String faveBaseUrl = '13.127.215.111:8000';
 
-  static const String   leaveApproveRejectRequestsUrl ='/auth/api/leave-management/client/';
-  static const String leaveBulkApproveBase = '/auth/api/leave-management/client/';
-  static const String leaveApproveRejectUrl ='/auth/api/leave-management/status';
-  static const String deleteLeaveUrl = '/auth/api/leave-management/';
-  static const String getManagerResponseUrl = '/auth/api/users';
-  static const String regulizationRequestUrl = '/auth/api/regularizations';
-  static const String regularizationConfigUrl = '/auth/api/regularization-configuration/';
-  // For pending regularizations list: /auth/api/regularizations/client/{clientId}/pending
-  static const String regulizationPendingRequestBase = '/auth/api/regularizations/client/';
-  static const String comoffRequestUrl = '/auth/api/compensatory-off/client/';
-  static const String regulizationApproveRejectUrl = '/auth/api/regularizations/client/';
-  static const String workflowTriggerUrl = '/auth/api/workflow-trigger/client/'; // Added: workflow trigger URL
-  static const String compOffUrl = '/auth/api/compensatory-off';
-  static const String compOffApproveRejectUrl = '/auth/api/compensatory-off/client/';
-  static const String profileUserUrl = '/auth/api/users/';
-  static const String sendOtpUrl = '/auth/api/auth/request-otp';
-  static const String verifyOtpUrl = '/auth/api/auth/verify-otp';
-  static const String createVisitorUrl = '/auth/api/visitors/';
-  static const String updateVisitorUrl = '/auth/api/visitors/approve/visitor';
-  static const String userRoleUrl = '/auth/api/roles/';
-  static const String leaveCountUrl = '/auth/api/leave-management/client/';
-  static const String saveFirebaseToken = '/auth/api/firebase-tokens';
-  static const String getFeesDetailsUrl = '/auth/api/fees-installment/client/';
-  static const String getFeesTotalDetailsUrl = '/auth/api/fees-installment/client/';   
-  static const String getFeesDetailsUrlComponents = '/auth/api/fees-template/';
-  static const String getApprovedCertificateUrl = '/auth/api/certificate_requests/approved';
-  static const String paymentProviderGatewayUrl = '/auth/api/payment-provider';
-  static const String getAllCertificatesUrl = '/auth/api/certificate-master';
-  static const String requestCertificateUrl = '/auth/api/certificate_requests';
+  // --- API Base Paths ---
+  static const String _apiPath = '/auth/api';
+  static const String _apiPathNoSlash = 'auth/api';
+  static const String _teaiPath = '/teai';
+  static const String _teaiPathNoFirstSlash = 'teai';
+  static const String _v1Path = '/auth/v1/api';
+
+  // --- Authentication / Users ---
+  static const String loginUrl = '$_apiPath/auth/login';
+  static const String groupUrl = '$_apiPath/clients';
+  static const String getUserRolePermission = '$_apiPath/permissions/client/';
+  static const String getUserInfo = '$_v1Path/user';
+  static const String refreshTokenUrl = '$_apiPath/auth/refresh-token';
+  static const String profileUserUrl = '$_apiPath/users/';
+  static const String sendOtpUrl = '$_apiPath/auth/request-otp';
+  static const String verifyOtpUrl = '$_apiPath/auth/verify-otp';
+  static const String saveFirebaseToken = '$_apiPath/firebase-tokens';
+  static const String forgotPasswordSendOtpUrl = '$_apiPath/auth/reset-password';
+  static const String forgotPasswordVerfityOtpUrl = '$_apiPath/auth/verify-password-reset-otp';
+  static const String forgotPasswordResetUrl = '$_apiPath/auth/reset-password';
+  static const String passwordCheckpasswordUrl = '$_apiPath/auth/check-password';
+  static const String userRoleUrl = '$_apiPath/roles/';
+  
+  // --- Attendance ---
+  static const String attendanceInOut = '$_apiPath/attendance/';
+  static const String attendanceGetUrl = '$_apiPath/attendance';
+  static const String markAttendanceByFace = '$_apiPath/attendance/user';
+  static const String breakAdjustmentApprovalUrl = '$_apiPath/attendance-adjustment/client/';
+  static const String uploadAdjustmentFileUrl = '$_apiPath/attendance-adjustment/client/';
+  static const String breakAttachmentUrl = '$_apiPath/attendance-adjustment/client/';
+  static const String invalidAttendanceRequestUrl = '$_apiPath/invalid-attendance-request/client/';
+
+  // --- Leave Management ---
+  static const String leaveUrl = '$_apiPath/leave-management/';
+  static const String leaveMasterUrl = '$_apiPath/leave-config';
+  static const String leaveApproveRejectRequestsUrl = '$_apiPath/leave-management/client/';
+  static const String leaveBulkApproveBase = '$_apiPath/leave-management/client/';
+  static const String leaveApproveRejectUrl = '$_apiPath/leave-management/status';
+  static const String deleteLeaveUrl = '$_apiPath/leave-management/';
+  static const String leaveCountUrl = '$_apiPath/leave-management/client/';
+  static const String updateLeave = '$_apiPath/leave-management/';
+  static const String getManagerResponseUrl = '$_apiPath/users';
+
+  // --- Shift ---
+  static const String getAllShiftUrl = '$_teaiPath/worker/shifts';
+  static const String shiftLog = '$_teaiPath/shift-log';
+  static const String applyShift = '$_teaiPathNoFirstSlash/shift'; 
+  static const String acceptRejectShift = '$_teaiPathNoFirstSlash/shift'; 
+  static const String shiftGetUrl = '$_apiPathNoSlash/shifts/client/'; 
+
+  // --- Regularizations & Comp Off ---
+  static const String regulizationRequestUrl = '$_apiPath/regularizations';
+  static const String regularizationConfigUrl = '$_apiPath/regularization-configuration/';
+  static const String regulizationPendingRequestBase = '$_apiPath/regularizations/client/';
+  static const String compOffUrl = '$_apiPath/compensatory-off';
+  static const String comoffRequestUrl = '$_apiPath/compensatory-off/client/';
+  static const String compOffApproveRejectUrl = '$_apiPath/compensatory-off/client/';
+  static const String regulizationApproveRejectUrl = '$_apiPath/regularizations/client/';
+
+  // --- Workflow ---
+  static const String workflowTriggerUrl = '$_apiPath/workflow-trigger/client/';
+
+  // --- Visitors ---
+  static const String createVisitorUrl = '$_apiPath/visitors/';
+  static const String updateVisitorUrl = '$_apiPath/visitors/approve/visitor';
+
+  // --- Fees Details ---
+  static const String getFeesDetailsUrl = '$_apiPath/fees-installment/client/';
+  static const String getFeesTotalDetailsUrl = '$_apiPath/fees-installment/client/';
+  static const String getFeesDetailsUrlComponents = '$_apiPath/fees-template/';
+  static const String admissionDetailsUrl = '$_apiPath/fees-installment/client/';
+  static const String initicalPaymentUrl = '$_apiPath/fees-payment/upi/initiate';
+  static const String paymentProcessUrl = '$_apiPath/fees-payment/upi/process-response';
+  static const String getFeesPaymentHistoryUrl = '$_apiPathNoSlash/fees-payment/client/'; 
+
+  // --- Certificate ---
+  static const String getApprovedCertificateUrl = '$_apiPath/certificate_requests/approved';
+  static const String getAllCertificatesUrl = '$_apiPath/certificate-master';
+  static const String requestCertificateUrl = '$_apiPath/certificate_requests';
+  static const String certificateDownloadUrl = '$_apiPath/certificate-master';
+  static const String createrequestCertificateUrl = '$_apiPath/certificate_requests/client/';
+  static const String paymentInitialCertificateUrl = '$_apiPath/certificate_requests/upi/initiate';
+  static const String paymentProcessCertificateUrl = '$_apiPath/certificate_requests/upi/process-response';
+  static const String deleteCertificate = '$_apiPath/certificate_requests/client/';
+
+  // --- Library ---
+  static const String libraryGetAllBooksUrl = '$_apiPath/books/client/';
+  static const String libraryGetAllReserveBookUrl = '$_apiPath/reserve-books/client/';
+  static const String libraryGetAllIssuedBookUrl = '$_apiPath/book-allotment/client/';
+  static const String librarayCancleReservationUrl = '$_apiPath/reserve-books/client/';
+  static const String libraryPaymentInitialUrl = '$_apiPath/book-allotment/upi/initiate';
+  static const String libraryPaymentProcessUrl = '$_apiPath/book-allotment/upi/process-response';
+
+  // --- Hostel ---
+  static const String getAllGatepassesUrl = '$_apiPath/hostel/gatepass/client/';
+  static const String getAllHostelFeesUrl = '$_apiPath/fees-installment/getalldetails';
+  static const String hostelAdmissionsUrl = '$_apiPath/hostel/admissions/client/';
+  static const String hostelAttendanceUrl = '$_apiPath/hostel/attendance/client/';
+  static const String hostelAttendanceDetailsUrl = '$_apiPath/hostel/admissions/client';
+  static const String getAllHostelCourcesUrl = '$_apiPath/courses/client/';
+
+  // --- Trips ---
+  static const String getAllRecentTripsUrl = '$_apiPath/transport-trips/client';
+  static const String getTripParticipantsUrl = '$_apiPath/route-participants/client';
+  static const String updateActiveTripLocationUrl = '$_apiPath/active/trip/client/';
+  static const String getActiveTripUrl = '$_apiPath/active/trip/client/';
+  static const String getAllRouteUrl = '$_apiPath/vehicle-driver-mapping/client';
+  static const String getNextStopUrl = '$_apiPath/routes/client';
+  static const String getStaticsticsUrl = '$_apiPath/routes/client';
+  static const String onboardTripStatusParticipents = '$_apiPath/trips-participants/client';
+
+  // --- Documents & Assets ---
+  static const String getDocumentsUrl = '$_apiPath/documents/client/';
+  static const String getSignedUrlBase = '/doc-upload/signed-url';
+  
+  static const String assetRequestUrl = '$_apiPath/asset-request/client/';
+  static const String assetApprovedUrl = '$_apiPath/asset-request-approver/client/';
+  static const String assetCategories = '$_apiPath/asset-categories/client/';
+  static const String assetRequests = '$_apiPath/asset-request/client/';
+  static const String assetRequestdetail = '$_apiPath/asset-request-detail/client/';
+
+  // --- Config, Planner, Exam & Payroll ---
+  static const String getConfigurationUrl = '$_apiPath/configuration/client/';
+  static const String getAllNoticesUrl = '$_apiPath/notices/client/';
+  static const String dateFormatDeviceCheck = '$_apiPathNoSlash/auth/device/'; 
+  static const String getAppVersionCheckUrl = '$_apiPath/app/version';
+  static const String getDeviceUrl = '$_apiPath/clients/';
+  static const String getdivisionUrl = '$_apiPath/divisions/client/';
+  static const String getClassesUrl = '$_apiPath/classes/client/';
+  static const String getPipPermissonUrl = '$_apiPath/hostel/admissions/client/';
+  
+  static const String syllabusPlannerUrl = '$_apiPath/chapters/client/';
+  static const String timeTableUrl = '$_apiPath/timetable/client/';
+  static const String timeTebalChapterUrl = '$_apiPath/chapters/client/';
+  
+  static const String getMyExamUrl = '$_apiPath/exams/client/';
+  static const String getExamSubjectsResultUrl = '$_apiPath/exam-subject-results/client/';
+  
+  static const String payrollPayslipUrl = '$_apiPath/payslip/client/';
+  static const String getAllEmployeePIP = '$_apiPath/employee-pip/client/';
+
+  static const String academicSessionUrl = '$_apiPath/addmissions/client/';
+  static const String academicSectionUrl = '$_apiPath/academic-session';
+
   static const String faceDetactionApiUrl = 'search_employee';
-  static const String certificateDownloadUrl = '/auth/api/certificate-master';
-  static const String createrequestCertificateUrl = '/auth/api/certificate_requests/client/';
-  static const String markAttendanceByFace = '/auth/api/attendance/user';
-  static const String initicalPaymentUrl ='/auth/api/fees-payment/upi/initiate';
-  static const String   getFeesPaymentHistoryUrl = 'auth/api/fees-payment/client/';
-  static const String admissionDetailsUrl =  '/auth/api/fees-installment/client/';
-  static const String academicSectionUrl = '/auth/api/academic-session';
-  static const String paymentProcessUrl =  '/auth/api/fees-payment/upi/process-response';
-  static const String paymentInitialCertificateUrl = '/auth/api/certificate_requests/upi/initiate';
-  static const String paymentProcessCertificateUrl = '/auth/api/certificate_requests/upi/process-response';
-  static const String libraryGetAllBooksUrl = '/auth/api/books/client/';
-  static const String libraryGetAllReserveBookUrl = '/auth/api/reserve-books/client/';
-  static const String libraryGetAllIssuedBookUrl = '/auth/api/book-allotment/client/';
-  static const String librarayCancleReservationUrl = '/auth/api/reserve-books/client/';
-  static const String libraryPaymentInitialUrl = '/auth/api/book-allotment/upi/initiate';
-  static const String libraryPaymentProcessUrl = "/auth/api/book-allotment/upi/process-response";
-  static const String getAppVersionCheckUrl = '/auth/api/app/version';
-  static const String shiftGetUrl = 'auth/api/shifts/client/';
-  static const String updateLeave = '/auth/api/leave-management/';
-  static const String breakAttachmentUrl='/auth/api/attendance-adjustment/client/';
-   static const String hybridWorkRequestUrl =
-      '/auth/api/hybrid-overide-request/client/';
-  // hostel urls
-  static const String getAllGatepassesUrl = '/auth/api/hostel/gatepass/client/';
-  static const String getAllHostelFeesUrl = '/auth/api/fees-installment/getalldetails';
-  static const String hostelAdmissionsUrl = '/auth/api/hostel/admissions/client/';
-  static const String hostelAttendanceUrl = '/auth/api/hostel/attendance/client/';
-  static const String hostelAttendanceDetailsUrl = '/auth/api/hostel/admissions/client';
-  static const String getAllHostelCourcesUrl = '/auth/api/courses/client/';
-    static const String getdivisionUrl = '/auth/api/divisions/client/';
-      static const String getClassesUrl = '/auth/api/classes/client/';
-      static const String getPipPermissonUrl='/auth/api/hostel/admissions/client/';  
-      
-  // trips Urls
-  static const String getAllRecentTripsUrl =  '/auth/api/transport-trips/client';
-  static const String getTripParticipantsUrl = '/auth/api/route-participants/client';
-  static const String updateActiveTripLocationUrl ='/auth/api/active/trip/client/';
-  static const String getActiveTripUrl = '/auth/api/active/trip/client/';
-  static const String getAllRouteUrl = '/auth/api/vehicle-driver-mapping/client';
-  static const String getNextStopUrl = '/auth/api/routes/client';
-  static const String getStaticsticsUrl = '/auth/api/routes/client';
-  static const String onboardTripStatusParticipents ='/auth/api/trips-participants/client';
-
-  /// Documents
-  static const String getDocumentsUrl = "/auth/api/documents/client/";
-  static const String getSignedUrlBase = "/doc-upload/signed-url";
-  static const String getDeviceUrl = '/auth/api/clients/';
-
-
-  // configuration
-  static const String getConfigurationUrl = '/auth/api/configuration/client/';
-  static const String getAllNoticesUrl='/auth/api/notices/client/';
-  static const String dateFormatDeviceCheck='auth/api/auth/device/';
-  static const String forgotPasswordSendOtpUrl='/auth/api/auth/reset-password';
-  static const String forgotPasswordVerfityOtpUrl='/auth/api/auth/verify-password-reset-otp';
-  static const String forgotPasswordResetUrl='/auth/api/auth/reset-password';
-  static const String passwordCheckpasswordUrl='/auth/api/auth/check-password';
-
-  // syllabus planner
-  static const String syllabusPlannerUrl = '/auth/api/chapters/client/';
-
-  // TimeTable
-  static const String timeTableUrl = '/auth/api/timetable/client/';
-  static const String timeTebalChapterUrl='/auth/api/chapters/client/';
-  // Asset Management
-  static const String assetRequestUrl = '/auth/api/asset-request/client/';
-  static const String assetApprovedUrl = '/auth/api/asset-request-approver/client/';
-
-  // Asset Management
-  static const String assetCategories = '/auth/api/asset-categories/client/';
-  static const String assetRequests = '/auth/api/asset-request/client/';
-  static const String assetRequestdetail = '/auth/api/asset-request-detail/client/';
-  static const String deleteCertificate = '/auth/api/certificate_requests/client/';
-  static const String payrollPayslipUrl = '/auth/api/payslip/client/';
-
-  // Exam
-  static const String getMyExamUrl = '/auth/api/exams/client/';
-  static const String getExamSubjectsResultUrl = '/auth/api/exam-subject-results/client/';
-  static const String breakAdjustmentApprovalUrl = '/auth/api/attendance-adjustment/client/';
-  static const String uploadAdjustmentFileUrl = '/auth/api/attendance-adjustment/client/';
-    static const String getAllEmployeePIP= "/auth/api/employee-pip/client/";
-
-
-  // Admission
-  static const String academicSessionUrl = '/auth/api/addmissions/client/';
-
-  // Invalid Attendance Request
-  static const String invalidAttendanceRequestUrl = '/auth/api/invalid-attendance-request/client/';
+  
+  static const String hybridWorkRequestUrl = '$_apiPath/hybrid-overide-request/client/';
+  static const String taskDetailsUrl = '$_apiPath/task';
+  static const String paymentProviderGatewayUrl = '$_apiPath/payment-provider';
 }
-
-// schoolbook://certificates/certificates/request?certificateId=5b57c4a4-dbdd-42cb-9d38-65d3ca3c7b6aproduct_details=&payload=oV05dfntXol__hKHoj_hM122dMmYaRM5ma2vL8RnQFrrC_ZQjCRC3MYwttd8oPQdgZlxj23O--qZbWkmpwIEVfk2gMi4ppPVN2t3fwQ-pXD5VzY5E56JfM5fNUR2D7izp37vkfDoEK7fdnKL7B8q-RUnzx_JxykDCHuM16n6J6rzG-iIjv0ECrT8ZrVIC_CPJQAoLgnK603yITxeT-_3mlJ-NPbe0ZN1CLQGYkUkSPA&merchant_code=PERP00276&scheme_code=PERP00276_S1

@@ -52,25 +52,29 @@ class ManagerActionRepo implements IManagerActionRepo {
     }
   }
 
- Future<RepairAssetRequestDetailResponse?> getRepairAssetRequestDetail({
-  required String clientId,
-  required String requestId,
-}) async {
-  try {
-    final response = await _service.getRequest(
-      "/auth/api/asset-request-detail/client/$clientId/detail/$requestId",
-    );
-    return RepairAssetRequestDetailResponse.fromJson(response);
-  } on DioException catch (e) {
-    if (e.response?.statusCode == 404) {
+  @override
+  Future<RepairAssetRequestDetailResponse?> getRepairAssetRequestDetail({
+    required String clientId,
+    required String requestId,
+  }) async {
+    try {
+      final response = await _service.getRequest(
+        "/auth/api/asset-request-detail/client/$clientId/detail/$requestId",
+      );
+      return RepairAssetRequestDetailResponse.fromJson(response);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        return null;
+      }
+      final errorMessage =
+          e.response?.data["message"] ?? e.message ?? 'Something went wrong';
+      LoggerService.error("API Error: $errorMessage");
       return null;
-    }
-    return null;
     } catch (e) {
       LoggerService.error("Unexpected Error: $e");
-    return null;
+      return null;
+    }
   }
-}
 
   @override
   Future<Map<String, dynamic>> markAssetAsRepaired({

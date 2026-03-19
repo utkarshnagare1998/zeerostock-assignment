@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/hostel_attendance_calender/controller/hostel_attendance_data_controller.dart';
-import 'package:office_book_app/features/hostel_attendance_calender/widget/monthly_hostel_calendar_widget.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/constants/app_images.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
-import 'package:office_book_app/utils/widgets/custom_drawer_widget.dart';
-import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
-import 'package:office_book_app/utils/widgets/footer_widget.dart';
-import 'package:office_book_app/utils/widgets/user_header_widget.dart';
+import '../controller/hostel_attendance_data_controller.dart';
+import '../widget/monthly_hostel_calendar_widget.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/app_images.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/custom_drawer_widget.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import '../../../utils/widgets/footer_widget.dart';
+import '../../../utils/widgets/user_header_widget.dart';
 
 class HostelAttendanceDetailsScreen extends StatelessWidget {
   const HostelAttendanceDetailsScreen({super.key});

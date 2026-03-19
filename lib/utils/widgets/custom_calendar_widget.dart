@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../extension/sized_box_extension.dart';
  
 import '../constants/app_colors.dart';
 import '../themes/app_text_style.dart';

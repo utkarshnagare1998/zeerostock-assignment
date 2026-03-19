@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 import 'package:intl/intl.dart';
 
 import '../../../utils/constants/app_colors.dart';

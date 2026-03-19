@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
-import 'package:office_book_app/features/profile/controller/profile_controller.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../profile/controller/profile_controller.dart';
+import '../../../utils/date_conversion.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -153,23 +153,39 @@ class CustomAttendanceLogWidget extends StatelessWidget {
 
                 if (attendance == null) return const SizedBox.shrink();
 
-                if (isPresent) {
-                  if (!hasInvalidAttendancePermission) return const SizedBox.shrink();
-                  return InkWell(
-                    onTap: onInvalidAttendanceTap,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
-                      child: Text(
-                        "Invalid Attendance",
-                        style: AppTextStyle.mediumNormalText.copyWith(
-                          color: AppColors.parentBgColor,
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
+                final isInvalidAttendance = attendance.isInvalidAttendance ?? false;
+
+                if (isInvalidAttendance == false) {
+                  if (isRegularizationEnabled &&
+                      status != 'REGULARIZE_PENDING' &&
+                      status != 'CO' &&
+                      status != 'COMP_OFF_PENDING' &&
+                      status != 'PL') {
+                    return InkWell(
+                      onTap: onRegularizeTap,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+                        child: Text(
+                          "Regularize",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.parentBgColor,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
-                    ),
-                  );
+                    );
+                  }
+                  return const SizedBox.shrink();
                 } else {
+                  final bool showRegularize = isRegularizationEnabled &&
+                      status != 'REGULARIZE_PENDING' &&
+                      status != 'CO' &&
+                      status != 'COMP_OFF_PENDING' &&
+                      status != 'P' &&
+                      status != 'PL';
+
+                  if (showRegularize) {
                   return PopupMenuButton<String>(
                     elevation: 1,
                     color: AppColors.bottomBarBackColor,
@@ -194,10 +210,6 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                             ),
                           ),
                         ),
-                      if (isRegularizationEnabled &&
-                          status != 'REGULARIZE_PENDING' &&
-                          status != 'CO' &&
-                          status != 'COMP_OFF_PENDING')
                         PopupMenuItem(
                           value: 'regularize',
                           child: Text(
@@ -210,6 +222,23 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                         ),
                     ],
                   );
+                  } else if (hasInvalidAttendancePermission) {
+                    return InkWell(
+                      onTap: onInvalidAttendanceTap,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 4),
+                        child: Text(
+                          "Invalid Attendance",
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.parentBgColor,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  return const SizedBox.shrink();
                 }
 
               },

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/constants/app_colors.dart';
 
 class BookCard extends StatelessWidget {

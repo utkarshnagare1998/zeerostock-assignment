@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
+import '../../constants/app_colors.dart';
+import '../../themes/app_text_style.dart';
+import '../../extension/sized_box_extension.dart';
+import '../../date_conversion.dart';
 
 class WorkflowLevel {
   final String id;
@@ -78,7 +78,6 @@ class WorkflowCustomWidget extends StatefulWidget {
   final VoidCallback? onRefresh;
   final bool shrinkWrap;
   final ScrollPhysics? physics;
-  final EdgeInsetsGeometry listPadding;
 
   const WorkflowCustomWidget({
     super.key,
@@ -91,7 +90,6 @@ class WorkflowCustomWidget extends StatefulWidget {
     this.onRefresh,
     this.shrinkWrap = false,
     this.physics,
-    this.listPadding = const EdgeInsets.all(20.0),
   });
 
   @override
@@ -114,7 +112,7 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
     if (widget.errorMessage != null) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.all(10.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -153,7 +151,7 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
     if (widget.levels.isEmpty) {
       return Center(
         child: Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.all(10.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -178,7 +176,7 @@ class _WorkflowCustomWidgetState extends State<WorkflowCustomWidget> {
     }
 
     return ListView(
-      padding: widget.listPadding,
+      padding: const EdgeInsets.all(7.0),
       shrinkWrap: widget.shrinkWrap,
       physics: widget.physics,
       children: [

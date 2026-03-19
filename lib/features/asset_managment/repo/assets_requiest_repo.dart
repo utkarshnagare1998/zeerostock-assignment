@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/asset_managment/model/assets_pending_requiest_model.dart'
+import '../model/assets_pending_requiest_model.dart'
     show AssetsPendingRequiersResponseModel;
-import 'package:office_book_app/features/asset_managment/model/workflow_trigger_response_model.dart';
+import '../model/workflow_trigger_response_model.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
@@ -193,34 +193,22 @@ class AssetRequestRepo implements IAssetRequestRepo {
     }
   }
 
- @override
-Future<Map<String, dynamic>> approveWorkflowTriggerRequest({
-  required String clientId,
-  required String approverId,
-  Map<String, dynamic>? data,
-}) async {
-  try {
-    final response = await _service.putRequest(
-        "/auth/api/workflow-trigger/client/$clientId/approver/$approverId",
-        body: data);
-    return {
-      "success": true,
-      "message": (response is Map ? response['message']?.toString() : null) ??
-          "Request updated successfully"
-    };
-  } on DioException catch (e) {
-    final responseData = e.response?.data;
-    String errorMessage = "Failed to update request";
-
-    if (responseData is Map) {
-      errorMessage = responseData['message']?.toString() ??
-          responseData['error']?.toString() ??
-          errorMessage;
+  @override
+  Future<Map<String, dynamic>> approveWorkflowTriggerRequest(
+      {required String clientId,
+      required String approverId,
+      Map<String, dynamic>? data}) async {
+    try {
+      final response = await _service.putRequest(
+          "/auth/api/workflow-trigger/client/$clientId/approver/$approverId",
+          body: data);
+      return {
+        "success": true,
+        "message": (response is Map ? response['message']?.toString() : null) ?? "Request updated successfully"
+      };
+    } catch (e) {
+      final displayMessage = e.toString().replaceAll("Exception:", "").trim();
+      return {"success": false, "message": displayMessage.isEmpty ? "Failed to update request" : displayMessage};
     }
-
-    return {"success": false, "message": errorMessage};
-  } catch (e) {
-    return {"success": false, "message": "Failed to update request"};
   }
-}
 }

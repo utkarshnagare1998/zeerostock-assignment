@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/leave/controller/cancel_regularization_controller.dart';
-import 'package:office_book_app/features/leave/model/regularization_response_model.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/constants/app_images.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/widgets/buttons/primary_elevated_button.dart';
-import 'package:office_book_app/utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
+import '../controller/cancel_regularization_controller.dart';
+import '../model/regularization_response_model.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/app_images.dart';
+import '../../../utils/date_conversion.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/buttons/primary_elevated_button.dart';
+import '../../../utils/widgets/custom_text_fieldform_widget/custom_text_fieldform_widget.dart';
 
 class CancelRegularizationBottomsheet extends StatelessWidget {
   final RegularizationData regularizationData;

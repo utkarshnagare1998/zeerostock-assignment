@@ -1,7 +1,7 @@
 // import 'package:flutter/material.dart';
 // import 'package:get/get.dart';
 // import 'package:go_router/go_router.dart';
-// import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+// import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 
 // import '../constants/app_colors.dart';
 // import '../constants/local_storage_key_strings.dart';
@@ -99,7 +99,7 @@
 //                         requiredActions: const ['read'],
 //                         title: "Gatepass Request",
 //                         onTap: () {
-//                           _navigateAndPop(context, AppRoutes.gatepassRequestScreen);
+//                           _navigateAndPop(context, AppRoutes.gatePassRequestScreen);
 //                         },
 //                       ),
 
@@ -475,9 +475,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
-import 'package:office_book_app/features/login/controller/group_helper.dart';
-  import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../features/login/controller/group_helper.dart';
+  import '../extension/sized_box_extension.dart';
 import '../../features/profile/controller/profile_controller.dart';
 import '../../features/visitor/controller/image_upload_controller.dart';
 import '../constants/app_colors.dart';
@@ -496,11 +496,11 @@ class CustomDrawer extends StatelessWidget {
   Widget build(BuildContext context) {
     final BottomNavBarController controller =
         Get.find<BottomNavBarController>();
-
+    
     final bottomPadding = MediaQuery.of(context).viewPadding.bottom;
-    final profileController = Get.find<ProfileController>();
-    final bool isManager =
-        profileController.profileUserDataResponse?.user?.isManager ?? false;
+                       final profileController = Get.find<ProfileController>();
+final bool isManager =
+    profileController.profileUserDataResponse?.user?.isManager ?? false;
 
     return Drawer(
       // width: MediaQuery.of(context).size.width * 0.75,
@@ -599,7 +599,7 @@ class CustomDrawer extends StatelessWidget {
                         //       _navigateAndPop(context, AppRoutes.leaveRequest);
                         //     },
                         //   ),
-
+                        
                         //if (isManager && _hasModule(logic, 'My HRMS'))
                         if (_hasModule(logic,'My HRMS'))
                           EnhancedDrawerItem(
@@ -630,7 +630,7 @@ class CustomDrawer extends StatelessWidget {
                                 icon: Icons.door_front_door_outlined,
                                 onTap: () {
                                   _navigateAndPop(
-                                      context, AppRoutes.gatepassRequestScreen);
+                                      context, AppRoutes.gatePassRequestScreen);
                                 },
                               );
                             }
@@ -645,20 +645,20 @@ class CustomDrawer extends StatelessWidget {
                             icon: Icons.laptop_mac_outlined,
                             onTap: () {
                               _navigateAndPop(
-                                  context, AppRoutes.addAssetRequiestScreen);
+                                  context, AppRoutes.addAssetRequestScreen);
                             },
                           ),
-                        EnhancedDrawerItem(
-                          permissionCode: 'MA',
-                          requiredActions: const ['read'],
-                          title: "Resign Request",
-                          icon: Icons.logout_outlined,
-                          onTap: () {
+                           EnhancedDrawerItem(
+                            permissionCode: 'MA',
+                            requiredActions: const ['read'],
+                            title: "Resign Request",
+                            icon: Icons.laptop_mac_outlined,
+                            onTap: () {
                               _navigateAndPop(
                                   context, AppRoutes.myApprovalResignationRequestScreen);
-                          },
-                        ),
-                        if (_hasModule(logic, 'Exam'))
+                            },
+                          ),
+                            if (_hasModule(logic, 'Exam'))
                           EnhancedDrawerItem(
                             permissionCode: "EXR",
                             title: "Result",
@@ -671,8 +671,7 @@ class CustomDrawer extends StatelessWidget {
                         // Daily Check IN/OUT
                         if (_hasModule(logic, 'Asset Management'))
                           Builder(builder: (context) {
-                              if (logic.hasPermissionAction('ASCH', 'daily_checkout') ||
-                                  logic.hasPermissionAction('ASCH', 'activity_logs')) {
+                              if (logic.hasPermissionAction('ASCH', 'daily_checkout')) {
                               return _buildDrawerItem(
                                 title: "Daily Asset Check In/Out",
                                 icon: Icons.schedule_outlined,
@@ -739,10 +738,10 @@ class CustomDrawer extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.only(left: 16),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 16),
                         child: _buildSectionHeader("(${GetStorage().read(LocalStorageKeyStrings.clientName)})"),
-            ),
+                      ),
 
             if (GroupHelper.hasMultipleGroups())
               Padding(
@@ -1523,10 +1522,10 @@ class EnhancedDrawerItem extends StatelessWidget {
         requiredActions!.isNotEmpty) {
       if (matchAnyAction) {
         hasPermission = requiredActions!.any(
-            (action) => controller.hasPermissionAction(permissionCode, action));
+          (action) => controller.hasPermissionAction(permissionCode, action));
       } else {
         hasPermission = requiredActions!.every(
-            (action) => controller.hasPermissionAction(permissionCode, action));
+          (action) => controller.hasPermissionAction(permissionCode, action));
       }
     }
 

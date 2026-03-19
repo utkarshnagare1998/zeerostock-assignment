@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../model/get_hybrid_requests_model.dart' as hybrid_model;
@@ -11,6 +11,8 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
   final int index;
   final bool isExpanded;
   final VoidCallback onToggle;
+  final bool isRejectedReasonExpanded;
+  final VoidCallback? onToggleRejectedReason;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
   final VoidCallback? onTap;
@@ -21,13 +23,15 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
     required this.index,
     required this.isExpanded,
     required this.onToggle,
+    this.isRejectedReasonExpanded = false,
+    this.onToggleRejectedReason,
     this.onEdit,
     this.onDelete,
     this.onTap,
   });
  
   Color _getStatusColor(String? rawStatus) {
-    if (rawStatus == null) return Colors.grey;
+    if (rawStatus == null) return AppColors.textGreyColor;
     switch (rawStatus.toUpperCase()) {
       case 'APPROVED':
       case 'A':
@@ -200,33 +204,33 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
                 hybridData.workflowReason != null &&
                 hybridData.workflowReason!.trim().isNotEmpty) ...[
               8.height,
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: RichText(
-                      text: TextSpan(
-                        children: [
-                          TextSpan(
-                            text: "Rejected Reason: ",
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                              color:AppColors.textGreyColor,
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          TextSpan(
-                            text: hybridData.workflowReason!,
-                            style: AppTextStyle.mediumNormalText.copyWith(
-                              color: AppColors.white,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
+              GestureDetector(
+                onTap: onToggleRejectedReason ?? onToggle,
+                child: RichText(
+                  maxLines: isRejectedReasonExpanded ? null : 1,
+                  overflow: isRejectedReasonExpanded
+                      ? TextOverflow.clip
+                      : TextOverflow.ellipsis,
+                  text: TextSpan(
+                    children: [
+                      TextSpan(
+                        text: "Cancle Reason: ",
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.textGreyColor,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
+                      TextSpan(
+                        text: hybridData.workflowReason!,
+                        style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ],
           ],
@@ -251,7 +255,7 @@ class CustomHybridWorkCardWidget extends StatelessWidget {
         Text(
           value,
           style: AppTextStyle.mediumNormalText.copyWith(
-            color: Colors.white,
+            color:AppColors.white,
             fontWeight: FontWeight.w600,
             fontSize: 13,
           ),

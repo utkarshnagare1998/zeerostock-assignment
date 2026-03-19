@@ -20,18 +20,18 @@ class RepairAssetRequestDetailResponse {
 }
 
 class Detail {
-   String id;
+    String id;
     String assetRequestId;
-    String? description;
-String? warrantyStatus;
+    String description;
+    String warrantyStatus;
     List<String> partsRequired;
-    dynamic estimateTime;
+    DateTime estimateTime;
     dynamic assignedTo;
-    String? assetId;
+    String assetId;
     String estimateCost;
     String condition;
     String status;
-    String reason; 
+    dynamic reason;
     String createdBy;
     String updatedBy;
     DateTime createdAt;
@@ -43,12 +43,12 @@ String? warrantyStatus;
     Detail({
         required this.id,
         required this.assetRequestId,
-         this.description,
-         this.warrantyStatus,
+        required this.description,
+        required this.warrantyStatus,
         required this.partsRequired,
         required this.estimateTime,
         required this.assignedTo,
-         this.assetId,
+        required this.assetId,
         required this.estimateCost,
         required this.condition,
         required this.status,
@@ -62,42 +62,27 @@ String? warrantyStatus;
         required this.assignedUser,
     });
 
-    factory Detail.fromJson(Map<String, dynamic> json) {
-  try {
-    return Detail(
-      id: json["id"]?.toString() ?? '',
-      assetRequestId: json["asset_request_id"]?.toString() ?? '',
-      description: json["description"],
-      warrantyStatus: json["warranty_status"],
-      partsRequired: json["parts_required"] != null
-          ? List<String>.from(json["parts_required"].map((x) => x.toString()))
-          : [],
-      estimateTime: json["estimate_time"],
-      assignedTo: json["assigned_to"],
-      assetId: json["asset_id"]?.toString(),
-      estimateCost: json["estimate_cost"]?.toString() ?? '0',
-      condition: json["condition"]?.toString() ?? '',
-      status: json["status"]?.toString() ?? '',
-      reason: json["reason"]?.toString() ?? '',
-      createdBy: json["created_by"]?.toString() ?? '',
-      updatedBy: json["updated_by"]?.toString() ?? '',
-      createdAt: json["created_at"] != null
-          ? DateTime.parse(json["created_at"])
-          : DateTime.now(),
-      updatedAt: json["updated_at"] != null
-          ? DateTime.parse(json["updated_at"])
-          : DateTime.now(),
-      assetRequest: AssetRequest.fromJson(json["asset_request"] ?? {}),
-      asset: json["asset"] != null
-          ? List<Asset>.from(json["asset"].map((x) => Asset.fromJson(x)))
-          : [],
-      assignedUser: json["assigned_user"],
+    factory Detail.fromJson(Map<String, dynamic> json) => Detail(
+        id: json["id"],
+        assetRequestId: json["asset_request_id"],
+        description: json["description"],
+        warrantyStatus: json["warranty_status"],
+        partsRequired: List<String>.from(json["parts_required"].map((x) => x)),
+        estimateTime: DateTime.parse(json["estimate_time"]),
+        assignedTo: json["assigned_to"],
+        assetId: json["asset_id"],
+        estimateCost: json["estimate_cost"],
+        condition: json["condition"],
+        status: json["status"],
+        reason: json["reason"],
+        createdBy: json["created_by"],
+        updatedBy: json["updated_by"],
+        createdAt: DateTime.parse(json["created_at"]),
+        updatedAt: DateTime.parse(json["updated_at"]),
+        assetRequest: AssetRequest.fromJson(json["asset_request"]),
+        asset: List<Asset>.from(json["asset"].map((x) => Asset.fromJson(x))),
+        assignedUser: json["assigned_user"],
     );
-  } catch (e, stack) {
-
-    rethrow;
-  }
-}
 
     Map<String, dynamic> toJson() => {
         "id": id,
@@ -125,7 +110,7 @@ String? warrantyStatus;
 class Asset {
     String id;
     dynamic serialNumber;
-    String? uniqueIdentifier;
+    String uniqueIdentifier;
     String categoryName;
     dynamic categorySubType;
     List<dynamic> media;
@@ -142,8 +127,8 @@ class Asset {
     factory Asset.fromJson(Map<String, dynamic> json) => Asset(
         id: json["id"],
         serialNumber: json["serial_number"],
-        uniqueIdentifier: json["unique_identifier"]?.toString(),
-        categoryName: json["category_name"] ?? '',
+        uniqueIdentifier: json["unique_identifier"],
+        categoryName: json["category_name"],
         categorySubType: json["category_sub_type"],
         media: List<dynamic>.from(json["media"].map((x) => x)),
     );
@@ -173,13 +158,14 @@ class AssetRequest {
         required this.totalEstimatedCost,
     });
 
-   factory AssetRequest.fromJson(Map<String, dynamic> json) => AssetRequest(
-  assetRequestId: json["asset_request_id"]?.toString() ?? '',
-  requestType: json["request_type"]?.toString() ?? '',
-  description: json["description"],
-  status: json["status"]?.toString() ?? '',
-  totalEstimatedCost: json["total_estimated_cost"],
-);
+    factory AssetRequest.fromJson(Map<String, dynamic> json) => AssetRequest(
+        assetRequestId: json["asset_request_id"],
+        requestType: json["request_type"],
+        description: json["description"],
+        status: json["status"],
+        totalEstimatedCost: json["total_estimated_cost"],
+    );
+
     Map<String, dynamic> toJson() => {
         "asset_request_id": assetRequestId,
         "request_type": requestType,

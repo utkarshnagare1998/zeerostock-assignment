@@ -3,11 +3,11 @@ import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/leave/model/regularization_response_model.dart';
-import 'package:office_book_app/features/profile/controller/profile_controller.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/pagination/pagination_widget.dart';
+import '../model/regularization_response_model.dart';
+import '../../profile/controller/profile_controller.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/pagination/pagination_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/app_strings.dart';
@@ -260,6 +260,8 @@ class LeaveDashboardWidget extends StatelessWidget {
                                 controller.selectedTabIndex,
                                 controller.selectTab),
                           ],
+                        
+                         
                          
                           8.width,
                           if (hasINVPPermission) _buildTabButton(
@@ -302,6 +304,8 @@ class LeaveDashboardWidget extends StatelessWidget {
                                 controller.selectedTabIndex,
                                 controller.selectTab),
                           ],
+                          
+                        
                           
                           8.width,
                           if (hasINVPPermission) _buildTabButton(
@@ -450,12 +454,17 @@ Widget _buildHybridWorkContent(LeaveController controller) {
                   itemBuilder: (context, index) {
                     final hybridData = controller.hybridWorkData[index];
                     final isExpanded = controller.isCardExpanded(index);
+                    final isRejectedReasonExpanded =
+                        controller.isRejectedReasonExpanded(index);
 
                     return CustomHybridWorkCardWidget(
                       hybridData: hybridData,
                       index: index,
                       isExpanded: isExpanded,
                       onToggle: () => controller.toggleCardExpansion(index),
+                      isRejectedReasonExpanded: isRejectedReasonExpanded,
+                      onToggleRejectedReason: () =>
+                          controller.toggleRejectedReasonExpansion(index),
                       onEdit: () => controller.openUpdateHybridWorkRequest(hybridData),
                       onDelete: () {
                         DeleteConfirmationDialog.show(

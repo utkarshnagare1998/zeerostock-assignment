@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/date_conversion.dart';
+import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 
@@ -397,7 +398,7 @@ class AssetRequestDetailsScreen extends StatelessWidget {
   }
 
   String _formatDate(DateTime date) {
-    return DateFormat('dd MMM yyyy').format(date);
+    return DateTimeConversion.formatBackendDateWithIST(date.toString());
   }
 
   Color _getStatusColor(String? status) {

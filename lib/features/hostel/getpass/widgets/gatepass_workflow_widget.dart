@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/widgets/workflow/workflow_custom_widget.dart';
+import '../../../../utils/widgets/workflow/workflow_custom_widget.dart';
 
 class GatepassWorkflowWidget extends StatelessWidget {
   final String title;

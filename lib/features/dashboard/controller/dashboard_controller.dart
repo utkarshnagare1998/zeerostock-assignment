@@ -1,17 +1,16 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/mic/location_utility_helper.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+import './shift_controller.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/mic/location_utility_helper.dart';
+import '../../../utils/themes/app_text_style.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:office_book_app/features/dashboard/model/attendance_response_model.dart';
+import '../model/attendance_response_model.dart';
 import 'dart:async';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -25,7 +24,6 @@ import 'calendar_controller.dart';
 import '../../profile/controller/profile_controller.dart';
 import '../../employeepip/repo/employee_pip_repo.dart';
 import '../../../utils/logger_service.dart';
-import '../../profile/model/profile_user_model.dart' hide Shift;
 
 class DashboardController extends GetxController {
   final IDashboardRepo dashboardRepo = DashboardRepo();
@@ -587,8 +585,6 @@ Future<void> fetchPipAndHostelPermission() async {
         data["longitude"] = position.longitude.toString();
       }
 
-      await _addNetworkIpAddress(data, user);
-
       switch (action.toLowerCase().trim()) {
         case 'punch_in':
           data["in_time"] = hhmmss;
@@ -738,8 +734,6 @@ Future<void> fetchPipAndHostelPermission() async {
         data["longitude"] = position.longitude.toString();
       }
 
-      await _addNetworkIpAddress(data, user);
-
       final response = await dashboardRepo.puntchInOut(data: data,clientID: clientID);
 
       if (response['success'] == true) {
@@ -816,48 +810,6 @@ Future<void> fetchPipAndHostelPermission() async {
     }
     attendance.outTime = latestPunchOutTime;
     attendance.status = "O";
-  }
-
-  Future<void> _addNetworkIpAddress(Map<String, dynamic> data, User? user) async {
-    if (user == null) {
-      return;
-    }
-    
-    final userHrmsConfiguration = user.userHrmsConfiguration;
-    final userMapping = (user.userMappings != null && user.userMappings!.isNotEmpty) 
-        ? user.userMappings!.first 
-        : null;
-
-    final bool isIpBasedConfig = userHrmsConfiguration?.isIpAddressBased == true;
-    final bool isIpBasedMapping = userMapping?.isIpAddressBased == true;
-    final bool isIpAddressBased = isIpBasedConfig || isIpBasedMapping;
-    
-    if (isIpAddressBased) {
-      try {
-        String? networkIp;
-        final interfaces = await NetworkInterface.list(
-          includeLoopback: false,
-          type: InternetAddressType.IPv4,
-        );
-        for (final iface in interfaces) {
-          for (final addr in iface.addresses) {
-            if (!addr.isLoopback) {
-              networkIp = addr.address;
-              break;
-            }
-          }
-          if (networkIp != null) break;
-        }
-        if (networkIp != null && networkIp.isNotEmpty) {
-          data["ip_address"] = networkIp;
-        } else {
-        }
-      } catch (e) {
-        LoggerService.log("Error in network IP: $e");
-      }
-    } else {
-      LoggerService.log("isIpAddressBased is false, skipping IP resolution");
-    }
   }
 
   void setPunchInState(bool isPunchedIn) {

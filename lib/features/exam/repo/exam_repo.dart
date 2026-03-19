@@ -1,6 +1,6 @@
-  import 'package:office_book_app/features/exam/model/get_all_results_model.dart';
-  import 'package:office_book_app/features/exam/model/get_subject_with_class_model.dart';
-  import 'package:office_book_app/utils/networks/end_point.dart';
+  import '../model/get_all_results_model.dart';
+  import '../model/get_subject_with_class_model.dart';
+  import '../../../utils/networks/end_point.dart';
 
   import '../../../utils/dependency_locator.dart';
   import '../../../utils/networks/network_service.dart';

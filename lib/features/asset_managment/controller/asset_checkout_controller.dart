@@ -4,9 +4,9 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/features/asset_managment/repo/asset_checkout_repo.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
+import '../repo/asset_checkout_repo.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/date_conversion.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
@@ -134,16 +134,18 @@ class AssetCheckoutController extends GetxController {
     logDateController.text = DateTimeConversion.formatBackendDateWithIST(selectedLogDate!.toString());
 
     assetTypeFocusNode.addListener(() {
-      if (!assetTypeFocusNode.hasFocus) {
-          isAssetTypeListVisible = false;
-          update([assetCheckoutKey]);
+      if (assetTypeFocusNode.hasFocus) {
+        isAssetTypeListVisible = true;
+        update([assetCheckoutKey]);
       }
     });
 
     uniqueIdentifierFocusNode.addListener(() {
-      if (!uniqueIdentifierFocusNode.hasFocus) {
-          isUniqueIdentifierListVisible = false;
+      if (uniqueIdentifierFocusNode.hasFocus) {
+        if (selectedCheckoutName != null) {
+          isUniqueIdentifierListVisible = true;
           update([assetCheckoutKey]);
+        }
       }
     });
   }
@@ -474,8 +476,6 @@ class AssetCheckoutController extends GetxController {
 
     if (selectedCheckoutName != null) {
       assetTypeSearchController.text = selectedCheckoutName!;
-    } else {
-      assetTypeSearchController.clear();
     }
 
     isAssetTypeListVisible = false;

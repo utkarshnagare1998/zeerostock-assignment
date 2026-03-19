@@ -4,7 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 // ignore: depend_on_referenced_packages
 import 'package:http_parser/http_parser.dart' as http_parser;
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../extension/sized_box_extension.dart';
 import '../constants/local_storage_key_strings.dart';
 import '../dependency_locator.dart';
 import 'app_interceptor.dart';
@@ -52,11 +52,15 @@ class NetworkService {
     Map<String, dynamic>? queryParameters,
     bool unauthorizedFallback = false,
   }) async {
+    try {
       final dioInstance = _createDioInstance(unauthorizedFallback);
-    Uri endpoint = Uri.https(baseUrl ?? _baseUrl, url, queryParameters);
-    Uri.decodeQueryComponent(endpoint.toString());
-    Response response = await dioInstance.getUri(endpoint);
-    return response.data;
+      Uri endpoint = Uri.https(baseUrl ?? _baseUrl, url, queryParameters);
+      Uri.decodeQueryComponent(endpoint.toString());
+      Response response = await dioInstance.getUri(endpoint);
+      return response.data;
+    } catch (e) {
+      _handleDioError(e, unauthorizedFallback);
+    }
   }
 
   Future<List<int>?> getPdfRequest(
@@ -87,14 +91,19 @@ class NetworkService {
     String? baseUrl,
     bool unauthorizedFallback = false,
   }) async {
-     final dioInstance = _createDioInstance(unauthorizedFallback);
-    Uri endpoint = Uri.https(
-      baseUrl ?? _baseUrl,
-      url,
-    );
-    Response response = await dioInstance.postUri(endpoint, data: body ?? {});
-    if (response.data?.isNotEmpty ?? false) {
-      return response.data;
+    try {
+      final dioInstance = _createDioInstance(unauthorizedFallback);
+      Uri endpoint = Uri.https(
+        baseUrl ?? _baseUrl,
+        url,
+      );
+      Response response = await dioInstance.postUri(endpoint, data: body ?? {});
+      if (response.data?.isNotEmpty ?? false) {
+        return response.data;
+      }
+      return null;
+    } catch (e) {
+      _handleDioError(e, unauthorizedFallback);
     }
   }
 Future<dynamic> postFormDataRequest(
@@ -171,8 +180,8 @@ Future<dynamic> postFormDataRequest(
       String errorMsg = 'Request failed with status ${response.statusCode}';
       
       if (response.data is Map) {
-        errorMsg = response.data['error'] ??
-                   response.data['message'] ??
+        errorMsg = response.data['message'] ??
+                   response.data['error'] ??
                    response.data['detail'] ??
                    errorMsg;
       } else if (response.data is String) {
@@ -185,7 +194,7 @@ Future<dynamic> postFormDataRequest(
     if (response.data is Map) {
       final map = response.data as Map<String, dynamic>;
       if (map['success'] == false || (map['error'] != null && map['error'].toString().isNotEmpty)) {
-        final errorMsg = map['error'] ?? map['message'] ?? 'Request failed';
+        final errorMsg = map['message'] ?? map['error'] ?? 'Request failed';
         throw Exception(errorMsg);
       }
     }
@@ -193,28 +202,7 @@ Future<dynamic> postFormDataRequest(
     return response.data;
 
   } catch (e) {
-      if (e is DioException) {
-      
-      if (e.response?.statusCode == 401 && unauthorizedFallback) {
-        rethrow;
-      }
-      
-      String errorMsg = 'Network error occurred';
-      if (e.response?.data is Map) {
-        errorMsg = e.response!.data['error'] ?? 
-                   e.response!.data['message'] ?? 
-                   e.response!.data['detail'] ??
-                   errorMsg;
-      } else if (e.response?.data is String) {
-        errorMsg = e.response!.data;
-      } else if (e.message != null) {
-        errorMsg = e.message!;
-      }
-      
-      throw Exception(errorMsg);
-    }
-    
-    rethrow;
+     _handleDioError(e, unauthorizedFallback);
   }
 }
 
@@ -307,22 +295,22 @@ Future<dynamic> postFormDataRequest(
 
       return null;
     } catch (e) {
- if (e is DioException) {
-        if (e.response?.statusCode == 401 && unauthorizedFallback) {
-          rethrow;
-        }
-      }
-      rethrow;    }
+       _handleDioError(e, unauthorizedFallback);
+    }
   }
   Future<dynamic> putRequest(
     String url, {
     Map<String, dynamic>? body,
     bool unauthorizedFallback = false,
   }) async {
+    try {
       final dioInstance = _createDioInstance(unauthorizedFallback);
-    Uri endpoint = Uri.https(_baseUrl, url);
-    Response response = await dioInstance.putUri(endpoint, data: body ?? {});
-    return response.data;
+      Uri endpoint = Uri.https(_baseUrl, url);
+      Response response = await dioInstance.putUri(endpoint, data: body ?? {});
+      return response.data;
+    } catch (e) {
+       _handleDioError(e, unauthorizedFallback);
+    }
   }
 
   Future<dynamic> deleteRequest(
@@ -344,5 +332,35 @@ Future<dynamic> postFormDataRequest(
       dioInstance.interceptors.add(appInterceptor);
     }
     return dioInstance;
+  }
+
+  void _handleDioError(dynamic e, bool unauthorizedFallback) {
+    if (e is DioException) {
+      if (e.response?.statusCode == 401 && unauthorizedFallback) {
+      }
+
+      if (e.type == DioExceptionType.connectionError ||
+          e.type == DioExceptionType.sendTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.connectionTimeout ||
+          e.response == null) {
+        throw Exception('Network error occurred');
+      }
+
+      String errorMsg = 'Network error occurred';
+      if (e.response?.data is Map) {
+        errorMsg = e.response!.data['message'] ??
+            e.response!.data['error'] ??
+            e.response!.data['detail'] ??
+            errorMsg;
+      } else if (e.response?.data is String) {
+        errorMsg = e.response!.data;
+      } else if (e.message != null) {
+        errorMsg = 'Network error occurred';
+      }
+
+      throw Exception(errorMsg);
+    }
+
   }
 }

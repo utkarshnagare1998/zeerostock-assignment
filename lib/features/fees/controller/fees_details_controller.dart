@@ -1,7 +1,7 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/fees/model/fees_details_total_count_model.dart';
-import 'package:office_book_app/features/fees/repo/fees_total_repo.dart';
+import '../model/fees_details_total_count_model.dart';
+import '../repo/fees_total_repo.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';

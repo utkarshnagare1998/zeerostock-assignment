@@ -2,7 +2,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 import '../../../utils/constants/app_colors.dart';
