@@ -20,7 +20,6 @@ import '../utils/background_location_manger.dart';
 import '../utils/background_service_helper.dart';
 
 import '../utils/constants/app_colors.dart';
-import '../utils/deep_links/deep_link_handler.dart';
 import '../utils/dependency_locator.dart';
 import '../utils/logger_service.dart';
 import '../utils/mic/network_connectivity_service.dart';
@@ -168,7 +167,6 @@ Future<void> _preInit() async {
   //   };
   // }
   initDependencyLocator();
-  await DeepLinkHandler().init();
   await getIt.allReady();
 }
 
