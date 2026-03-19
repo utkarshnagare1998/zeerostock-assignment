@@ -1,73 +1,89 @@
 class AppRoutes {
   AppRoutes._();
-  static const String defaultLocation = "/";
+
+  // Core & Auth
+  static const String defaultLocation = '/';
   static const String splash = '/splash';
   static const String login = '/login';
   static const String loginFields = '/login-fields';
-  static const String firstScreen = '/first';
+  static const String forgotPasswordScreen = '/forgot-password';
   static const String bottomBar = '/bottom-bar';
-  static const String group = '/group-screen';
-  static const String dashboardScreen = '/dashboard-screen';
-  static const String leave = '/leave-screen';
-  static const String scannerScreen = '/scanner-screen';
-  static const String scnnerDataShowScreen = '/scanner-data-show';
-  static const String leaveApplyScreen = '/leave-apply-screen';
-  static const String regularizationRequestScreen = '/regularization-request-screen';
-  static const String leaveRequest = '/leave-request';
-  static const String profileScreen = '/profile-screen';
-  static const String feesDetailsScreen = "/fees-details-screen";
-  static const String notificationScreen = "/notification-screen";
+  static const String firstScreen = '/first';
+  static const String permissionDeniedScreen = '/permission-denied';
+
+  // Dashboard & Main
+  static const String dashboardScreen = '/dashboard';
+  static const String notificationScreen = '/notifications';
+  static const String holidayCalendarScreen = '/holiday-calendar';
+  static const String noticeBoardScreen = '/notice-board';
+  static const String group = '/group';
+
+  // Profile & Account
+  static const String profileScreen = '/profile';
   static const String editProfileScreen = '/edit-profile';
-  static const String feesDetailsComponentsScreen ='/fees-details-components-screen';
-  static const String certificateScreen = '/certificate-screen';
-  static const String feesComponentsScreen = '/fees-components-screen';
-  static const String feesPaymentScreen = '/fees-payment-screen';
-  static const String accountDeleteScreen = '/account-delete-screen';
-  static const String libraryScreen = '/libarary-screen';
-  static const String gatePassScreen = '/gatepass-screen';
-  static const String crateGatePassScreen = '/create-gatepass';
-  static const String gatepassRequestScreen = '/gatepass-reaquest-screen';
-  static const String permissioinDeniedScreen = '/permission-denied-screen';
-  static const String currentTripScreen = '/current-screen';
-  static const String recentTripScreen = '/recent-trip-screen';
-  static const String tripMainScreen = '/trip-main-screen';
-  static const String documentScreen='/document-screen';
-  static const String hostelFess = '/hostel-fess-screen';
-  static const String hostelFeesDetailsScreen = '/hostel-fees-details-screen';
-  static const String assigmentScreen='/assignment-screen';
-  static const String noticeBoardScreen='/notice-screen';
-  static const String forgotPasswordScreen='/forgot-password-screen';
-  static const String syllabusScreen = '/syllabus-screen';
-  static const String timeTableScreen='/time-table-screen';
-  static const String assetManagmentScreen='/asset-management-screen';
-  static const String assignAssetScreen = '/assign-asset-screen';
-  static const String addAssetRequiestScreen = '/asset-requiest-screen';
-  static const String addAllocationScreen = '/add-allocation-screen';
-  static const String addCheckoutScreen = '/add-checkout-screen';
-  static const String holidayCalendarScreen= '/holiday-calendar-screen';
-  static const String leaveTypeScreen = '/leave-type-screen';
-  static const String payrollScreen = '/payroll-screen';
-  static const String tripDetailsScreen = '/trip-details-screen';
-  static const String checkoutDetailsScreen = '/checkout-details-screen';
-    static const String assetRequestDetailsScreen = '/asset-request-details-screen';
-    static const String assetRequestDetailWithTabsScreen = '/asset-request-detail-with-tabs';
-  static const String hostelAttendanceScreen = '/hostel-attendance-screen';
-  static const String hostelAttendanceDetailScreen =
-      '/hostel-attendance-detail-screen';
+  static const String accountDeleteScreen = '/account-delete';
   static const String resignationSheet = '/resignation-sheet';
-  static const String myApprovalResignationRequestScreen =
-      '/my-approval-resignation-request-screen';
-  static const String examScreen = '/exam-screen';
-  static const String resultScreen = '/result-screen';
-  static const String markAttendanceLeaveScreen = '/mark-attendance-leave-screen';
-  static const String breakAdjustmentScreen = '/break-adjustment-screen';
-  static const String markAttendanceScreen = '/mark-attendance-screen';
-  static const String pendingFeesScreen = '/pending-fees-screen';
-  static const String employeePipScreen = '/employee-pip-screen';
-  static const String employeePipTaskScreen = '/employee-pip-task-screen';
-  static const String assetCheckoutInOutScreen = '/asset-checkout-in-out-screen';
+  static const String myApprovalResignationRequestScreen = '/my-approval-resignation-request';
+
+  // Attendance & Leaves
+  static const String markAttendanceScreen = '/mark-attendance';
+  static const String markAttendanceLeaveScreen = '/mark-attendance-leave';
+  static const String breakAdjustmentScreen = '/break-adjustment';
+  static const String invalidAttendanceScreen = '/invalid-attendance';
+  static const String invalidAttendanceWorkflowScreen = '/invalid-attendance-workflow';
+  static const String leave = '/leave';
+  static const String leaveRequest = '/leave-request';
+  static const String leaveApplyScreen = '/leave-apply';
+  static const String leaveTypeScreen = '/leave-type';
+  static const String hybridApplyScreen = '/hybrid-apply';
+  static const String regularizationRequestScreen = '/regularization-request';
+
+  // Asset Management
+  static const String assetManagementScreen = '/asset-management';
+  static const String assignAssetScreen = '/assign-asset';
+  static const String addAssetRequestScreen = '/asset-request';
+  static const String addAllocationScreen = '/add-allocation';
+  static const String addCheckoutScreen = '/add-checkout';
+  static const String assetCheckoutInOutScreen = '/asset-checkout-in-out';
   static const String userAssetCheckInOutLogs = '/user-asset-check-in-out-logs';
-  static const String hybridApplyScreen = '/hybrid-apply-screen';
-  static const String invalidAttendanceScreen = '/invalid-attendance-screen';
-  static const String invalidAttendanceWorkflowScreen = '/invalid-attendance-workflow-screen';
+  static const String assetRequestDetailsScreen = '/asset-request-details';
+  static const String assetRequestDetailWithTabsScreen = '/asset-request-detail-with-tabs';
+  static const String checkoutDetailsScreen = '/checkout-details';
+
+  // Fees & Payroll
+  static const String feesDetailsScreen = '/fees-details';
+  static const String feesComponentsScreen = '/fees-components';
+  static const String feesDetailsComponentsScreen = '/fees-details-components';
+  static const String feesPaymentScreen = '/fees-payment';
+  static const String pendingFeesScreen = '/pending-fees';
+  static const String payrollScreen = '/payroll';
+
+  // Tools & Academics
+  static const String documentScreen = '/document';
+  static const String assignmentScreen = '/assignment';
+  static const String syllabusScreen = '/syllabus';
+  static const String timeTableScreen = '/time-table';
+  static const String examScreen = '/exam';
+  static const String resultScreen = '/result';
+  static const String certificateScreen = '/certificate';
+  static const String libraryScreen = '/library';
+  static const String employeePipScreen = '/employee-pip';
+  static const String employeePipTaskScreen = '/employee-pip-task';
+
+  // Trips & Scanners
+  static const String currentTripScreen = '/current-trip';
+  static const String recentTripScreen = '/recent-trip';
+  static const String tripMainScreen = '/trip-main';
+  static const String tripDetailsScreen = '/trip-details';
+  static const String scannerScreen = '/scanner';
+  static const String scannerDataShowScreen = '/scanner-data-show';
+
+  // Hostel
+  static const String hostelFees = '/hostel-fees';
+  static const String hostelFeesDetailsScreen = '/hostel-fees-details';
+  static const String hostelAttendanceScreen = '/hostel-attendance';
+  static const String hostelAttendanceDetailScreen = '/hostel-attendance-detail';
+  static const String gatePassScreen = '/gatepass';
+  static const String createGatePassScreen = '/create-gatepass';
+  static const String gatePassRequestScreen = '/gatepass-request';
 }

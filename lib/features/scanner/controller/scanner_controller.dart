@@ -249,7 +249,7 @@ Future<void> _uploadCapturedImage(File imageFile,String mode, String action) asy
       if (punchResult) {
         hideLoadingDialog();
 LocalStorageKeyStrings.appNavKey.currentContext?.push(
-  AppRoutes.scnnerDataShowScreen,
+  AppRoutes.scannerDataShowScreen,
   extra: {
     'imageFilePath': imageFile, 
     'name':employeeData['name'] ?? "Unknown",

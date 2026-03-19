@@ -186,7 +186,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                                           .appNavKey
                                                           .currentContext
                                                           ?.push(
-                                                      AppRoutes.crateGatePassScreen,
+                                                      AppRoutes.createGatePassScreen,
                                                         extra: gatepass,
                                                       );
                                                     }
@@ -354,7 +354,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                 ? () => {
                                       LocalStorageKeyStrings
                                           .appNavKey.currentContext
-                                          ?.push(AppRoutes.crateGatePassScreen)
+                                          ?.push(AppRoutes.createGatePassScreen)
                                     }
                                 : null, // Disabled if no permission
                             buttonColor: canCreateGatepass

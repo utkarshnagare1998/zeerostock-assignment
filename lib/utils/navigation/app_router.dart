@@ -131,8 +131,15 @@ class AppRouter {
   static final GoRouter router = GoRouter(
     navigatorKey: LocalStorageKeyStrings.appNavKey,
     initialLocation: AppRoutes.defaultLocation,
+    errorBuilder: (context, state) => Scaffold(
+      appBar: AppBar(title: const Text('Page Not Found')),
+      body: Center(
+        child: Text('404 - No route defined for ${state.uri.path}'),
+      ),
+    ),
     routes: [
       GoRoute(
+        name: AppRoutes.defaultLocation,
         path: AppRoutes.defaultLocation,
         builder: (context, state) {
           Get.put<BottomNavBarController>(BottomNavBarController(),
@@ -142,6 +149,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.bottomBar,
         path: AppRoutes.bottomBar,
         pageBuilder: (context, state) {
           Get.put<BottomNavBarController>(BottomNavBarController(),
@@ -150,6 +158,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.feesDetailsScreen,
         path: AppRoutes.feesDetailsScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<FeesDetailsController>(
@@ -159,6 +168,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.feesPaymentScreen,
         path: AppRoutes.feesPaymentScreen,
         pageBuilder: (context, state) {
           final type = state.uri.queryParameters['type'] ?? '';
@@ -172,6 +182,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.certificateScreen,
         path: AppRoutes.certificateScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<ImageUploadController>(
@@ -185,6 +196,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.login,
         path: AppRoutes.login,
         pageBuilder: (context, state) {
           Get.lazyPut<LoginController>(
@@ -194,6 +206,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.loginFields,
         path: AppRoutes.loginFields,
         pageBuilder: (context, state) {
           Get.lazyPut<LoginController>(
@@ -203,6 +216,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.group,
         path: AppRoutes.group,
         pageBuilder: (context, state) {
           Get.lazyPut<GroupController>(
@@ -213,6 +227,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.dashboardScreen,
         path: AppRoutes.dashboardScreen,
         pageBuilder: (context, state) {
           Get.put<BottomNavBarController>(BottomNavBarController(),
@@ -242,6 +257,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.markAttendanceScreen,
         path: AppRoutes.markAttendanceScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<ProfileController>(
@@ -254,6 +270,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.leave,
         path: AppRoutes.leave,
         pageBuilder: (context, state) {
           Get.lazyPut<LeaveController>(
@@ -263,6 +280,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.markAttendanceLeaveScreen,
         path: AppRoutes.markAttendanceLeaveScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<LeaveController>(
@@ -285,6 +303,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.leaveRequest,
         path: AppRoutes.leaveRequest,
         pageBuilder: (context, state) {
           Get.lazyPut<LeaveRequestController>(
@@ -294,6 +313,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.libraryScreen,
         path: AppRoutes.libraryScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<ImageUploadController>(
@@ -312,6 +332,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.profileScreen,
         path: AppRoutes.profileScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<ProfileController>(() => ProfileController());
@@ -330,6 +351,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.leaveApplyScreen,
         path: AppRoutes.leaveApplyScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<LeaveController>(
@@ -345,6 +367,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.resignationSheet,
         path: AppRoutes.resignationSheet,
         pageBuilder: (context, state) {
           Get.lazyPut<ResignationController>(
@@ -355,6 +378,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.feesDetailsComponentsScreen,
         path: AppRoutes.feesDetailsComponentsScreen,
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
@@ -374,12 +398,14 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.myApprovalResignationRequestScreen,
         path: AppRoutes.myApprovalResignationRequestScreen,
         pageBuilder: (context, state) {
           return hcCustomTransitionPage(const MyApprovalResignationRequestScreen());
         },
       ),
       GoRoute(
+        name: AppRoutes.feesComponentsScreen,
         path: AppRoutes.feesComponentsScreen,
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
@@ -395,6 +421,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.recentTripScreen,
         path: AppRoutes.recentTripScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<TripController>(
@@ -404,6 +431,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.currentTripScreen,
         path: AppRoutes.currentTripScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<TripController>(
@@ -416,6 +444,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.tripMainScreen,
         path: AppRoutes.tripMainScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<TripController>(
@@ -425,8 +454,8 @@ class AppRouter {
         },
       ),
       GoRoute(
-        path: AppRoutes.scnnerDataShowScreen,
-        name: AppRoutes.scnnerDataShowScreen,
+        name: AppRoutes.scannerDataShowScreen,
+        path: AppRoutes.scannerDataShowScreen,
         pageBuilder: (context, state) {
           final Map<String, dynamic> imageData =
               state.extra as Map<String, dynamic>;
@@ -436,6 +465,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.scannerScreen,
         path: AppRoutes.scannerScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<ScannerController>(
@@ -445,6 +475,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.regularizationRequestScreen,
         path: AppRoutes.regularizationRequestScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<RegularizationController>(() => RegularizationController());
@@ -455,7 +486,8 @@ class AppRouter {
         },
       ),
       GoRoute(
-          path: AppRoutes.splash,
+        name: AppRoutes.splash,
+        path: AppRoutes.splash,
           pageBuilder: (context, state) {
             Get.lazyPut<SplashController>(
               () => SplashController(),
@@ -463,16 +495,19 @@ class AppRouter {
             return hcCustomTransitionPage(const SplashScreen());
           }),
       GoRoute(
+        name: AppRoutes.firstScreen,
         path: AppRoutes.firstScreen,
         pageBuilder: (context, state) =>
             hcCustomTransitionPage(const FirstScreen()),
       ),
       GoRoute(
+        name: AppRoutes.notificationScreen,
         path: AppRoutes.notificationScreen,
         pageBuilder: (context, state) =>
             hcCustomTransitionPage(const NotificationScreen()),
       ),
       GoRoute(
+        name: AppRoutes.accountDeleteScreen,
         path: AppRoutes.accountDeleteScreen,
         pageBuilder: (context, state) =>
             hcCustomTransitionPage(const DeleteAccountScreen()),
@@ -480,7 +515,8 @@ class AppRouter {
 
       // hostel model
       GoRoute(
-          path: AppRoutes.gatePassScreen,
+        name: AppRoutes.gatePassScreen,
+        path: AppRoutes.gatePassScreen,
           pageBuilder: (context, state) {
             final type = state.uri.queryParameters['type'] ?? '';
             Get.lazyPut<GatepassController>(() => GatepassController());
@@ -488,7 +524,8 @@ class AppRouter {
           }),
 
       GoRoute(
-          path: AppRoutes.crateGatePassScreen,
+        name: AppRoutes.createGatePassScreen,
+        path: AppRoutes.createGatePassScreen,
           pageBuilder: (context, state) {
             final gatepass = state.extra as Gatepass?;
             Get.lazyPut<GatepassController>(() => GatepassController());
@@ -497,14 +534,16 @@ class AppRouter {
             ));
           }),
       GoRoute(
-          path: AppRoutes.gatepassRequestScreen,
+        name: AppRoutes.gatePassRequestScreen,
+        path: AppRoutes.gatePassRequestScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<GatepassRequestController>(
                 () => GatepassRequestController());
             return hcCustomTransitionPage(const GatePassRequestScreen());
           }),
       GoRoute(
-          path: AppRoutes.addAssetRequiestScreen,
+        name: AppRoutes.addAssetRequestScreen,
+        path: AppRoutes.addAssetRequestScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<AssetController>(() => AssetController());
             Get.lazyPut<AssetsController>(() => AssetsController());
@@ -547,6 +586,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.assetRequestDetailsScreen,
         path: AppRoutes.assetRequestDetailsScreen,
         builder: (context, state) {
           final data = state.extra as Map<String, dynamic>;
@@ -554,6 +594,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.assetRequestDetailWithTabsScreen,
         path: AppRoutes.assetRequestDetailWithTabsScreen,
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
@@ -576,21 +617,23 @@ class AppRouter {
 
 
       GoRoute(
-          path: AppRoutes.documentScreen,
+        name: AppRoutes.documentScreen,
+        path: AppRoutes.documentScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<DocumentController>(
                 () => DocumentController());
             return hcCustomTransitionPage(const DocumentScreen());
           }),
       GoRoute(
-          path: AppRoutes.noticeBoardScreen,
+        name: AppRoutes.noticeBoardScreen,
+        path: AppRoutes.noticeBoardScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<NoticeController>(() => NoticeController());
             return hcCustomTransitionPage(const NoticeScreen());
           }),
       GoRoute(
-        path: AppRoutes.permissioinDeniedScreen,
-        name: 'noPermissionScreen',
+        name: AppRoutes.permissionDeniedScreen,
+        path: AppRoutes.permissionDeniedScreen,
         builder: (context, state) => NoPermissionScreen(
           title: 'Access Restricted',
           message:
@@ -604,20 +647,23 @@ class AppRouter {
 
       // Hostel Fees Route
       GoRoute(
-          path: AppRoutes.hostelFess,
+        name: AppRoutes.hostelFees,
+        path: AppRoutes.hostelFees,
           pageBuilder: (context, state) {
             Get.lazyPut<HostelFeeController>(() => HostelFeeController());
             return hcCustomTransitionPage(const HostelFeeDetailScreen());
           }),
       // aissgment screen
       GoRoute(
-          path: AppRoutes.assigmentScreen,
+        name: AppRoutes.assignmentScreen,
+        path: AppRoutes.assignmentScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<AssignmentController>(() => AssignmentController());
             return hcCustomTransitionPage(const AssignmentScreen());
           }),
       GoRoute(
-          path: AppRoutes.forgotPasswordScreen,
+        name: AppRoutes.forgotPasswordScreen,
+        path: AppRoutes.forgotPasswordScreen,
           pageBuilder: (context, state) {
             final extras = state.extra as Map?;
             Get.lazyPut<ForgotPasswordController>(() => ForgotPasswordController());
@@ -628,7 +674,8 @@ class AppRouter {
 
       // SYLLABUS SCREEN
       GoRoute(
-          path: AppRoutes.syllabusScreen,
+        name: AppRoutes.syllabusScreen,
+        path: AppRoutes.syllabusScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<SyllabusController>(() => SyllabusController());
             Get.lazyPut<BottomNavBarController>(() => BottomNavBarController());
@@ -636,13 +683,15 @@ class AppRouter {
           }),
       // SYLLABUS SCREEN
       GoRoute(
-          path: AppRoutes.timeTableScreen,
+        name: AppRoutes.timeTableScreen,
+        path: AppRoutes.timeTableScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<TimetableController>(() => TimetableController());
             return hcCustomTransitionPage(const TimetableScreen());
           }),
       GoRoute(
-          path: AppRoutes.assetManagmentScreen,
+        name: AppRoutes.assetManagementScreen,
+        path: AppRoutes.assetManagementScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<NewAssetsController>(() => NewAssetsController());
                         Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
@@ -650,6 +699,7 @@ class AppRouter {
             return hcCustomTransitionPage(const NewAssetsScreen());
           }),
       GoRoute(
+        name: AppRoutes.assignAssetScreen,
         path: AppRoutes.assignAssetScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<NewAssetsController>(() => NewAssetsController());
@@ -658,6 +708,7 @@ class AppRouter {
       ),
 
       GoRoute(
+        name: AppRoutes.leaveTypeScreen,
         path: AppRoutes.leaveTypeScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<LeaveController>(() => LeaveController());
@@ -667,6 +718,7 @@ class AppRouter {
 
       // PayRollScreen
       GoRoute(
+        name: AppRoutes.payrollScreen,
         path: AppRoutes.payrollScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<PayrollController>(() => PayrollController());
@@ -677,6 +729,7 @@ class AppRouter {
 
       // Trip Details Screen
       GoRoute(
+        name: AppRoutes.tripDetailsScreen,
         path: AppRoutes.tripDetailsScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<TripDetailsController>(() => TripDetailsController());
@@ -686,6 +739,7 @@ class AppRouter {
 
       // Hostel Attendance Screen
       GoRoute(
+        name: AppRoutes.hostelAttendanceScreen,
         path: AppRoutes.hostelAttendanceScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<HostelAttendanceScreenController>(() => HostelAttendanceScreenController());
@@ -697,6 +751,7 @@ class AppRouter {
 
       // Hostel Attendance detail Screen
       GoRoute(
+        name: AppRoutes.hostelAttendanceDetailScreen,
         path: AppRoutes.hostelAttendanceDetailScreen,
         pageBuilder: (context, state) {
         Get.lazyPut<HostelAttendanceDataController>(() => HostelAttendanceDataController());
@@ -708,6 +763,7 @@ class AppRouter {
 
 
       GoRoute(
+        name: AppRoutes.addAllocationScreen,
         path: AppRoutes.addAllocationScreen,
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
@@ -726,6 +782,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.addCheckoutScreen,
         path: AppRoutes.addCheckoutScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
@@ -733,6 +790,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.assetCheckoutInOutScreen,
         path: AppRoutes.assetCheckoutInOutScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<AssetCheckoutController>(() => AssetCheckoutController());
@@ -740,6 +798,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.userAssetCheckInOutLogs,
         path: AppRoutes.userAssetCheckInOutLogs,
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>;
@@ -753,6 +812,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.holidayCalendarScreen,
         path: AppRoutes.holidayCalendarScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<HolidayController>(() => HolidayController());
@@ -771,32 +831,37 @@ class AppRouter {
       ),
 
       GoRoute(
-          path: AppRoutes.examScreen,
+        name: AppRoutes.examScreen,
+        path: AppRoutes.examScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<ExamController>(
                 () => ExamController());
             return hcCustomTransitionPage(const ExamScreen());
           }),
       GoRoute(
-          path: AppRoutes.resultScreen,
+        name: AppRoutes.resultScreen,
+        path: AppRoutes.resultScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<ExamController>(
                 () => ExamController());
             return hcCustomTransitionPage(const ReportCardScreen());
           }),
       GoRoute(
-          path: AppRoutes.employeePipScreen,
+        name: AppRoutes.employeePipScreen,
+        path: AppRoutes.employeePipScreen,
           pageBuilder: (context, state) {
             Get.lazyPut<PipController>(() => PipController());
             return hcCustomTransitionPage(const EmployeePipScreen());
           }),
       GoRoute(
-          path: AppRoutes.employeePipTaskScreen,
+        name: AppRoutes.employeePipTaskScreen,
+        path: AppRoutes.employeePipTaskScreen,
           pageBuilder: (context, state) {
             final pip = state.extra as Pip;
             return hcCustomTransitionPage(EmployeePipTaskScreen(pip: pip));
           }),
       GoRoute(
+        name: AppRoutes.breakAdjustmentScreen,
         path: AppRoutes.breakAdjustmentScreen,
         pageBuilder: (context, state) {
           Get.lazyPut<BreakAdjustmentController>(
@@ -806,6 +871,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.pendingFeesScreen,
         path: AppRoutes.pendingFeesScreen,
         pageBuilder: (context, state) {
           final extra = state.extra as Map<String, dynamic>?;
@@ -819,6 +885,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.hybridApplyScreen,
         path: AppRoutes.hybridApplyScreen,
         pageBuilder: (context, state) {
            Get.lazyPut<LeaveController>(() => LeaveController());
@@ -826,6 +893,7 @@ class AppRouter {
         },
       ),
       GoRoute(
+        name: AppRoutes.invalidAttendanceScreen,
         path: AppRoutes.invalidAttendanceScreen,
         pageBuilder: (context, state) {
           final extras = state.extra as Map<String, dynamic>?;
