@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/asset_managment/controller/asset_checkout_controller.dart';
-import 'package:office_book_app/features/asset_managment/model/get_asset_in_out_logs_model.dart'
+import '../controller/asset_checkout_controller.dart';
+import '../model/get_asset_in_out_logs_model.dart'
     as AssetLogs;
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/date_conversion.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/themes/app_text_style.dart';
 
 class AssetLogCard extends StatelessWidget {
   final AssetLogs.Datum item;

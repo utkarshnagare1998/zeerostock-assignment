@@ -1,12 +1,12 @@
 import 'package:get/get.dart';
-import 'package:office_book_app/features/leave/model/get_leave_request_details_model.dart';
-import 'package:office_book_app/features/leave/repo/leave_repo.dart';
-import 'package:office_book_app/features/regulation_request/model/leave_work_flow_model.dart';
-import 'package:office_book_app/features/regulation_request/repo/regulation_repo.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/logger_service.dart';
+import '../model/get_leave_request_details_model.dart';
+import '../repo/leave_repo.dart';
+import '../../regulation_request/model/leave_work_flow_model.dart';
+import '../../regulation_request/repo/regulation_repo.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/utils/widgets/workflow/workflow_custom_widget.dart';
+import '../../../utils/widgets/workflow/workflow_custom_widget.dart';
 
 class LeaveDetailsController extends GetxController {
   final String leaveId;

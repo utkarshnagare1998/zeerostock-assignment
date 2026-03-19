@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../model/assets_pending_requiest_model.dart' as pending;
 import '../model/assets_approved_requiest_model.dart' as approved;
 import '../model/get_all_requiest_model.dart' as allreq;
 import '../repo/assets_requiest_repo.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/logger_service.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/logger_service.dart';
+import '../../../utils/date_conversion.dart';
 
 class AssetRequestDetailsDialog {
   static void showFromRaw(

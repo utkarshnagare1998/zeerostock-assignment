@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_navigation_handler.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import './bottom_navigation_handler.dart';
+import '../../utils/constants/local_storage_key_strings.dart';
+import '../../utils/extension/sized_box_extension.dart';
 
 import '../../utils/constants/app_colors.dart';
 import '../../utils/constants/app_images.dart';

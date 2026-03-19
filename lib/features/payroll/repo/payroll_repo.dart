@@ -1,8 +1,8 @@
-import 'package:office_book_app/features/payroll/model/payroll_model.dart';
-import 'package:office_book_app/utils/dependency_locator.dart';
-import 'package:office_book_app/utils/logger_service.dart';
-import 'package:office_book_app/utils/networks/end_point.dart';
-import 'package:office_book_app/utils/networks/network_service.dart';
+import '../model/payroll_model.dart';
+import '../../../utils/dependency_locator.dart';
+import '../../../utils/logger_service.dart';
+import '../../../utils/networks/end_point.dart';
+import '../../../utils/networks/network_service.dart';
 
 abstract class IPayrollRepo {
   Future<PayrollModel?> getPayslips({

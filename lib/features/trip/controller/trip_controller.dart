@@ -1,8 +1,8 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/features/trip/controller/current_trip_controller.dart';
-import 'package:office_book_app/utils/background_service_helper.dart';
+import './current_trip_controller.dart';
+import '../../../utils/background_service_helper.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';

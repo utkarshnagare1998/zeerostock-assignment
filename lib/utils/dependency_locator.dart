@@ -1,5 +1,5 @@
 import 'package:get_it/get_it.dart';
-import 'package:office_book_app/features/profile/repo/profile_repo.dart';
+import '../features/profile/repo/profile_repo.dart';
 import '../features/bottom_nav_bar/repo/bottom_bar_repo.dart';
 import '../features/configuration/repo/configuration_repo.dart';
 import 'networks/app_interceptor.dart';

@@ -1,7 +1,7 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../extension/sized_box_extension.dart';
 
 import '../../constants/app_colors.dart';
 import '../../constants/app_images.dart';

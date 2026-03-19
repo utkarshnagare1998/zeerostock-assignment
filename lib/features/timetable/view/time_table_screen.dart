@@ -2,9 +2,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/timetable/widgtes/timetable_date_info_widget.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../widgtes/timetable_date_info_widget.dart';
+import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';

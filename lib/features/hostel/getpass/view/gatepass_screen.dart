@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../../utils/extension/sized_box_extension.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';
@@ -186,7 +186,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                                           .appNavKey
                                                           .currentContext
                                                           ?.push(
-                                                      AppRoutes.crateGatePassScreen,
+                                                      AppRoutes.createGatePassScreen,
                                                         extra: gatepass,
                                                       );
                                                     }
@@ -354,7 +354,7 @@ class GatepassScreen extends StatelessWidget with BackNavigationHandler {
                                 ? () => {
                                       LocalStorageKeyStrings
                                           .appNavKey.currentContext
-                                          ?.push(AppRoutes.crateGatePassScreen)
+                                          ?.push(AppRoutes.createGatePassScreen)
                                     }
                                 : null, // Disabled if no permission
                             buttonColor: canCreateGatepass

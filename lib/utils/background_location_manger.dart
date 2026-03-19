@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/utils/background_service_helper.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/logger_service.dart';
+import './background_service_helper.dart';
+import './constants/local_storage_key_strings.dart';
+import './logger_service.dart';
 
 import 'networks/end_point.dart';
 

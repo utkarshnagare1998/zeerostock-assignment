@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/logger_service.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import 'package:get_storage/get_storage.dart';
 
 class SplashController extends GetxController {

@@ -527,7 +527,7 @@ class _ReturnManagerActionWidgetState extends State<ReturnManagerActionWidget> {
             : () async {
                 final success = await controller.saveReturnAssetRequestDetail();
                 if (success && context.mounted) {
-                  context.push(AppRoutes.addAssetRequiestScreen);
+                  context.push(AppRoutes.addAssetRequestScreen);
                 }
               },
         buttonColor: AppColors.parentBgColor,

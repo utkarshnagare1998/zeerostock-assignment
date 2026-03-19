@@ -1,7 +1,7 @@
 // import 'package:flutter/material.dart';
 // import 'package:get/get.dart';
 // import 'package:go_router/go_router.dart';
-// import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+// import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 
 // import '../constants/app_colors.dart';
 // import '../constants/local_storage_key_strings.dart';
@@ -99,7 +99,7 @@
 //                         requiredActions: const ['read'],
 //                         title: "Gatepass Request",
 //                         onTap: () {
-//                           _navigateAndPop(context, AppRoutes.gatepassRequestScreen);
+//                           _navigateAndPop(context, AppRoutes.gatePassRequestScreen);
 //                         },
 //                       ),
 
@@ -475,9 +475,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
-import 'package:office_book_app/features/login/controller/group_helper.dart';
-  import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../features/login/controller/group_helper.dart';
+  import '../extension/sized_box_extension.dart';
 import '../../features/profile/controller/profile_controller.dart';
 import '../../features/visitor/controller/image_upload_controller.dart';
 import '../constants/app_colors.dart';
@@ -630,7 +630,7 @@ final bool isManager =
                                 icon: Icons.door_front_door_outlined,
                                 onTap: () {
                                   _navigateAndPop(
-                                      context, AppRoutes.gatepassRequestScreen);
+                                      context, AppRoutes.gatePassRequestScreen);
                                 },
                               );
                             }
@@ -645,7 +645,7 @@ final bool isManager =
                             icon: Icons.laptop_mac_outlined,
                             onTap: () {
                               _navigateAndPop(
-                                  context, AppRoutes.addAssetRequiestScreen);
+                                  context, AppRoutes.addAssetRequestScreen);
                             },
                           ),
                            EnhancedDrawerItem(

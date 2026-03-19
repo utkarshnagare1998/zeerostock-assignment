@@ -4,8 +4,8 @@ import 'dart:async';
 import 'package:flutter_background_service/flutter_background_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:office_book_app/environment_config/app_loader.dart';
-import 'package:office_book_app/utils/logger_service.dart';
+import '../environment_config/app_loader.dart';
+import './logger_service.dart';
 
 class BackgroundServiceHelper {
   static bool _isInitialized = false;

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
+import '../../../../utils/constants/app_colors.dart';
 import '../controller/gatepass_draggable_fab_controller.dart';
 
 class GatepassDraggableFilterFab extends StatelessWidget {

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/features/dashboard/widget/mark_attendance_sheet.dart';
+import '../widget/mark_attendance_sheet.dart';
 import '../../../utils/constants/app_colors.dart';
 
 class MarkAttendanceScreen extends StatelessWidget {

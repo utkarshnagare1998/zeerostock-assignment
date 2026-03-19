@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/exam/controller/exam_controller.dart';
-import 'package:office_book_app/features/exam/model/get_all_results_model.dart';
-import 'package:office_book_app/utils/constants/app_images.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
-import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
-import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
+import '../controller/exam_controller.dart';
+import '../model/get_all_results_model.dart';
+import '../../../utils/constants/app_images.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../model/get_subject_with_class_model.dart';
 
