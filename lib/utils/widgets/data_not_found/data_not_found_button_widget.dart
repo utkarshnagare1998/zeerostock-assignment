@@ -23,7 +23,7 @@ const DataNotFoundButtonWidget({super.key, this.buttonActive = true,this.title, 
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           SvgPicture.asset(
-            "assets/images/marketing_no_data_found.svg",
+            "assets/svg/marketing_no_data_found.svg",
             colorFilter: const ColorFilter.mode(
               AppColors.parentBgColor,
               BlendMode.srcIn,

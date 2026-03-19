@@ -14,7 +14,7 @@ class AppLottieLoader extends StatelessWidget {
         width: 160,
         height: 160,
         child: Lottie.asset(
-          'assets/app_lottie_loader.json',
+          'assets/lottie/app_lottie_loader.json',
           repeat: true,
           reverse: true,
           animate: true,
