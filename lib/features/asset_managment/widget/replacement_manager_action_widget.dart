@@ -606,7 +606,7 @@ Widget _buildUniqueIdentifierDropdown(
                   allocationQuantity: quantity,
                 );
                 if (success && context.mounted) {
-                  context.push(AppRoutes.addAssetRequiestScreen);
+                  context.push(AppRoutes.addAssetRequestScreen);
                 }
               },
         buttonColor: AppColors.parentBgColor,

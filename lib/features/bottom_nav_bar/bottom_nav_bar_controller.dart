@@ -132,13 +132,13 @@ class BottomNavBarController extends GetxController {
     NavigationItem(
       moduleName: 'hostel_fees_details',
       iconIndex: 10,
-      route: AppRoutes.hostelFess,
+      route: AppRoutes.hostelFees,
       permissionCode: 'HFD',
     ),
     NavigationItem(
       moduleName: 'my_assignment',
       iconIndex: 11,
-      route: AppRoutes.assigmentScreen,
+      route: AppRoutes.assignmentScreen,
       permissionCode: 'MA',
     ),
     NavigationItem(
@@ -154,7 +154,7 @@ class BottomNavBarController extends GetxController {
     NavigationItem(
         moduleName: "Asset Management",
         iconIndex: 13,
-        route: AppRoutes.assetManagmentScreen,
+        route: AppRoutes.assetManagementScreen,
         additionalPermissionCodes: ['ASCH', 'MAR']),
 
     NavigationItem(
@@ -579,7 +579,7 @@ class BottomNavBarController extends GetxController {
         LoggerService.log("Navigating to no permission screen");
         _setLoading(false);
         LocalStorageKeyStrings.appNavKey.currentContext
-            ?.go(AppRoutes.permissioinDeniedScreen);
+            ?.go(AppRoutes.permissionDeniedScreen);
         return;
       } else {
         LoggerService.log("Setting up navigation");
@@ -1066,7 +1066,7 @@ class BottomNavBarController extends GetxController {
   void navigateToNoPermissionScreen() {
     try {
       LocalStorageKeyStrings.appNavKey.currentContext
-          ?.go(AppRoutes.permissioinDeniedScreen);
+          ?.go(AppRoutes.permissionDeniedScreen);
     } catch (e) {
       LoggerService.log("Error navigating to no permission screen: $e");
     }
@@ -1087,7 +1087,7 @@ class BottomNavBarController extends GetxController {
       if (context == null) return false;
 
       final route = GoRouterState.of(context).uri.path;
-      return route == AppRoutes.permissioinDeniedScreen;
+      return route == AppRoutes.permissionDeniedScreen;
     } catch (e) {
       LoggerService.log("Error checking current route: $e");
       return false;

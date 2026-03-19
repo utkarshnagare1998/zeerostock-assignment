@@ -99,7 +99,7 @@
 //                         requiredActions: const ['read'],
 //                         title: "Gatepass Request",
 //                         onTap: () {
-//                           _navigateAndPop(context, AppRoutes.gatepassRequestScreen);
+//                           _navigateAndPop(context, AppRoutes.gatePassRequestScreen);
 //                         },
 //                       ),
 
@@ -630,7 +630,7 @@ final bool isManager =
                                 icon: Icons.door_front_door_outlined,
                                 onTap: () {
                                   _navigateAndPop(
-                                      context, AppRoutes.gatepassRequestScreen);
+                                      context, AppRoutes.gatePassRequestScreen);
                                 },
                               );
                             }
@@ -645,7 +645,7 @@ final bool isManager =
                             icon: Icons.laptop_mac_outlined,
                             onTap: () {
                               _navigateAndPop(
-                                  context, AppRoutes.addAssetRequiestScreen);
+                                  context, AppRoutes.addAssetRequestScreen);
                             },
                           ),
                            EnhancedDrawerItem(

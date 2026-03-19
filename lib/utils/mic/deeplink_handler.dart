@@ -4,7 +4,7 @@
 // import 'package:office_book_app/utils/networks/end_point.dart';
 // import 'package:office_book_app/utils/networks/network_service.dart';
 // import '../constants/local_storage_key_strings.dart';
-// import '../navigation/route_manager.dart';
+// import '../navigation/app_router.dart';
 // import '../networks/toast_services/toast_services.dart';
 
 // class DeepLinkHandler {
@@ -144,7 +144,7 @@
 // import 'package:office_book_app/utils/networks/end_point.dart';
 // import 'package:office_book_app/utils/networks/network_service.dart';
 // import '../constants/local_storage_key_strings.dart';
-// import '../navigation/route_manager.dart';
+// import '../navigation/app_router.dart';
 // import '../networks/toast_services/toast_services.dart';
 
 // class DeepLinkHandler {
