@@ -35,79 +35,82 @@ class HybridWorkflowScreen extends StatelessWidget {
       backgroundColor: AppColors.backgroundColor,
       body: Stack(
         children: [
-          Column(
-            children: [
-              const BackgroundImageWidget(
-                mobileHeightFactor: 0.25,
-                webHeight: 0.2,
-                imagePath: AppImages.dashboardScreenBgImage,
-              ),
-              Expanded(
-                child: GetBuilder<LeaveWorkflowController>(
-                  builder: (ctrl) {
-                    final levels = _mapToWorkflowLevels(ctrl.levels, currentUserId);
-    
-                    return SingleChildScrollView(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          20.height,
-                          WorkflowCustomWidget(
-                            title: 'Request Progress',
-                            levels: levels,
-                            isLoading: ctrl.isLoading,
-                            errorMessage: ctrl.errorMessage,
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            onRefresh: () => ctrl.fetchWorkflowDetails(triggerId),
-                            onApprove: isReadOnly
-                                ? null
-                                : (approverId) async {
-                                    for (var level in ctrl.levels) {
-                                      if (level.approvers != null) {
-                                        final approver = level.approvers!
-                                            .firstWhereOrNull((a) => a.id == approverId);
-                                        if (approver != null) {
-                                          await ctrl.takeAction(
-                                            level: level,
-                                            status: 'approved',
-                                            reason: '',
-                                            approverId: approverId,
-                                          );
-                                          break;
-                                        }
-                                      }
-                                    }
-                                  },
-                            onReject: isReadOnly
-                                ? null
-                                : (approverId, reason) async {
-                                    for (var level in ctrl.levels) {
-                                      if (level.approvers != null) {
-                                        final approver = level.approvers!
-                                            .firstWhereOrNull((a) => a.id == approverId);
-                                        if (approver != null) {
-                                          await ctrl.takeAction(
-                                            level: level,
-                                            status: 'rejected',
-                                            reason: reason,
-                                            approverId: approverId,
-                                          );
-                                          break;
-                                        }
-                                      }
-                                    }
-                                  },
-                          ),
-                          30.height,
-                        ],
-                      ),
-                    );
-                  },
+          Padding(
+            padding:  EdgeInsets.only(bottom:MediaQuery.of(context).padding.bottom),
+            child: Column(
+              children: [
+                const BackgroundImageWidget(
+                  mobileHeightFactor: 0.25,
+                  webHeight: 0.2,
+                  imagePath: AppImages.dashboardScreenBgImage,
                 ),
-              ),
-            ],
+                Expanded(
+                  child: GetBuilder<LeaveWorkflowController>(
+                    builder: (ctrl) {
+                      final levels = _mapToWorkflowLevels(ctrl.levels, currentUserId);
+                
+                      return SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            8.height,
+                            WorkflowCustomWidget(
+                              title: 'Request Progress',
+                              levels: levels,
+                              isLoading: ctrl.isLoading,
+                              errorMessage: ctrl.errorMessage,
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                                                          onRefresh: () => ctrl.fetchWorkflowDetails(triggerId),
+                              onApprove: isReadOnly
+                                  ? null
+                                  : (approverId) async {
+                                      for (var level in ctrl.levels) {
+                                        if (level.approvers != null) {
+                                          final approver = level.approvers!
+                                              .firstWhereOrNull((a) => a.id == approverId);
+                                          if (approver != null) {
+                                            await ctrl.takeAction(
+                                              level: level,
+                                              status: 'approved',
+                                              reason: '',
+                                              approverId: approverId,
+                                            );
+                                            break;
+                                          }
+                                        }
+                                      }
+                                    },
+                              onReject: isReadOnly
+                                  ? null
+                                  : (approverId, reason) async {
+                                      for (var level in ctrl.levels) {
+                                        if (level.approvers != null) {
+                                          final approver = level.approvers!
+                                              .firstWhereOrNull((a) => a.id == approverId);
+                                          if (approver != null) {
+                                            await ctrl.takeAction(
+                                              level: level,
+                                              status: 'rejected',
+                                              reason: reason,
+                                              approverId: approverId,
+                                            );
+                                            break;
+                                          }
+                                        }
+                                      }
+                                    },
+                            ),
+                            30.height,
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
     
           Positioned(

@@ -37,9 +37,12 @@ class MyApprovalResignationRequestScreen extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
+ 
             child: Column(
               children: [
-                170.height,
+                SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.25 ,
+                ),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 20),
@@ -124,7 +127,7 @@ class MyApprovalResignationRequestScreen extends StatelessWidget {
                                           Text(
                                             "${item.user.firstName} ${item.user.lastName}",
                                 style: AppTextStyle.largeHeader.copyWith(
-                                              color: Colors.white,
+                                              color:AppColors.white,
                                               fontWeight: FontWeight.bold,
                                               fontSize: 16,
                                             ),
