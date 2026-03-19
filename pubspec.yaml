@@ -65,9 +65,11 @@ flutter:
   assets:
     - assets/
     - assets/images/
+    - assets/icons/
+    - assets/svg/
+    - assets/lottie/
     - assets/env/
     - assets/sounds/
-    - assets/env/
   # example:
   fonts:
     - family: DM Sans

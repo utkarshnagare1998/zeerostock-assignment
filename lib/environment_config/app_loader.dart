@@ -154,19 +154,19 @@ Future<void> _preInit() async {
 
   FirebaseMessaging.onBackgroundMessage(_firebaseBackgroundHandler);
 
-  await FirebaseCrashlytics.instance
-      .setCrashlyticsCollectionEnabled(kReleaseMode);
+  // await FirebaseCrashlytics.instance
+  //     .setCrashlyticsCollectionEnabled(kReleaseMode);
 
-  if (kReleaseMode) {
-    FlutterError.onError = FirebaseCrashlytics.instance
-        .recordFlutterFatalError;
+  // if (kReleaseMode) {
+  //   FlutterError.onError = FirebaseCrashlytics.instance
+  //       .recordFlutterFatalError;
 
-    PlatformDispatcher.instance.onError = (error, stack) {
-      FirebaseCrashlytics.instance
-          .recordError(error, stack, fatal: true);
-      return true;
-    };
-  }
+  //   PlatformDispatcher.instance.onError = (error, stack) {
+  //     FirebaseCrashlytics.instance
+  //         .recordError(error, stack, fatal: true);
+  //     return true;
+  //   };
+  // }
   initDependencyLocator();
   await DeepLinkHandler().init();
   await getIt.allReady();
