@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
 
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';

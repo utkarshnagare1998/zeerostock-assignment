@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/features/leave/controller/leave_details_controller.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/widgets/workflow/workflow_custom_widget.dart';
-import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
-import 'package:office_book_app/utils/constants/app_images.dart';
-import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
+import '../controller/leave_details_controller.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/date_conversion.dart';
+import '../../../utils/themes/app_text_style.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/widgets/workflow/workflow_custom_widget.dart';
+import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/constants/app_images.dart';
+import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 
 class LeaveDetailsScreen extends StatelessWidget {
   final String leaveId;

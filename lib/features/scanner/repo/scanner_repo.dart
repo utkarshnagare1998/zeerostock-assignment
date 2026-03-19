@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:get_storage/get_storage.dart';
 import 'package:mime/mime.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';
 import 'package:http_parser/http_parser.dart';

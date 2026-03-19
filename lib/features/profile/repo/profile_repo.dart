@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/networks/app_interceptor.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/networks/app_interceptor.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';

@@ -3,7 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:flutter/services.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
+import '../../utils/constants/app_colors.dart';
 
 import 'bottom_nav_bar_controller.dart';
 

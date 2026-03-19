@@ -1,10 +1,10 @@
-import 'package:office_book_app/features/hostel_attendance/model/get_classes_model.dart';
-import 'package:office_book_app/features/hostel_attendance/model/get_division_model.dart';
-import 'package:office_book_app/features/hostel_attendance/model/hostel_attendance_status_model.dart';
-import 'package:office_book_app/features/hostel_attendance/model/hostel_user_attendance_model.dart';
-import 'package:office_book_app/features/hostel_attendance/model/student_count_model.dart';
+import '../model/get_classes_model.dart';
+import '../model/get_division_model.dart';
+import '../model/hostel_attendance_status_model.dart';
+import '../model/hostel_user_attendance_model.dart';
+import '../model/student_count_model.dart';
 
-import 'package:office_book_app/utils/logger_service.dart';
+import '../../../utils/logger_service.dart';
 
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';

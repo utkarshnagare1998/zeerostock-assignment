@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/features/profile/model/resignation_configuration_model.dart'
+import '../model/resignation_configuration_model.dart'
     hide Datum;
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../../../utils/networks/toast_services/toast_services.dart';

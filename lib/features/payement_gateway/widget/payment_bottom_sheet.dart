@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/themes/app_text_style.dart';
 import '../controller/payment_controller.dart';
 import '../model/payment_credential_model.dart';
 class PaymentBottomSheet extends StatelessWidget {

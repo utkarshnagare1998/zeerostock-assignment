@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+import '../extension/sized_box_extension.dart';
+import '../themes/app_text_style.dart';
 
 class NoDataFoundScreen extends StatelessWidget {
   final String title;

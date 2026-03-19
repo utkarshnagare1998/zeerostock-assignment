@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/trip_details/model/payment_history_model.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
+import '../model/payment_history_model.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/date_conversion.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
+import '../../../utils/date_conversion.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../model/employee_pip_model.dart';

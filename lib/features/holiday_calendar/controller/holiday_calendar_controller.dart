@@ -1,7 +1,7 @@
 // holiday_controller.dart
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../model/holiday_response_model.dart';
 import '../repo/holiday_repo.dart';

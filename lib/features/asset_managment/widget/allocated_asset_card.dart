@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/features/asset_managment/widget/assets_alloketed.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
+import './assets_alloketed.dart';
+import '../../../utils/constants/app_colors.dart';
 import '../model/assets_approved_requiest_model.dart' as approved;
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 
 import '../../../utils/themes/app_text_style.dart';
 

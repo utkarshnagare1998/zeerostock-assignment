@@ -2,13 +2,13 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/hostel/hoste_fees/controller/hostel_fee_controller.dart';
-import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_response.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/constants/app_images.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
+import '../controller/hostel_fee_controller.dart';
+import '../model/hostel_fee_response.dart';
+import '../../../../utils/constants/app_colors.dart';
+import '../../../../utils/constants/app_images.dart';
+import '../../../../utils/extension/sized_box_extension.dart';
+import '../../../../utils/themes/app_text_style.dart';
+import '../../../../utils/widgets/backgourn_image_widget.dart';
 
 class HostelFeeComponentScreen extends StatefulWidget {
   final String templateId;

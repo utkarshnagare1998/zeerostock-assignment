@@ -1,8 +1,8 @@
 
-import 'package:office_book_app/features/fees/model/fees_details_total_count_model.dart';
-import 'package:office_book_app/utils/dependency_locator.dart';
-import 'package:office_book_app/utils/networks/end_point.dart';
-import 'package:office_book_app/utils/networks/network_service.dart';
+import '../model/fees_details_total_count_model.dart';
+import '../../../utils/dependency_locator.dart';
+import '../../../utils/networks/end_point.dart';
+import '../../../utils/networks/network_service.dart';
 
 class AcadamicFeesRepo {
   static final _instance = AcadamicFeesRepo._internal();

@@ -1,5 +1,5 @@
 
-import 'package:office_book_app/features/notice_board/model/get_all_notices.dart';
+import '../model/get_all_notices.dart';
 
 import '../../../../utils/dependency_locator.dart';
 import '../../../../utils/logger_service.dart';

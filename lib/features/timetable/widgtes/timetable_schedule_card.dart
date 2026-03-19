@@ -2,9 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/widgets/title_dropdown_widget/title_dropdown.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/widgets/title_dropdown_widget/title_dropdown.dart';
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/themes/app_text_style.dart';
 import '../../../utils/constants/app_strings.dart';

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:office_book_app/utils/mic/office_book_webluncher.dart';
+import '../../../utils/mic/office_book_webluncher.dart';
 import 'package:path/path.dart' as path;
 import 'package:mime/mime.dart';
 

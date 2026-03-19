@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/logger_service.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+import '../constants/app_colors.dart';
+import '../constants/local_storage_key_strings.dart';
+import '../extension/sized_box_extension.dart';
+import '../logger_service.dart';
+import '../themes/app_text_style.dart';
 
 class NetworkConnectivityService {
   late StreamSubscription<List<ConnectivityResult>> _connectivitySubscription;

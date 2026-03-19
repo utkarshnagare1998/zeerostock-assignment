@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:office_book_app/features/bottom_nav_bar/model/date_format_model.dart';
-import 'package:office_book_app/utils/mic/device_helper.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
+import '../model/date_format_model.dart';
+import '../../../utils/mic/device_helper.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/end_point.dart';

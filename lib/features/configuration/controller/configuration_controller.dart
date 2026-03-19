@@ -1,8 +1,8 @@
 
 
 import 'package:get/get.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
-import 'package:office_book_app/utils/logger_service.dart';
+import '../../../utils/date_conversion.dart';
+import '../../../utils/logger_service.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';

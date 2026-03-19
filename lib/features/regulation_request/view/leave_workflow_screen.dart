@@ -6,8 +6,8 @@ import '../../../utils/navigation/app_routes.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../leave_request/widget/comment_bottom_sheet_widget.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../utils/date_conversion.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';

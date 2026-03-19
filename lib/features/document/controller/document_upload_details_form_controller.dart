@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:mime/mime.dart';
-import 'package:office_book_app/features/document/widget/document_upload_details_bottom_sheet.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
+import '../widget/document_upload_details_bottom_sheet.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/date_conversion.dart';
 
 import '../../../../utils/networks/toast_services/toast_services.dart';
 import '../model/document_model.dart';

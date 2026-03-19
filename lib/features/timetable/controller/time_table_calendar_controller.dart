@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/features/timetable/model/get_all_time_tebal_model.dart';
-import 'package:office_book_app/features/timetable/service/get_all_time_tebal_repo.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
-import 'package:office_book_app/utils/widgets/loader/show_loading_dialog.dart';
+import '../model/get_all_time_tebal_model.dart';
+import '../service/get_all_time_tebal_repo.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../utils/constants/app_colors.dart';

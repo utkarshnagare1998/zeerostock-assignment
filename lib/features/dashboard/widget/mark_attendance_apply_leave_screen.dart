@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -13,8 +13,8 @@ import '../../leave/controller/leave_controller.dart';
 import '../../leave/widget/custom_datepicked_filed_widget.dart';
 import '../../leave/widget/custom_dropdown_widget.dart';
 import '../../profile/controller/profile_controller.dart';
-import 'package:office_book_app/features/dashboard/controller/shift_controller.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
+import '../controller/shift_controller.dart';
+import '../../../utils/date_conversion.dart';
 import '../controller/dashboard_controller.dart';
 
 class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
