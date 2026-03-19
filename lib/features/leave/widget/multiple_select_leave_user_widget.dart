@@ -1,8 +1,8 @@
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/themes/app_text_style.dart';
 
 import '../controller/leave_controller.dart';
 

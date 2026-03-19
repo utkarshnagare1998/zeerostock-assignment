@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/dashboard/controller/calendar_controller.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/constants/app_strings.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+import '../controller/calendar_controller.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/app_strings.dart';
+import '../../../utils/themes/app_text_style.dart';
 
 class MonthYearPickerDialog extends StatelessWidget {
   final DateTime initialDate;

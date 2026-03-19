@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/asset_managment/model/asset_request_details_model.dart';
-import 'package:office_book_app/features/asset_managment/model/assets_approved_requiest_model.dart'
+import '../model/asset_request_details_model.dart';
+import '../model/assets_approved_requiest_model.dart'
     as approved;
-import 'package:office_book_app/features/asset_managment/model/assets_pending_requiest_model.dart'
+import '../model/assets_pending_requiest_model.dart'
     as pending;
-import 'package:office_book_app/features/asset_managment/model/get_all_requiest_model.dart'
+import '../model/get_all_requiest_model.dart'
     as all hide Request;
-import 'package:office_book_app/features/asset_managment/repo/asset_managment_repo.dart';
-import 'package:office_book_app/features/asset_managment/repo/assets_requiest_repo.dart';
-import 'package:office_book_app/features/asset_managment/widget/assets_alloketed.dart';
-import 'package:office_book_app/features/asset_managment/widget/assets_pending.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../repo/asset_managment_repo.dart';
+import '../repo/assets_requiest_repo.dart';
+import '../widget/assets_alloketed.dart';
+import '../widget/assets_pending.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';

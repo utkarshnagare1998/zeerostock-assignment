@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/asset_managment/controller/asset_checkout_controller.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/constants/app_images.dart';
-import 'package:office_book_app/utils/widgets/backgourn_image_widget.dart';
-import 'package:office_book_app/utils/widgets/hc_normal_appbar_widget.dart';
-import 'package:office_book_app/utils/widgets/data_not_found/data_not_found_button_widget.dart';
-import 'package:office_book_app/utils/pagination/pagination_widget.dart';
+import '../controller/asset_checkout_controller.dart';
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/constants/app_images.dart';
+import '../../../utils/widgets/backgourn_image_widget.dart';
+import '../../../utils/widgets/hc_normal_appbar_widget.dart';
+import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import '../../../utils/pagination/pagination_widget.dart';
 import '../widget/asset_in_out_detail_card.dart';
 
 class UserAssetCheckInOutLogsScreen extends StatelessWidget {

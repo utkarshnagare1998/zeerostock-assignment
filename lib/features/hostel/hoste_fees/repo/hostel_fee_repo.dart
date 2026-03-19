@@ -1,13 +1,13 @@
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/certificates/model/payment_provider_model.dart';
-import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_admission.dart';
-import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_details_model.dart';
-import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_payment_history.dart';
-import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_response.dart';
-import 'package:office_book_app/utils/dependency_locator.dart';
-import 'package:office_book_app/utils/logger_service.dart';
-import 'package:office_book_app/utils/networks/end_point.dart';
-import 'package:office_book_app/utils/networks/network_service.dart';
+import '../../../certificates/model/payment_provider_model.dart';
+import '../model/hostel_fee_admission.dart';
+import '../model/hostel_fee_details_model.dart';
+import '../model/hostel_fee_payment_history.dart';
+import '../model/hostel_fee_response.dart';
+import '../../../../utils/dependency_locator.dart';
+import '../../../../utils/logger_service.dart';
+import '../../../../utils/networks/end_point.dart';
+import '../../../../utils/networks/network_service.dart';
 import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../model/hostel_fees_total_calculetion_model.dart';
 

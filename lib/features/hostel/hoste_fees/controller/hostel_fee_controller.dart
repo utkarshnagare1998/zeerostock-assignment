@@ -3,13 +3,13 @@
 
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_admission.dart';
-import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_details_model.dart' show FeesDetailsModelResponse;
-import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_response.dart';
-import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fees_total_calculetion_model.dart';
-import 'package:office_book_app/features/hostel/hoste_fees/repo/hostel_fee_repo.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
+import '../model/hostel_fee_admission.dart';
+import '../model/hostel_fee_details_model.dart' show FeesDetailsModelResponse;
+import '../model/hostel_fee_response.dart';
+import '../model/hostel_fees_total_calculetion_model.dart';
+import '../repo/hostel_fee_repo.dart';
+import '../../../../utils/constants/local_storage_key_strings.dart';
+import '../../../../utils/networks/toast_services/toast_services.dart';
 
 
 import '../../../../utils/logger_service.dart';

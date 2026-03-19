@@ -3,13 +3,13 @@ import 'dart:ui';
 import 'package:get/state_manager.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
-import 'package:office_book_app/features/hostel/hoste_fees/model/hostel_fee_payment_history.dart';
-import 'package:office_book_app/features/hostel/hoste_fees/repo/hostel_fee_repo.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/mic/download_utility.dart';
-import 'package:office_book_app/utils/networks/end_point.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
+import '../model/hostel_fee_payment_history.dart';
+import '../repo/hostel_fee_repo.dart';
+import '../../../../utils/constants/app_colors.dart';
+import '../../../../utils/constants/local_storage_key_strings.dart';
+import '../../../../utils/mic/download_utility.dart';
+import '../../../../utils/networks/end_point.dart';
+import '../../../../utils/networks/toast_services/toast_services.dart';
 
 import '../../../../utils/logger_service.dart';
 

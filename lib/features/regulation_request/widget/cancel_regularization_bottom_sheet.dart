@@ -3,9 +3,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/regulation_request/controller/cancel_regularization_controller.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../controller/cancel_regularization_controller.dart';
+import '../../../utils/date_conversion.dart';
+import '../../../utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';

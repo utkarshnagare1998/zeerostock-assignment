@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../../../utils/extension/sized_box_extension.dart';
 
 import '../../../../utils/constants/app_colors.dart';
 import '../../../../utils/constants/app_images.dart';

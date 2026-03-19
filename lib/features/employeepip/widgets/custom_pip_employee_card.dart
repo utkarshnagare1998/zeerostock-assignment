@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
-import 'package:office_book_app/utils/networks/toast_services/toast_services.dart';
+import '../../../utils/networks/toast_services/toast_services.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
@@ -11,7 +11,7 @@ import '../../../utils/themes/app_text_style.dart';
 import '../controller/employee_pip_card_controller.dart';
 import '../model/employee_pip_model.dart';
 import '../../leave/repo/leave_repo.dart';
-import 'package:office_book_app/utils/mic/office_book_webluncher.dart';
+import '../../../utils/mic/office_book_webluncher.dart';
 
 
 class PipCustomCard extends StatelessWidget {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
+import '../../constants/app_colors.dart';
 
 class AppLottieLoader extends StatelessWidget {
   const AppLottieLoader({super.key});

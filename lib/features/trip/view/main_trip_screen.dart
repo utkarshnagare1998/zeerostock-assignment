@@ -3,8 +3,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/trip/view/current_trip_screen.dart';
-import 'package:office_book_app/features/trip/view/recent_trip_screen.dart';
+import './current_trip_screen.dart';
+import './recent_trip_screen.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';

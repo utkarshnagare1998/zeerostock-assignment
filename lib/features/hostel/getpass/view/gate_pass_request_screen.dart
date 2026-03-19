@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'dart:async';
-import 'package:office_book_app/features/hostel/getpass/controller/gatepass_draggable_fab_controller.dart';
-import 'package:office_book_app/features/hostel/getpass/widgets/gatepass_draggable_filter_fab.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../controller/gatepass_draggable_fab_controller.dart';
+import '../widgets/gatepass_draggable_filter_fab.dart';
+import '../../../../utils/extension/sized_box_extension.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../../../utils/constants/local_storage_key_strings.dart';
 import '../../../../utils/networks/toast_services/toast_services.dart';

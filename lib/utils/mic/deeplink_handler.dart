@@ -1,8 +1,8 @@
 // import 'dart:developer' as dev;
 // import 'package:app_links/app_links.dart';
 // import 'package:go_router/go_router.dart';
-// import 'package:office_book_app/utils/networks/end_point.dart';
-// import 'package:office_book_app/utils/networks/network_service.dart';
+// import '../networks/end_point.dart';
+// import '../networks/network_service.dart';
 // import '../constants/local_storage_key_strings.dart';
 // import '../navigation/app_router.dart';
 // import '../networks/toast_services/toast_services.dart';
@@ -141,8 +141,8 @@
 // import 'package:app_links/app_links.dart';
 // import 'package:go_router/go_router.dart';
 // import 'package:get_storage/get_storage.dart';
-// import 'package:office_book_app/utils/networks/end_point.dart';
-// import 'package:office_book_app/utils/networks/network_service.dart';
+// import '../networks/end_point.dart';
+// import '../networks/network_service.dart';
 // import '../constants/local_storage_key_strings.dart';
 // import '../navigation/app_router.dart';
 // import '../networks/toast_services/toast_services.dart';

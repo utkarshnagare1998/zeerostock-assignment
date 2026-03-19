@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/date_conversion.dart';
+import '../../constants/app_colors.dart';
+import '../../themes/app_text_style.dart';
+import '../../extension/sized_box_extension.dart';
+import '../../date_conversion.dart';
 
 class WorkflowLevel {
   final String id;

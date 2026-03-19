@@ -1,5 +1,5 @@
-import 'package:office_book_app/features/hostel_attendance_calender/model/hostel_attendance_response_model.dart';
-import 'package:office_book_app/features/hostel_attendance_calender/model/hostel_permission_response_model.dart';
+import '../model/hostel_attendance_response_model.dart';
+import '../model/hostel_permission_response_model.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';

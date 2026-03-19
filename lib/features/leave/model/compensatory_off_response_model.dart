@@ -1,4 +1,4 @@
-import 'package:office_book_app/features/assignment/model/assignment_model.dart';
+import '../../assignment/model/assignment_model.dart';
 
 class CompensatoryOffResponseModel {
   bool? success;

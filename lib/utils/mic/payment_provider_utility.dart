@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../extension/sized_box_extension.dart';
 
 import '../../features/certificates/model/payment_provider_model.dart';
 import '../../features/fees/repo/fees_repo.dart';

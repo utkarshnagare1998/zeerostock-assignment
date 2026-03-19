@@ -2,9 +2,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/asset_managment/controller/assets_requiest_controller.dart';
-import 'package:office_book_app/features/asset_managment/repo/asset_managment_repo.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import './assets_requiest_controller.dart';
+import '../repo/asset_managment_repo.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../model/get_asset_user_response.dart';
 

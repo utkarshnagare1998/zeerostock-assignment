@@ -1,5 +1,5 @@
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/fees/model/get_academic_session_model.dart';
+import '../model/get_academic_session_model.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';

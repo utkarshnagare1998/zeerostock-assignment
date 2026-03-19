@@ -2,7 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+import '../../themes/app_text_style.dart';
 import '../../constants/app_colors.dart';
 
 class TitleDropdownWidget extends StatelessWidget {

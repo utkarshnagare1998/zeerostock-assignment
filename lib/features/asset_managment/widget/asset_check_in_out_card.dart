@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:office_book_app/features/asset_managment/controller/asset_checkout_controller.dart';
-import 'package:office_book_app/features/bottom_nav_bar/bottom_nav_bar_controller.dart';
-import 'package:office_book_app/features/asset_managment/model/get_approved_checkout_requests_model.dart' as ApprovedCheckout;
-import 'package:office_book_app/utils/constants/app_colors.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
-import 'package:office_book_app/utils/themes/app_text_style.dart';
+import '../controller/asset_checkout_controller.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
+import '../model/get_approved_checkout_requests_model.dart' as ApprovedCheckout;
+import '../../../utils/constants/app_colors.dart';
+import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/themes/app_text_style.dart';
 
 class AssetCheckInOutCard extends StatelessWidget {
   final ApprovedCheckout.Datum item;

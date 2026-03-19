@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:office_book_app/features/visitor/controller/image_upload_controller.dart';
-import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../../features/visitor/controller/image_upload_controller.dart';
+import '../constants/local_storage_key_strings.dart';
+import '../extension/sized_box_extension.dart';
 
 import '../../features/profile/controller/profile_controller.dart';
 import '../constants/app_colors.dart';

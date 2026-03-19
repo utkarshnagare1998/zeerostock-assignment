@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:office_book_app/features/syllabus/model/syllabus_planner_model.dart';
+import '../model/syllabus_planner_model.dart';
 
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/logger_service.dart';

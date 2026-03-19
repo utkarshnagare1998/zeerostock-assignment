@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:office_book_app/utils/extension/sized_box_extension.dart';
+import '../extension/sized_box_extension.dart';
 import '../../../core/annotations/debug_properties.dart';
 import '../../../core/annotations/ephermal.dart';
 import '../../../core/annotations/widget_description.dart';
