@@ -136,15 +136,16 @@ class InvalidAttendanceScreen extends StatelessWidget {
                                     CustomTextField(
                                       border: true,
                                       controller: controller.reasonController,
-                                      hintText: 'Enter reason details',
+                                      hintText: 'Enter reason ',
                                       readOnly: false,
                                       maxLines: 4,
+                                      onChanged: (_) {
+                                        controller.formKey.currentState
+                                            ?.validate();
+                                      },
                                       validator: (value) {
                                         if (value == null || value.trim().isEmpty) {
                                           return 'Please enter reason';
-                                        }
-                                        if (value.trim().length < 3) {
-                                          return 'Reason must be at least 3 characters';
                                         }
                                         return null;
                                       },
