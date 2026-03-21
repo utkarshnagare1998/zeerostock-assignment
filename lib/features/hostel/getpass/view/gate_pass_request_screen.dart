@@ -131,10 +131,10 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                 webHeight: 0.2,
                 imagePath: AppImages.dashboardScreenBgImage,
               ),
-              20.height,
+              10.height,
               if (hasHGA && hasVAGA)
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: TabBar(
                     controller: _tabController,
                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),

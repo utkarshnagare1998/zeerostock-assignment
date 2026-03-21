@@ -936,7 +936,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                     TabBar(
                       controller: _tabController,
                       padding: const EdgeInsets.only(
-                          left: 0, right: 10, top: 3, bottom: 3),
+                          left: 0, right: 10, top: 10, bottom: 3),
                       labelPadding: const EdgeInsets.symmetric(horizontal: 5),
                       isScrollable: true,
                       tabAlignment: TabAlignment.start,

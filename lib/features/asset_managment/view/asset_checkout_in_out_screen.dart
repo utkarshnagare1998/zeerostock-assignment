@@ -71,35 +71,16 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                   ],
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(top: 45, right: 10, left: 10),
+                  padding: const EdgeInsets.only(top: 20, right: 10, left: 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       HcNormalAppbarWidget(
                         title: "Daily Asset Check In/Out",
-                        textColor: AppColors.white,
+                        textColor: AppColors.black,
                       ),
                       SizedBox(height: headerHeight - 20),
-                      GetBuilder<AssetCheckoutController>(
-                        id: controller.assetCheckoutKey,
-                        builder: (ctrl) {
-                          return Padding(
-                        
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: SearchTextField(
-                          controller: (hasCheckInOutPermission && ctrl.checkInOutTabIndex == 0) 
-                                  ? ctrl.checkInOutSearchController
-                                  : ctrl.logSearchController,
-                          hintText: (hasCheckInOutPermission && ctrl.checkInOutTabIndex == 0) 
-                                  ? 'Search Check In/Out...'
-                                  : 'Search Logs...',
-                          onChanged: (hasCheckInOutPermission && ctrl.checkInOutTabIndex == 0) 
-                                  ? ctrl.onCheckInOutSearchChanged
-                                  : ctrl.onLogSearchChanged,
-                            ),
-                          );
-                        },
-                      ),
+                     
                       10.height,
                       if (tabCount > 1)
                         Builder(
@@ -177,6 +158,27 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                             );
                           },
                         ),
+                         10.height,
+                         GetBuilder<AssetCheckoutController>(
+                        id: controller.assetCheckoutKey,
+                        builder: (ctrl) {
+                          return Padding(
+                        
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: SearchTextField(
+                          controller: (hasCheckInOutPermission && ctrl.checkInOutTabIndex == 0) 
+                                  ? ctrl.checkInOutSearchController
+                                  : ctrl.logSearchController,
+                          hintText: (hasCheckInOutPermission && ctrl.checkInOutTabIndex == 0) 
+                                  ? 'Search Check In/Out'
+                                  : 'Search Logs',
+                          onChanged: (hasCheckInOutPermission && ctrl.checkInOutTabIndex == 0) 
+                                  ? ctrl.onCheckInOutSearchChanged
+                                  : ctrl.onLogSearchChanged,
+                            ),
+                          );
+                        },
+                      ),
                       10.height,
                       Expanded(
                         child: TabBarView(

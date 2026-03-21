@@ -233,23 +233,9 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                 Expanded(
                   child: Column(
                     children: [
+                      
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: SearchTextField(
-                          controller: isAssetActive
-                              ? assetsController.searchController
-                              : checkoutController.searchController,
-                          hintText: isAssetActive
-                              ? 'Search Asset Requests...'
-                              : 'Search Checkout Requests...',
-                          onChanged: isAssetActive
-                              ? assetsController.onSearchChanged
-                              : checkoutController.onSearchChanged,
-                        ),
-                      ),
-                      10.height,
-                      Padding(
-                        padding: const EdgeInsets.only(top: 10, left: 20, right: 20, bottom: 10),
+                        padding: const EdgeInsets.only(top: 10, left: 10, right: 10, bottom: 10),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -276,7 +262,25 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                               ),
                           ],
                         ),
+
                       ),
+                      5.height,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 15),
+                        child: SearchTextField(
+                          
+                          controller: isAssetActive
+                              ? assetsController.searchController
+                              : checkoutController.searchController,
+                          hintText: isAssetActive
+                              ? 'Search Asset Requests'
+                              : 'Search Checkout Requests',
+                          onChanged: isAssetActive
+                              ? assetsController.onSearchChanged
+                              : checkoutController.onSearchChanged,
+                        ),
+                      ),
+                      10.height,
                       Expanded(
                         child: TabBarView(
                           controller: _tabController,
@@ -299,7 +303,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
               left: 0,
               right: 0,
               child: Padding(
-                padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
+                padding: const EdgeInsets.only(top: 20, left: 10, right: 10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -310,11 +314,14 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                                 ? 'Checkout Requests'
                                 : 'Assets Request'),
                     20.height,
-                    Text(
-                      "REQUESTS",
-                      style: AppTextStyle.mediumHeader.copyWith(
-                        fontSize: 15,
-                        color: AppColors.white,
+                    Padding(
+                        padding: const EdgeInsets.only(left: 15, right: 10),
+                      child: Text(
+                        "REQUESTS",
+                        style: AppTextStyle.mediumHeader.copyWith(
+                          fontSize: 15,
+                          color: AppColors.white,
+                        ),
                       ),
                     ),
                   ],
@@ -336,8 +343,8 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       builder: (controller) {
         return Padding(
           padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
+            left: 10,
+            right: 10,
             bottom: bottomPadding > 0 ? bottomPadding : 16,
           ),
           child: RefreshIndicator.adaptive(
@@ -383,8 +390,8 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
 
         return Padding(
           padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
+            left: 10,
+            right: 10,
             bottom: bottomPadding > 0 ? bottomPadding : 16,
           ),
           child: RefreshIndicator.adaptive(
