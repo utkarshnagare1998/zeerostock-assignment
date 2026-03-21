@@ -24,6 +24,7 @@ import '../controller/gatepass_request_controller.dart';
 import '../controller/getpass_controller.dart';
 import '../widgets/gatepass_request_widget.dart';
 import 'gatepass_workflow_screen.dart';
+import '../../../../features/notice_board/widget/search_widget.dart';
 
 class GatePassRequestScreen extends StatefulWidget {
   const GatePassRequestScreen({super.key});
@@ -124,174 +125,101 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
       backgroundColor: AppColors.backgroundColor,
       body: Stack(
         children: [
-          Column(
+          const Column(
             children: [
-              const BackgroundImageWidget(
+              BackgroundImageWidget(
                 mobileHeightFactor: 0.25,
                 webHeight: 0.2,
                 imagePath: AppImages.dashboardScreenBgImage,
               ),
-              20.height,
-              if (hasHGA && hasVAGA)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: TabBar(
-                    controller: _tabController,
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                    labelPadding: const EdgeInsets.symmetric(horizontal: 1),
-                    isScrollable: false,
-                    indicatorSize: TabBarIndicatorSize.tab,
-                    indicator: BoxDecoration(
-                      color: AppColors.parentBgColor,
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
-                    labelColor: AppColors.white,
-                    unselectedLabelColor: AppColors.white.withValues(alpha:0.75),
-                  labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                  unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                    dividerColor: Colors.transparent,
-                    overlayColor: const MaterialStatePropertyAll(Colors.transparent),
-                    tabs: [
-                      Tab(
-                        child: AnimatedBuilder(
-                          animation: _tabController.animation!,
-                          builder: (context, child) {
-                            final isSelected = _tabController.index == 0;
-                            return Container(
-                              padding: const EdgeInsets.symmetric(vertical: 2),
-                              margin: const EdgeInsets.symmetric(horizontal: 3),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(22),
-                                border: Border.all(
-                                  width: 1.5,
-                                color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-                                ),
-                              ),
-                            child: const Center(child: Text('Gatepass Request')),
-                            );
-                          },
-                        ),
-                      ),
-                      Tab(
-                        child: AnimatedBuilder(
-                          animation: _tabController.animation!,
-                          builder: (context, child) {
-                            final isSelected = _tabController.index == 1;
-                            return Container(
-                              padding: const EdgeInsets.symmetric(vertical: 2),
-                              margin: const EdgeInsets.symmetric(horizontal: 3),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(22),
-                                border: Border.all(
-                                  width: 1.5,
-                                color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-                                ),
-                              ),
-                            child: const Center(child: Text('In/Out Requests')),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              20.height,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBackgroundColor,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.white.withValues(alpha:0.2),
-                    ),
-                  ),
-                  child: TextFormField(
-                    controller: searchController,
-                    style: const TextStyle(color: Colors.white),
-                    textInputAction: TextInputAction.search,
-                    onChanged: (value) {
-                      gatepassRequestController.update(['search_clear_icon']);
-                      if (_debounce?.isActive ?? false) _debounce!.cancel();
-                      _debounce = Timer(const Duration(milliseconds: 500), () {
-                        _handleSearch(value);
-                      });
-                    },
-                    decoration: InputDecoration(
-                      hintText: 'Search gatepass',
-                      hintStyle: TextStyle(
-                        color: AppColors.white.withValues(alpha:0.5),
-                      ),
-                      prefixIcon: Icon(
-                        Icons.search,
-                        color: AppColors.white.withValues(alpha:0.5),
-                      ),
-                      suffixIcon: GetBuilder<GatepassRequestController>(
-                        id: 'search_clear_icon',
-                        builder: (controller) {
-                          return searchController.text.isNotEmpty
-                              ? GestureDetector(
-                                  onTap: () {
-                                    searchController.clear();
-                                    _handleSearch("");
-                                    gatepassRequestController
-                                        .update(['search_clear_icon']);
-                                  },
-                                  child: Icon(
-                                    Icons.clear,
-                                    color: AppColors.white.withValues(alpha:0.5),
-                                    size: 20,
-                                  ),
-                                )
-                              : const SizedBox.shrink();
-                        },
-                      ),
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                    ),
-                    onFieldSubmitted: (value) {
-                      _handleSearch(value);
-                    },
-                  ),
-                ),
-              ),
-              Expanded(
-                child: (hasHGA && hasVAGA)
-                    ? TabBarView(
-                        controller: _tabController,
-                        children: [
-                          _buildRequestsTab(bottomPadding),
-                          _buildInOutTab(bottomPadding),
-                        ],
-                      )
-                    : hasVAGA
-                        ? _buildInOutTab(bottomPadding)
-                        : _buildRequestsTab(bottomPadding),
-              ),
             ],
           ),
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: Padding(
-              padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  HcNormalAppbarWidget(
-                    title: (hasHGA && hasVAGA)
-                        ? 'Gatepass Requests'
-                        : hasVAGA
-                            ? 'In / Out Gatepass Request'
-                            : 'Gatepass Request',
-                  ),
-                ],
-              ),
+          Padding(
+            padding: const EdgeInsets.only(top: 0, left: 16, right: 16),
+            child: Column(
+              children: [
+                HcNormalAppbarWidget(
+                  title: (hasHGA && hasVAGA)
+                      ? 'Gatepass Requests'
+                      : hasVAGA
+                          ? 'In / Out Gatepass Request'
+                          : 'Gatepass Request',
+                  textColor: AppColors.white,
+                ),
+                10.height,
+                if (hasHGA && hasVAGA)
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: AppColors.white.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: TabBar(
+                        controller: _tabController,
+                        padding: EdgeInsets.zero,
+                        labelPadding: const EdgeInsets.symmetric(horizontal: 5),
+                        isScrollable: false,
+                        indicatorSize: TabBarIndicatorSize.tab,
+                        indicator: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        labelColor: AppColors.parentBgColor,
+                        unselectedLabelColor: AppColors.white,
+                        labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13, fontWeight: FontWeight.bold),
+                        unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                        dividerColor: Colors.transparent,
+                        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+                        tabs: [
+                          Tab(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 16),
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              child: const Center(child: Text('Gatepass Request')),
+                            ),
+                          ),
+                          Tab(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 16),
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              child: const Center(child: Text('In/Out Requests')),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                if (hasHGA && hasVAGA) 10.height,
+                SearchTextField(
+                  controller: searchController,
+                  hintText: 'Search gatepass',
+                  onChanged: (value) {
+                    gatepassRequestController.update(['search_clear_icon']);
+                    if (_debounce?.isActive ?? false) _debounce!.cancel();
+                    _debounce = Timer(const Duration(milliseconds: 500), () {
+                      _handleSearch(value);
+                    });
+                  },
+                  onClear: () {
+                    searchController.clear();
+                    _handleSearch("");
+                    gatepassRequestController.update(['search_clear_icon']);
+                  },
+                ),
+                10.height,
+                Expanded(
+                  child: (hasHGA && hasVAGA)
+                      ? TabBarView(
+                          controller: _tabController,
+                          children: [
+                            _buildRequestsTab(bottomPadding),
+                            _buildInOutTab(bottomPadding),
+                          ],
+                        )
+                      : hasVAGA
+                          ? _buildInOutTab(bottomPadding)
+                          : _buildRequestsTab(bottomPadding),
+                ),
+              ],
             ),
           ),
           GatepassDraggableFilterFab(
@@ -318,8 +246,8 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
     return Padding(
       padding: EdgeInsets.only(
         top: 20,
-        left: 20,
-        right: 20,
+        left: 0,
+        right: 0,
         bottom: bottomPadding > 0 ? bottomPadding : 16,
       ),
       child: RefreshIndicator.adaptive(
@@ -585,8 +513,8 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
     return Padding(
       padding: EdgeInsets.only(
         top: 20,
-        left: 20,
-        right: 20,
+        left: 0,
+        right: 0,
         bottom: bottomPadding > 0 ? bottomPadding : 16,
       ),
       child: RefreshIndicator.adaptive(
