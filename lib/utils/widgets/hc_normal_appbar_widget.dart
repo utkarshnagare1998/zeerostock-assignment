@@ -16,46 +16,52 @@ class HcNormalAppbarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        if (!kIsWeb) 30.height,
-        Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            InkWell(
-              onTap: () {
-                final context =
-                    LocalStorageKeyStrings.appNavKey.currentContext;
-
-                if (context != null && Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                } else {
-                  // pop possible nahi → dashboard la ja
-                  context?.go(AppRoutes.defaultLocation);
-                }
-              },
-              child:  Padding(
-                padding: const EdgeInsets.only(left: 10),
-                child: Icon(
-                  Icons.arrow_back_ios,
-                  color:textColor?? AppColors.black,
-                  // size: 20,
+    return SafeArea(
+      top: true,
+      bottom: false,
+      left: false,
+      right: false,
+      child: Column(
+        children: [
+          if (!kIsWeb) 30.height,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              InkWell(
+                onTap: () {
+                  final context =
+                      LocalStorageKeyStrings.appNavKey.currentContext;
+      
+                  if (context != null && Navigator.of(context).canPop()) {
+                    Navigator.of(context).pop();
+                  } else {
+                    // pop possible nahi → dashboard la ja
+                    context?.go(AppRoutes.defaultLocation);
+                  }
+                },
+                child:  Padding(
+                  padding: const EdgeInsets.only(left: 10),
+                  child: Icon(
+                    Icons.arrow_back_ios,
+                    color:textColor?? AppColors.black,
+                    // size: 20,
+                  ),
                 ),
               ),
-            ),
-            7.width,
-            Text(
-              title,
-              style: AppTextStyle.largeHeader.copyWith(
-                  color: textColor?? AppColors.black,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold),
-            ),
-            const Spacer(),
-            50.width,
-          ],
-        ),
-      ],
+              7.width,
+              Text(
+                title,
+                style: AppTextStyle.largeHeader.copyWith(
+                    color: textColor?? AppColors.black,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold),
+              ),
+              const Spacer(),
+              50.width,
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

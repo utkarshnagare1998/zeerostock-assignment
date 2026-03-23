@@ -23,7 +23,7 @@ class AllocatedAssetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget cardWidget = Card(
-      margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
       ),

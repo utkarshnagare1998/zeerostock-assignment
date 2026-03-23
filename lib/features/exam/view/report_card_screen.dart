@@ -24,26 +24,25 @@ class ReportCardScreen extends StatelessWidget {
           backgroundColor: AppColors.backgroundColor,
           body: Stack(
             children: [
-              const BackgroundImageWidget(
-                imagePath: AppImages.dashboardScreenBgImage,
-                mobileHeightFactor: 0.3,
-                webHeight: 0.3,
-              ),
-              Column(
+              const Column(
                 children: [
-                  Padding(
-                    padding:
-                        const EdgeInsets.only(top: 20, right: 10, left: 10),
-                    child: HcNormalAppbarWidget(
-                      title: 'Report Card',
-                      textColor: Colors.white,
-                    ),
+                  BackgroundImageWidget(
+                    mobileHeightFactor: 0.25,
+                    webHeight: 0.2,
+                    imagePath: AppImages.dashboardScreenBgImage,
                   ),
-                  
-                  20.height,
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 130),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 0, right: 16, left: 16),
+                child: Column(
+                  children: [
+                    HcNormalAppbarWidget(
+                      title: 'Report Card',
+                      textColor: AppColors.white,
+                    ),
+                    10.height,
+                    Expanded(
                       child: controller.isLoading
                           ? const Center(
                               child: CircularProgressIndicator(
@@ -84,8 +83,8 @@ class ReportCardScreen extends StatelessWidget {
                                   ),
                                 ),
                     ),
-                  )
-                ],
+                  ],
+                ),
               ),
             ],
           ),

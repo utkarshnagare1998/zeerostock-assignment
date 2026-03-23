@@ -24,7 +24,7 @@ class AssetCheckInOutCard extends StatelessWidget {
         final bool isExpanded = controller.expandedUserNameCardId == cardId;
 
         return Container(
-          margin: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+          margin: const EdgeInsets.fromLTRB(8, 0, 0, 12),
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             color: AppColors.cardBackgroundColor,
