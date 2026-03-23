@@ -10,6 +10,7 @@ import '../../../utils/themes/app_text_style.dart';
 import './resignation_workflow_screen.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
+import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 
 class MyApprovalResignationRequestScreen extends StatelessWidget {
   const MyApprovalResignationRequestScreen({super.key});
@@ -36,12 +37,16 @@ class MyApprovalResignationRequestScreen extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
- 
             child: Column(
               children: [
-                SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.25 ,
+                Padding(
+                  padding: const EdgeInsets.only(top: 0),
+                  child: HcNormalAppbarWidget(
+                    title: "My Approval Requests",
+                    textColor: AppColors.white,
+                  ),
                 ),
+                20.height,
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 20),
@@ -265,19 +270,6 @@ class MyApprovalResignationRequestScreen extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
-          ),
-          Positioned(
-            top: 0,
-            left: 16,
-            right: 16,
-            child: SafeArea(
-              bottom: false,
-              
-              child:  HcNormalAppbarWidget(
-                        title: "My Approval Requests",
-                        textColor: AppColors.black,
-                      ),
             ),
           ),
         ],
