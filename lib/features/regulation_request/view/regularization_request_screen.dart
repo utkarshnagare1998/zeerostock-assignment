@@ -894,11 +894,11 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
           children: [
             const Column(
               children: [
-                BackgroundImageWidget(
-                  mobileHeightFactor: 0.25,
-                  webHeight: 0.2,
-                  imagePath: AppImages.dashboardScreenBgImage,
-                ),
+                // BackgroundImageWidget(
+                //   mobileHeightFactor: 0.25,
+                //   webHeight: 0.2,
+                //   imagePath: AppImages.dashboardScreenBgImage,
+                // ),
               ],
             ),
             Padding(
@@ -934,7 +934,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                       title: 'Team Requests',
                       textColor: AppColors.white,
                     ),
-                    10.height,
+                    20.height,
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
@@ -1012,7 +1012,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                       id: RegularizationController.uiUpdate,
                       builder: (c) {
                         return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 5),
+                          padding: const EdgeInsets.symmetric(horizontal: 0),
                           child: SearchTextField(
                             controller: c.searchController,
                             hintText: c.getSearchHintForCurrentTab(),
@@ -1030,34 +1030,35 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                     10.height,
                     Expanded(
                       child: TabBarView(
+
                         controller: _tabController,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            padding: const EdgeInsets.symmetric(horizontal: 0),
                             child: _buildRegularizationTab(controller, bottomNavController),
                           ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            padding: const EdgeInsets.symmetric(horizontal: 0),
                             child: _buildCompensatoryOffTab(controller, bottomNavController),
                           ),
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            padding: const EdgeInsets.symmetric(horizontal: 0),
                             child: _buildLeaveRequestsTab(controller, bottomNavController),
                           ),
                           if (hasBreakAdjustmentPermission)
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 9),
+                              padding: const EdgeInsets.symmetric(horizontal: 0),
                               child: _buildBreakAdjustmentTab(
                                   controller, bottomNavController),
                             ),
                            if (hasHybridPermission)
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 9),
+                              padding: const EdgeInsets.symmetric(horizontal: 0),
                               child: _buildHybridWorkTab(controller, bottomNavController),
                             ),
                           if (hasInvpPermission)
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 9),
+                            padding: const EdgeInsets.symmetric(horizontal: 0),
                             child: _buildInvalidAttendanceTab(controller, bottomNavController),
                           ),
                         ],

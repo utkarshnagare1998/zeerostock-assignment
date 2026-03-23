@@ -48,7 +48,7 @@ class MyApprovalResignationRequestScreen extends StatelessWidget {
                     textColor: AppColors.white,
                   ),
                 ),
-                10.height,
+                20.height,
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(bottom: 20),

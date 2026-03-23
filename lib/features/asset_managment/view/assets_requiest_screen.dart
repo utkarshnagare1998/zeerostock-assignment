@@ -196,11 +196,11 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
         children: [
           const Column(
             children: [
-              BackgroundImageWidget(
-                mobileHeightFactor: 0.25,
-                webHeight: 0.2,
-                imagePath: AppImages.dashboardScreenBgImage,
-              ),
+              // BackgroundImageWidget(
+              //   mobileHeightFactor: 0.25,
+              //   webHeight: 0.2,
+              //   imagePath: AppImages.dashboardScreenBgImage,
+              // ),
             ],
           ),
           Padding(
@@ -219,7 +219,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                                   ? 'Checkout Requests'
                                   : 'Assets Request',
                           textColor: AppColors.white),
-                      10.height,
+                      20.height,
                       // Text(
                       //   "REQUESTS",
                       //   style: AppTextStyle.mediumHeader.copyWith(

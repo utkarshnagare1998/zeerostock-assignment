@@ -63,11 +63,11 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
         children: [
           const Column(
             children: [
-              BackgroundImageWidget(
-                mobileHeightFactor: 0.25,
-                webHeight: 0.2,
-                imagePath: AppImages.dashboardScreenBgImage,
-              ),
+              // BackgroundImageWidget(
+              //   mobileHeightFactor: 0.25,
+              //   webHeight: 0.2,
+              //   imagePath: AppImages.dashboardScreenBgImage,
+              // ),
             ],
           ),
           Padding(
@@ -78,7 +78,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                   title: "Daily Asset Check In/Out",
                   textColor: AppColors.white,
                 ),
-                10.height,
+                20.height,
                 if (tabCount > 1)
                   Builder(
                     builder: (context) {
@@ -134,7 +134,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                   id: controller.assetCheckoutKey,
                   builder: (ctrl) {
                     return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 0),
                       child: SearchTextField(
                     controller: (hasCheckInOutPermission && ctrl.checkInOutTabIndex == 0) 
                             ? ctrl.checkInOutSearchController
@@ -266,7 +266,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
           id: controller.assetCheckoutKey,
           builder: (ctrl) {
             return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 5),
               child: Row(
                 children: [
                   Expanded(

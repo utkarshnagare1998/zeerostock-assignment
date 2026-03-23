@@ -127,11 +127,11 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
         children: [
           const Column(
             children: [
-              BackgroundImageWidget(
-                mobileHeightFactor: 0.25,
-                webHeight: 0.2,
-                imagePath: AppImages.dashboardScreenBgImage,
-              ),
+              // BackgroundImageWidget(
+              //   mobileHeightFactor: 0.25,
+              //   webHeight: 0.2,
+              //   imagePath: AppImages.dashboardScreenBgImage,
+              // ),
             ],
           ),
           Padding(
@@ -146,7 +146,7 @@ class _GatePassRequestScreenState extends State<GatePassRequestScreen>
                           : 'Gatepass Request',
                   textColor: AppColors.white,
                 ),
-                10.height,
+                20.height,
                 if (hasHGA && hasVAGA)
                     Container(
                       padding: const EdgeInsets.all(4),
