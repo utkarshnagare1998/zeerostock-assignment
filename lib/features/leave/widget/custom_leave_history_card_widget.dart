@@ -437,8 +437,7 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.redColorDark,
                               foregroundColor: AppColors.white,
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 10, horizontal: 12),
+                              
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),

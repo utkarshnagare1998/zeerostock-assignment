@@ -235,7 +235,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
             if (returnedDate != null) ...[
               8.height,
               _buildInfoRow('Returned Date/Time:', returnedDate!, 
-                  color: isReturnedLate ? Colors.red : AppColors.white),
+                  color: isReturnedLate ? Colors.red : AppColors.textGreyColor),
             ],
             
             // Fine amount (if any)
@@ -298,7 +298,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
             'Reason:',
             style: AppTextStyle.mediumNormalText.copyWith(
               fontSize: 14,
-              color: AppColors.greyTextColor,
+              color: AppColors.white,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -312,7 +312,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: AppTextStyle.mediumNormalText.copyWith(
                 fontSize: 14,
-                color: AppColors.white,
+                color: AppColors.textGreyColor,
                 fontWeight: FontWeight.w400,
               ),
             ),
@@ -668,7 +668,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
             label,
             style: AppTextStyle.mediumNormalText.copyWith(
               fontSize: 14,
-              color: AppColors.greyTextColor,
+              color: AppColors.white,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -678,7 +678,7 @@ class GatepassRequestContainerWidget extends StatelessWidget {
             value,
             style: AppTextStyle.mediumNormalText.copyWith(
               fontSize: 14,
-              color: color ?? AppColors.white,
+              color: color ?? AppColors.textGreyColor,
               fontWeight: FontWeight.w400,
             ),
           ),

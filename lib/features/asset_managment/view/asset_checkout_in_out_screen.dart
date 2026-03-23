@@ -140,8 +140,8 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                             ? ctrl.checkInOutSearchController
                             : ctrl.logSearchController,
                     hintText: (hasCheckInOutPermission && ctrl.checkInOutTabIndex == 0) 
-                            ? 'Search Check In/Out...'
-                            : 'Search Logs...',
+                            ? 'Search Check In/Out'
+                            : 'Search Logs',
                     onChanged: (hasCheckInOutPermission && ctrl.checkInOutTabIndex == 0) 
                             ? ctrl.onCheckInOutSearchChanged
                             : ctrl.onLogSearchChanged,
@@ -149,7 +149,7 @@ class AssetCheckoutInOutScreen extends StatelessWidget {
                     );
                   },
                 ),
-                10.height,
+                15.height,
                 Expanded(
                   child: TabBarView(
                           children: [

@@ -92,7 +92,6 @@ Row(
             ),
           ],
         ),
-        10.height,
         const Row(
           children: [
             Expanded(

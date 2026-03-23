@@ -435,35 +435,35 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
     });
  
     // Remove duplicate events
-    List<Map<String, dynamic>> uniqueEvents = [];
-    DateTime? lastDateTime;
-    String? lastType;
+    // List<Map<String, dynamic>> uniqueEvents = [];
+    // DateTime? lastDateTime;
+    // String? lastType;
  
-    for (var event in allEvents) {
-      try {
-        final DateTime currentTime = DateTime.parse(event['time'].toString());
-        final String currentType = event['status'].toString();
+    // for (var event in allEvents) {
+    //   try {
+    //     final DateTime currentTime = DateTime.parse(event['time'].toString());
+    //     final String currentType = event['status'].toString();
  
-        // Skip if same event at same time
-        if (lastDateTime != null &&
-            lastType != null &&
-            lastDateTime.isAtSameMomentAs(currentTime) &&
-            lastType == currentType) {
-          continue;
-        }
+    //     // Skip if same event at same time
+    //     if (lastDateTime != null &&
+    //         lastType != null &&
+    //         lastDateTime.isAtSameMomentAs(currentTime) &&
+    //         lastType == currentType) {
+    //       continue;
+    //     }
  
-        uniqueEvents.add(event);
-        lastDateTime = currentTime;
-        lastType = currentType;
-      } catch (e) {
-        // If parsing fails, just add the event
-        uniqueEvents.add(event);
-      }
-    }
+    //     uniqueEvents.add(event);
+    //     lastDateTime = currentTime;
+    //     lastType = currentType;
+    //   } catch (e) {
+    //     // If parsing fails, just add the event
+    //     uniqueEvents.add(event);
+    //   }
+    // }
  
     // Convert to HistoryLogModel list without numeric suffixes
     List<HistoryLogModel> logs = [];
-    for (var event in uniqueEvents) {
+    for (var event in allEvents) {
       final isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
       final location = isRemote ? "Remote" : "Office";
       logs.add(

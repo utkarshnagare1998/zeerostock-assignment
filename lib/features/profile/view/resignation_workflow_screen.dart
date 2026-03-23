@@ -132,6 +132,7 @@ class _ResignationWorkflowScreenState extends State<ResignationWorkflowScreen> {
                         child: DataNotFoundButtonWidget(
                         title: "No workflow data available",
                         des: '',
+                        buttonActive: false,
                       ))
                     : WorkflowCustomWidget(
                         title: 'Approval Workflow',

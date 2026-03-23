@@ -323,7 +323,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                   "Previous Time :",
                                   style: AppTextStyle.mediumNormalText.copyWith(
                                     color: Colors.white.withValues(alpha:0.7),
-                                    fontSize: 12,
+                                    fontSize: 15,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -337,7 +337,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                           "Previous In",
                                       style: AppTextStyle.mediumNormalText.copyWith(
                                         color: Colors.white.withValues(alpha:0.4),
-                                            fontSize: 10,
+                                            fontSize: 14,
                                           ),
                                         ),
                                         6.height,
@@ -345,7 +345,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                           prevIn,
                                       style: AppTextStyle.mediumNormalText.copyWith(
                                             color: Colors.white,
-                                            fontSize: 14,
+                                            fontSize: 13,
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
@@ -357,7 +357,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                           "Previous Out",
                                       style: AppTextStyle.mediumNormalText.copyWith(
                                         color: Colors.white.withValues(alpha:0.4),
-                                            fontSize: 10,
+                                            fontSize: 14,
                                           ),
                                         ),
                                         6.height,
@@ -365,7 +365,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                           prevOut,
                                       style: AppTextStyle.mediumNormalText.copyWith(
                                             color: Colors.white,
-                                            fontSize: 14,
+                                            fontSize: 13,
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
@@ -393,7 +393,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                   "Regularization Time :",
                                   style: AppTextStyle.mediumNormalText.copyWith(
                                     color: Colors.white.withValues(alpha:0.7),
-                                    fontSize: 12,
+                                    fontSize: 15,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -407,7 +407,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                           "In Time",
                                       style: AppTextStyle.mediumNormalText.copyWith(
                                         color: Colors.white.withValues(alpha:0.4),
-                                            fontSize: 10,
+                                            fontSize: 14,
                                           ),
                                         ),
                                         6.height,
@@ -415,7 +415,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                           reqIn,
                                       style: AppTextStyle.mediumNormalText.copyWith(
                                             color: Colors.white,
-                                            fontSize: 14,
+                                            fontSize: 13,
                                             fontWeight: FontWeight.bold,
                                           ),
                                         ),
@@ -457,7 +457,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                               text: 'Reason for Rejection ',
                               style: AppTextStyle.mediumNormalText.copyWith(
                                 color: Colors.white.withValues(alpha:0.7),
-                                fontSize: 12,
+                                fontSize: 15,
                                 fontWeight: FontWeight.w500,
                               ),
                              children: const [
@@ -1571,7 +1571,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
             final selectedCount = leaveCtrl.totalPages;
 
             return Padding(
-              padding: const EdgeInsets.only(left: 4, bottom: 12, right: 4),
+              padding: const EdgeInsets.only(left: 2, bottom: 12, right: 4),
               child: Row(
                 children: [
                   _buildMasterCheckbox(

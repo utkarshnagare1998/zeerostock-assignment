@@ -33,7 +33,6 @@ class AssetLogCard extends StatelessWidget {
         final String userNameValue = [item.user?.firstName, item.user?.middleName?.toString(), item.user?.lastName].where((e) => e != null && e.isNotEmpty).cast<String>().join(' ');
 
         return Container(
-          margin: const EdgeInsets.fromLTRB(8, 0, 8, 12),
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             color: AppColors.cardBackgroundColor,
@@ -163,7 +162,7 @@ class AssetLogCard extends StatelessWidget {
             style: AppTextStyle.smallNormalText.copyWith(
                 color: AppColors.white,
                 fontWeight: FontWeight.w500,
-              fontSize: 16
+              fontSize: 14
             ),
           ),
           Row(
@@ -179,8 +178,7 @@ class AssetLogCard extends StatelessWidget {
                         : TextOverflow.ellipsis,
                     style: AppTextStyle.smallNormalText.copyWith(
                         color: AppColors.textGreyColor,
-                        fontWeight: FontWeight.w600,
-                      fontSize: 15
+                      fontSize: 13
                     ),
                   ),
                 ),

@@ -652,7 +652,7 @@ final bool isManager =
                             permissionCode: 'MA',
                             requiredActions: const ['read'],
                             title: "Resign Request",
-                            icon: Icons.laptop_mac_outlined,
+                            icon: Icons.exit_to_app,
                             onTap: () {
                               _navigateAndPop(
                                   context, AppRoutes.myApprovalResignationRequestScreen);
