@@ -664,7 +664,6 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
         resp.containsKey("access_token")) {
       final LoginResponse loginResponse = LoginResponse.fromJson(resp);
       AuthStorageHelper.saveTokenPreferences(loginResponse);
-      GetStorage().write(LocalStorageKeyStrings.isLogin, true);
 
       ToastServices.success("Success", "User logged in successfully!.");
 
@@ -736,7 +735,6 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
       if (resp != null && resp is Map<String, dynamic> && resp.containsKey("access_token")) {
         final LoginResponse loginResponse = LoginResponse.fromJson(resp);
         AuthStorageHelper.saveTokenPreferences(loginResponse);
-        GetStorage().write(LocalStorageKeyStrings.isLogin, true);
 
         ToastServices.success("Success", "User logged in successfully!.");
 

@@ -752,6 +752,7 @@ final bool isManager =
                   onTap: () {
                     if (GetStorage().read(LocalStorageKeyStrings.tripsId) ==
                         null) {
+                      GetStorage().write(LocalStorageKeyStrings.isLogin, false);
                       LocalStorageKeyStrings.appNavKey.currentContext
                           ?.go(AppRoutes.group);
                     } else {

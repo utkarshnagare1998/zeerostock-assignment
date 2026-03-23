@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:go_router/go_router.dart';
+import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../controller/resignation_controller.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
-import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/date_conversion.dart';
 import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/themes/app_text_style.dart';
-import 'package:intl/intl.dart';
 import './resignation_workflow_screen.dart';
 import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';

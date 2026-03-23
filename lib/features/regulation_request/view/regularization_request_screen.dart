@@ -956,8 +956,8 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                         unselectedLabelColor: AppColors.white,
                         labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13, fontWeight: FontWeight.bold),
                         unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                        dividerColor: Colors.transparent,
-                        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+                        dividerColor: AppColors.transparent,
+                        overlayColor: const WidgetStatePropertyAll(AppColors.transparent),
                         tabs: [
                           Tab(
                             child: Container(
