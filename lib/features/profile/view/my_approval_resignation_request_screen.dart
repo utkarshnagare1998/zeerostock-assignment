@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../controller/resignation_controller.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/app_images.dart';
@@ -24,252 +23,254 @@ class MyApprovalResignationRequestScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
-      body: Stack(
+      body: Column(
         children: [
-          const Column(
+          Stack(
             children: [
-              BackgroundImageWidget(
+              const BackgroundImageWidget(
                 mobileHeightFactor: 0.25,
                 webHeight: 0.2,
                 imagePath: AppImages.dashboardScreenBgImage,
               ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: HcNormalAppbarWidget(
+                  title: "My Approval Requests",
+                  textColor: AppColors.white,
+                ),
+              ),
             ],
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 0),
-                  child: HcNormalAppbarWidget(
-                    title: "My Approval Requests",
-                    textColor: AppColors.white,
-                  ),
+          Expanded(
+            child: Container(
+              decoration:const BoxDecoration(
+                color: AppColors.backgroundColor,
+                borderRadius:  BorderRadius.only(
+                  topLeft: Radius.circular(24),
+                  topRight: Radius.circular(24),
                 ),
-                20.height,
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 20),
-                    child: RefreshIndicator.adaptive(
-                      color: AppColors.parentBgColor,
-                      backgroundColor: AppColors.cardBackgroundColor,
-                      onRefresh: () async {
-                        await controller.getMyApprovalResignationRequests();
-                      },
-                      child: GetBuilder<ResignationController>(
-                        id: 'approval_list',
-                        builder: (ctrl) {
-                          if (ctrl.isLoadingApprovals) {
-                            return const Center(
-                              child: CircularProgressIndicator(
-                                color: AppColors.parentBgColor,
+              ),
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(16, 10, 16, MediaQuery.of(context).padding.bottom),
+                child: RefreshIndicator.adaptive(
+                  color: AppColors.parentBgColor,
+                  backgroundColor: AppColors.cardBackgroundColor,
+                  onRefresh: () async {
+                    await controller.getMyApprovalResignationRequests();
+                  },
+                  child: GetBuilder<ResignationController>(
+                    id: 'approval_list',
+                    builder: (ctrl) {
+                      if (ctrl.isLoadingApprovals) {
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.parentBgColor,
+                          ),
+                        );
+                      }
+                                                if (ctrl.approvalRequests.isEmpty) {
+                        return LayoutBuilder(
+                          builder: (context, constraints) {
+                            return SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                              child: Container(
+                                constraints: BoxConstraints(
+                                  minHeight: constraints.maxHeight,
+                                ),
+                                child: const Center(
+                                  child: DataNotFoundButtonWidget(
+                                    title: "No approval requests found",
+                                    des: '',
+                                  ),
+                                ),
                               ),
                             );
-                          }
-                          if (ctrl.approvalRequests.isEmpty) {
-                            return LayoutBuilder(
-                              builder: (context, constraints) {
-                                return SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                                  child: Container(
-                                    constraints: BoxConstraints(
-                                      minHeight: constraints.maxHeight,
-                                    ),
-                                    child: const Center(
-                                      child: DataNotFoundButtonWidget(
-                                        title: "No approval requests found",
-                                        des: '',
-                                      ),
+                          },
+                        );
+                      }
+                      return ListView.builder(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        itemCount: ctrl.approvalRequests.length,
+                        itemBuilder: (context, index) {
+                          final item = ctrl.approvalRequests[index];
+                              final status = item.status.trim().toLowerCase();
+                          final showActions = status == 'approved';
+                          
+                          final idKey = 'id_$index';
+                          final reasonKey = 'reason_$index';
+                          
+                          return InkWell(
+                         
+                            onTap: () async {
+                              await controller.fetchProfileUserData();
+                              if (context.mounted) {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        ResignationWorkflowScreen(
+                                      resignationRequestId: item.id,
+                                      user: item.user,
                                     ),
                                   ),
                                 );
-                              },
-                            );
-                          }
-                          return ListView.builder(
-                            itemCount: ctrl.approvalRequests.length,
-                            itemBuilder: (context, index) {
-                              final item = ctrl.approvalRequests[index];
-                              final status = item.status.trim().toLowerCase();
-                              final showActions = status == 'approved';
-
-                              final idKey = 'id_$index';
-                              final reasonKey = 'reason_$index';
-
-                              return InkWell(
-                         
-                    onTap: () async {
-                      await controller.fetchProfileUserData();
-                                        if (context.mounted) {
-                                          Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (context) =>
-                                                  ResignationWorkflowScreen(
-                              resignationRequestId: item.id,
-                                                user: item.user,
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                                                            },
+                              }
+                            },
                           
-                                child: Container(
-                                  margin: const EdgeInsets.only(bottom: 16),
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.cardBackgroundColor,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Column(
+                            child: Container(
+                              margin: const EdgeInsets.only(bottom: 16),
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColors.cardBackgroundColor,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Text(
-                                            "${item.user.firstName} ${item.user.lastName}",
+                                      Text(
+                                        "${item.user.firstName} ${item.user.lastName}",
                                 style: AppTextStyle.largeHeader.copyWith(
                                               color:AppColors.white,
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 16,
-                                            ),
-                                          ),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                              vertical: 6,
-                                            ),
-                                            decoration: BoxDecoration(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
                                   color: _getStatusColor(item.status)
                                                       .withValues(alpha:0.2),
                                   borderRadius: BorderRadius.circular(20),
-                                              border: Border.all(
+                                          border: Border.all(
                                     color: _getStatusColor(item.status),
-                                                width: 1,
-                                              ),
-                                            ),
-                                            child: Text(
-                                              _getStatusText(item.status),
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          _getStatusText(item.status),
                                         style: AppTextStyle.mediumNormalText
-                                                  .copyWith(
+                                              .copyWith(
                                     color: _getStatusColor(item.status),
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
                                           ),
-                                        ],
-                                      ),
-                                      16.height,
-                                      Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Expanded(
-                                            child: _buildInfoColumn(
-                                              "Resignation Date:",
-                                              _formatDate(item.resignationDate),
-                                            ),
-                                          ),
-                                          12.width,
-                                          Expanded(
-                                            child: _buildInfoColumn(
-                                              "Last Working Date:",
-                                              _formatDate(item.lastWorkingDate),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-
-                                      12.height,
-
-                                      Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Expanded(
-                                            child: _buildExpandableInfoColumn(
-                                              "Resignation:",
-                                              item.resignationReason,
-                                              reasonKey,
-                                              expandedStates,
-                                              controller,
-                                            ),
-                                          ),
-                                          12.width,
-                                          Expanded(
-                                child: item.additionalComments != null &&
-                                                    item.additionalComments!
-                                                        .trim()
-                                                        .isNotEmpty &&
-                                        item.additionalComments!.toLowerCase() !=
-                                                        'null'
-                                                ? _buildExpandableInfoColumn(
-                                                    "Additional Comments:",
-                                                    item.additionalComments!,
-                                                    idKey,
-                                                    expandedStates,
-                                                    controller,
-                                                  )
-                                                : const SizedBox.shrink(),
-                                          ),
-                                        ],
-                                      ),
-
-                                      if (showActions) ...[
-                                        16.height,
-                                        const Divider(
-                                          color: AppColors.divideColor,
-                                          height: 1,
                                         ),
-                                        12.height,
-                                        Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                                          children: [
-                                            _buildActionButton(
-                                              Icons.remove_red_eye_outlined,
-                                              "View",
-                                              () async {
-                                                await controller
-                                                    .viewResignationLetter(
-                                                  context,
-                                                  item.id,
-                                                );
-                                              },
-                                              isEnabled: true,
-                                              buttonColor:
-                                                  AppColors.parentBgColor,
-                                              showIcon: false,
-                                            ),
-                                            12.width,
-                                            _buildActionButton(
-                                              Icons.download_rounded,
-                                              "Download",
-                                              () async {
-                                                await controller
-                                                    .downloadResignationLetter(
-                                                  item.id,
-                                                );
-                                              },
-                                              isEnabled: true,
-                                              buttonColor: AppColors.greenColor,
-                                              showIcon: false,
-                                            ),
-                                          ],
-                                        ),
-                                      ],
+                                      ),
                                     ],
                                   ),
-                                ),
-                              );
-                            },
+                                  16.height,
+                                  Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: _buildInfoColumn(
+                                          "Resignation Date:",
+                                              _formatDate(item.resignationDate),
+                                        ),
+                                      ),
+                                      12.width,
+                                      Expanded(
+                                        child: _buildInfoColumn(
+                                          "Last Working Date:",
+                                              _formatDate(item.lastWorkingDate),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                          
+                                  12.height,
+                          
+                                  Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: _buildExpandableInfoColumn(
+                                          "Resignation:",
+                                          item.resignationReason,
+                                          reasonKey,
+                                          expandedStates,
+                                          controller,
+                                        ),
+                                      ),
+                                      12.width,
+                                      Expanded(
+                                child: item.additionalComments != null &&
+                                                item.additionalComments!
+                                                    .trim()
+                                                    .isNotEmpty &&
+                                        item.additionalComments!.toLowerCase() !=
+                                                    'null'
+                                            ? _buildExpandableInfoColumn(
+                                                "Additional Comments:",
+                                                item.additionalComments!,
+                                                idKey,
+                                                expandedStates,
+                                                controller,
+                                              )
+                                            : const SizedBox.shrink(),
+                                      ),
+                                    ],
+                                  ),
+                          
+                                  if (showActions) ...[
+                                    16.height,
+                                    const Divider(
+                                      color: AppColors.divideColor,
+                                      height: 1,
+                                    ),
+                                    12.height,
+                                    Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        _buildActionButton(
+                                          Icons.remove_red_eye_outlined,
+                                          "View",
+                                          () async {
+                                            await controller
+                                                .viewResignationLetter(
+                                              context,
+                                              item.id,
+                                            );
+                                          },
+                                          isEnabled: true,
+                                          buttonColor:
+                                              AppColors.parentBgColor,
+                                          showIcon: false,
+                                        ),
+                                        12.width,
+                                        _buildActionButton(
+                                          Icons.download_rounded,
+                                          "Download",
+                                          () async {
+                                            await controller
+                                                .downloadResignationLetter(
+                                              item.id,
+                                            );
+                                          },
+                                          isEnabled: true,
+                                          buttonColor: AppColors.greenColor,
+                                          showIcon: false,
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
                           );
                         },
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ),
-              ],
+              ),
             ),
           ),
         ],

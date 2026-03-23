@@ -48,13 +48,12 @@ class HybridWorkflowScreen extends StatelessWidget {
                   child: GetBuilder<LeaveWorkflowController>(
                     builder: (ctrl) {
                       final levels = _mapToWorkflowLevels(ctrl.levels, currentUserId);
-                
+
                       return SingleChildScrollView(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            8.height,
                             WorkflowCustomWidget(
                               title: 'Request Progress',
                               levels: levels,
@@ -62,7 +61,7 @@ class HybridWorkflowScreen extends StatelessWidget {
                               errorMessage: ctrl.errorMessage,
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
-                                                          onRefresh: () => ctrl.fetchWorkflowDetails(triggerId),
+                              onRefresh: () => ctrl.fetchWorkflowDetails(triggerId),
                               onApprove: isReadOnly
                                   ? null
                                   : (approverId) async {
@@ -112,13 +111,14 @@ class HybridWorkflowScreen extends StatelessWidget {
               ],
             ),
           ),
-    
+
           Positioned(
-            top: 40,
+            top: 0,
             left: 20,
             right: 20,
             child: HcNormalAppbarWidget(
               title: title,
+              textColor: AppColors.white,
             ),
           ),
         ],

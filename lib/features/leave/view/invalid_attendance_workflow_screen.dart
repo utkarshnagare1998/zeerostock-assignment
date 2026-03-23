@@ -40,19 +40,22 @@ class InvalidAttendanceWorkflowScreen extends StatelessWidget {
                       Get.delete<InvalidAttendanceWorkflowController>(tag: requestId);
                     },
                     builder: (controller) {
-                        return WorkflowCustomWidget(
-                          title: "Approval Workflow",
-                          levels: controller.workflowLevels,
-                          isLoading: controller.isLoading,
-                          errorMessage: controller.errorMessage,
-                          onApprove: null,
-                          onReject: null,
-                          onRefresh: () {
-                            controller.fetchWorkflowData();
-                          },
-                          shrinkWrap: false,
-                          physics: const BouncingScrollPhysics(),
-                          // listPadding: const EdgeInsets.all(20),
+                        return Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: WorkflowCustomWidget(
+                            title: "Approval Workflow",
+                            levels: controller.workflowLevels,
+                            isLoading: controller.isLoading,
+                            errorMessage: controller.errorMessage,
+                            onApprove: null,
+                            onReject: null,
+                            onRefresh: () {
+                              controller.fetchWorkflowData();
+                            },
+                            shrinkWrap: false,
+                            physics: const BouncingScrollPhysics(),
+                            // listPadding: const EdgeInsets.all(20),
+                          ),
                         );
                       },
                     ),
@@ -60,7 +63,7 @@ class InvalidAttendanceWorkflowScreen extends StatelessWidget {
                 ],
               ),
                Positioned(
-                top: 40,
+                top: 0,
                 left: 20,
                 right: 20,
                 child: HcNormalAppbarWidget(

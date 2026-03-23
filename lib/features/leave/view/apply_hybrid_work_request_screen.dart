@@ -128,7 +128,7 @@ class ApplyHybridWorkRequestScreen extends StatelessWidget {
                 ],
               ),
               Positioned(
-                top: 40,
+                top: 0,
                 left: 10,
                 right: 20,
                 child: HcNormalAppbarWidget(

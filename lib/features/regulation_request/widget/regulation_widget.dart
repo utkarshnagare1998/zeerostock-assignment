@@ -189,7 +189,7 @@ class RegulationWidget extends StatelessWidget {
                 _buildTotalHoursRow("Total Hours", totalHours!),
               ],
 
-              8.height,
+              5.height,
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

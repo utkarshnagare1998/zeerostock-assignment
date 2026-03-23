@@ -236,7 +236,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
           label,
           style: AppTextStyle.smallNormalText.copyWith(
             color: Colors.white.withValues(alpha:0.5),
-            fontSize: 11,
+            fontSize: 14,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -246,7 +246,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
           style: AppTextStyle.smallNormalText.copyWith(
             color: Colors.white,
             fontSize: 13,
-            fontWeight: FontWeight.w600,
+            fontWeight: FontWeight.w500,
           ),
           maxLines: 2,
           overflow: TextOverflow.ellipsis,

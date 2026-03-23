@@ -24,7 +24,6 @@ class AssetCheckInOutCard extends StatelessWidget {
         final bool isExpanded = controller.expandedUserNameCardId == cardId;
 
         return Container(
-          margin: const EdgeInsets.fromLTRB(8, 0, 0, 12),
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             color: AppColors.cardBackgroundColor,
@@ -137,7 +136,7 @@ class AssetCheckInOutCard extends StatelessWidget {
           style: AppTextStyle.smallNormalText.copyWith(
             color: AppColors.white,
             fontWeight: FontWeight.w500,
-            fontSize: 16,
+            fontSize: 14,
           ),
         ),
         InkWell(
@@ -148,8 +147,8 @@ class AssetCheckInOutCard extends StatelessWidget {
             overflow: isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
             style: AppTextStyle.smallNormalText.copyWith(
               color: AppColors.textGreyColor,
-              fontWeight: FontWeight.w600,
-              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              fontSize: 13,
             ),
           ),
         ),

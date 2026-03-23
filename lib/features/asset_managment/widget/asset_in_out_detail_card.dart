@@ -169,7 +169,7 @@ class AssetInOutDetailCard extends StatelessWidget {
             style: AppTextStyle.smallNormalText.copyWith(
               color: AppColors.white,
               fontWeight: FontWeight.w500,
-              fontSize: 16,
+              fontSize: 14,
             ),
           ),
           InkWell(
@@ -180,8 +180,8 @@ class AssetInOutDetailCard extends StatelessWidget {
               overflow: isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
               style: AppTextStyle.smallNormalText.copyWith(
                 color: AppColors.textGreyColor,
-                fontWeight: FontWeight.w600,
-                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                fontSize: 13,
               ),
             ),
           ),

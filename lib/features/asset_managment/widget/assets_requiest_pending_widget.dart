@@ -52,7 +52,7 @@ class AssetRequestCard extends StatelessWidget {
                   child: Text(
                     request.memberName,
                     style: AppTextStyle.largeHeader.copyWith(
-                      fontSize: 19,
+                      fontSize: 18,
                       fontWeight: FontWeight.w600,
                       color: AppColors.white,
                     ),
