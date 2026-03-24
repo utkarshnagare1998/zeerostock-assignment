@@ -133,4 +133,15 @@ class HostelFeesRepo {
       return null;
     }
   }
+  Future<dynamic> deleteInstallment({required String installmentId}) async {
+    try {
+      final response = await _service.deleteRequest(
+        "${EndPoint.deleteFeesDetails}$installmentId",
+      );
+      return response;
+    } catch (e) {
+      LoggerService.log("Error in deleteInstallment: $e");
+      return null;
+    }
+  }
 }

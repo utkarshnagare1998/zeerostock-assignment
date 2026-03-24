@@ -86,6 +86,8 @@ class EndPoint {
   static const String initicalPaymentUrl = '$_apiPath/fees-payment/upi/initiate';
   static const String paymentProcessUrl = '$_apiPath/fees-payment/upi/process-response';
   static const String getFeesPaymentHistoryUrl = '$_apiPathNoSlash/fees-payment/client/'; 
+   static const String deleteFeesDetails =
+      '$_apiPath/fees-installment/installment/';
 
   // --- Certificate ---
   static const String getApprovedCertificateUrl = '$_apiPath/certificate_requests/approved';
