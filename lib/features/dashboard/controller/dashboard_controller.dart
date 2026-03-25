@@ -542,9 +542,9 @@ Future<void> fetchPipAndHostelPermission() async {
           GetStorage().write(LocalStorageKeyStrings.shiftId.toString(), derivedId);
         }
       }
-      final DateTime nowUtc = DateTime.now().toUtc();
-      final String hhmmss = nowUtc.toIso8601String();
-      final String isoDate = DateFormat('yyyy-MM-dd').format(nowUtc);
+      final DateTime now = DateTime.now();
+      final String hhmmss = now.toUtc().toIso8601String();
+      final String isoDate = DateFormat('yyyy-MM-dd').format(now);
 
       Map<String, dynamic> data = {
         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
@@ -605,17 +605,14 @@ Future<void> fetchPipAndHostelPermission() async {
           break;
       }
 
-      final response = await dashboardRepo.puntchInOut(data: data,clientID:clientID);
-      if (response['success'] == true) {
-        ToastServices.success("Success", response['message'].toString());
-        await calendarController.getAttendanceData();
-        return true;
-      } else {
-        ToastServices.error("Error", response['message'].toString());
-        return false;
-      }
+      final res = await dashboardRepo.puntchInOut(data: data, clientID: clientID);
+      res['success'] 
+          ? ToastServices.success("Success", res['message'])
+          : ToastServices.error("Error", res['message']);
+      if (res['success']) await calendarController.getAttendanceData();
+      return res['success'];
     } catch (e) {
-    ToastServices.error("Error", "Oops! Something went wrong. Please try again.");
+      ToastServices.error("Error", e.toString().replaceFirst("Exception: ", ""));
       return false;
     } finally {
       hideLoadingDialog();
@@ -630,7 +627,7 @@ Future<void> fetchPipAndHostelPermission() async {
       String? shiftId = GetStorage().read(LocalStorageKeyStrings.shiftId);
     final DateTime yesterday = DateTime.now().subtract(const Duration(days: 1));
       final String isoPunchInDate = DateFormat('yyyy-MM-dd').format(yesterday);
-    final String outTime = DateFormat('HH:mm:ss').format(DateTime.now().toUtc());
+    final String outTime = DateTime.now().toUtc().toIso8601String();
 
       Map<String, dynamic> data = {
         "client_id": GetStorage().read(LocalStorageKeyStrings.clientId),
@@ -734,45 +731,21 @@ Future<void> fetchPipAndHostelPermission() async {
         data["longitude"] = position.longitude.toString();
       }
 
-      final response = await dashboardRepo.puntchInOut(data: data,clientID: clientID);
-
-      if (response['success'] == true) {
-        ToastServices.success("Success", response['message'].toString());
-
-      final String yesterdayMonth = yesterday.month.toString().padLeft(2, '0');
-        final String yesterdayYear = yesterday.year.toString();
-
-      await calendarController.fetchAttendanceForMonth(yesterdayMonth, yesterdayYear);
+      final res = await dashboardRepo.puntchInOut(data: data, clientID: clientID);
+      if (res['success']) {
+        ToastServices.success("Success", res['message']);
+        await calendarController.fetchAttendanceForMonth(yesterday.month.toString().padLeft(2, '0'), yesterday.year.toString());
         calendarController.refreshAttendanceForDate(yesterday);
-
-      final yesterdayAttendance = calendarController.getAttendanceForDate(yesterday);
-        if (yesterdayAttendance != null) {
-          bool hasServerPunchOutData = false;
-
-          if (yesterdayAttendance.outTime != null) {
-            hasServerPunchOutData = true;
-          } else if (yesterdayAttendance.workPeriods != null) {
-            for (var period in yesterdayAttendance.workPeriods!) {
-              if (period.punchOutTime != null) {
-                hasServerPunchOutData = true;
-                break;
-              }
-            }
-          }
-
-          if (hasServerPunchOutData) {
-            fixWorkPeriodOutTime(yesterdayAttendance, outTime);
-          }
+        final attend = calendarController.getAttendanceForDate(yesterday);
+        if (attend != null && (attend.outTime != null || (attend.workPeriods?.any((p) => p.punchOutTime != null) ?? false))) {
+          fixWorkPeriodOutTime(attend, outTime);
         }
-        // calendarController.selectDate(yesterday);
-
-        return true;
       } else {
-        ToastServices.error("Error", response['message'].toString());
-        return false;
+        ToastServices.error("Error", res['message']);
       }
+      return res['success'];
     } catch (e) {
-    ToastServices.error("Error", "Oops! Something went wrong. Please try again.");
+      ToastServices.error("Error", e.toString().replaceFirst("Exception: ", ""));
       return false;
     } finally {
       hideLoadingDialog();
