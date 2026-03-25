@@ -910,21 +910,61 @@ class _FeesDetailsScreenState extends State<FeesDetailsScreen>
                                         color: AppColors.white,
                                       ),
                                     ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: statusColor.withOpacity(0.1),
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Text(
-                                        statusLabel,
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w500,
-                                          color: statusColor,
+                                    Row(
+                                      children: [
+                                        if (statusLabel == "Pending")
+                                          GestureDetector(
+                                            onTap: () {
+                                              showDialog(
+                                                context: context,
+                                                builder: (context) => AlertDialog(
+                                                  backgroundColor: AppColors.cardBackgroundColor,
+                                                  title:  Text("Confirmation", style: AppTextStyle.hintStyle.copyWith(color: AppColors.white, fontWeight: FontWeight.bold)),
+                                                  content:  Text("Are you sure you want to delete this installment?", style: AppTextStyle.hintStyle.copyWith(color: AppColors.white)),
+                                                  actions: [
+                                                    TextButton(
+                                                      onPressed: () => LocalStorageKeyStrings.appNavKey.currentContext!.pop(),
+                                                      child:  Text("Cancel", style: AppTextStyle.hintStyle.copyWith(color: AppColors.white)),
+                                                    ),
+                                                    TextButton(
+                                                      onPressed: () {
+                                                       LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+                                                        controller.deleteInstallment(installmentId: installment.id);
+                                                      },
+                                                      child:  Text("Delete", style: AppTextStyle.hintStyle.copyWith(color: AppColors.redColor, fontWeight: FontWeight.bold)),
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            },
+                                            behavior: HitTestBehavior.opaque,
+                                            child: Container(
+                                              margin: const EdgeInsets.only(right: 8.0),
+                                              padding: const EdgeInsets.all(6),
+                                              decoration: BoxDecoration(
+                                                color: AppColors.redColor.withOpacity(0.15),
+                                                borderRadius: BorderRadius.circular(8),
+                                              ),
+                                              child: const Icon(Icons.delete_outline, color: AppColors.redColor, size: 20),
+                                            ),
+                                          ),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 8, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            color: statusColor.withOpacity(0.1),
+                                            borderRadius: BorderRadius.circular(12),
+                                          ),
+                                          child: Text(
+                                            statusLabel,
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w500,
+                                              color: statusColor,
+                                            ),
+                                          ),
                                         ),
-                                      ),
+                                      ],
                                     ),
                                   ],
                                 ),

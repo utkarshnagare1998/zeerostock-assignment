@@ -27,6 +27,7 @@ abstract class IFeesRepo {
   Future<AdmissionPendingFeesModel?> getPendingFees(
       {required Map<String, dynamic> data, String? admissionId});
   Future<GetAcademicSessionModel?> getAcademicSessionss({String? clientId});
+  Future<dynamic> deleteInstallment({required String installmentId});
 }
 
 class FeesRepo implements IFeesRepo {
@@ -167,6 +168,18 @@ class FeesRepo implements IFeesRepo {
       getAcademicSessionModel = GetAcademicSessionModel.fromJson(response);
       return getAcademicSessionModel;
     } catch (e) {
+      return null;
+    }
+  }
+  @override
+  Future<dynamic> deleteInstallment({required String installmentId}) async {
+    try {
+      final response = await _service.deleteRequest(
+        "${EndPoint.deleteFeesDetails}$installmentId",
+      );
+      return response;
+    } catch (e) {
+      LoggerService.log("Error in delete Installment: $e");
       return null;
     }
   }

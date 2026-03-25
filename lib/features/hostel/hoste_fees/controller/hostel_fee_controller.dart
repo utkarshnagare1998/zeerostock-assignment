@@ -478,6 +478,31 @@ Future getFeesTotalDetailsFromApi() async {
       fetchFeesDetails();
     }
   }
+  Future<void> deleteInstallment({required String installmentId}) async {
+    try {
+      isLoading = true;
+      update([feeDetailsId]);
+      
+      final response = await feesRepo.deleteInstallment(installmentId: installmentId);
+      
+      if (response != null && response["success"] == true) {
+        String message = response["message"] ?? "Installment deleted successfully";
+        ToastServices.success("Success", message);
+        await _refreshAllData();
+      } else {
+        String message = response != null && response["message"] != null 
+            ? response["message"] 
+            : "Failed to delete installment";
+        ToastServices.error("Error", message);
+      }
+    } catch (e) {
+      LoggerService.log("Error in deleteInstallment controller: $e");
+      ToastServices.error("Error", "An unexpected error occurred");
+    } finally {
+      isLoading = false;
+      update([feeDetailsId]);
+    }
+  }
 }
 
 
