@@ -53,7 +53,7 @@ class DashboardRepo implements IDashboardRepo {
       final res = await _service.postRequest("${EndPoint.attendanceInOut}", body: data);
       return {"success": true, "message": res?['message'] ?? "Success"};
     } catch (e) {
-      return {"success": false, "message": e.toString().replaceFirst("Exception: ", "")};
+      return {"success": false, "message": e.toString()};
     }
   }
 

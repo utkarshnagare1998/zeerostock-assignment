@@ -612,7 +612,7 @@ Future<void> fetchPipAndHostelPermission() async {
       if (res['success']) await calendarController.getAttendanceData();
       return res['success'];
     } catch (e) {
-      ToastServices.error("Error", e.toString().replaceFirst("Exception: ", ""));
+      ToastServices.error("Error", e.toString());
       return false;
     } finally {
       hideLoadingDialog();
@@ -745,7 +745,7 @@ Future<void> fetchPipAndHostelPermission() async {
       }
       return res['success'];
     } catch (e) {
-      ToastServices.error("Error", e.toString().replaceFirst("Exception: ", ""));
+      ToastServices.error("Error", e.toString());
       return false;
     } finally {
       hideLoadingDialog();
