@@ -374,7 +374,7 @@ Future<void> pickResumedTime(BuildContext context) async {
       String errorMessage = "Failed to upload file";
       if (e.toString().contains('Exception:')) {
         errorMessage = e.toString()
-            .replaceFirst('Exception:', '')
+            .replaceFirst('.', '')
             .replaceAll('Exception ', '')
             .trim();
       }
@@ -470,7 +470,7 @@ Future<void> pickResumedTime(BuildContext context) async {
       String errorMessage = "Upload failed";
       if (e.toString().contains('Exception:')) {
         errorMessage = e.toString()
-            .replaceFirst('Exception:', '')
+            .replaceFirst('.', '')
             .replaceAll('Exception ', '')
             .trim();
       }
