@@ -6,10 +6,8 @@ import '../../../utils/date_conversion.dart';
 import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/pagination/pagination_widget.dart';
 import '../../../utils/constants/app_colors.dart';
-import '../../../utils/constants/app_images.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/themes/app_text_style.dart';
-import '../../../utils/widgets/backgourn_image_widget.dart';
 import '../../../utils/widgets/data_not_found/data_not_found_button_widget.dart';
 import '../../../utils/widgets/hc_normal_appbar_widget.dart';
 import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -993,7 +991,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                 margin: const EdgeInsets.symmetric(horizontal: 3),
-                                child: const Center(child: Text("Hybrid")),
+                                child: const Center(child: Text("Work From Home")),
                               ),
                             ),
                           if (hasInvpPermission)
