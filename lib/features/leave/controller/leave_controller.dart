@@ -2321,8 +2321,8 @@ class LeaveController extends GetxController {
 
     isEditMode = true;
     editingLeaveId = leaveRequest.id;
-    selectedLeaveType = _displayLeaveTypeName(leaveRequest.leaveType);
-    selectedLeaveTypeKey = leaveRequest.leaveType;
+    selectedLeaveType = _displayLeaveTypeName(leaveRequest.leaveTypeDetails.name);
+    selectedLeaveTypeKey = leaveRequest.leaveTypeDetails.name;
     selectedLeaveTypeId = leaveRequest.id;
     leaveCancleReason = false;
 

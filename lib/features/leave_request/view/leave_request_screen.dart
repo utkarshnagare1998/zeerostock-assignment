@@ -219,7 +219,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                             "Unknown User",
                                         lastname: request.user?.lastName ??
                                             "Unknown User",
-                                        leaveType: _formatLeaveType(request.leaveType),
+                                        leaveType: _formatLeaveType(request.leaveTypeDetails.name),
                                         status: request.status?.name.toLowerCase() ?? "",
                                         fromDate: fromDate,
                                         toDate: toDate,

@@ -613,7 +613,7 @@ Widget _buildHybridWorkContent(LeaveController controller) {
           final isExpanded = controller.isCardExpanded(index);
 
           return CustomLeaveHistoryCardWidget(
-            title: _displayLeaveType(leave.leaveType),
+            title: _displayLeaveType(leave.leaveTypeDetails.name),
             days: _formatDaysLabel(leave.noOfDays),
             dateRange: dateRangeDisplay.toString(),
             status: leave.status ?? '',

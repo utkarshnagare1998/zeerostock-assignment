@@ -349,7 +349,7 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
       
             /// AppBar
             Positioned(
-              top: 40,
+              top: 0,
               left: 20,
               right: 20,
               child: HcNormalAppbarWidget(

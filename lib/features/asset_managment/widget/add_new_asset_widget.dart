@@ -821,7 +821,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
 
           /// AppBar
           Positioned(
-            top: 40,
+            top: 0,
             left: 20,
             right: 20,
             child: HcNormalAppbarWidget(
