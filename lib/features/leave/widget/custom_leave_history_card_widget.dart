@@ -417,7 +417,7 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                                 return;
                               }
                               EnhancedCancelReasonSheet.showCancelSheet(
-                                leaveType: leaveRequest!.leaveType ?? "Leave",
+                                leaveType: leaveRequest!.leaveTypeDetails.name ?? "Leave",
                                 leaveDate: from,
                                 leaveFrom: from,
                                 leaveTill: till,

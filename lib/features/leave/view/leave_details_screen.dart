@@ -191,7 +191,7 @@ class LeaveDetailsScreen extends StatelessWidget {
                                 Expanded(
                                   child: _buildDetailField(
                                     label: "Leave Type",
-                                    value: _displayLeaveType(request.leaveType),
+                                    value: _displayLeaveType(request.leaveTypeDetails.name),
                                   ),
                                 ),
                                 16.width,
@@ -311,7 +311,7 @@ class LeaveDetailsScreen extends StatelessWidget {
             ),
 
             Positioned(
-              top: 40,
+              top: 0,
               left: 15,
               right: 20,
               child: HcNormalAppbarWidget(

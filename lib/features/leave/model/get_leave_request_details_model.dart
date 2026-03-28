@@ -19,7 +19,7 @@ class GetLeaveRequestDetailsModel {
 
 class LeaveRequest {
     String? id;
-    String? leaveType;
+   
     DateTime? leaveFrom;
     DateTime? leaveTill;
     String? leaveReason;
@@ -38,10 +38,11 @@ class LeaveRequest {
     DateTime? updatedAt;
      Shift shift;
     List<dynamic>? leaveAttachmentMapping;
+     LeaveTypeDetails leaveTypeDetails;
 
     LeaveRequest({
         this.id,
-        this.leaveType,
+      
         this.leaveFrom,
         this.leaveTill,
         this.leaveReason,
@@ -60,11 +61,11 @@ class LeaveRequest {
         this.updatedAt,
        required this.shift,
         this.leaveAttachmentMapping,
+          required this.leaveTypeDetails,
     });
 
     factory LeaveRequest.fromJson(Map<String, dynamic> json) => LeaveRequest(
         id: json["id"],
-        leaveType: json["leave_type"],
         leaveFrom: json["leave_from"] == null ? null : DateTime.tryParse(json["leave_from"]),
         leaveTill: json["leave_till"] == null ? null : DateTime.tryParse(json["leave_till"]),
         leaveReason: json["leave_reason"],
@@ -83,11 +84,11 @@ class LeaveRequest {
         updatedAt: json["updated_at"] == null ? null : DateTime.tryParse(json["updated_at"]),
         shift: Shift.fromJson(json["shift"]),
         leaveAttachmentMapping: json["leave_attachment_mapping"] == null ? [] : List<dynamic>.from(json["leave_attachment_mapping"].map((x) => x)),
+         leaveTypeDetails: LeaveTypeDetails.fromJson(json["leave_type_details"]),
     );
 
     Map<String, dynamic> toJson() => {
         "id": id,
-        "leave_type": leaveType,
         "leave_from": leaveFrom?.toIso8601String(),
         "leave_till": leaveTill?.toIso8601String(),
         "leave_reason": leaveReason,
@@ -105,6 +106,27 @@ class LeaveRequest {
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
          "shift": shift.toJson(),
+          "leave_type_details": leaveTypeDetails.toJson(),
+    };
+}
+
+class LeaveTypeDetails {
+    String id;
+    String name;
+
+    LeaveTypeDetails({
+        required this.id,
+        required this.name,
+    });
+
+    factory LeaveTypeDetails.fromJson(Map<String, dynamic> json) => LeaveTypeDetails(
+        id: json["id"],
+        name: json["name"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "name": name,
     };
 }
 

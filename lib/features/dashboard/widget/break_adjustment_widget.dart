@@ -245,7 +245,7 @@ class BreakAdjustmentWidget extends StatelessWidget {
             ),
 
             Positioned(
-              top: 40,
+              top: 0,
               left: 20,
               right: 20,
               child: HcNormalAppbarWidget(
