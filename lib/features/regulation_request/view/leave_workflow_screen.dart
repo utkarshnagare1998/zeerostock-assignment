@@ -35,15 +35,16 @@ class LeaveWorkflowScreen extends StatefulWidget {
 class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
   late LeaveWorkflowController controller;
 
-  @override
-  void initState() {
-    super.initState();
-    controller = Get.put(LeaveWorkflowController());
-    controller.fetchWorkflowDetails(widget.triggerId);
-    if (widget.leaveRequest?.id != null) {
-      controller.fetchLeaveDetails(widget.leaveRequest!.id!);
-    }
+ @override
+void initState() {
+  super.initState();
+  controller = Get.put(LeaveWorkflowController());
+  controller.isReasonExpanded = false; 
+  controller.fetchWorkflowDetails(widget.triggerId);
+  if (widget.leaveRequest?.id != null) {
+    controller.fetchLeaveDetails(widget.leaveRequest!.id!);
   }
+}
 
   @override
   void dispose() {
@@ -177,6 +178,8 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
       id: LeaveWorkflowController.shiftUpdate,
       builder: (ctrl) {
         final shiftDisplay = ctrl.shiftName ?? leaveRequest.shiftId ?? '-';
+        final employeeName = '${leaveRequest.user?.firstName ?? ""} ${leaveRequest.user?.lastName ?? ""}'.trim();
+        
         return Container(
           margin: const EdgeInsets.fromLTRB(16, 0, 16, 4),
           padding: const EdgeInsets.all(16),
@@ -196,31 +199,34 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
                   fontSize: 15,
                 ),
               ),
-              12.height,
+              16.height,
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  Expanded(child: _buildDetailSection('Employee Name', employeeName.isNotEmpty ? employeeName : 'Unknown User')),
                   Expanded(child: _buildDetailSection('Leave Type', leaveTypeName)),
-                  16.width,
+
+                ],
+              ),
+              12.height,
+              Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
                   Expanded(child: _buildDetailSection('From Date', fromDate)),
-                ],
-              ),
-              12.height,
-              Row(
-                children: [
                   Expanded(child: _buildDetailSection('To Date', toDate)),
-                  16.width,
-                  Expanded(child: _buildDetailSection('No. of Days', noOfDays)),
+
                 ],
               ),
               12.height,
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Expanded(child: _buildDetailSection('Shift', shiftDisplay)),
-                  16.width,
-                  Expanded(child: _buildExpandableReason('Reason', reason, ctrl)),
+                Expanded(child: _buildDetailSection('No. of Days', noOfDays)),
+                Expanded(child: _buildDetailSection('Shift', shiftDisplay)),
                 ],
               ),
+              12.height,
+               _buildExpandableReason('Reason', reason, ctrl),
             ],
           ),
         );
@@ -277,7 +283,7 @@ class _LeaveWorkflowScreenState extends State<LeaveWorkflowScreen> {
               fontSize: 13,
               fontWeight: FontWeight.w600,
             ),
-            maxLines: ctrl.isReasonExpanded ? null : 2,
+            maxLines: ctrl.isReasonExpanded ? null : 1,
             overflow: ctrl.isReasonExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
           ),
         ],
