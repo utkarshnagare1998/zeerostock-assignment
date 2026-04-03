@@ -332,7 +332,7 @@ class _AssetRequestDetailWithTabsScreenState
 
           final checkout = controller.selectedCheckoutDetails!;
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(20.0),
+            padding: const EdgeInsets.symmetric(vertical: 15,horizontal: 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

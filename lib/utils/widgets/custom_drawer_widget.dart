@@ -652,7 +652,7 @@ final bool isManager =
                             permissionCode: 'MA',
                             requiredActions: const ['read'],
                             title: "Resign Request",
-                            icon: Icons.laptop_mac_outlined,
+                            icon: Icons.exit_to_app,
                             onTap: () {
                               _navigateAndPop(
                                   context, AppRoutes.myApprovalResignationRequestScreen);
@@ -752,6 +752,7 @@ final bool isManager =
                   onTap: () {
                     if (GetStorage().read(LocalStorageKeyStrings.tripsId) ==
                         null) {
+                      GetStorage().write(LocalStorageKeyStrings.isLogin, false);
                       LocalStorageKeyStrings.appNavKey.currentContext
                           ?.go(AppRoutes.group);
                     } else {

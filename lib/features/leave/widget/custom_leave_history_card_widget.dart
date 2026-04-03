@@ -417,7 +417,7 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                                 return;
                               }
                               EnhancedCancelReasonSheet.showCancelSheet(
-                                leaveType: leaveRequest!.leaveType ?? "Leave",
+                                leaveType: leaveRequest!.leaveTypeDetails.name ?? "Leave",
                                 leaveDate: from,
                                 leaveFrom: from,
                                 leaveTill: till,
@@ -437,8 +437,7 @@ class CustomLeaveHistoryCardWidget extends StatelessWidget {
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.redColorDark,
                               foregroundColor: AppColors.white,
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 10, horizontal: 12),
+                              
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                               ),

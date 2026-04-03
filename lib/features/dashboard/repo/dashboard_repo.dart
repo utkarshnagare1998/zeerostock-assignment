@@ -48,29 +48,12 @@ class DashboardRepo implements IDashboardRepo {
 
   @override
   Future<Map<String, dynamic>> puntchInOut(
-      {required Map<String, dynamic> data ,  required String clientID}) async {
+      {required Map<String, dynamic> data, required String clientID}) async {
     try {
-      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
-      final response = await _service.postRequest(
-      "${EndPoint.attendanceInOut}",
-      body: data
-      );
-      log("Punch In/Out Response: $response");
-      return response;
+      final res = await _service.postRequest("${EndPoint.attendanceInOut}", body: data);
+      return {"success": true, "message": res?['message'] ?? "Success"};
     } catch (e) {
-      log("Error in punchInOut: $e");
-
-      if (e is DioError && e.response != null) {
-        final responseData = e.response!.data;
-        log("Error response: $responseData");
-        if (responseData is Map && responseData.containsKey('message')) {
-          return {"success": false, "message": responseData['message']};
-        }
-      }
-      return {
-        "success": false,
-        "message": "An unexpected error occurred. Please try again."
-      };
+      return {"success": false, "message": e.toString()};
     }
   }
 

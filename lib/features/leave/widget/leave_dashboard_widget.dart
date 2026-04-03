@@ -123,7 +123,10 @@ class LeaveDashboardWidget extends StatelessWidget {
                          LocalStorageKeyStrings.appNavKey.currentContext
                                     ?.push(
                           AppRoutes.leaveTypeScreen,
-                        );
+                        ).then((_) {
+                           controller.expandedLeaveTypeIndex = null;
+                           controller.update([LeaveController.leaveCountWidgetKey]);
+                        });
                       }
                                
                     },
@@ -191,6 +194,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                           title: _displayLeaveType(group.leaveType),
                           used: _toDouble(group.taken),
                           total: _toDouble(group.total),
+                          onTap: () {},
                         );
                       }),
                     ],
@@ -199,7 +203,7 @@ class LeaveDashboardWidget extends StatelessWidget {
               );
             } else {
               return SizedBox(
-                height: 85,
+                height: 90,
                 child: ListView.builder(
                   padding: EdgeInsets.zero,
                   physics: const BouncingScrollPhysics(),
@@ -212,6 +216,8 @@ class LeaveDashboardWidget extends StatelessWidget {
                       title: _displayLeaveType(group.leaveType),
                       used: _toDouble(group.taken),
                       total: _toDouble(group.total),
+                      isExpanded: controller.isLeaveTypeCardExpanded(index),
+                      onTap: () => controller.toggleLeaveTypeCardExpansion(index),
                     );
                   },
                 ),
@@ -234,90 +240,52 @@ class LeaveDashboardWidget extends StatelessWidget {
                     final bool hasHWPermission = bottomNavController.hasPermissionAction('HW', 'create');
                     final bool hasINVPPermission = bottomNavController.hasPermissionAction('INVP', 'my_own');
 
-                  if (hasBAPermission) {
-                    return SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: [
-                            _buildTabButton("Leaves", 0, controller.selectedTabIndex, controller.selectTab),
-                           8.width,
-                            _buildTabButton("Regularize", 1, controller.selectedTabIndex, controller.selectTab),
-                           8.width,
-                            _buildTabButton("Comp off", 2, controller.selectedTabIndex, controller.selectTab),
-                           8.width,
-                          _buildTabButton(
-                              "Break Adjustment",
-                              3,
-                              controller.selectedTabIndex,
-                              controller.selectTab),
-                          if (hasHWPermission) ...[
-                            8.width,
-                            _buildTabButton(
-                                "Hybrid Work Request",
-                                4,
-                                controller.selectedTabIndex,
-                                controller.selectTab),
-                          ],
-                        
-                         
-                         
-                          8.width,
-                          if (hasINVPPermission) _buildTabButton(
-                              "Invalid Attendance Requests",
-                              5,
-                              controller.selectedTabIndex,
-                              controller.selectTab),
-                        ],
-                      ),
-                    );
-                  } else {
-                    return SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(
-                        children: [
-                          _buildTabButton(
-                              "Leaves",
-                              0,
-                              controller.selectedTabIndex,
-                              controller.selectTab),
-                           8.width,
-                          _buildTabButton(
-                              "Regularize",
-                              1,
-                              controller.selectedTabIndex,
-                              controller.selectTab),
-                          8.width,
-                          _buildTabButton(
-                              "Comp off",
-                              2,
-                              controller.selectedTabIndex,
-                              controller.selectTab),
-                          if (hasHWPermission) ...[
-                             8.width,
-                            _buildTabButton(
-                                "Hybrid Work Request",
-                                4,
-                                controller.selectedTabIndex,
-                                controller.selectTab),
-                          ],
-                          
-                        
-                          
-                          8.width,
-                          if (hasINVPPermission) _buildTabButton(
-                              "Invalid Attendance Requests",
-                              5,
-                              controller.selectedTabIndex,
-                              controller.selectTab),
-                        ],
-                      ),
-                    );
-                  }
-                }),
+                    List<Widget> tabWidgets = [
+                      _buildTabButton("Leaves", 0, controller.selectedTabIndex, controller.selectTab),
+                      _buildTabButton("Regularize", 1, controller.selectedTabIndex, controller.selectTab),
+                      _buildTabButton("Comp off", 2, controller.selectedTabIndex, controller.selectTab),
+                    ];
+
+                    if (hasBAPermission) {
+                      tabWidgets.add(_buildTabButton("Break Adjustment", 3, controller.selectedTabIndex, controller.selectTab));
+                    }
+                    if (hasHWPermission) {
+                      tabWidgets.add(_buildTabButton("Work From Home Requests", 4, controller.selectedTabIndex, controller.selectTab));
+                    }
+                    if (hasINVPPermission) {
+                      tabWidgets.add(_buildTabButton("Invalid Attendance Requests", 5, controller.selectedTabIndex, controller.selectTab));
+                    }
+                    bool fewTabs = tabWidgets.length <= 3;
+
+                    List<Widget> rowChildren = [];
+                    for (int i = 0; i < tabWidgets.length; i++) {
+                      rowChildren.add(
+                        fewTabs ? Expanded(child: tabWidgets[i]) : tabWidgets[i]
+                      );
+                      if (i < tabWidgets.length - 1) {
+                        rowChildren.add(8.width);
+                      }
+                    }
+
+                    if (fewTabs) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: rowChildren,
+                        ),
+                      );
+                    } else {
+                      return SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(
+                          children: rowChildren,
+                        ),
+                      );
+                    }
+                  },
+                ),
                 const SizedBox(height: 4),
                 const Divider(color: AppColors.textGreyColor),
               ],
@@ -645,7 +613,7 @@ Widget _buildHybridWorkContent(LeaveController controller) {
           final isExpanded = controller.isCardExpanded(index);
 
           return CustomLeaveHistoryCardWidget(
-            title: _displayLeaveType(leave.leaveType),
+            title: _displayLeaveType(leave.leaveTypeDetails.name),
             days: _formatDaysLabel(leave.noOfDays),
             dateRange: dateRangeDisplay.toString(),
             status: leave.status ?? '',

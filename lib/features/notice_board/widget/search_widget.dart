@@ -52,9 +52,9 @@ class _SearchTextFieldState extends State<SearchTextField> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: AppColors.cardBackgroundColor,
+        color: AppColors.white.withValues(alpha: 0.15),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.parentBgColor.withValues(alpha:0.2)),
+        border: Border.all(color: AppColors.white.withValues(alpha: 0.2)),
       ),
       child: TextField(
         controller: widget.controller,
@@ -63,12 +63,13 @@ class _SearchTextFieldState extends State<SearchTextField> {
         style: const TextStyle(color: Colors.white),
         decoration: InputDecoration(
           hintText: widget.hintText,
-          hintStyle: TextStyle(color: AppColors.textGreyColor.withValues(alpha:0.6)),
+          hintStyle: TextStyle(color: AppColors.white.withValues(alpha: 0.6)),
           border: InputBorder.none,
-          icon: const Icon(Icons.search, color: AppColors.textGreyColor),
+          // padding: const EdgeInsets.symmetric(vertical: 12),
+          icon: Icon(Icons.search, color: AppColors.white.withValues(alpha: 0.7)),
           suffixIcon: widget.controller.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear, color: AppColors.textGreyColor, size: 20),
+                  icon: Icon(Icons.clear, color: AppColors.white.withValues(alpha: 0.7), size: 20),
                   onPressed: () {
                     widget.controller.clear();
                     if (widget.onChanged != null) {

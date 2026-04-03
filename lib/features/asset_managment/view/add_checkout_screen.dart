@@ -112,460 +112,463 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
         backgroundColor: AppColors.backgroundColor,
         body: Stack(
           children: [
-            Column(
-              children: [
-                const BackgroundImageWidget(
-                  mobileHeightFactor: 0.25,
-                  webHeight: 0.2,
-                  imagePath: AppImages.dashboardScreenBgImage,
-                ),
-                
-                Expanded(
-                  child: TabBarView(
-                    controller: _tabController,
-                    children: [
-                      SingleChildScrollView(
-                        padding: const EdgeInsets.all(20.0),
-                        child: Form(
-                          key: _formKey,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                             
-                             
-                              GetBuilder<AssetCheckoutController>(
-                                id: checkoutController.assetCheckoutKey,
-                                builder: (controller) {
-                                  final dropdownItems = controller.getAssetCheckoutList;
-                                  final query = controller.assetTypeSearchController.text.toLowerCase();
-                                  final isFullMatch = controller.selectedCheckoutName?.toLowerCase() == query;
-
-                                  final filteredItems = dropdownItems.where((item) {
-                                    if (query.isEmpty || isFullMatch) return true;
-                                    final name = item['name']?.toString().toLowerCase() ?? '';
-                                    return name.contains(query);
-                                  }).toList();
-
-                                  return Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Text(
-                                            'Asset Type ',
-                                            style: AppTextStyle.smallNormalText.copyWith(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w500,
-                                              color: AppColors.white,
-                                            ),
-                                          ),
-                                          Text(
-                                            '*',
-                                            style: AppTextStyle.smallNormalText.copyWith(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w500,
-                                              color: AppColors.redColorDark,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      8.height,
-                                      CustomTextField(
-                                        border: true,
-                                        focusNode: controller.assetTypeFocusNode,
-                                        controller: controller.assetTypeSearchController,
-                                        hintText: 'Search asset type',
-                                        onChanged: controller.onAssetTypeSearchChanged,
-                                        suffixIcon: GestureDetector(
-                                          onTap: controller.toggleAssetTypeList,
-                                          child: Icon(
-                                            controller.isAssetTypeListVisible
-                                                ? Icons.keyboard_arrow_up
-                                                : Icons.keyboard_arrow_down,
-                                            color: AppColors.white,
-                                          ),
-                                        ),
-                                        validator: (value) {
-                                          if (controller.selectedCheckoutId == null) {
-                                            return 'Please select an asset type';
-                                          }
-                                          return null;
-                                        },
-                                      ),
-                                      if (controller.isAssetTypeListVisible)
-                                        Container(
-                                          constraints: const BoxConstraints(maxHeight: 200),
-                                          margin: const EdgeInsets.only(top: 4),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.cardBackgroundColor,
-                                            borderRadius: BorderRadius.circular(8),
-                                            border: Border.all(color: AppColors.parentBgColor.withValues(alpha:0.3)),
-                                          ),
-                                          child: ListView.builder(
-                                            shrinkWrap: true,
-                                            padding: EdgeInsets.zero,
-                                            itemCount: filteredItems.length,
-                                            itemBuilder: (context, index) {
-                                              final item = filteredItems[index];
-                                              bool isSelected = item['id']?.toString() == controller.selectedCheckoutId;
-                                              return Container(
-                                                decoration: BoxDecoration(
-                                                  border: isSelected
-                                                      ? Border.all(color: AppColors.parentBgColor, width: 2)
-                                                      : null,
-                                                  borderRadius: BorderRadius.circular(4),
-                                                ),
-                                                child: ListTile(
-                                                  title: Text(
-                                                    item['name'] ?? '',
-                                                    style: const TextStyle(color: Colors.white),
-                                                  ),
-                                                  onTap: () {
-                                                    controller.selectAssetCheckout(item['id']?.toString());
-                                                    controller.assetTypeFocusNode.unfocus();
-                                                  },
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                    ],
-                                  );
-                                },
-                              ),
-                              20.height,
-                              GetBuilder<AssetCheckoutController>(
-                                id: checkoutController.assetCheckoutKey,
-                                builder: (controller) {
-                                  final identifierItems = controller.getUniqueIdentifiersForSelectedAsset;
-                                  final query = controller.uniqueIdentifierSearchController.text.toLowerCase();
-                                  final isFullMatch = controller.selectedUniqueIdentifier?.toLowerCase() == query;
-
-                                  final filteredItems = identifierItems.where((item) {
-                                    if (query.isEmpty || isFullMatch) return true;
-                                    final name = item['name']?.toString().toLowerCase() ?? '';
-                                    return name.contains(query);
-                                  }).toList();
-
-                                  return Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Text(
-                                            'Unique Identifier ',
-                                            style: AppTextStyle.smallNormalText.copyWith(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w500,
-                                              color: AppColors.white,
-                                            ),
-                                          ),
-                                          Text(
-                                            '*',
-                                            style: AppTextStyle.smallNormalText.copyWith(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.w500,
-                                              color: AppColors.redColorDark,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      8.height,
-                                      CustomTextField(
-                                        border: true,
-                                        focusNode: controller.uniqueIdentifierFocusNode,
-                                        controller: controller.uniqueIdentifierSearchController,
-                                        hintText: controller.selectedCheckoutName == null
-                                            ? 'Select asset type first'
-                                            : 'Search unique identifier',
-                                        onChanged: controller.onUniqueIdentifierSearchChanged,
-                                        readOnly: controller.selectedCheckoutName == null,
-                                        suffixIcon: GestureDetector(
-                                          onTap: controller.selectedCheckoutName != null ? controller.toggleUniqueIdentifierList : null,
-                                          child: Icon(
-                                            controller.isUniqueIdentifierListVisible
-                                                ? Icons.keyboard_arrow_up
-                                                : Icons.keyboard_arrow_down,
-                                            color: controller.selectedCheckoutName == null
-                                                ? AppColors.textGreyColor
-                                                : AppColors.white,
-                                          ),
-                                        ),
-                                        validator: (value) {
-                                          if (controller.selectedUniqueIdentifier == null) {
-                                            return 'Please select a unique identifier';
-                                          }
-                                          return null;
-                                        },
-                                      ),
-                                      if (controller.isUniqueIdentifierListVisible)
-                                        Container(
-                                          constraints: const BoxConstraints(maxHeight: 200),
-                                          margin: const EdgeInsets.only(top: 4),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.cardBackgroundColor,
-                                            borderRadius: BorderRadius.circular(8),
-                                            border: Border.all(color: AppColors.parentBgColor.withValues(alpha:0.3)),
-                                          ),
-                                          child: ListView.builder(
-                                            shrinkWrap: true,
-                                            padding: EdgeInsets.zero,
-                                            itemCount: filteredItems.length,
-                                            itemBuilder: (context, index) {
-                                              final item = filteredItems[index];
-                                              final isEnabled = item['enable'] ?? true;
-                                              bool isSelected = item['id']?.toString() == controller.selectedUniqueIdentifier;
-                                              return Container(
-                                                decoration: BoxDecoration(
-                                                  border: isSelected
-                                                      ? Border.all(color: AppColors.parentBgColor, width: 2)
-                                                      : null,
-                                                  borderRadius: BorderRadius.circular(4),
-                                                ),
-                                                child: ListTile(
-                                                  enabled: isEnabled,
-                                                  title: Text(
-                                                    item['name'] ?? '',
-                                                    style: TextStyle(
-                                                      color: isEnabled ? Colors.white : AppColors.textGreyColor,
-                                                    ),
-                                                  ),
-                                                  onTap: isEnabled
-                                                      ? () {
-                                                          controller.selectUniqueIdentifier(
-                                                            item['id']?.toString(),
-                                                            item['assetId']?.toString(),
-                                                          );
-                                                          controller.uniqueIdentifierFocusNode.unfocus();
-                                                        }
-                                                      : null,
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                    ],
-                                  );
-                                },
-                              ),
-                              20.height,
-                              
-
-                              /// Start Date Field
-                              Row(
-                                children: [
-                                  Text(
-                                    'Start Date ',
-                                        style: AppTextStyle.smallNormalText.copyWith(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppColors.white,
-                                    ),
-                                      ), Text(
-                                    '*',
-                                        style: AppTextStyle.smallNormalText.copyWith(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppColors.redColorDark,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              8.height,
-                              GestureDetector(
-                                onTap: () async {
-                                  final DateTime? pickedDate =
-                                      await CalendarHelper.showCustomCalendar(
-                                    context: context,
-                                    initialDate: DateTime.now(),
-                                        firstDate: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day),
-                                        lastDate:
-                                            DateTime.now().add(const Duration(days: 365)),
-                                    title: 'Select Start Date',
-                                  );
-                                  if (pickedDate != null) {
-                                    checkoutController.setStartDate(pickedDate);
-                                        checkoutController.startDateController.text = DateTimeConversion.formatDateTime(pickedDate);
-                                  }
-                                },
-                                child: AbsorbPointer(
-                                  child: CustomTextField(
-                                    border: true,
-                                        controller: checkoutController.startDateController,
-                                    hintText: 'Select start date',
-                                    readOnly: true,
-                                    suffixIcon: const Icon(
-                                      Icons.calendar_today,
-                                      color: AppColors.greyTextColor,
-                                    ),
-                                    validator: (value) {
-                                          if (value == null || value.trim().isEmpty) {
-                                        return 'Please select start date';
-                                      }
-                                      return null;
-                                    },
-                                  ),
-                                ),
-                              ),
-                              20.height,
-                              
-                            
-
-                              // Return Date Field
-                              Row(
-                                children: [
-                                  Text(
-                                    'End Date ',
-                                        style: AppTextStyle.smallNormalText.copyWith(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppColors.white,
-                                    ),
-                                  ),
-                                    
-                                ],
-                              ),
-                              8.height,
-                              GestureDetector(
-                                onTap: () async {
-                                    
-                                  final DateTime? pickedDate =
-                                      await CalendarHelper.showCustomCalendar(
-                                    context: context,
-                                        initialDate: checkoutController.selectedStartDate!,
-                                        firstDate: checkoutController.selectedStartDate!,
-                                        lastDate:
-                                            DateTime.now().add(const Duration(days: 365)),
-                                    title: 'Select End Date',
-                                  );
-                                  if (pickedDate != null) {
-                                        checkoutController.setReturnDate(pickedDate);
-                                        checkoutController.returnDateController.text = DateTimeConversion.formatDateTime(pickedDate);
-                                  }
-                                },
-                                child: AbsorbPointer(
-                                  child: CustomTextField(
-                                    border: true,
-                                        controller: checkoutController.returnDateController,
-                                    hintText: 'Select return date',
-                                    readOnly: true,
-                                    suffixIcon: const Icon(
-                                      Icons.calendar_today,
-                                      color: AppColors.greyTextColor,
-                                    ),
-                                      
-                                  ),
-                                ),
-                              ),
-                              20.height,
-                            
+            Padding(
+              padding:  EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+              child: Column(
+                children: [
+                  const BackgroundImageWidget(
+                    mobileHeightFactor: 0.25,
+                    webHeight: 0.2,
+                    imagePath: AppImages.dashboardScreenBgImage,
+                  ),
                   
-
-                              /// Reason Field
-                              Row(
-                                children: [
-                                  Text(
-                                    'Reason ',
-                                        style: AppTextStyle.smallNormalText.copyWith(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w500,
-                                      color: AppColors.white,
-                                    ),
-                                  ),
-                                     
-                                ],
-                              ),
-                              8.height,
-                              CustomTextField(
-                                border: true,
-                                controller: checkoutController.reasonController,
-                                hintText: 'Enter reason',
-                                readOnly: false,
-                                maxLines: 4,
-                                    
-                              ),
-
-                              25.height,
-                              Container(
-                                padding: const EdgeInsets.symmetric(vertical: 15),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    SizedBox(
-                                      width: double.infinity,
-                                      child: GetBuilder<AssetCheckoutController>(
-                                        id: checkoutController.applyButtonKey,
-                                        builder: (controller) =>
-                                            PrimaryElevatedButton(
-                                          label: controller.isCreating
-                                              ? (widget.isEditing ? 'Updating...' : 'Applying...')
-                                              : (widget.isEditing ? 'Update' : 'Apply'),
-                                          onPressed: controller.isCreating
-                                              ? null
-                                              : () {
-                                                  FocusScope.of(context).unfocus();
-
-                                                  controller.formSubmitted = true;
-                                                  controller.update(
-                                                      [controller.assetCheckoutKey]);
-                                                  if (_formKey.currentState
-                                                          ?.validate() ??
-                                                      false) {
-                                                    if (controller
-                                                            .selectedCheckoutName ==
-                                                        null) {
-                                                      ToastServices.error(
-                                                          'Error',
-                                                          'Please select an asset');
-                                                      return;
-                                                    }
-
-                                                    if (widget.isEditing && widget.checkoutId != null) {
-                                                      _updateCheckoutRequest(controller, widget.checkoutId!);
-                                                    } else {
-                                                      controller
-                                                          .createCheckoutRequest();
-                                                    }
-                                                  }
-                                                },
-                                          buttonColor: AppColors.parentBgColor,
-                                          borderRadius: 10,
-                                          height: 50,
+                  Expanded(
+                    child: TabBarView(
+                      controller: _tabController,
+                      children: [
+                        SingleChildScrollView(
+                          padding: const EdgeInsets.all(20.0),
+                          child: Form(
+                            key: _formKey,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                               
+                               
+                                GetBuilder<AssetCheckoutController>(
+                                  id: checkoutController.assetCheckoutKey,
+                                  builder: (controller) {
+                                    final dropdownItems = controller.getAssetCheckoutList;
+                                    final query = controller.assetTypeSearchController.text.toLowerCase();
+                                    final isFullMatch = controller.selectedCheckoutName?.toLowerCase() == query;
+              
+                                    final filteredItems = dropdownItems.where((item) {
+                                      if (query.isEmpty || isFullMatch) return true;
+                                      final name = item['name']?.toString().toLowerCase() ?? '';
+                                      return name.contains(query);
+                                    }).toList();
+              
+                                    return Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Text(
+                                              'Asset Type ',
+                                              style: AppTextStyle.smallNormalText.copyWith(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w500,
+                                                color: AppColors.white,
+                                              ),
+                                            ),
+                                            Text(
+                                              '*',
+                                              style: AppTextStyle.smallNormalText.copyWith(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w500,
+                                                color: AppColors.redColorDark,
+                                              ),
+                                            ),
+                                          ],
                                         ),
+                                        8.height,
+                                        CustomTextField(
+                                          border: true,
+                                          focusNode: controller.assetTypeFocusNode,
+                                          controller: controller.assetTypeSearchController,
+                                          hintText: 'Search asset type',
+                                          onChanged: controller.onAssetTypeSearchChanged,
+                                          suffixIcon: GestureDetector(
+                                            onTap: controller.toggleAssetTypeList,
+                                            child: Icon(
+                                              controller.isAssetTypeListVisible
+                                                  ? Icons.keyboard_arrow_up
+                                                  : Icons.keyboard_arrow_down,
+                                              color: AppColors.white,
+                                            ),
+                                          ),
+                                          validator: (value) {
+                                            if (controller.selectedCheckoutId == null) {
+                                              return 'Please select an asset type';
+                                            }
+                                            return null;
+                                          },
+                                        ),
+                                        if (controller.isAssetTypeListVisible)
+                                          Container(
+                                            constraints: const BoxConstraints(maxHeight: 200),
+                                            margin: const EdgeInsets.only(top: 4),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.cardBackgroundColor,
+                                              borderRadius: BorderRadius.circular(8),
+                                              border: Border.all(color: AppColors.parentBgColor.withValues(alpha:0.3)),
+                                            ),
+                                            child: ListView.builder(
+                                              shrinkWrap: true,
+                                              padding: EdgeInsets.zero,
+                                              itemCount: filteredItems.length,
+                                              itemBuilder: (context, index) {
+                                                final item = filteredItems[index];
+                                                bool isSelected = item['id']?.toString() == controller.selectedCheckoutId;
+                                                return Container(
+                                                  decoration: BoxDecoration(
+                                                    border: isSelected
+                                                        ? Border.all(color: AppColors.parentBgColor, width: 2)
+                                                        : null,
+                                                    borderRadius: BorderRadius.circular(4),
+                                                  ),
+                                                  child: ListTile(
+                                                    title: Text(
+                                                      item['name'] ?? '',
+                                                      style: const TextStyle(color: Colors.white),
+                                                    ),
+                                                    onTap: () {
+                                                      controller.selectAssetCheckout(item['id']?.toString());
+                                                      controller.assetTypeFocusNode.unfocus();
+                                                    },
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                      ],
+                                    );
+                                  },
+                                ),
+                                20.height,
+                                GetBuilder<AssetCheckoutController>(
+                                  id: checkoutController.assetCheckoutKey,
+                                  builder: (controller) {
+                                    final identifierItems = controller.getUniqueIdentifiersForSelectedAsset;
+                                    final query = controller.uniqueIdentifierSearchController.text.toLowerCase();
+                                    final isFullMatch = controller.selectedUniqueIdentifier?.toLowerCase() == query;
+              
+                                    final filteredItems = identifierItems.where((item) {
+                                      if (query.isEmpty || isFullMatch) return true;
+                                      final name = item['name']?.toString().toLowerCase() ?? '';
+                                      return name.contains(query);
+                                    }).toList();
+              
+                                    return Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Text(
+                                              'Unique Identifier ',
+                                              style: AppTextStyle.smallNormalText.copyWith(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w500,
+                                                color: AppColors.white,
+                                              ),
+                                            ),
+                                            Text(
+                                              '*',
+                                              style: AppTextStyle.smallNormalText.copyWith(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w500,
+                                                color: AppColors.redColorDark,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        8.height,
+                                        CustomTextField(
+                                          border: true,
+                                          focusNode: controller.uniqueIdentifierFocusNode,
+                                          controller: controller.uniqueIdentifierSearchController,
+                                          hintText: controller.selectedCheckoutName == null
+                                              ? 'Select asset type first'
+                                              : 'Search unique identifier',
+                                          onChanged: controller.onUniqueIdentifierSearchChanged,
+                                          readOnly: controller.selectedCheckoutName == null,
+                                          suffixIcon: GestureDetector(
+                                            onTap: controller.selectedCheckoutName != null ? controller.toggleUniqueIdentifierList : null,
+                                            child: Icon(
+                                              controller.isUniqueIdentifierListVisible
+                                                  ? Icons.keyboard_arrow_up
+                                                  : Icons.keyboard_arrow_down,
+                                              color: controller.selectedCheckoutName == null
+                                                  ? AppColors.textGreyColor
+                                                  : AppColors.white,
+                                            ),
+                                          ),
+                                          validator: (value) {
+                                            if (controller.selectedUniqueIdentifier == null) {
+                                              return 'Please select a unique identifier';
+                                            }
+                                            return null;
+                                          },
+                                        ),
+                                        if (controller.isUniqueIdentifierListVisible)
+                                          Container(
+                                            constraints: const BoxConstraints(maxHeight: 200),
+                                            margin: const EdgeInsets.only(top: 4),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.cardBackgroundColor,
+                                              borderRadius: BorderRadius.circular(8),
+                                              border: Border.all(color: AppColors.parentBgColor.withValues(alpha:0.3)),
+                                            ),
+                                            child: ListView.builder(
+                                              shrinkWrap: true,
+                                              padding: EdgeInsets.zero,
+                                              itemCount: filteredItems.length,
+                                              itemBuilder: (context, index) {
+                                                final item = filteredItems[index];
+                                                final isEnabled = item['enable'] ?? true;
+                                                bool isSelected = item['id']?.toString() == controller.selectedUniqueIdentifier;
+                                                return Container(
+                                                  decoration: BoxDecoration(
+                                                    border: isSelected
+                                                        ? Border.all(color: AppColors.parentBgColor, width: 2)
+                                                        : null,
+                                                    borderRadius: BorderRadius.circular(4),
+                                                  ),
+                                                  child: ListTile(
+                                                    enabled: isEnabled,
+                                                    title: Text(
+                                                      item['name'] ?? '',
+                                                      style: TextStyle(
+                                                        color: isEnabled ? Colors.white : AppColors.textGreyColor,
+                                                      ),
+                                                    ),
+                                                    onTap: isEnabled
+                                                        ? () {
+                                                            controller.selectUniqueIdentifier(
+                                                              item['id']?.toString(),
+                                                              item['assetId']?.toString(),
+                                                            );
+                                                            controller.uniqueIdentifierFocusNode.unfocus();
+                                                          }
+                                                        : null,
+                                                  ),
+                                                );
+                                              },
+                                            ),
+                                          ),
+                                      ],
+                                    );
+                                  },
+                                ),
+                                20.height,
+                                
+              
+                                /// Start Date Field
+                                Row(
+                                  children: [
+                                    Text(
+                                      'Start Date ',
+                                          style: AppTextStyle.smallNormalText.copyWith(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.white,
+                                      ),
+                                        ), Text(
+                                      '*',
+                                          style: AppTextStyle.smallNormalText.copyWith(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.redColorDark,
                                       ),
                                     ),
-                                    16.height,
-                                    SizedBox(
-                                      width: double.infinity,
-                                      child: PrimaryOutlinedButton(
-                                        onPressed: () {
-                                          LocalStorageKeyStrings
-                                              .appNavKey.currentContext
-                                              ?.pop();
-                                        },
-                                        borderColor: AppColors.parentBgColor,
-                                        textColor: AppColors.parentBgColor,
-                                        label: 'Cancel',
-                                      ),
-                                    ),
-                                    20.height,
                                   ],
                                 ),
-                              ),
-                            ],
+                                8.height,
+                                GestureDetector(
+                                  onTap: () async {
+                                    final DateTime? pickedDate =
+                                        await CalendarHelper.showCustomCalendar(
+                                      context: context,
+                                      initialDate: DateTime.now(),
+                                          firstDate: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day),
+                                          lastDate:
+                                              DateTime.now().add(const Duration(days: 365)),
+                                      title: 'Select Start Date',
+                                    );
+                                    if (pickedDate != null) {
+                                      checkoutController.setStartDate(pickedDate);
+                                          checkoutController.startDateController.text = DateTimeConversion.formatDateTime(pickedDate);
+                                    }
+                                  },
+                                  child: AbsorbPointer(
+                                    child: CustomTextField(
+                                      border: true,
+                                          controller: checkoutController.startDateController,
+                                      hintText: 'Select start date',
+                                      readOnly: true,
+                                      suffixIcon: const Icon(
+                                        Icons.calendar_today,
+                                        color: AppColors.greyTextColor,
+                                      ),
+                                      validator: (value) {
+                                            if (value == null || value.trim().isEmpty) {
+                                          return 'Please select start date';
+                                        }
+                                        return null;
+                                      },
+                                    ),
+                                  ),
+                                ),
+                                20.height,
+                                
+                              
+              
+                                // Return Date Field
+                                Row(
+                                  children: [
+                                    Text(
+                                      'End Date ',
+                                          style: AppTextStyle.smallNormalText.copyWith(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.white,
+                                      ),
+                                    ),
+                                      
+                                  ],
+                                ),
+                                8.height,
+                                GestureDetector(
+                                  onTap: () async {
+                                      
+                                    final DateTime? pickedDate =
+                                        await CalendarHelper.showCustomCalendar(
+                                      context: context,
+                                          initialDate: checkoutController.selectedStartDate!,
+                                          firstDate: checkoutController.selectedStartDate!,
+                                          lastDate:
+                                              DateTime.now().add(const Duration(days: 365)),
+                                      title: 'Select End Date',
+                                    );
+                                    if (pickedDate != null) {
+                                          checkoutController.setReturnDate(pickedDate);
+                                          checkoutController.returnDateController.text = DateTimeConversion.formatDateTime(pickedDate);
+                                    }
+                                  },
+                                  child: AbsorbPointer(
+                                    child: CustomTextField(
+                                      border: true,
+                                          controller: checkoutController.returnDateController,
+                                      hintText: 'Select return date',
+                                      readOnly: true,
+                                      suffixIcon: const Icon(
+                                        Icons.calendar_today,
+                                        color: AppColors.greyTextColor,
+                                      ),
+                                        
+                                    ),
+                                  ),
+                                ),
+                                20.height,
+                              
+                    
+              
+                                /// Reason Field
+                                Row(
+                                  children: [
+                                    Text(
+                                      'Reason ',
+                                          style: AppTextStyle.smallNormalText.copyWith(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.white,
+                                      ),
+                                    ),
+                                       
+                                  ],
+                                ),
+                                8.height,
+                                CustomTextField(
+                                  border: true,
+                                  controller: checkoutController.reasonController,
+                                  hintText: 'Enter reason',
+                                  readOnly: false,
+                                  maxLines: 4,
+                                      
+                                ),
+              
+                                25.height,
+                                Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 15),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                        width: double.infinity,
+                                        child: GetBuilder<AssetCheckoutController>(
+                                          id: checkoutController.applyButtonKey,
+                                          builder: (controller) =>
+                                              PrimaryElevatedButton(
+                                            label: controller.isCreating
+                                                ? (widget.isEditing ? 'Updating...' : 'Applying...')
+                                                : (widget.isEditing ? 'Update' : 'Apply'),
+                                            onPressed: controller.isCreating
+                                                ? null
+                                                : () {
+                                                    FocusScope.of(context).unfocus();
+              
+                                                    controller.formSubmitted = true;
+                                                    controller.update(
+                                                        [controller.assetCheckoutKey]);
+                                                    if (_formKey.currentState
+                                                            ?.validate() ??
+                                                        false) {
+                                                      if (controller
+                                                              .selectedCheckoutName ==
+                                                          null) {
+                                                        ToastServices.error(
+                                                            'Error',
+                                                            'Please select an asset');
+                                                        return;
+                                                      }
+              
+                                                      if (widget.isEditing && widget.checkoutId != null) {
+                                                        _updateCheckoutRequest(controller, widget.checkoutId!);
+                                                      } else {
+                                                        controller
+                                                            .createCheckoutRequest();
+                                                      }
+                                                    }
+                                                  },
+                                            buttonColor: AppColors.parentBgColor,
+                                            borderRadius: 10,
+                                            height: 50,
+                                          ),
+                                        ),
+                                      ),
+                                      16.height,
+                                      SizedBox(
+                                        width: double.infinity,
+                                        child: PrimaryOutlinedButton(
+                                          onPressed: () {
+                                            LocalStorageKeyStrings
+                                                .appNavKey.currentContext
+                                                ?.pop();
+                                          },
+                                          borderColor: AppColors.parentBgColor,
+                                          textColor: AppColors.parentBgColor,
+                                          label: 'Cancel',
+                                        ),
+                                      ),
+                                      20.height,
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    
-                    ],
+                      
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
 
             // AppBar Title
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

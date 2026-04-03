@@ -50,7 +50,8 @@ class ApplyHybridWorkRequestScreen extends StatelessWidget {
                                     "Submit your hybrid work arrangement request",
                                     style: AppTextStyle.mediumNormalText.copyWith(
                                       color: AppColors.white,
-                                      fontSize: 15,
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w700
                                     ),
                                   ),
                                   15.height,
@@ -128,7 +129,7 @@ class ApplyHybridWorkRequestScreen extends StatelessWidget {
                 ],
               ),
               Positioned(
-                top: 40,
+                top: 20,
                 left: 10,
                 right: 20,
                 child: HcNormalAppbarWidget(

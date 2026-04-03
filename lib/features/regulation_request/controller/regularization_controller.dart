@@ -97,17 +97,17 @@ class RegularizationController extends GetxController {
   String getSearchHintForCurrentTab() {
     switch (selectedType) {
       case 'regularization':
-        return 'Search regularization requests...';
+        return 'Search regularization requests';
       case 'comp-off':
-        return 'Search compensatory off requests...';
+        return 'Search compensatory off requests';
       case 'leaves':
-        return 'Search leave requests...';
+        return 'Search leave requests';
       case 'break-adjustment':
-        return 'Search break adjustment requests...';
+        return 'Search break adjustment requests';
       case 'hybrid-work':
-        return 'Search hybrid work requests...';
+        return 'Search hybrid work requests';
       case 'invalid-attendance':
-        return 'Search invalidate requests...';
+        return 'Search invalidate requests';
       default:
         return 'Search...';
     }

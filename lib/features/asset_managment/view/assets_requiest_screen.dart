@@ -152,24 +152,10 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     if (assetPermissions) {
       tabs.add(
         Tab(
-          child: AnimatedBuilder(
-            animation: _tabController.animation!,
-            builder: (context, child) {
-              int currentIndex = _tabController.index;
-              final isSelected = currentIndex == 0;
-              return Container(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                    width: 1.5,
-                    color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-                  ),
-                ),
-                child: const Center(child: Text('Asset Requests')),
-              );
-            },
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            child: const Center(child: Text('Asset Requests')),
           ),
         ),
       );
@@ -177,24 +163,10 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     if (checkoutPermissions) {
       tabs.add(
         Tab(
-          child: AnimatedBuilder(
-            animation: _tabController.animation!,
-            builder: (context, child) {
-              int currentIndex = _tabController.index;
-              final isSelected = (assetPermissions && currentIndex == 1) || (!assetPermissions && currentIndex == 0);
-              return Container(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                margin: const EdgeInsets.symmetric(horizontal: 3),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                    width: 1.5,
-                    color: isSelected ? AppColors.parentBgColor : AppColors.textGreyColor,
-                  ),
-                ),
-                child: const Center(child: Text('Checkout Requests')),
-              );
-            },
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            margin: const EdgeInsets.symmetric(horizontal: 3),
+            child: const Center(child: Text('Checkout Requests')),
           ),
         ),
       );
@@ -220,108 +192,99 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       },
       child: Scaffold(
         backgroundColor: AppColors.backgroundColor,
-        body: Stack(
-          children: [
-            Column(
+      body: Stack(
+        children: [
+          const Column(
+            children: [
+              // BackgroundImageWidget(
+              //   mobileHeightFactor: 0.25,
+              //   webHeight: 0.2,
+              //   imagePath: AppImages.dashboardScreenBgImage,
+              // ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
               children: [
-                const BackgroundImageWidget(
-                  mobileHeightFactor: 0.25,
-                  webHeight: 0.2,
-                  imagePath: AppImages.dashboardScreenBgImage,
-                ),
-                
-                Expanded(
+                Padding(
+                  padding: const EdgeInsets.only(top: 0),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: SearchTextField(
-                          controller: isAssetActive
-                              ? assetsController.searchController
-                              : checkoutController.searchController,
-                          hintText: isAssetActive
-                              ? 'Search Asset Requests...'
-                              : 'Search Checkout Requests...',
-                          onChanged: isAssetActive
-                              ? assetsController.onSearchChanged
-                              : checkoutController.onSearchChanged,
-                        ),
+                      HcNormalAppbarWidget(
+                          title: (assetPermissions && !checkoutPermissions)
+                              ? 'Asset Requests'
+                              : (!assetPermissions && checkoutPermissions)
+                                  ? 'Checkout Requests'
+                                  : 'Assets Request',
+                          textColor: AppColors.white),
+                      20.height,
+                      // Text(
+                      //   "REQUESTS",
+                      //   style: AppTextStyle.mediumHeader.copyWith(
+                      //     fontSize: 15,
+                      //     color: AppColors.white,
+                      //   ),
+                      // ),
+                    ],
+                  ),
+                ),
+                10.height,
+                if (tabs.length > 1)
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        color: AppColors.white.withValues(alpha:0.15),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      10.height,
-                      Padding(
-                        padding: const EdgeInsets.only(top: 10, left: 20, right: 20, bottom: 10),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            
-                             if (tabs.length > 1)
-                              TabBar(
-                                controller: _tabController,
-                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                                labelPadding: const EdgeInsets.symmetric(horizontal: 1),
-                                isScrollable: false,
-                                indicatorSize: TabBarIndicatorSize.tab,
-                                indicator: BoxDecoration(
-                                  color: AppColors.parentBgColor,
-                                  borderRadius: BorderRadius.circular(22),
-                                ),
-                                indicatorPadding: const EdgeInsets.symmetric(horizontal: 5),
-                                labelColor: AppColors.white,
-                                unselectedLabelColor: AppColors.white.withValues(alpha:0.75),
-                                labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                                unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
-                                dividerColor: Colors.transparent,
-                                overlayColor: const MaterialStatePropertyAll(Colors.transparent),
-                                tabs: tabs,
-                              ),
-                          ],
+                      child: TabBar(
+                        controller: _tabController,
+                        padding: EdgeInsets.zero,
+                        labelPadding: const EdgeInsets.symmetric(horizontal: 5),
+                        isScrollable: false, // Unified style: set to false if only 2 tabs
+                        indicatorSize: TabBarIndicatorSize.tab,
+                        indicator: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(12),
                         ),
+                        labelColor: AppColors.parentBgColor,
+                        unselectedLabelColor: AppColors.white,
+                        labelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13, fontWeight: FontWeight.bold),
+                        unselectedLabelStyle: AppTextStyle.mediumHeader.copyWith(fontSize: 13),
+                        dividerColor: Colors.transparent,
+                        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+                        tabs: tabs,
                       ),
-                      Expanded(
-                        child: TabBarView(
-                          controller: _tabController,
-                          children: [
-                            if (assetPermissions)
-                              _buildAssetRequestsTab(controller, bottomPadding),
-                            if (checkoutPermissions)
-                              _buildCheckoutRequestsTab(checkoutController, bottomPadding),
-                          ],
-                        ),
-                      ),
-
+                    ),
+                if (tabs.length > 1) 10.height,
+                SearchTextField(
+                  controller: isAssetActive
+                      ? assetsController.searchController
+                      : checkoutController.searchController,
+                  hintText: isAssetActive
+                      ? 'Search Asset Requests...'
+                      : 'Search Checkout Requests...',
+                  onChanged: isAssetActive
+                      ? assetsController.onSearchChanged
+                      : checkoutController.onSearchChanged,
+                ),
+                10.height,
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: [
+                      if (assetPermissions)
+                        _buildAssetRequestsTab(controller, bottomPadding),
+                      if (checkoutPermissions)
+                        _buildCheckoutRequestsTab(checkoutController, bottomPadding),
                     ],
                   ),
                 ),
               ],
             ),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: Padding(
-                padding: const EdgeInsets.only(top: 20, left: 20, right: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    HcNormalAppbarWidget(
-                        title: (assetPermissions && !checkoutPermissions)
-                            ? 'Asset Requests'
-                            : (!assetPermissions && checkoutPermissions)
-                                ? 'Checkout Requests'
-                                : 'Assets Request'),
-                    20.height,
-                    Text(
-                      "REQUESTS",
-                      style: AppTextStyle.mediumHeader.copyWith(
-                        fontSize: 15,
-                        color: AppColors.white,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            AssetDraggableFilterFab(
+          ),
+          AssetDraggableFilterFab(
               onTap: () => _openAdvancedFilterBottomSheet(context),
             ),
           ],
@@ -336,8 +299,8 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       builder: (controller) {
         return Padding(
           padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
+            left: 0,
+            right: 0,
             bottom: bottomPadding > 0 ? bottomPadding : 16,
           ),
           child: RefreshIndicator.adaptive(
@@ -383,8 +346,8 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
 
         return Padding(
           padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
+            left: 0,
+            right: 0,
             bottom: bottomPadding > 0 ? bottomPadding : 16,
           ),
           child: RefreshIndicator.adaptive(

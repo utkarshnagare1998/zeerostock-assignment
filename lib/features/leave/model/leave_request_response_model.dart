@@ -46,7 +46,6 @@ class LeaveRequestResponseModel {
 
 class LeaveRequest {
   String? id;
-  String? leaveType;
   DateTime? leaveFrom;
   DateTime? leaveTill;
   String? leaveReason;
@@ -67,9 +66,9 @@ class LeaveRequest {
   User? user;
   ApprovedBy? approvedBy;
  List<dynamic> leaveAttachmentMapping;
+  LeaveTypeDetails leaveTypeDetails;
   LeaveRequest({
     this.id,
-    this.leaveType,
     this.leaveFrom,
     this.leaveTill,
     this.leaveReason,
@@ -90,11 +89,11 @@ class LeaveRequest {
     this.user,
     this.approvedBy,
      required this.leaveAttachmentMapping,
+       required this.leaveTypeDetails,
   });
 
   factory LeaveRequest.fromJson(Map<String, dynamic> json) => LeaveRequest(
         id: json["id"],
-        leaveType: json["leave_type"],
         leaveFrom: json["leave_from"] == null
             ? null
             : DateTime.tryParse(json["leave_from"]),
@@ -125,11 +124,11 @@ class LeaveRequest {
             ? null
             : ApprovedBy.fromJson(json["approved_by"]),
           leaveAttachmentMapping: List<dynamic>.from(json["leave_attachment_mapping"].map((x) => x)),
+           leaveTypeDetails: LeaveTypeDetails.fromJson(json["leave_type_details"]),
       );
 
   Map<String, dynamic> toJson() => {
         "id": id,
-        "leave_type": leaveType,
         "leave_from": leaveFrom?.toIso8601String(),
         "leave_till": leaveTill?.toIso8601String(),
         "leave_reason": leaveReason,
@@ -150,9 +149,30 @@ class LeaveRequest {
         "user": user?.toJson(),
         "approved_by": approvedBy?.toJson(),
          "leave_attachment_mapping": List<dynamic>.from(leaveAttachmentMapping.map((x) => x)),
+          "leave_type_details": leaveTypeDetails.toJson(),
       };
 }
 
+
+class LeaveTypeDetails {
+    String id;
+    String name;
+
+    LeaveTypeDetails({
+        required this.id,
+        required this.name,
+    });
+
+    factory LeaveTypeDetails.fromJson(Map<String, dynamic> json) => LeaveTypeDetails(
+        id: json["id"],
+        name: json["name"],
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "name": name,
+    };
+}
 class ApprovedBy {
   String? firstName;
   String? lastName;

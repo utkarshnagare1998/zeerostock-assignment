@@ -137,7 +137,7 @@ class GatepassWorkflowScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          20.height,
+                         
                           WorkflowCustomWidget(
                             title: "Gatepass Workflow Status",
                             levels: workflowLevels,
@@ -170,7 +170,7 @@ class GatepassWorkflowScreen extends StatelessWidget {
             ],
           ),
           Positioned(
-            top: 40,
+            top: 0,
             left: 20,
             right: 20,
             child: HcNormalAppbarWidget(

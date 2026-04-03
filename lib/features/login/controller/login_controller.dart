@@ -406,7 +406,8 @@ class LoginController extends GetxController {
       }
     } catch (e) {
       LoggerService.log("Error verifying OTP: $e");
-      ToastServices.error("Error", "Invalid OTP. Please try again.");
+      String errorMessage = e.toString();
+      ToastServices.error("Error", errorMessage);
     } finally {
       hideLoadingDialog();
     }
@@ -668,7 +669,6 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
         resp.containsKey("access_token")) {
       final LoginResponse loginResponse = LoginResponse.fromJson(resp);
       AuthStorageHelper.saveTokenPreferences(loginResponse);
-      GetStorage().write(LocalStorageKeyStrings.isLogin, true);
 
       ToastServices.success("Success", "User logged in successfully!.");
 
@@ -681,17 +681,10 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
         resp?["message"] ?? "Invalid email or password. Please try again.",
       );
     }
-  } on DioException catch (dioError) {
-    final errorData = dioError.response?.data;
-    final errorMessage = errorData?['error'] ??
-        errorData?['message'] ??
-        dioError.message ??
-        "Something went wrong. Please try again.";
-
-    ToastServices.error("Error", errorMessage);
   } catch (err) {
     log("Error verifying email/password: $err");
-    ToastServices.error("Error", "Something went wrong. Please try again.");
+    String errorMessage = err.toString();
+    ToastServices.error("Error", errorMessage);
   } finally {
     hideLoadingDialog();
   }
@@ -740,7 +733,6 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
       if (resp != null && resp is Map<String, dynamic> && resp.containsKey("access_token")) {
         final LoginResponse loginResponse = LoginResponse.fromJson(resp);
         AuthStorageHelper.saveTokenPreferences(loginResponse);
-        GetStorage().write(LocalStorageKeyStrings.isLogin, true);
 
         ToastServices.success("Success", "User logged in successfully!.");
 
@@ -753,16 +745,10 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
           resp?['message'] ?? "Invalid phone or password. Please try again.",
         );
       }
-    } on DioException catch (dioError) {
-      final errorData = dioError.response?.data;
-      final errorMessage = errorData?['error'] ??
-          errorData?['message'] ??
-          dioError.message ??
-          "Something went wrong. Please try again.";
-      ToastServices.error("Error", errorMessage);
     } catch (err) {
       log("Error verifying phone/password: $err");
-      ToastServices.error("Error", "Something went wrong. Please try again.");
+      String errorMessage = err.toString();
+      ToastServices.error("Error", errorMessage);
     } finally {
       hideLoadingDialog();
     }
@@ -828,10 +814,11 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
       };
     } catch (e) {
       LoggerService.log("Error checking password: $e");
+      String errorMessage = e.toString();
       return {
         "success": false,
         "exists": false,
-        "message": "Something went wrong. Please try again.",
+        "message": errorMessage.isNotEmpty ? errorMessage : "Something went wrong. Please try again.",
       };
     }
   }

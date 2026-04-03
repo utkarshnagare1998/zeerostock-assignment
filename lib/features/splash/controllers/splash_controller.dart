@@ -29,9 +29,12 @@ class SplashController extends GetxController {
 
       Future.delayed(const Duration(milliseconds: 1000), () {
         final isLogin = GetStorage().read(LocalStorageKeyStrings.isLogin) ?? false;
+        final accessToken = GetStorage().read(LocalStorageKeyStrings.accessToken);
         
         if (isLogin) {
           context.go(AppRoutes.dashboardScreen);
+        } else if (accessToken != null && accessToken.toString().isNotEmpty) {
+          context.go(AppRoutes.group);
         } else {
           context.go(AppRoutes.firstScreen);
         }

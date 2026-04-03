@@ -210,6 +210,21 @@ class LeaveController extends GetxController {
     return expandedRejectedReasonIndex == index;
   }
 
+  int? expandedLeaveTypeIndex;
+
+  void toggleLeaveTypeCardExpansion(int index) {
+    if (expandedLeaveTypeIndex == index) {
+      expandedLeaveTypeIndex = null;
+    } else {
+      expandedLeaveTypeIndex = index;
+    }
+    update([leaveCountWidgetKey]);
+  }
+
+  bool isLeaveTypeCardExpanded(int index) {
+    return expandedLeaveTypeIndex == index;
+  }
+
   bool _isLeaveTypesExpanded = false;
 
   bool get isLeaveTypesExpanded => _isLeaveTypesExpanded;
@@ -2306,8 +2321,8 @@ class LeaveController extends GetxController {
 
     isEditMode = true;
     editingLeaveId = leaveRequest.id;
-    selectedLeaveType = _displayLeaveTypeName(leaveRequest.leaveType);
-    selectedLeaveTypeKey = leaveRequest.leaveType;
+    selectedLeaveType = _displayLeaveTypeName(leaveRequest.leaveTypeDetails.name);
+    selectedLeaveTypeKey = leaveRequest.leaveTypeDetails.name;
     selectedLeaveTypeId = leaveRequest.id;
     leaveCancleReason = false;
 
@@ -2683,13 +2698,15 @@ class LeaveController extends GetxController {
     expandedCancelReasonIndex = null;
     expandedRejectedReasonIndex = null;
     expandedInfoKey = null;
+    expandedLeaveTypeIndex = null;
     update([
       compensatoryOffWidgetKey,
       leaveRequestWidgetKey,
       regularizationWidgetKey,
       breakAdjustmentWidgetKey,
       hybridWorkWidgetKey,
-      invalidAttendanceWidgetKey
+      invalidAttendanceWidgetKey,
+      leaveCountWidgetKey,
     ]);
   }
 
