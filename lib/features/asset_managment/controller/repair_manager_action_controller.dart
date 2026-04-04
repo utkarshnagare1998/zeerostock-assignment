@@ -551,7 +551,8 @@ class RepairManagerActionController extends GetxController {
               clientId: clientId,
               page: 1,
               limit: 100,
-        status: 'allocated'
+        status: 'allocated',
+        userId: userId.toString(),
       );
 
       uniqueIdentifierDropdownItems.clear();
@@ -561,6 +562,10 @@ class RepairManagerActionController extends GetxController {
         final Map<String, Map<String, dynamic>> uniqueAssets = {};
 
         for (var datum in assetAllocationResponseModel!.data) {
+          if (datum.userId != userId.toString()) {
+            continue;
+          }
+
           final asset = datum.asset;
           String uniqueIdentifier;
           if (asset.uniqueIdentifier.toString().isNotEmpty) {
@@ -586,6 +591,7 @@ class RepairManagerActionController extends GetxController {
 
         uniqueIdentifierDropdownItems = uniqueAssets.values.toList();
       }
+
     } catch (e) {
       uniqueIdentifierDropdownItems.clear();
     } finally {
