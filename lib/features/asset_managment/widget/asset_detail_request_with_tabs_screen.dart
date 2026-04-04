@@ -75,39 +75,31 @@ class _AssetRequestDetailWithTabsScreenState
   void initState() {
     super.initState();
     _hasManagerPermission = bottomNavBarController.hasPermissionAction("ASRT", "allocate");
-    _tabController = TabController(length: widget.isCheckout ? 2 : 3, vsync: this);
+    
+    // Stable tab length: 2 for checkout, 3 for non-checkout with manager permission, else 2.
+    final int tabLength = widget.isCheckout ? 2 : (_hasManagerPermission ? 3 : 2);
+    _tabController = TabController(length: tabLength, vsync: this);
 
     _tabController.addListener(() {
-      if (!widget.isCheckout) {
-        final showManagerAction =
-            managerController.areAllLevelsCompleted() && _hasManagerPermission;
-        if (!showManagerAction && _tabController.index == 2) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              _tabController.animateTo(1);
-            }
-          });
-        }
-      }
-
       if (_tabController.indexIsChanging) {
         expandedLevels.clear();
         assetcontroller.update([assetcontroller.assetsKey]);
 
-        if (!widget.isCheckout && _tabController.previousIndex == 2) {
+        if (!widget.isCheckout && _tabController.previousIndex == 2 && _hasManagerPermission) {
           try {
-          final retiredController = Get.find<RetiredManagerActionController>();
+            final retiredController = Get.find<RetiredManagerActionController>();
             retiredController.clearData();
-           final replacementController = Get.find<ReplacementManagerActionController>();
+            final replacementController = Get.find<ReplacementManagerActionController>();
             replacementController.clearData();
             final returnController = Get.find<ReturnManagerActionController>();
             returnController.clearData();
-           final  repairController= Get.find<RepairManagerActionController>();
+            final repairController = Get.find<RepairManagerActionController>();
             repairController.clearData();
             final newController = Get.find<NewAssetManagerActionController>();
             newController.clearData();
-        } catch (e) {
-        }
+          } catch (e) {
+            // Silently fail if controllers are not found
+          }
         }
       }
     });
@@ -165,16 +157,15 @@ class _AssetRequestDetailWithTabsScreenState
     return GetBuilder<AssetsController>(
       id: assetcontroller.assetsKey,
       builder: (controller) {
-        final bool showManagerAction =
+        final bool showManagerTab =
             !widget.isCheckout &&
-            managerController.areAllLevelsCompleted() &&
             _hasManagerPermission;
 
         return Scaffold(
           backgroundColor: AppColors.backgroundColor,
           body: Padding(
             padding: EdgeInsets.only(
-              bottom: MediaQuery.of(context).padding.top,
+              top: MediaQuery.of(context).padding.top,
             ),
             child: Column(
               children: [
@@ -227,7 +218,7 @@ class _AssetRequestDetailWithTabsScreenState
                           tabs: [
                             const Tab(text: 'Request Details'),
                             const Tab(text: 'Workflow'),
-                            if (showManagerAction)
+                            if (showManagerTab)
                               const Tab(text: 'Manager Action'),
                           ],
                         ),
@@ -241,7 +232,7 @@ class _AssetRequestDetailWithTabsScreenState
                     children: [
                       _buildRequestDetailsTab(),
                       _buildWorkflowTab(),
-                      if (showManagerAction)
+                      if (showManagerTab)
                         _buildManagerActionTab(),
                     ],
                   ),

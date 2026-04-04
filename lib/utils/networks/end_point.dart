@@ -5,7 +5,7 @@ class EndPoint {
 
   // --- App Details ---
   static const int appId = 3498234234232;
-  static const String currentAppVersion = '4.0.8';
+  static const String currentAppVersion = '4.0.9';
 
   // --- Environment URLs ---
   static var appBaseUrl = EnvironmentConfiguration.baseUrlApi!;

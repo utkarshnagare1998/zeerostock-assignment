@@ -30,6 +30,7 @@ class Attendance {
   String? totalHours;
   String? clientId;
   String? createdBy;
+  String? updatedBy;
   String? dateInIsoFormat;
   dynamic approverBy;
   String? status;
@@ -53,6 +54,7 @@ class Attendance {
     this.totalHours,
     this.clientId,
     this.createdBy,
+    this.updatedBy,
     this.dateInIsoFormat,
     this.approverBy,
     this.status,
@@ -77,6 +79,7 @@ class Attendance {
     totalHours: json["total_hours"],
     clientId: json["client_id"],
     createdBy: json["created_by"],
+    updatedBy: json["updated_by"],
     dateInIsoFormat: json["date_in_iso_format"],
     approverBy: json["approver_by"],
     status: json["status"],
@@ -101,6 +104,7 @@ class Attendance {
     "total_hours": totalHours,
     "client_id": clientId,
     "created_by": createdBy,
+    "updated_by": updatedBy,
     "date_in_iso_format": dateInIsoFormat,
     "approver_by": approverBy,
     "status": status,
@@ -134,43 +138,67 @@ class Attendance {
 class Break {
   DateTime? breakTime;
   DateTime? resumeTime;
+  String? breakAttendanceType;
+  String? resumeAttendanceType;
+  bool? isActive;
 
   Break({
     this.breakTime,
     this.resumeTime,
+    this.breakAttendanceType,
+    this.resumeAttendanceType,
+    this.isActive,
   });
 
   factory Break.fromJson(Map<String, dynamic> json) => Break(
     breakTime: json["break_time"] == null ? null : DateTime.parse(json["break_time"]),
     resumeTime: json["resume_time"] == null ? null : DateTime.parse(json["resume_time"]),
+    breakAttendanceType: json["break_attendance_type"],
+    resumeAttendanceType: json["resume_attendance_type"],
+    isActive: json["is_active"],
   );
 
   Map<String, dynamic> toJson() => {
     "break_time": breakTime?.toIso8601String(),
     "resume_time": resumeTime?.toIso8601String(),
+    "break_attendance_type": breakAttendanceType,
+    "resume_attendance_type": resumeAttendanceType,
+    "is_active": isActive,
   };
 }
 
 class WorkPeriod {
-  DateTime? punchInTime;
-  DateTime? punchOutTime;
+  dynamic punchInTime;
+  dynamic punchOutTime;
   bool? isOpen;
+  String? punchInAttendanceType;
+  String? punchOutAttendanceType;
 
   WorkPeriod({
     this.punchInTime,
     this.punchOutTime,
     this.isOpen,
+    this.punchInAttendanceType,
+    this.punchOutAttendanceType,
   });
 
   factory WorkPeriod.fromJson(Map<String, dynamic> json) => WorkPeriod(
-    punchInTime: json["punch_in_time"] == null ? null : DateTime.parse(json["punch_in_time"]),
-    punchOutTime: json["punch_out_time"] == null ? null : DateTime.parse(json["punch_out_time"]),
+    punchInTime: json["punch_in_time"] is String 
+        ? (DateTime.tryParse(json["punch_in_time"]) ?? json["punch_in_time"])
+        : json["punch_in_time"],
+    punchOutTime: json["punch_out_time"] is String 
+        ? (DateTime.tryParse(json["punch_out_time"]) ?? json["punch_out_time"])
+        : json["punch_out_time"],
     isOpen: json["is_open"],
+    punchInAttendanceType: json["punch_in_attendance_type"],
+    punchOutAttendanceType: json["punch_out_attendance_type"],
   );
 
   Map<String, dynamic> toJson() => {
-    "punch_in_time": punchInTime?.toIso8601String(),
-    "punch_out_time": punchOutTime?.toIso8601String(),
+    "punch_in_time": punchInTime is DateTime ? punchInTime.toIso8601String() : punchInTime,
+    "punch_out_time": punchOutTime is DateTime ? punchOutTime.toIso8601String() : punchOutTime,
     "is_open": isOpen,
+    "punch_in_attendance_type": punchInAttendanceType,
+    "punch_out_attendance_type": punchOutAttendanceType,
   };
 }
