@@ -279,10 +279,10 @@ class _AssetRequestDetailWithTabsScreenState
         final requestDetails = detailsController.selectedAssetDetails;
 
         String requestName = '';
-        if (requestDetails != null && requestDetails.items.isNotEmpty) {
-          final category = requestDetails.items.first.assetCategory;
-          final name = category.name ;
-          final subType = category.subType ;
+        if (requestDetails != null && (requestDetails.items?.isNotEmpty ?? false)) {
+          final category = requestDetails.items!.first.assetCategory;
+          final name = category.name?.toString() ?? '';
+          final subType = category.subType?.toString() ?? '';
 
           if (name.isNotEmpty && subType.isNotEmpty) {
             requestName = ' - $name - $subType';
@@ -383,7 +383,7 @@ class _AssetRequestDetailWithTabsScreenState
                       if (checkout.asset!.serialNumber != null)
                       _buildDetailRow('Serial Number',
                           checkout.asset!.serialNumber!),
-                        if (checkout.asset!.assetCategory?.code != null && checkout.asset!.assetCategory!.code!.isNotEmpty)
+                        if (checkout.asset?.assetCategory?.code != null && (checkout.asset?.assetCategory?.code?.isNotEmpty ?? false))
                       _buildDetailRow('Asset Code',
                           checkout.asset!.assetCategory!.code!),
 
@@ -801,7 +801,7 @@ class _AssetRequestDetailWithTabsScreenState
                             ),
                           ),
                           if (level.role?.name != null &&
-                              level.role!.name!.isNotEmpty)
+                              (level.role?.name?.trim() ?? '').isNotEmpty)
                             Text(
                               level.role?.name ?? '',
                               style: AppTextStyle.mediumNormalText.copyWith(
@@ -839,7 +839,7 @@ class _AssetRequestDetailWithTabsScreenState
                   ],
                 ),
 
-                if (isExpanded && level.approvers!.isNotEmpty) ...[
+                if (isExpanded && (level.approvers?.isNotEmpty ?? false)) ...[
                   const Divider(color: AppColors.textGreyColor, height: 24),
                   ...level.approvers!.map((approver) {
                     final hasRejectedApprovers = level.approvers!
@@ -887,7 +887,7 @@ class _AssetRequestDetailWithTabsScreenState
         approver.status!.toLowerCase() == 'approved' ||
         approver.status!.toLowerCase() == 'completed');
 
-    if (allApproversCompleted && currentLevel.approvers!.isNotEmpty) {
+    if (allApproversCompleted && (currentLevel.approvers?.isNotEmpty ?? false)) {
       return 'completed';
     }
 
