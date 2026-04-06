@@ -430,7 +430,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
               child: Text(
                 controller.notesController.text.isNotEmpty
                     ? controller.notesController.text
-                  : 'No notes provided',
+                  : '---',
                 style: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.textGreyColor,
                   fontSize: 16,
@@ -550,6 +550,9 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
                 readOnly: true,
                 border: true,
                 enabled: true,
+                textColor: controller.assignedDateController.text.isNotEmpty
+                    ? AppColors.white
+                    : AppColors.textGreyColor,
                 suffixIcon: const Icon(
                   Icons.calendar_today,
                   color: AppColors.textGreyColor,
@@ -860,7 +863,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
             child: Text(
               (allocation.notes?.isNotEmpty ?? false)
                   ? allocation.notes.toString()
-                  : 'No notes provided'.toString(),
+                  : '---',
               style: AppTextStyle.mediumNormalText.copyWith(
                 fontSize: 14,
                 color: (allocation.notes?.isNotEmpty ?? false)

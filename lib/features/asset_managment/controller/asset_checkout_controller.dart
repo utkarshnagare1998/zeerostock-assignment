@@ -98,14 +98,9 @@ class AssetCheckoutController extends GetxController {
     logSearchController.clear();
 
     if (index == 0) {
-      clearCheckInOutFilters();
       clearExpansionStates();
-      logDateController.clear();
-      selectedLogDate = null;
-      selectedLogEndDate = null;
       getApprovedCheckoutsDetails();
     } else if (index == 1) {
-      clearCheckInOutFilters();
       clearExpansionStates();
       selectedLogDate = DateTime.now();
       logDateController.text = DateTimeConversion.formatBackendDateWithIST(selectedLogDate!.toString());
@@ -136,6 +131,7 @@ class AssetCheckoutController extends GetxController {
     assetTypeFocusNode.addListener(() {
       if (assetTypeFocusNode.hasFocus) {
         isAssetTypeListVisible = true;
+        isUniqueIdentifierListVisible = false;
         update([assetCheckoutKey]);
       }
     });
@@ -144,6 +140,7 @@ class AssetCheckoutController extends GetxController {
       if (uniqueIdentifierFocusNode.hasFocus) {
         if (selectedCheckoutName != null) {
           isUniqueIdentifierListVisible = true;
+          isAssetTypeListVisible = false;
           update([assetCheckoutKey]);
         }
       }
@@ -490,6 +487,9 @@ class AssetCheckoutController extends GetxController {
 
   void toggleAssetTypeList() {
     isAssetTypeListVisible = !isAssetTypeListVisible;
+    if (isAssetTypeListVisible) {
+      isUniqueIdentifierListVisible = false;
+    }
     update([assetCheckoutKey]);
   }
 
@@ -516,6 +516,9 @@ class AssetCheckoutController extends GetxController {
 
   void toggleUniqueIdentifierList() {
     isUniqueIdentifierListVisible = !isUniqueIdentifierListVisible;
+    if (isUniqueIdentifierListVisible) {
+      isAssetTypeListVisible = false;
+    }
     update([assetCheckoutKey]);
   }
 
@@ -533,14 +536,14 @@ class AssetCheckoutController extends GetxController {
       returnDateController.clear();
     }
 
-    update([createFormKey]);
+    update([createFormKey, assetCheckoutKey]);
   }
 
   // Set return date
   void setReturnDate(DateTime date) {
     selectedReturnDate = date;
     returnDateController.text = formatDate(date);
-    update([createFormKey]);
+    update([createFormKey, assetCheckoutKey]);
   }
 
   Future<void> getAllAssetCheckoutRequest({String? search}) async {
@@ -1173,10 +1176,12 @@ class AssetCheckoutController extends GetxController {
       filters['status'] = status;
     }
     if (validFrom != null) {
-      filters['validFrom'] = DateFormat('yyyy-MM-dd').format(validFrom);
+      filters['validFrom'] =
+          DateTimeConversion.formatBackendDateWithIST(validFrom.toString());
     }
     if (validTill != null) {
-      filters['validTill'] = DateFormat('yyyy-MM-dd').format(validTill);
+      filters['validTill'] =
+          DateTimeConversion.formatBackendDateWithIST(validTill.toString());
     }
 
     return filters;

@@ -39,14 +39,18 @@ class AllocatedAssetCard extends StatelessWidget {
             // Header with Asset Name + Allocate button
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-               crossAxisAlignment: CrossAxisAlignment.start, 
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  asset.assetType,
-                  style:  AppTextStyle.largeHeader.copyWith(
-                    color: AppColors.white,
-                    fontSize: 19,
-                    fontWeight: FontWeight.w600,
+                Expanded(
+                  child: Text(
+                    asset.assetType,
+                    style: AppTextStyle.largeHeader.copyWith(
+                      color: AppColors.white,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w600,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               // Allocate Button 
@@ -66,26 +70,31 @@ class AllocatedAssetCard extends StatelessWidget {
                 // ),
 
 
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: _getStatusBorderColor(asset.status).withValues(alpha:0.1),
-                    border: Border.all(color: _getStatusBorderColor(asset.status)),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Text(
-                    asset.status,
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      fontSize: 12,
-                      color: _getStatusTextColor(asset.status),
-                      fontWeight: FontWeight.bold,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 150),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: _getStatusBorderColor(asset.status).withValues(alpha:0.1),
+                      border: Border.all(color: _getStatusBorderColor(asset.status)),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: Text(
+                      _formatStatusLabel(asset.status).toUpperCase(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: false,
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        fontSize: 12,
+                        color: _getStatusTextColor(asset.status),
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-
+6.height,
             // Member Name
             _buildInfoRow( "Member", asset.memberName),
           
@@ -256,6 +265,25 @@ class AllocatedAssetCard extends StatelessWidget {
         return Colors.red;
       default:
         return Colors.grey;
+    }
+  }
+
+  String _formatStatusLabel(String status) {
+    final clean = status.trim().toLowerCase();
+    switch (clean) {
+      case "pending_approval":
+      case "pending approval":
+        return "Pending Approval";
+      case "in_progress":
+      case "in progress":
+        return "In Progress";
+      default:
+        return clean
+            .split('_')
+            .map((word) => word.isEmpty
+                ? word
+                : word[0].toUpperCase() + word.substring(1))
+            .join(' ');
     }
   }
 }

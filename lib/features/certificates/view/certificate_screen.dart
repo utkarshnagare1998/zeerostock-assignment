@@ -636,7 +636,8 @@ class CertificateScreen extends StatelessWidget with BackNavigationHandler {
                                               MediaQuery.of(context).size.width,
                                           maxHeight: MediaQuery.of(context)
                                               .size
-                                              .height),
+                                              .height *
+                                              0.85),
                                     ),
                                   },
                                   buttonColor: AppColors.backgroundColor,

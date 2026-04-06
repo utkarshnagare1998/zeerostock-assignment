@@ -177,9 +177,22 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
                                           focusNode: controller.assetTypeFocusNode,
                                           controller: controller.assetTypeSearchController,
                                           hintText: 'Search asset type',
-                                          onChanged: controller.onAssetTypeSearchChanged,
+                                          onFieldTap: () {
+                                            controller.isUniqueIdentifierListVisible = false;
+                                            controller.update([controller.assetCheckoutKey]);
+                                            controller.toggleAssetTypeList();
+                                          },
+                                          onChanged: (val) {
+                                            controller.isUniqueIdentifierListVisible = false;
+                                            controller.update([controller.assetCheckoutKey]);
+                                            controller.onAssetTypeSearchChanged(val);
+                                          },
                                           suffixIcon: GestureDetector(
-                                            onTap: controller.toggleAssetTypeList,
+                                            onTap: () {
+                                              controller.isUniqueIdentifierListVisible = false;
+                                              controller.update([controller.assetCheckoutKey]);
+                                              controller.toggleAssetTypeList();
+                                            },
                                             child: Icon(
                                               controller.isAssetTypeListVisible
                                                   ? Icons.keyboard_arrow_up
@@ -194,8 +207,8 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
                                             return null;
                                           },
                                         ),
-                                        if (controller.isAssetTypeListVisible)
-                                          Container(
+                                  if (controller.isAssetTypeListVisible)
+                                    Container(
                                             constraints: const BoxConstraints(maxHeight: 200),
                                             margin: const EdgeInsets.only(top: 4),
                                             decoration: BoxDecoration(
@@ -213,7 +226,10 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
                                                 return Container(
                                                   decoration: BoxDecoration(
                                                     border: isSelected
-                                                        ? Border.all(color: AppColors.parentBgColor, width: 2)
+                                                        ? Border.all(
+                                                            color: Colors.white.withValues(alpha: 0.4),
+                                                            width: 2,
+                                                          )
                                                         : null,
                                                     borderRadius: BorderRadius.circular(4),
                                                   ),
@@ -280,10 +296,27 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
                                           hintText: controller.selectedCheckoutName == null
                                               ? 'Select asset type first'
                                               : 'Search unique identifier',
-                                          onChanged: controller.onUniqueIdentifierSearchChanged,
+                                          onFieldTap: () {
+                                            if (controller.selectedCheckoutName != null) {
+                                              controller.isAssetTypeListVisible = false;
+                                              controller.update([controller.assetCheckoutKey]);
+                                              controller.toggleUniqueIdentifierList();
+                                            }
+                                          },
+                                          onChanged: (val) {
+                                            controller.isAssetTypeListVisible = false;
+                                            controller.update([controller.assetCheckoutKey]);
+                                            controller.onUniqueIdentifierSearchChanged(val);
+                                          },
                                           readOnly: controller.selectedCheckoutName == null,
                                           suffixIcon: GestureDetector(
-                                            onTap: controller.selectedCheckoutName != null ? controller.toggleUniqueIdentifierList : null,
+                                            onTap: controller.selectedCheckoutName != null
+                                                ? () {
+                                                    controller.isAssetTypeListVisible = false;
+                                                    controller.update([controller.assetCheckoutKey]);
+                                                    controller.toggleUniqueIdentifierList();
+                                                  }
+                                                : null,
                                             child: Icon(
                                               controller.isUniqueIdentifierListVisible
                                                   ? Icons.keyboard_arrow_up
@@ -320,7 +353,10 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
                                                 return Container(
                                                   decoration: BoxDecoration(
                                                     border: isSelected
-                                                        ? Border.all(color: AppColors.parentBgColor, width: 2)
+                                                        ? Border.all(
+                                                            color: Colors.white.withValues(alpha: 0.4),
+                                                            width: 2,
+                                                          )
                                                         : null,
                                                     borderRadius: BorderRadius.circular(4),
                                                   ),
@@ -396,6 +432,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
                                           controller: checkoutController.startDateController,
                                       hintText: 'Select start date',
                                       readOnly: true,
+                                      textColor: AppColors.white,
                                       suffixIcon: const Icon(
                                         Icons.calendar_today,
                                         color: AppColors.greyTextColor,
@@ -451,6 +488,7 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
                                           controller: checkoutController.returnDateController,
                                       hintText: 'Select return date',
                                       readOnly: true,
+                                      textColor: AppColors.white,
                                       suffixIcon: const Icon(
                                         Icons.calendar_today,
                                         color: AppColors.greyTextColor,
@@ -545,8 +583,8 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
                                                 .appNavKey.currentContext
                                                 ?.pop();
                                           },
-                                          borderColor: AppColors.parentBgColor,
-                                          textColor: AppColors.parentBgColor,
+                                          borderColor: AppColors.greyTextColor,
+                                          textColor: AppColors.white,
                                           label: 'Cancel',
                                         ),
                                       ),
