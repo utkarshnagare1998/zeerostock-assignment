@@ -50,7 +50,7 @@ class UserFilterDropdownWidget extends StatelessWidget {
               ),
               decoration: InputDecoration(
                 hintText: ctrl.selectedUserName ?? "Select user",
-                hintStyle: TextStyle(
+                hintStyle: AppTextStyle.mediumNormalText.copyWith(
                   color: AppColors.textGreyColor,
                 ),
                 fillColor: AppColors.cardBackgroundColor,

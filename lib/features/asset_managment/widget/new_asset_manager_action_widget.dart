@@ -162,9 +162,9 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
         }
 
         final assetCategory = item.assetCategory;
-      final assetTypeName = (assetCategory.subType?.toString() ?? '').isNotEmpty
-            ? '${assetCategory.name } - ${assetCategory.subType}'
-            : (assetCategory.name );
+      final assetTypeName = (assetCategory.subType?.toString() ?? '').trim().isNotEmpty
+            ? '${assetCategory.name} - ${assetCategory.subType}'
+            : (assetCategory.name);
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(20.0),
@@ -825,7 +825,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
           _buildVerticalInfoField(
             label: 'Asset Type',
             value: (allocation.asset.category.subType != null &&
-                    allocation.asset.category.subType!.trim().isNotEmpty)
+                    (allocation.asset.category.subType?.trim() ?? '').isNotEmpty)
                 ? '${allocation.asset.category.name } - ${allocation.asset.category.subType}'
                 : (allocation.asset.category.name),
             isRequired: true,
@@ -834,7 +834,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
 
           _buildVerticalInfoField(
             label: 'Assets (Quantity: 1)',
-            value: (allocation.asset.uniqueIdentifier.isNotEmpty)
+            value: (allocation.asset.uniqueIdentifier?.isNotEmpty ?? false)
                 ? allocation.asset.uniqueIdentifier
                 : allocation.asset.serialNumber ?? 'N/A',
             isRequired: true,
@@ -861,12 +861,12 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
               ),
             ),
             child: Text(
-              (allocation.notes.isNotEmpty)
+              (allocation.notes?.isNotEmpty ?? false)
                   ? allocation.notes.toString()
                   : '---',
               style: AppTextStyle.mediumNormalText.copyWith(
                 fontSize: 14,
-                color: (allocation.notes.isNotEmpty)
+                color: (allocation.notes?.isNotEmpty ?? false)
                         ? AppColors.white
                         : AppColors.textGreyColor,
                 height: 1.5,

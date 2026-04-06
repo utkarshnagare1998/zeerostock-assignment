@@ -21,6 +21,7 @@ import 'package:go_router/go_router.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
+import '../../../utils/notification_service/notification_service.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/login_response.dart';
 import '../repo/login_repo.dart';
@@ -501,6 +502,8 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
 
       final ProfileRepo profileRepo = ProfileRepo();
     final BottomNavBarController bottomNavBarController = BottomNavBarController();
+    final GroupController controller= GroupController();
+    final NotificationService notificationService = NotificationService();
 
       final String? clientId = group.id;
     final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId).toString();
@@ -521,7 +524,8 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
         await bottomNavBarController.fetchBottomNavData();
 
         await bottomNavBarController.refreshAllControllers();
-
+        String? token = await notificationService.getDeviceToken();
+        await controller.saveFirebaseToken(token ?? "");
         // Save selected group for future reference
         GroupHelper.saveSelectedGroup(group);
 
