@@ -176,7 +176,7 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
               ],
             ],
           ),
-          12.height,
+          9.height,
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -196,7 +196,7 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
                     overflow: isExpanded ? null : TextOverflow.ellipsis,
                     style: AppTextStyle.mediumNormalText.copyWith(
                       fontSize: 14,
-                      color: Colors.white,
+                      color: AppColors.white,
                     ),
                   ),
                 ),
@@ -254,7 +254,7 @@ class BreakAdjustmentCardWidget extends StatelessWidget {
                 _breakAttachmentActionButtons(
                   onReject!,
                   "Reject",
-                  backgroundColor: Colors.red,
+                  backgroundColor: AppColors.redColorDark,
                 ),
               ],
             ],
@@ -359,7 +359,7 @@ class ExpandableInfoRow extends StatelessWidget {
               style: AppTextStyle.mediumNormalText.copyWith(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
-                color: Colors.white,
+                color: AppColors.white,
               ),
               maxLines: isExpanded ? null : 1,
               overflow: isExpanded ? null : TextOverflow.ellipsis,

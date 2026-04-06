@@ -290,13 +290,14 @@ class _AssetRequestDetailWithTabsScreenState
         String requestName = '';
         if (requestDetails != null && requestDetails.items.isNotEmpty) {
           final category = requestDetails.items.first.assetCategory;
-          final name = category.name ;
-          final subType = category.subType ;
-
-          if (name.isNotEmpty && subType.isNotEmpty) {
-            requestName = ' - $name - $subType';
-          } else if (name.isNotEmpty) {
-            requestName = ' - $name';
+          if (category != null) {
+            final name = category.name ?? '';
+            final subType = category.subType ?? '';
+            if (name.isNotEmpty && subType.isNotEmpty) {
+              requestName = ' - $name - $subType';
+            } else if (name.isNotEmpty) {
+              requestName = ' - $name';
+            }
           }
         }
 
@@ -464,23 +465,10 @@ class _AssetRequestDetailWithTabsScreenState
         }
 
         if (newController.selectedAssetDetails == null) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-             const   Icon(
-                  Icons.error_outline,
-                  size: 60,
-                  color: AppColors.textGreyColor,
-                ),
-                20.height,
-                Text(
-                  'Failed to load request details',
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: AppColors.textGreyColor,
-                  ),
-                ),
-              ],
+          return const Center(
+            child: DataNotFoundButtonWidget(
+              title: 'Failed to load request details',
+              buttonActive: false,
             ),
           );
         }
@@ -991,23 +979,10 @@ class _AssetRequestDetailWithTabsScreenState
         }
 
         if (newController.selectedAssetDetails == null) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-              const  Icon(
-                  Icons.error_outline,
-                  size: 60,
-                  color: AppColors.textGreyColor,
-                ),
-                20.height,
-                Text(
-                  'Failed to load request details',
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: AppColors.textGreyColor,
-                  ),
-                ),
-              ],
+          return const Center(
+            child: DataNotFoundButtonWidget(
+              title: 'Failed to load request details',
+              buttonActive: false,
             ),
           );
         }
@@ -1312,8 +1287,8 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
             final assetCategory = asset.assetCategory;
 
             final status = allocation.status;
-            final serialNumber = asset.serialNumber ?? 'N/A';
-            final uniqueIdentifier = asset.uniqueIdentifier;
+            final String serialNumber = _normalizeValue(asset.serialNumber);
+            final String uniqueIdentifier = _normalizeValue(asset.uniqueIdentifier);
 
             String? createdAtStr;
             String? updatedAtStr;
@@ -1377,7 +1352,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
                   _buildItemDetailRow('Assigned Date',DateTimeConversion.formatBackendDateWithIST(createdAtStr.toString())),
                   if (updatedAtStr != null)
                   _buildItemDetailRow('Return Date', DateTimeConversion.formatBackendDateWithIST(updatedAtStr.toString())),
-                  _buildItemDetailRow('Asset Status', status),
+                  _buildItemDetailRow('Asset Status', _normalizeValue(status)),
                 ],
               ),
             );
@@ -1405,7 +1380,7 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
           ),
           Expanded(
             child: Text(
-              value,
+              _normalizeValue(value),
               style: AppTextStyle.mediumNormalText.copyWith(
                 fontSize: 13,
                 color: AppColors.white,
@@ -1416,6 +1391,18 @@ final fullName = ((firstName?.isNotEmpty ?? false) || (lastName?.isNotEmpty ?? f
         ],
       ),
     );
+  }
+
+  String _normalizeValue(String? value) {
+    final trimmed = value?.trim();
+    if (trimmed == null || trimmed.isEmpty) {
+      return '--';
+    }
+    final lower = trimmed.toLowerCase();
+    if (lower == 'null' || lower == 'n/a' || lower == 'na') {
+      return '--';
+    }
+    return trimmed;
   }
 
   Widget _buildSectionCard({

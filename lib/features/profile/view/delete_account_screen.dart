@@ -355,11 +355,14 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+      body: SafeArea(
+        top: false,
+        bottom: true,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Text(
               "Delete Your Account",
               style: AppTextStyle.veryLargeHeader.copyWith(
@@ -439,6 +442,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
               ),
             ),
           ],
+          
+        ),
         ),
       ),
     );

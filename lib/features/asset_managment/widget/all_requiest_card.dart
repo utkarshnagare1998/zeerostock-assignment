@@ -22,7 +22,7 @@ class GetAllAssetCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 6),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
       ),
@@ -30,7 +30,7 @@ class GetAllAssetCard extends StatelessWidget {
       shadowColor: Colors.black26,
       color: AppColors.bottomBarBackColor,
       child: Padding(
-        padding: const EdgeInsets.all(12.0),
+        padding: const EdgeInsets.all(10.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -53,7 +53,7 @@ class GetAllAssetCard extends StatelessWidget {
                 _buildStatusRow(asset.status),
               ],
             ),
-            10.height,
+6.height,
             _buildInfoRow(asset.memberName, "Member"),
 
             if (asset.quantity != null) ...[
