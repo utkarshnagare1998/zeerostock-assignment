@@ -303,6 +303,9 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                       Builder(builder: (context) {
                                         final String rawStatus =
                                             user.status;
+                                             final bulkRecord = controller
+                                            .bulkAttendance[user.user.id];
+                                        final bool isUpdating = controller.updatingAttendanceUsers[user.user.id] == true;
                                         String apiStatus =
                                             rawStatus.trim().toUpperCase();
                 
@@ -316,8 +319,8 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                           }
                                         }
                 
-                                        final bulkRecord = controller
-                                            .bulkAttendance[user.user.id];
+                                        // final bulkRecord = controller
+                                        //     .bulkAttendance[user.user.id];
                                         String effectiveDisplayStatus =
                                             apiStatus;
                 
@@ -335,7 +338,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                           }
                                         }
                 
-                                        String fullStatusName = rawStatus;
+                                        String fullStatusName = effectiveDisplayStatus;
                                         Color statusColor =
                                             AppColors.textGreyColor;
                                         if (Get.isRegistered<
@@ -345,14 +348,17 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                               import_calendar
                                               .CalendarController>();
                                           fullStatusName = calendarController
-                                              .getReadableStatus(apiStatus);
+                                              .getReadableStatus(effectiveDisplayStatus);
                                           statusColor = calendarController
                                               .getColorForStatus(
-                                            apiStatus,
+                                            effectiveDisplayStatus,
                                             isLate: false,
                                           );
                                         }
-                
+                 if (isUpdating) {
+                                          fullStatusName = "Updating...";
+                                          statusColor = AppColors.textGreyColor;
+                                        }
                                         return Padding(
                                           padding:
                                               const EdgeInsets.only(top: 2),
@@ -392,7 +398,23 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                   user: user,
                                 ),
                                 6.width,
-                                _buildAttendanceToggle(
+                                GetBuilder<ProfileController>(
+                                  id: ProfileController.allUsersWidgetKey,
+                                  builder: (controller) {
+                                    if (controller.updatingAttendanceUsers[user.user.id] == true) {
+                                      return const Padding(
+                                        padding: EdgeInsets.symmetric(horizontal: 10),
+                                        child: SizedBox(
+                                          height: 20,
+                                          width: 20,
+                                          child: CircularProgressIndicator(
+                                            color: AppColors.parentBgColor,
+                                            strokeWidth: 2,
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                    return  _buildAttendanceToggle(
                                   user: user,
                                   context: context,
                                   currentStatus: user.status ,
@@ -403,6 +425,8 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                     controller.markUserBulkAttendance(
                                         user.user.id , status, user, context: context);
                                   },
+                                );
+                                },
                                 ),
                               ],
                             ),
