@@ -401,7 +401,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                       controller.bulkAttendance[user.user.id],
                                   onStatusChanged: (status) {
                                     controller.markUserBulkAttendance(
-                                        user.user.id , status, user);
+                                        user.user.id , status, user, context: context);
                                   },
                                 ),
                               ],
@@ -418,8 +418,8 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                 builder: (controller) {
                   final BottomNavBarController bottomNavController =
                       Get.find<BottomNavBarController>();
-                  final bool hasMarkedAttendance =
-                      controller.bulkAttendance.isNotEmpty;
+                  // final bool hasMarkedAttendance =
+                  //     controller.bulkAttendance.isNotEmpty;
                 
                   return Padding(
                     padding: const EdgeInsets.all(20),
@@ -452,42 +452,42 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                             ),
                           ),
                         ),
-                        if (hasMarkedAttendance) ...[
-                          10.width,
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: controller.isSavingBulkAttendance
-                                  ? null
-                                  : () => controller.saveBulkAttendance(context),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.parentBgColor,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 15),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                disabledBackgroundColor:
-                                    AppColors.parentBgColor.withValues(alpha:0.6),
-                              ),
-                              child: controller.isSavingBulkAttendance
-                                  ? const SizedBox(
-                                      height: 20,
-                                      width: 20,
-                                      child: CircularProgressIndicator(
-                                        color: Colors.white,
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : Text(
-                                      "Save",
-                                      style: AppTextStyle.mediumHeader.copyWith(
-                                        color: Colors.white,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                            ),
-                          ),
-                        ],
+                        // if (hasMarkedAttendance) ...[
+                        //   10.width,
+                        //   Expanded(
+                        //     child: ElevatedButton(
+                        //       onPressed: controller.isSavingBulkAttendance
+                        //           ? null
+                        //           : () => controller.saveBulkAttendance(context),
+                        //       style: ElevatedButton.styleFrom(
+                        //         backgroundColor: AppColors.parentBgColor,
+                        //         padding:
+                        //             const EdgeInsets.symmetric(vertical: 15),
+                        //         shape: RoundedRectangleBorder(
+                        //           borderRadius: BorderRadius.circular(12),
+                        //         ),
+                        //         disabledBackgroundColor:
+                        //             AppColors.parentBgColor.withValues(alpha:0.6),
+                        //       ),
+                        //       child: controller.isSavingBulkAttendance
+                        //           ? const SizedBox(
+                        //               height: 20,
+                        //               width: 20,
+                        //               child: CircularProgressIndicator(
+                        //                 color: Colors.white,
+                        //                 strokeWidth: 2,
+                        //               ),
+                        //             )
+                        //           : Text(
+                        //               "Save",
+                        //               style: AppTextStyle.mediumHeader.copyWith(
+                        //                 color: Colors.white,
+                        //                 fontSize: 14,
+                        //               ),
+                        //             ),
+                        //     ),
+                        //   ),
+                        // ],
                         if (bottomNavController.hasPermissionAction(
                                 'HMA', 'apply_leave') ||
                             bottomNavController.hasPermissionAction(

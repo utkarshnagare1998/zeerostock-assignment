@@ -818,7 +818,7 @@ class ProfileController extends GetxController {
     }
   }
 
-  void onShiftChanged(String userId, String shiftId, userModel.Datum user) {
+  void onShiftChanged(String userId, String shiftId, userModel.Datum user,{BuildContext? context}) {
     if (userShiftSelection[userId] == shiftId) return;
 
     final String? initialShift = initialUserShiftSelection[userId];
@@ -839,6 +839,9 @@ class ProfileController extends GetxController {
       }
     }
     update([allUsersWidgetKey]);
+      if (bulkAttendance.isNotEmpty) {
+      saveBulkAttendance(context);
+    }
   }
 
   void _markForUpdate(String userId, String status) {
@@ -850,7 +853,7 @@ class ProfileController extends GetxController {
     }
   }
 
-  void markUserBulkAttendance(String userId, String status, userModel.Datum user) {
+  void markUserBulkAttendance(String userId, String status, userModel.Datum user, {BuildContext? context}) {
     final String originalStatus = _getOriginalEffectiveStatus(user);
     final String? initialShift = initialUserShiftSelection[userId];
     final String? currentShift = userShiftSelection[userId];
@@ -867,6 +870,9 @@ class ProfileController extends GetxController {
       }
     }
     update([allUsersWidgetKey]);
+      if (bulkAttendance.isNotEmpty) {
+      saveBulkAttendance(context);
+    }
   }
 
   Future<void> saveBulkAttendance(BuildContext? context) async {
