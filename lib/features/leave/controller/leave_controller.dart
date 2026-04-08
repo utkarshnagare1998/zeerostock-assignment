@@ -1349,10 +1349,11 @@ class LeaveController extends GetxController {
     final dateFormat = DateFormat('yyyy-MM-dd');
     final startStr = dateFormat.format(startDate!);
     final endStr = dateFormat.format(endDate!);
-
+final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
     Map<String, dynamic> payload = {
       "leave_from": startStr,
       "leave_till": endStr,
+      "user_id":userId
     };
 
     if (halfSelectionMode == 1) {
