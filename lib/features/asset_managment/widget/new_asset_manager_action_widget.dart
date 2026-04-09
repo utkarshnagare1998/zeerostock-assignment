@@ -713,6 +713,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
             ? null
             : () async {
                 await controller.saveAllocations();
+                await newAssetsController.getAssetRequestDetails(widget.requestId);
               },
         buttonColor: AppColors.parentBgColor,
         borderRadius: 10,

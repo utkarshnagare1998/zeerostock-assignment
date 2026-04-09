@@ -34,6 +34,9 @@ class AssetRequestDetailsScreen extends StatelessWidget {
     final String priority = data['priority'] ?? 'Unknown';
     final String requestType = data['requestType'] ?? 'Unknown';
     final String description = data['description'] ?? '--';
+    final String? requestedFor = data['requestedFor'];
+    final String? requestedForEmail = data['requestedForEmail'];
+    final String? requestedForPhone = data['requestedForPhone'];
     final String requestedBy = data['requestedBy'] ?? '';
     final String email = data['email'] ?? '';
     final String phone = data['phone'] ?? '';
@@ -96,6 +99,23 @@ class AssetRequestDetailsScreen extends StatelessWidget {
             ),
         
             25.height,
+        
+            if (requestedFor != null && requestedFor.isNotEmpty)
+              Column(
+                children: [
+                  _buildSectionCard(
+                    title: 'Requested By',
+                    children: [
+                      _buildDetailRow('Name', requestedFor),
+                      if (requestedForEmail != null && requestedForEmail.isNotEmpty)
+                        _buildDetailRow('Email', requestedForEmail),
+                      if (requestedForPhone != null && requestedForPhone.isNotEmpty)
+                        _buildDetailRow('Phone', requestedForPhone),
+                    ],
+                  ),
+                  20.height,
+                ],
+              ),
         
             if (requestedBy.isNotEmpty || email.isNotEmpty || phone.isNotEmpty)
               _buildSectionCard(

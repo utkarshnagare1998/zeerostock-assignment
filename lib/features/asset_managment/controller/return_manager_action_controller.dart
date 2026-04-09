@@ -129,42 +129,40 @@ class ReturnManagerActionController extends GetxController {
           }
 
           for (var asset in detail.asset) {
-            String assetId;
+            final assetId = asset.id.toString();
             String uniqueIdentifier = '';
-            String categoryName = '';
+            String categoryName = asset.categoryName;
 
-            if (asset is Map) {
-              assetId = asset.id.toString() ;
-              uniqueIdentifier = asset.uniqueIdentifier?.toString() ??
-                  asset.serialNumber ??
-                  assetId;
-              categoryName = asset.categoryName.toString() ;
-            } else {
-              assetId = asset.id.toString();
-              try {
-                if (asset.uniqueIdentifier != null &&
-                    asset.uniqueIdentifier.toString().isNotEmpty) {
-                  uniqueIdentifier = asset.uniqueIdentifier.trim();
-                } else if (asset.serialNumber != null &&
-                    asset.serialNumber.toString().trim().isNotEmpty &&
-                    asset.serialNumber.toString().trim() != 'null') {
-                  uniqueIdentifier = asset.serialNumber.toString().trim();
-                } else {
-                  uniqueIdentifier = assetId;
-                }
-                categoryName = asset.categoryName ;
-              } catch (e) {
+            try {
+              if (asset.uniqueIdentifier != null &&
+                  asset.uniqueIdentifier.toString().isNotEmpty) {
+                uniqueIdentifier = asset.uniqueIdentifier.trim();
+              } else if (asset.serialNumber != null &&
+                  asset.serialNumber.toString().trim().isNotEmpty &&
+                  asset.serialNumber.toString().trim() != 'null') {
+                uniqueIdentifier = asset.serialNumber.toString().trim();
+              } else {
                 uniqueIdentifier = assetId;
               }
+            } catch (e) {
+              uniqueIdentifier = assetId;
             }
 
             if (assetId.isNotEmpty && !uniqueAssets.containsKey(assetId)) {
+              final String? subType = asset.categorySubType?.toString();
+                  
+              final assetTypeName = (subType != null &&
+                      subType.isNotEmpty &&
+                      subType != 'null')
+                  ? '$categoryName - $subType'
+                  : categoryName;
+
               uniqueAssets[assetId] = {
                 "id": assetId,
                 "name": uniqueIdentifier,
                 "enable": true,
                 "categoryId": "",
-                "assetName": categoryName,
+                "assetName": assetTypeName,
               };
             }
           }
@@ -218,7 +216,8 @@ class ReturnManagerActionController extends GetxController {
         clientId: clientId,
         page: 1,
         limit: 100,
-        status: 'allocated'
+        status: 'allocated',
+        userId: requestDetails.userId
       );
       
       LoggerService.info('Unique identifiers API response: ${assetAllocationResponseModel != null ? "Success" : "Null"}');
@@ -231,8 +230,9 @@ class ReturnManagerActionController extends GetxController {
         for (var datum in assetAllocationResponseModel!.data) {
           final asset = datum.asset;
           String uniqueIdentifier;
-          if (asset.uniqueIdentifier.isNotEmpty) {
-            uniqueIdentifier = asset.uniqueIdentifier.trim();
+          if ((asset.uniqueIdentifier?.isNotEmpty ?? false) &&
+              asset.uniqueIdentifier!.trim() != 'null') {
+            uniqueIdentifier = asset.uniqueIdentifier!.trim();
           } else if (asset.serialNumber != null &&
               asset.serialNumber.toString().trim().isNotEmpty &&
               asset.serialNumber.toString().trim() != 'null') {
@@ -242,12 +242,20 @@ class ReturnManagerActionController extends GetxController {
           }
 
           if (!uniqueAssets.containsKey(datum.assetId)) {
+            final assetCat = asset.assetCategory;
+            final assetTypeName = assetCat == null
+                ? datum.assetId
+                : ((assetCat.subType?.toString().isNotEmpty ?? false) &&
+                        assetCat.subType.toString() != 'null')
+                    ? '${assetCat.name} - ${assetCat.subType}'
+                    : assetCat.name;
+
             uniqueAssets[datum.assetId] = {
               "id": datum.assetId,
               "name": uniqueIdentifier,
               "enable": true,
-              "categoryId": asset.assetCategory.assetCategoryId,
-              "assetName": asset.assetCategory.name ,
+              "categoryId": assetCat?.assetCategoryId ?? "",
+              "assetName": assetTypeName,
             };
           }
                 }

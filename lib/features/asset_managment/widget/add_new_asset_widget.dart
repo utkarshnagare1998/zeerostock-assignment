@@ -18,6 +18,8 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/buttons/primary_elevated_button.dart';
 import '../../../utils/widgets/buttons/primary_outlined_button.dart';
 import 'package:go_router/go_router.dart';
+import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
+
 
 class AddNewAssetWidget extends StatefulWidget {
   final String? assetRequestId;
@@ -32,65 +34,102 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
   final NewAssetsController controller = Get.find<NewAssetsController>();
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+  bool canShowUserField = true;
+
 
   final TextEditingController assetSearchController = TextEditingController();
   final TextEditingController prioritySearchController = TextEditingController();
   final TextEditingController requestTypeSearchController = TextEditingController();
+  final TextEditingController userSearchController = TextEditingController();
 
   final FocusNode assetFocusNode = FocusNode();
   final FocusNode priorityFocusNode = FocusNode();
   final FocusNode requestTypeFocusNode = FocusNode();
+  final FocusNode userFocusNode = FocusNode();
 
 
 
-  @override
-  void initState() {
-    super.initState();
-    if (widget.isEditing) {
-      if (controller.selectedAssetId != null) {
-        String initialName = controller.assetsIdByName[controller.selectedAssetId] ?? controller.selectedAssetName ?? '';
-        assetSearchController.text = initialName;
-      }
-      if (controller.selectedPriority != null) {
-        prioritySearchController.text = controller.selectedPriority!;
-      }
-      if (controller.selectedRequestType != null) {
-        requestTypeSearchController.text = controller.selectedRequestType!;
-      }
-    } else {
-      controller.clearData();
-      requestTypeSearchController.text = controller.selectedRequestType ?? 'new';
+ @override
+void initState() {
+  super.initState();
+  if (Get.isRegistered<BottomNavBarController>()) {
+    canShowUserField = Get.find<BottomNavBarController>()
+        .hasPermissionAction('ASRT', 'on_behalf_of');
+  }
+
+  if (widget.isEditing) {
+    if (controller.selectedAssetId != null) {
+      String initialName = controller.assetsIdByName[controller.selectedAssetId] ??
+          controller.selectedAssetName ?? '';
+      assetSearchController.text = initialName;
     }
-
-    assetFocusNode.addListener(() {
-      if (assetFocusNode.hasFocus) {
-        controller.setVisibility('asset', true);
-      } else {
-        Future.delayed(const Duration(milliseconds: 200), () {
-          if (mounted) controller.setVisibility('asset', false);
-        });
-      }
+    if (controller.selectedPriority != null) {
+      prioritySearchController.text = controller.selectedPriority!;
+    }
+    if (controller.selectedRequestType != null) {
+      requestTypeSearchController.text = controller.selectedRequestType!;
+    }
+    if (controller.selectedUserName != null) {
+      userSearchController.text = controller.selectedUserName!;
+    }
+    Future.delayed(Duration.zero, () {
+      controller.getAssetUsersData();
     });
-    priorityFocusNode.addListener(() {
-      if (priorityFocusNode.hasFocus) {
-        controller.setVisibility('priority', true);
-      } else {
-        Future.delayed(const Duration(milliseconds: 200), () {
-          if (mounted) controller.setVisibility('priority', false);
-        });
-      }
-    });
-
-    requestTypeFocusNode.addListener(() {
-      if (requestTypeFocusNode.hasFocus) {
-        controller.setVisibility('requestType', true);
-      } else {
-        Future.delayed(const Duration(milliseconds: 200), () {
-          if (mounted) controller.setVisibility('requestType', false);
-        });
+  } else {
+    controller.clearData();
+    requestTypeSearchController.text = controller.selectedRequestType ?? 'new';
+    Future.delayed(Duration.zero, () {
+      if (controller.userList.isEmpty) {
+        controller.getAssetUsersData();
       }
     });
   }
+
+  assetFocusNode.addListener(() {
+    if (assetFocusNode.hasFocus) {
+      controller.setVisibility('asset', true);
+    } else {
+      Future.delayed(const Duration(milliseconds: 200), () {
+        if (mounted) controller.setVisibility('asset', false);
+      });
+    }
+  });
+
+  priorityFocusNode.addListener(() {
+    if (priorityFocusNode.hasFocus) {
+      controller.setVisibility('priority', true);
+    } else {
+      Future.delayed(const Duration(milliseconds: 200), () {
+        if (mounted) controller.setVisibility('priority', false);
+      });
+    }
+  });
+
+  requestTypeFocusNode.addListener(() {
+    if (requestTypeFocusNode.hasFocus) {
+      controller.setVisibility('requestType', true);
+    } else {
+      Future.delayed(const Duration(milliseconds: 200), () {
+        if (mounted) controller.setVisibility('requestType', false);
+      });
+    }
+  });
+
+  userFocusNode.addListener(() {
+    if (userFocusNode.hasFocus) {
+      controller.setVisibility('user', true);
+    } else {
+      Future.delayed(const Duration(milliseconds: 200), () {
+        if (mounted) controller.setVisibility('user', false);
+      });
+    }
+  });
+
+  userSearchController.addListener(() {
+    if (userSearchController.text != controller.selectedUserName) {
+    }
+  });
+}
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +184,139 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           25.height,
+                          
+                          if (canShowUserField)
+                          GetBuilder<NewAssetsController>(
+                            id: controller.listKey,
+                            builder: (controller) {
+                              final dropdownItems = controller.getUserListForDropdown;
+                              final query = userSearchController.text.toLowerCase();
+                              final filteredItems = dropdownItems.where((item) {
+                                final name = item['name'].toString().toLowerCase();
+                                return name.contains(query);
+                              }).toList();
+
+                              return Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CustomTextField(
+                                    labelText: "Select User",
+                                    controller: userSearchController,
+                                    hintText: "Select user",
+                                    border: true,
+                                    focusNode: userFocusNode,
+                                    onFieldTap: () {
+                                      controller.toggleVisibility('user');
+                                      controller.getAssetUsersData();
+                                    },
+                                    onChanged: (val) {
+                                      controller.onUserSearchChanged(val);
+                                      controller.setVisibility('user', true);
+                                    },
+                                     validator: (value) {
+                                       if (controller.selectedUserId == null || controller.selectedUserId!.isEmpty) {
+                                         return "User selection is required";
+                                       }
+                                       return null;
+                                     },
+                                    suffixIcon: controller.selectedUserId != null
+                                        ? GestureDetector(
+                                            onTap: () {
+                                              userSearchController.clear();
+                                              controller.onUserSearchChanged('');
+                                              controller.selectedUserId = null;
+                                              controller.selectedUserName = null;
+                                              controller.update([controller.listKey]);
+                                            },
+                                            child: const Icon(
+                                              Icons.close,
+                                              color: AppColors.white,
+                                              size: 20,
+                                            ),
+                                          )
+                                        : GestureDetector(
+                                            onTap: () {
+                                              controller.toggleVisibility('user');
+                                              if (controller.isUserListVisible) {
+                                                controller.getAssetUsersData();
+                                              }
+                                            },
+                                            child: Icon(
+                                              controller.isUserListVisible
+                                                  ? Icons.keyboard_arrow_up
+                                                  : Icons.keyboard_arrow_down,
+                                              color: AppColors.white,
+                                            ),
+                                          ),
+                                  ),
+                                  if (controller.isUserListVisible)
+                                    Container(
+                                      constraints: const BoxConstraints(maxHeight: 200),
+                                      margin: const EdgeInsets.only(top: 4),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.cardBackgroundColor,
+                                        borderRadius: BorderRadius.circular(8),
+                                        border: Border.all(color: AppColors.parentBgColor.withValues(alpha:0.3)),
+                                      ),
+                                      child: controller.isUserLoading
+                                          ? const Center(
+                                              child: Padding(
+                                                padding: EdgeInsets.all(16.0),
+                                                child: CircularProgressIndicator(
+                                                  color: AppColors.white,
+                                                  strokeWidth: 2,
+                                                ),
+                                              ),
+                                            )
+                                          : filteredItems.isEmpty
+                                              ?  Padding(
+                                                  padding:const EdgeInsets.symmetric(
+                                                      vertical: 16),
+                                                  child: Center(
+                                                    child: Text(
+                                                      'No users found',
+                                                      style: AppTextStyle.hintStyle.copyWith(
+                                                          color: AppColors.white),
+                                                    ),
+                                                  ),
+                                                )
+                                              : ListView.builder(
+                                                  shrinkWrap: true,
+                                                  padding: EdgeInsets.zero,
+                                                  itemCount: filteredItems.length,
+                                                  itemBuilder: (context, index) {
+                                                    final item = filteredItems[index];
+                                                    return InkWell(
+                                                      onTap: () {
+                                                        userSearchController.text = item['name'];
+                                                        controller.selectedUserId = item['id'].toString();
+                                                        controller.selectedUserName = item['name'];
+                                                        controller.setVisibility('user', false);
+                                                        userFocusNode.unfocus();
+                                                        controller.update([controller.listKey]);
+                                                        
+                                                        if (controller.selectedRequestType != 'new' && controller.selectedAssetId != null) {
+                                                          controller.getAllocationQuantityDetails(controller.selectedAssetId!);
+                                                        }
+                                                      },
+                                                      child: Padding(
+                                                        padding: const EdgeInsets.symmetric( horizontal: 16, vertical: 12),
+                                                        child: Text(
+                                                          item['name'] ?? '',
+                                                          style:  AppTextStyle.hintStyle.copyWith( color: AppColors.white),
+                                                        ),
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
+                                    ),
+                                ],
+                              );
+                            },
+                          ),
+                          if (canShowUserField)
+                          17.height,
+
             
                           // select asset
                           GetBuilder<NewAssetsController>(
@@ -843,7 +1015,7 @@ class _AssignAssetWidgetState extends State<AddNewAssetWidget> {
       final updateData = {
         'asset_category_id': controller.selectedAssetId,
         'client_id': clientId,
-        'requester_id': requesterId,
+        'requester_id': controller.selectedUserId ?? requesterId,
         'description': controller.descriptionController.text.trim(),
         'priority': controller.selectedPriority,
         'request_type': controller.selectedRequestType,

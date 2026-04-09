@@ -251,6 +251,12 @@ class AddNewAssetCard extends StatelessWidget {
               : 1)
           .toString();
 
+      controller.selectedUserId = assetRequest.user?.id;
+      controller.selectedUserName = [
+        assetRequest.user?.firstName ?? '',
+        assetRequest.user?.lastName ?? ''
+      ].where((e) => e.isNotEmpty).join(' ').trim();
+
       controller.update([controller.listKey]);
 
       Navigator.of(context).push(
