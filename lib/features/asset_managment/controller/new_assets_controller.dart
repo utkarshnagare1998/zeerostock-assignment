@@ -231,6 +231,7 @@ void onInit() {
 
   // Select asset
   void selectAsset(String? assetId) {
+    formSubmitted = false;
     selectedAssetId = assetId;
     selectedAssetName = assetId != null ? assetsIdByName[assetId] : null;
     update([listKey]);

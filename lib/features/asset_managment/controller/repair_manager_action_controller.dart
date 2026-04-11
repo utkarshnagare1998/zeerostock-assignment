@@ -50,6 +50,7 @@ class RepairManagerActionController extends GetxController {
   bool _isInitializing = false;
   bool isTechnicianListVisible = false;
   Timer? _technicianDebounce;
+  bool showNoTechniciansMessage = false;
 
   void toggleTechnicianVisibility() {
     isTechnicianListVisible = !isTechnicianListVisible;
@@ -58,6 +59,12 @@ class RepairManagerActionController extends GetxController {
 
   void setTechnicianVisibility(bool visible) {
     isTechnicianListVisible = visible;
+    update([repairManagerActionKey]);
+  }
+
+  void setShowNoTechniciansMessage(bool value) {
+    if (showNoTechniciansMessage == value) return;
+    showNoTechniciansMessage = value;
     update([repairManagerActionKey]);
   }
 
@@ -90,6 +97,7 @@ class RepairManagerActionController extends GetxController {
   List<Map<String, dynamic>> uniqueIdentifierDropdownItems = [];
   bool isLoadingUniqueIdentifiers = false;
   bool hasLoadedAllTechnicians = false;
+  bool showNoAssetsMessage = false;
 
   List<Map<String, dynamic>> warrantyStatusOptions = [
     {"id": "under_warranty", "name": "Under Warranty"},
@@ -527,6 +535,8 @@ class RepairManagerActionController extends GetxController {
     }
   }
   Future<void> loadUniqueIdentifiers() async {
+    showNoAssetsMessage = false;
+    update([repairManagerActionKey]);
     final requestDetails = newAssetsController.selectedAssetDetails;
     if (requestDetails == null || requestDetails.items.isEmpty) {
       return;
@@ -640,6 +650,12 @@ class RepairManagerActionController extends GetxController {
 
   void setWarrantyStatus(String? status) {
     selectedWarrantyStatus = status;
+    update([repairManagerActionKey]);
+  }
+
+  void setShowNoAssetsMessage(bool value) {
+    if (showNoAssetsMessage == value) return;
+    showNoAssetsMessage = value;
     update([repairManagerActionKey]);
   }
   Future<void> saveRepairAssetRequestDetail() async {
@@ -818,6 +834,8 @@ class RepairManagerActionController extends GetxController {
     repairRequestStatus = null;
     hasExistingData = false;
     repairData = null;
+    showNoAssetsMessage = false;
+    showNoTechniciansMessage = false;
     update([repairManagerActionKey]);
   }
 }

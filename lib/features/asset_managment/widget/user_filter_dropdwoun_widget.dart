@@ -50,12 +50,10 @@ class UserFilterDropdownWidget extends StatelessWidget {
               ),
               decoration: InputDecoration(
                 hintText: ctrl.selectedUserName ?? "Select user",
-                hintStyle: TextStyle(
-                  color: ctrl.selectedUserName != null 
-                      ? AppColors.white 
-                      : AppColors.textGreyColor,
+                hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.textGreyColor,
                 ),
-                fillColor: AppColors.parentBgColor.withValues(alpha:0.15),
+                fillColor: AppColors.cardBackgroundColor,
                 filled: true,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -63,7 +61,21 @@ class UserFilterDropdownWidget extends StatelessWidget {
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
+                  borderSide: BorderSide(
+                    color: AppColors.textGreyColor.withValues(alpha: 0.3),
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: AppColors.textGreyColor.withValues(alpha: 0.3),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: AppColors.parentBgColor,
+                  ),
                 ),
                 suffixIcon: Row(
                   mainAxisSize: MainAxisSize.min,

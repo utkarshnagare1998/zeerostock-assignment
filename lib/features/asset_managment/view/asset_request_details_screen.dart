@@ -222,7 +222,8 @@ class AssetRequestDetailsScreen extends StatelessWidget {
   Widget _buildAllocatedItemsSection(List<dynamic> allocatedItems) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(12),
@@ -323,8 +324,8 @@ class AssetRequestDetailsScreen extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 120,
+          Expanded(
+            flex: 4,
             child: Text(
               '$label:',
               style: AppTextStyle.mediumNormalText.copyWith(
@@ -333,13 +334,19 @@ class AssetRequestDetailsScreen extends StatelessWidget {
               ),
             ),
           ),
+          12.width,
           Expanded(
-            child: Text(
-              value,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 13,
-                color: AppColors.white,
-                fontWeight: FontWeight.w500,
+            flex: 6,  
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                value,
+                textAlign: TextAlign.right,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 13,
+                  color: AppColors.white,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ),
@@ -354,7 +361,8 @@ class AssetRequestDetailsScreen extends StatelessWidget {
   }) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.cardBackgroundColor,
         borderRadius: BorderRadius.circular(12),
@@ -390,9 +398,10 @@ class AssetRequestDetailsScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment:MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            flex: 2,
+            flex: 4,
             child: Text(
               label,
               style: AppTextStyle.mediumNormalText.copyWith(
@@ -401,14 +410,19 @@ class AssetRequestDetailsScreen extends StatelessWidget {
               ),
             ),
           ),
+20.width,
           Expanded(
-            flex: 3,
-            child: Text(
-              value,
-              style: AppTextStyle.mediumNormalText.copyWith(
-                fontSize: 14,
-                color: AppColors.white,
-                fontWeight: FontWeight.w500,
+            flex: 6,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Text(
+                value,
+                textAlign: TextAlign.right,
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  fontSize: 14,
+                  color: AppColors.white,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ),

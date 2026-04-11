@@ -484,7 +484,7 @@ Widget _buildTechnicianField(
                 if (index == controller.partsRequiredControllers.length - 1 &&
                     !isReadOnly)
                   Padding(
-                    padding: const EdgeInsets.only(left: 8),
+                    padding: const EdgeInsets.only(left: 2),
                     child: IconButton(
                       onPressed: () {
                         controller.addPartsRequiredField();
@@ -500,14 +500,14 @@ Widget _buildTechnicianField(
                 if (controller.partsRequiredControllers.length > 1 &&
                     !isReadOnly)
                   Padding(
-                    padding: const EdgeInsets.only(left: 8),
+                    padding: const EdgeInsets.only(left: 6),
                     child: IconButton(
                       onPressed: () {
                         controller.removePartsRequiredField(index);
                       },
                       icon: const Icon(
                         Icons.remove_circle_outline,
-                        color: Colors.red,
+                        color: AppColors.redColorDark,
                         size: 28,
                       ),
                       tooltip: 'Remove',
@@ -578,32 +578,24 @@ Widget _buildTechnicianField(
           ),
         )
       else if (controller.uniqueIdentifierDropdownItems.isEmpty)
-        Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-          decoration: BoxDecoration(
-            color: AppColors.cardBackgroundColor,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(
-              color: AppColors.textGreyColor.withValues(alpha:0.3),
-            ),
+        TitleDropdown(
+          title: null,
+          isDence: true,
+          textStyle: AppTextStyle.largeNormalText.copyWith(
+            color: AppColors.textGreyColor,
+            fontSize: 14,
           ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.info_outline,
-                size: 16,
-                color: AppColors.textGreyColor,
-              ),
-              8.width,
-              Text(
-                'No assets available for this asset type',
-                style: AppTextStyle.mediumNormalText.copyWith(
-                  fontSize: 14,
-                  color: AppColors.textGreyColor,
-                ),
-              ),
-            ],
-          ),
+          items: const [
+            {
+              "id": "NA",
+              "name": "No assets available for this asset type",
+              "enable": false,
+            }
+          ],
+          selectedValue: null,
+          onChanged: null,
+          hintTextColor: AppColors.white,
+          hintText: "Select Unique Identifier",
         )
       else
         ...controller.selectedAssetIds.asMap().entries.map((entry) {
@@ -628,7 +620,7 @@ Widget _buildTechnicianField(
                     controller.canAddMoreAssets &&
                     !isReadOnly)
                   Padding(
-                    padding: const EdgeInsets.only(left: 8),
+                    padding: const EdgeInsets.only(left: 4),
                     child: IconButton(
                       onPressed: () {
                         controller.addAssetField();
@@ -643,14 +635,14 @@ Widget _buildTechnicianField(
                   ),
                 if (controller.selectedAssetIds.length > 1 && !isReadOnly)
                   Padding(
-                    padding: const EdgeInsets.only(left: 8),
+                    padding: const EdgeInsets.only(left: 4),
                     child: IconButton(
                       onPressed: () {
                         controller.removeAssetField(index);
                       },
                       icon: const Icon(
                         Icons.remove_circle_outline,
-                        color: Colors.red,
+                        color: AppColors.redColorDark,
                         size: 28,
                       ),
                       tooltip: 'Remove',

@@ -371,7 +371,10 @@ void initState() {
                                             ),
                                           ),
                                     validator: (value) {
-                                      if (controller.selectedAssetId == null) {
+                                      if (!controller.formSubmitted) {
+                                        return null;
+                                      }
+                                      if (assetSearchController.text.trim().isEmpty) {
                                         return "Asset Selection is required";
                                       }
                                       return null;

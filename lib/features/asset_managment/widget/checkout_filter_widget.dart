@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
 import './user_filter_dropdwoun_widget.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
+import '../../../utils/date_conversion.dart';
 import '../../../utils/extension/sized_box_extension.dart';
+import '../../../utils/mic/calenadar_helper.dart';
 import '../../../utils/themes/app_text_style.dart';
 import '../../../utils/widgets/title_dropdown_widget/title_dropdown.dart';
 import '../controller/asset_checkout_controller.dart';
@@ -223,7 +224,7 @@ class CheckoutFilterWidget extends StatelessWidget {
       builder: (ctrl) {
         if (ctrl.isLoadingFilters && ctrl.filterAssetTypes.isEmpty) {
           return _buildFilterSection(
-            title: 'Asset Types',
+            title: '',
             child: _buildLoadingState('Loading types...'),
           );
         }
@@ -232,7 +233,7 @@ class CheckoutFilterWidget extends StatelessWidget {
         String? validSelectedValue = controller.tempSelectAssetCategoryId;
         
         return _buildFilterSection(
-          title: 'Asset Types',
+          title: '',
           child: assetTypes.isEmpty && !ctrl.isLoadingFilters
               ? Container(
                   decoration: BoxDecoration(
@@ -273,7 +274,7 @@ class CheckoutFilterWidget extends StatelessWidget {
       builder: (ctrl) {
         if (ctrl.isLoadingFilters && ctrl.filterStatuses.isEmpty) {
           return _buildFilterSection(
-            title: 'Status',
+            title: '',
             child: _buildLoadingState('Loading statuses...'),
           );
         }
@@ -282,21 +283,25 @@ class CheckoutFilterWidget extends StatelessWidget {
         String? validSelectedValue = controller.tempSelectedStatus;
         
         return _buildFilterSection(
-          title: 'Status',
+          title: '',
           child: statuses.isEmpty && !ctrl.isLoadingFilters
-              ? Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.backgroundColor,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.textGreyColor.withValues(alpha:0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: _buildEmptyState(),
+              ? TitleDropdown(
+                  title: "Select Status",
+                  isDence: true,
+                  textStyle: AppTextStyle.largeNormalText
+                      .copyWith(color: AppColors.white),
+                  items: const [
+                    {"id": "NA", "name": "No data found", "enable": false}
+                  ],
+                  selectedValue: null,
+                  onChanged: null,
+                  isTitleRequired: true,
+                  hintTextColor: AppColors.white,
+                  isSearchable: false,
+                  hintText: "Search and select status",
                 )
               : TitleDropdown(
-                  title: "Select Status",
+                  title: "",
                   isDence: true,
                   textStyle: AppTextStyle.largeNormalText
                       .copyWith(color: AppColors.white),
@@ -323,7 +328,7 @@ class CheckoutFilterWidget extends StatelessWidget {
           title: 'Valid From',
           child: Container(
             decoration: BoxDecoration(
-              color: AppColors.backgroundColor,
+              color: AppColors.cardBackgroundColor,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: AppColors.textGreyColor.withValues(alpha:0.3),
@@ -334,7 +339,9 @@ class CheckoutFilterWidget extends StatelessWidget {
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               title: Text(
                 ctrl.tempSelectedValidFrom != null
-                    ? DateFormat('MMM dd, yyyy').format(ctrl.tempSelectedValidFrom!)
+                    ? DateTimeConversion.formatBackendDateWithIST(
+                        ctrl.tempSelectedValidFrom!.toString(),
+                      )
                     : 'Select Date',
                 style: AppTextStyle.largeNormalText.copyWith(
                   color: ctrl.tempSelectedValidFrom != null
@@ -348,24 +355,12 @@ class CheckoutFilterWidget extends StatelessWidget {
                 size: 20,
               ),
               onTap: () async {
-                final DateTime? picked = await showDatePicker(
+                final DateTime? picked = await CalendarHelper.showCustomCalendar(
                   context: context,
                   initialDate: ctrl.tempSelectedValidFrom ?? DateTime.now(),
                   firstDate: DateTime(2000),
                   lastDate: DateTime(2101),
-                  builder: (BuildContext datePickerContext, Widget? child) {
-                    return Theme(
-                      data: ThemeData.light().copyWith(
-                        colorScheme: const ColorScheme.light(
-                          primary: AppColors.parentBgColor,
-                          onPrimary: Colors.white,
-                          surface: Colors.white,
-                          onSurface: Colors.black,
-                        ),
-                      ),
-                      child: child!,
-                    );
-                  },
+                  title: 'Select Start Date',
                 );
                 if (picked != null) {
                   ctrl.setValidFrom(picked);
@@ -386,7 +381,7 @@ class CheckoutFilterWidget extends StatelessWidget {
           title: 'Valid Till',
           child: Container(
             decoration: BoxDecoration(
-              color: AppColors.backgroundColor,
+              color: AppColors.cardBackgroundColor,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: AppColors.textGreyColor.withValues(alpha:0.3),
@@ -397,7 +392,9 @@ class CheckoutFilterWidget extends StatelessWidget {
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               title: Text(
                 ctrl.tempSelectedValidTill != null
-                    ? DateFormat('MMM dd, yyyy').format(ctrl.tempSelectedValidTill!)
+                    ? DateTimeConversion.formatBackendDateWithIST(
+                        ctrl.tempSelectedValidTill!.toString(),
+                      )
                     : 'Select Date',
                 style: AppTextStyle.largeNormalText.copyWith(
                   color: ctrl.tempSelectedValidTill != null
@@ -411,24 +408,14 @@ class CheckoutFilterWidget extends StatelessWidget {
                 size: 20,
               ),
               onTap: () async {
-                final DateTime? picked = await showDatePicker(
+                final DateTime? picked = await CalendarHelper.showCustomCalendar(
                   context: context,
-                  initialDate: ctrl.tempSelectedValidTill ?? DateTime.now(),
+                  initialDate: ctrl.tempSelectedValidTill ??
+                      ctrl.tempSelectedValidFrom ??
+                      DateTime.now(),
                   firstDate: DateTime(2000),
                   lastDate: DateTime(2101),
-                  builder: (BuildContext datePickerContext, Widget? child) {
-                    return Theme(
-                      data: ThemeData.light().copyWith(
-                        colorScheme: const ColorScheme.light(
-                          primary: AppColors.parentBgColor,
-                          onPrimary: Colors.white,
-                          surface: Colors.white,
-                          onSurface: Colors.black,
-                        ),
-                      ),
-                      child: child!,
-                    );
-                  },
+                  title: 'Select End Date',
                 );
                 if (picked != null) {
                   ctrl.setValidTill(picked);
@@ -484,6 +471,9 @@ class CheckoutFilterWidget extends StatelessWidget {
     required String title,
     required Widget child,
   }) {
+    if (title.trim().isEmpty) {
+      return child;
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

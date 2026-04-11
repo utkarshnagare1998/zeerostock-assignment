@@ -70,10 +70,27 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     
     _tabController.addListener(() {
       if (_previousTabIndex != _tabController.index) {
+        // Reset filters/search on tab change so all data shows
         controller.searchController.clear();
         controller.searchQuery = '';
+        controller.clearAllFilters();
+        controller.setSelectedStatus('all');
+
         checkoutController.searchController.clear();
         checkoutController.clearExpansionStates();
+        checkoutController.clearAllCheckoutFilters();
+
+        if (assetPermissions && checkoutPermissions) {
+          if (_tabController.index == 0) {
+            controller.getFilteredAssetRequests();
+          } else {
+            checkoutController.getAllAssetCheckoutRequest();
+          }
+        } else if (assetPermissions) {
+          controller.getFilteredAssetRequests();
+        } else if (checkoutPermissions) {
+          checkoutController.getAllAssetCheckoutRequest();
+        }
       }
       _previousTabIndex = _tabController.index;
       setState(() {});
@@ -118,11 +135,11 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.lock_outline, color: Colors.white, size: 50),
+              const Icon(Icons.lock_outline, color: AppColors.white, size: 50),
               10.height,
               Text(
                 "Access Denied",
-                style: AppTextStyle.largeHeader.copyWith(color: Colors.white),
+                style: AppTextStyle.largeHeader.copyWith(color: AppColors.white),
               ),
               5.height,
               Text(
@@ -135,7 +152,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                  style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.parentBgColor,
                 ),
-                child: const Text("Go Back", style: TextStyle(color: Colors.white)),
+                child: const Text("Go Back", style: TextStyle(color: AppColors.white)),
               ),
             ],
           ),

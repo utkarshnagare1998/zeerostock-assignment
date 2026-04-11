@@ -92,31 +92,7 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            Builder(
-              builder: (context) {
-                int count = 0;
-                count += controller.tempCheckInOutAssetCategoryIds.length;
-                if (count == 0) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.only(left: 12),
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: const BoxDecoration(
-                      color: AppColors.parentBgColor,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      count.toString(),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
+            const SizedBox.shrink(),
             const Spacer(),
             IconButton(
               onPressed: () {

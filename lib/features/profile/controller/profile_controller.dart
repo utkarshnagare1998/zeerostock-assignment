@@ -95,6 +95,7 @@ class ProfileController extends GetxController {
   Map<String, String?> userShiftSelection = {};
   Map<String, String?> initialUserShiftSelection = {};
   Map<String, List<userModel.Shift>> userShiftsByUser = {};
+    Map<String, bool> updatingAttendanceUsers = {};
   Timer? _searchDebounce;
 
   @override
@@ -818,7 +819,7 @@ class ProfileController extends GetxController {
     }
   }
 
-  void onShiftChanged(String userId, String shiftId, userModel.Datum user) {
+  void onShiftChanged(String userId, String shiftId, userModel.Datum user,{BuildContext? context}) {
     if (userShiftSelection[userId] == shiftId) return;
 
     final String? initialShift = initialUserShiftSelection[userId];
@@ -839,6 +840,9 @@ class ProfileController extends GetxController {
       }
     }
     update([allUsersWidgetKey]);
+      if (bulkAttendance.isNotEmpty) {
+      saveBulkAttendance(context);
+    }
   }
 
   void _markForUpdate(String userId, String status) {
@@ -850,7 +854,7 @@ class ProfileController extends GetxController {
     }
   }
 
-  void markUserBulkAttendance(String userId, String status, userModel.Datum user) {
+  void markUserBulkAttendance(String userId, String status, userModel.Datum user, {BuildContext? context}) {
     final String originalStatus = _getOriginalEffectiveStatus(user);
     final String? initialShift = initialUserShiftSelection[userId];
     final String? currentShift = userShiftSelection[userId];
@@ -866,7 +870,17 @@ class ProfileController extends GetxController {
         _markForUpdate(userId, status);
       }
     }
+    if (bulkAttendance.containsKey(userId)) {
+      updatingAttendanceUsers[userId] = true;
+    }
     update([allUsersWidgetKey]);
+      if (bulkAttendance.isNotEmpty) {
+      saveBulkAttendance(context);
+    }
+    else {
+      updatingAttendanceUsers.remove(userId);
+      update([allUsersWidgetKey]);
+    }
   }
 
   Future<void> saveBulkAttendance(BuildContext? context) async {
@@ -877,7 +891,7 @@ class ProfileController extends GetxController {
 
     try {
       isSavingBulkAttendance = true;
-      update([allUsersWidgetKey]);
+      // update([allUsersWidgetKey]);
 
       final String clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId).toString();
@@ -885,6 +899,7 @@ class ProfileController extends GetxController {
           "${selectedAttendanceDate.year}-${selectedAttendanceDate.month.toString().padLeft(2, '0')}-${selectedAttendanceDate.day.toString().padLeft(2, '0')}";
 
       final List<Map<String, dynamic>> attendanceData = [];
+            final List<String> userIdsBeingSaved = bulkAttendance.keys.toList();
       bool missingShiftForUser = false;
       bulkAttendance.forEach((userId, record) {
         final Map<String, dynamic> recordData = {
@@ -945,10 +960,7 @@ class ProfileController extends GetxController {
       update([allUsersWidgetKey]);
 
       if (success) {
-        ToastServices.success(
-          "Success",
-          successMessage ?? "Attendance saved successfully",
-        );
+       
 
         bulkAttendance.clear();
 
@@ -959,6 +971,10 @@ class ProfileController extends GetxController {
             await Get.find<import_calendar.CalendarController>().getAttendanceData();
           }
         } catch (_) {}
+          ToastServices.success(
+          "Success",
+          successMessage ?? "Attendance saved successfully",
+        );
       } else {
         ToastServices.error(
           "Error",
@@ -968,6 +984,8 @@ class ProfileController extends GetxController {
     } catch (e) {
       LoggerService.log("Error saving bulk attendance: $e");
       isSavingBulkAttendance = false;
+      } finally {
+      updatingAttendanceUsers.clear();
       update([allUsersWidgetKey]);
       
     }

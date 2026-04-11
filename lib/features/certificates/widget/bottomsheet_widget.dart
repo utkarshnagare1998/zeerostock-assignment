@@ -37,10 +37,14 @@ class BottomsheetWidget extends StatelessWidget {
     });
 
     return SafeArea(
-       bottom: true,
-        top: false,
+      bottom: true,
+      top: true,
       child: Container(
         width: double.infinity,
+        decoration: const BoxDecoration(
+          color: AppColors.bottomBarBackColor,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
