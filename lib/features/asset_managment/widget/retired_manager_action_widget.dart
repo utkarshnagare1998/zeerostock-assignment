@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/extension/sized_box_extension.dart';
@@ -228,12 +229,19 @@ _buildReadOnlyField(
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(8),
-                        child: Image.file(
-                          ctrl.selectedImageFile!,
-                          width: double.infinity,
-                          height: 150,
-                          fit: BoxFit.cover,
-                        ),
+                        child: kIsWeb
+                            ? Image.network(
+                                ctrl.selectedImageFile!.path,
+                                width: double.infinity,
+                                height: 150,
+                                fit: BoxFit.cover,
+                              )
+                            : Image.file(
+                                ctrl.selectedImageFile!,
+                                width: double.infinity,
+                                height: 150,
+                                fit: BoxFit.cover,
+                              ),
                       ),
                       if (ctrl.isEditable)
                         Positioned(

@@ -759,18 +759,24 @@ Future<void> fetchPipAndHostelPermission() async {
     }
 
     final lastPeriod = attendance.workPeriods!.last;
-    final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    final outTimeParts = outTimeString.split(':');
-    final combinedUtc = DateTime.utc(
-      yesterday.year,
-      yesterday.month,
-      yesterday.day,
-      int.parse(outTimeParts[0]),
-      int.parse(outTimeParts[1]),
-      int.parse(outTimeParts[2]),
-    );
 
-    lastPeriod.punchOutTime = combinedUtc;
+    DateTime parsedTime;
+    try {
+      parsedTime = DateTime.parse(outTimeString).toUtc();
+    } catch (e) {
+      final yesterday = DateTime.now().subtract(const Duration(days: 1));
+      final outTimeParts = outTimeString.split(':');
+      parsedTime = DateTime.utc(
+        yesterday.year,
+        yesterday.month,
+        yesterday.day,
+        int.parse(outTimeParts[0]),
+        int.parse(outTimeParts.length > 1 ? outTimeParts[1] : "0"),
+        int.parse(outTimeParts.length > 2 ? outTimeParts[2].split('.')[0] : "0"),
+      );
+    }
+
+    lastPeriod.punchOutTime = parsedTime;
     lastPeriod.isOpen = false;
 
     DateTime? latestPunchOutTime;
