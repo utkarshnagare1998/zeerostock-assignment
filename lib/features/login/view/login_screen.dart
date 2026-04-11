@@ -241,6 +241,7 @@ class LoginScreen extends StatelessWidget {
                                             showIcon: true,
                                             onPressed: () {
                                               if (formKey.currentState!.validate()) {
+                                                FocusScope.of(context).unfocus();
                                                 controller.submitEmailPassForm();
                                               }
                                             },

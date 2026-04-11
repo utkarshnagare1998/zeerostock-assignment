@@ -217,7 +217,7 @@ logout() async {
         '/auth/api/firebase-tokens/client/$clientId/user/$userId',
         queryParameters: {
           'platform': 'app',
-          'app_id': EndPoint.appId,
+          'app_id': EndPoint.appId.toString(),
         },
       );
       LoggerService.log("Firebase token api deleted successfully for user: $userId");

@@ -349,9 +349,16 @@ Future<dynamic> postFormDataRequest(
 
       String errorMsg = 'Network error occurred';
       if (e.response?.data is Map) {
-        errorMsg = e.response!.data['message'] ??
-            e.response!.data['error'] ??
-            e.response!.data['detail'] ??
+        final data = e.response!.data;
+        if (data['captchaRequired'] == true || 
+            (data['error']?.toString().toLowerCase().contains('captcha') ?? false) ||
+            (data['message']?.toString().toLowerCase().contains('captcha') ?? false)) {
+          throw e;
+         }
+        
+        errorMsg = data['message'] ??
+            data['error'] ??
+            data['detail'] ??
             errorMsg;
       } else if (e.response?.data is String) {
         errorMsg = e.response!.data;
