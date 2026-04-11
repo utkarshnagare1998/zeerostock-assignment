@@ -3,6 +3,7 @@ import 'dart:developer';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -25,6 +26,7 @@ import '../../../utils/notification_service/notification_service.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
 import '../model/login_response.dart';
 import '../repo/login_repo.dart';
+import 'captcha_controller.dart';
 
 class LoginController extends GetxController {
   final LoginRepo _loginRepo = LoginRepo();
@@ -63,6 +65,7 @@ class LoginController extends GetxController {
   var isEmailValid = false;
   var isPassValid = false;
   var proceedToPassword = false;
+  final captchaController = Get.put(CaptchaController());
   String _previousEmail = '';
   // For OTP timer
   Timer? _otpTimer;
@@ -118,6 +121,7 @@ class LoginController extends GetxController {
     remainingSeconds = 30;
     canResendOtp = false;
 
+    captchaController.reset();
     update([phoneValidationKey, otpValidationKey, buttonVisibilityKey, otpTimerKey]);
   }
 
@@ -136,6 +140,7 @@ class LoginController extends GetxController {
     passwordFocusNode = FocusNode(); // Create a new instance
     emailFocusNode = FocusNode();
 
+    captchaController.reset();
     update([emailValidationKey, emailPassVisibilityKey, passValidationKey]);
   }
 
@@ -309,6 +314,8 @@ class LoginController extends GetxController {
   }
 
   void submitForm() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    SystemChannels.textInput.invokeMethod('TextInput.hide');
     if (isPhoneValid && isOtpValid) {
       LoggerService.log("Phone Number: ${phoneNumberEditingController.text}");
       LoggerService.log("Password: ${passwordTextEditingController.text}");
@@ -374,8 +381,11 @@ class LoginController extends GetxController {
   }
 
   Future<void> verifyOtp() async {
-   String? deviceId = await DeviceHelper().getDeviceId();
+    FocusManager.instance.primaryFocus?.unfocus();
+    SystemChannels.textInput.invokeMethod('TextInput.hide');
+    String? deviceId = await DeviceHelper().getDeviceId();
     showLoadingDialog();
+    bool loaderDismissed = false;
     try {
       Map<String, dynamic> data = {
         "phone": phoneNumberEditingController.text,
@@ -383,15 +393,32 @@ class LoginController extends GetxController {
         "device_id": deviceId ?? ""
       };
 
-    final resp = await _service.postRequest(
+      if (captchaController.captchaToken != null) {
+        data["captchaToken"] = captchaController.captchaToken;
+      }
+
+      final resp = await _service.postRequest(
         EndPoint.verifyOtpUrl,
         body: data,
         unauthorizedFallback: true,
-    ).catchError((e) {
-        LoggerService.log("Line90: $e");
-      });
+      );
 
-      if (resp != null) {
+      if (resp != null && resp is Map<String, dynamic>) {
+        if (resp["captchaRequired"] == true || 
+            (resp["message"]?.toString().toLowerCase().contains("captcha") ?? false) ||
+            (resp["error"]?.toString().toLowerCase().contains("captcha") ?? false)) {
+          final String msg = resp["message"] ?? resp["error"] ?? "Captcha Required.";
+          ToastServices.error("Error", msg);
+          hideLoadingDialog();
+          loaderDismissed = true;
+          await Future.delayed(const Duration(milliseconds: 600));
+          captchaController.showCaptchaDialog(
+            context: LocalStorageKeyStrings.appNavKey.currentContext!,
+            onCompleted: (_) => verifyOtp(),
+          );
+          return;
+        }
+
         ToastServices.success("Success", "User logged in successfully!.");
         final LoginResponse loginResponse = LoginResponse.fromJson(resp);
         AuthStorageHelper.saveTokenPreferences(loginResponse);
@@ -400,16 +427,48 @@ class LoginController extends GetxController {
         await _handleGroupSelectionFlow();
 
         resetPhoneOtp();
+        captchaController.reset();
         deviceId = null;
       } else {
         ToastServices.error("Error", "Invalid Phone or OTP. Please try again.");
       }
+    } on DioException catch (dioError) {
+      final errorData = dioError.response?.data;
+
+      if (errorData != null &&
+          errorData is Map &&
+          (errorData['captchaRequired'] == true ||
+              (errorData['error']?.toString().toLowerCase().contains("captcha") ?? false) ||
+              (errorData['message']?.toString().toLowerCase().contains("captcha") ?? false))) {
+        final String msg = errorData['message'] ?? errorData['error'] ?? "Captcha Required.";
+        hideLoadingDialog();
+        loaderDismissed = true;
+        await Future.delayed(const Duration(milliseconds: 600));
+        captchaController.showCaptchaDialog(
+          context: LocalStorageKeyStrings.appNavKey.currentContext!,
+          onCompleted: (_) => verifyOtp(),
+        );
+        return;
+      }
+
+      final errorMessage = errorData?['error'] ?? errorData?['message'] ?? dioError.message ?? "Something went wrong. Please try again.";
+      ToastServices.error("Error", errorMessage);
     } catch (e) {
       LoggerService.log("Error verifying OTP: $e");
-      String errorMessage = e.toString();
-      ToastServices.error("Error", errorMessage);
+      String errorStr = e.toString().toLowerCase();
+      if (errorStr.contains("captcha")) {
+         hideLoadingDialog();
+         loaderDismissed = true;
+         await Future.delayed(const Duration(milliseconds: 600));
+         captchaController.showCaptchaDialog(
+            context: LocalStorageKeyStrings.appNavKey.currentContext!,
+            onCompleted: (_) => verifyOtp(),
+          );
+          return;
+      }
+      ToastServices.error("Error", e.toString().replaceFirst("Exception: ", ""));
     } finally {
-      hideLoadingDialog();
+      if (!loaderDismissed) hideLoadingDialog();
     }
   }
 Future<void> updateUserAvailabilityOnLogin({
@@ -576,6 +635,8 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
   }
 
   void submitEmailPassForm() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    SystemChannels.textInput.invokeMethod('TextInput.hide');
     final String identifier = emailController.text.trim();
 
     final checkResult = await checkPasswordExists(identifier);
@@ -624,8 +685,11 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
   }
 
  void verifyEmailPassword() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    SystemChannels.textInput.invokeMethod('TextInput.hide');
   String? deviceId = await DeviceHelper().getDeviceId();
   showLoadingDialog();
+    bool loaderDismissed = false;
   try {
     final checkResult = await checkPasswordExists(emailController.text.trim());
 
@@ -658,6 +722,10 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
       "device_id": deviceId ?? ""
     };
 
+      if (captchaController.captchaToken != null) {
+        data["captchaToken"] = captchaController.captchaToken;
+      }
+
     final resp = await _service.postRequest(
       EndPoint.loginUrl,
       body: data,
@@ -666,27 +734,73 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
 
     if (resp != null &&
         resp is Map<String, dynamic> &&
-        resp.containsKey("access_token")) {
-      final LoginResponse loginResponse = LoginResponse.fromJson(resp);
-      AuthStorageHelper.saveTokenPreferences(loginResponse);
+          (resp["captchaRequired"] == true || resp["message"] == "captchaToken required")) {
+        final String msg = resp["message"] ?? "Captcha verification required.";
+        ToastServices.error("Error", msg);
+        hideLoadingDialog();
+        loaderDismissed = true;
+        await Future.delayed(const Duration(milliseconds: 600));
+        captchaController.showCaptchaDialog(
+          context: LocalStorageKeyStrings.appNavKey.currentContext!,
+          onCompleted: (_) => verifyEmailPassword(),
+        );
+        return;
+      }
+
+      if (resp != null && resp is Map<String, dynamic> && resp.containsKey("access_token")) {
+        final LoginResponse loginResponse = LoginResponse.fromJson(resp);
+        AuthStorageHelper.saveTokenPreferences(loginResponse);
+        GetStorage().write(LocalStorageKeyStrings.isLogin, true);
 
       ToastServices.success("Success", "User logged in successfully!.");
 
       await _handleGroupSelectionFlow();
 
       resetEmailPassword();
+        captchaController.reset();
     } else {
       ToastServices.error(
         "Error",
         resp?["message"] ?? "Invalid email or password. Please try again.",
       );
     }
-  } catch (err) {
-    log("Error verifying email/password: $err");
-    String errorMessage = err.toString();
-    ToastServices.error("Error", errorMessage);
-  } finally {
-    hideLoadingDialog();
+    } on DioException catch (dioError) {
+      final errorData = dioError.response?.data;
+      if (errorData != null &&
+          errorData is Map &&
+          (errorData['captchaRequired'] == true ||
+              (errorData['error']?.toString().toLowerCase().contains("captcha") ?? false) ||
+              (errorData['message']?.toString().toLowerCase().contains("captcha") ?? false))) {
+        final String msg = errorData['message'] ?? errorData['error'] ?? "Captcha verification required.";
+        ToastServices.error("Error", msg);
+        hideLoadingDialog();
+        loaderDismissed = true;
+        await Future.delayed(const Duration(milliseconds: 600));
+        captchaController.showCaptchaDialog(
+          context: LocalStorageKeyStrings.appNavKey.currentContext!,
+          onCompleted: (_) => verifyEmailPassword(),
+        );
+        return;
+      }
+      final errorMessage = errorData?['error'] ?? errorData?['message'] ?? dioError.message ?? "Something went wrong. Please try again.";
+
+      ToastServices.error("Error", errorMessage);
+    } catch (err) {
+      log("Error verifying email/password: $err");
+      String errorStr = err.toString().toLowerCase();
+      if (errorStr.contains("captcha")) {
+         hideLoadingDialog();
+         loaderDismissed = true;
+         await Future.delayed(const Duration(milliseconds: 600));
+         captchaController.showCaptchaDialog(
+            context: LocalStorageKeyStrings.appNavKey.currentContext!,
+            onCompleted: (_) => verifyEmailPassword(),
+          );
+          return;
+      }
+      ToastServices.error("Error", err.toString().replaceFirst("Exception: ", ""));
+    } finally {
+      if (!loaderDismissed) hideLoadingDialog();
   }
 }
 
@@ -717,12 +831,19 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
   }
 
   Future<void> verifyPhonePasswordLogin() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    SystemChannels.textInput.invokeMethod('TextInput.hide');
     showLoadingDialog();
+    bool loaderDismissed = false;
     try {
       final Map<String, dynamic> data = {
         "phone": emailController.text.trim(),
         "password": passTextEditingController.text.trim(),
       };
+
+      if (captchaController.captchaToken != null) {
+        data["captchaToken"] = captchaController.captchaToken;
+      }
 
       final resp = await _service.postRequest(
         EndPoint.verifyOtpUrl,
@@ -730,27 +851,75 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
         unauthorizedFallback: true,
       );
 
+      if (resp != null &&
+          resp is Map<String, dynamic> &&
+          (resp["captchaRequired"] == true || 
+           (resp["message"]?.toString().toLowerCase().contains("captcha") ?? false) ||
+           (resp["error"]?.toString().toLowerCase().contains("captcha") ?? false))) {
+        final String msg = resp["message"] ?? resp["error"] ?? "Captcha Required.";
+        ToastServices.error("Error", msg);
+        hideLoadingDialog();
+        loaderDismissed = true;
+        await Future.delayed(const Duration(milliseconds: 600));
+        captchaController.showCaptchaDialog(
+          context: LocalStorageKeyStrings.appNavKey.currentContext!,
+          onCompleted: (_) => verifyPhonePasswordLogin(),
+        );
+        return;
+      }
       if (resp != null && resp is Map<String, dynamic> && resp.containsKey("access_token")) {
         final LoginResponse loginResponse = LoginResponse.fromJson(resp);
         AuthStorageHelper.saveTokenPreferences(loginResponse);
+        GetStorage().write(LocalStorageKeyStrings.isLogin, true);
 
         ToastServices.success("Success", "User logged in successfully!.");
 
         await _handleGroupSelectionFlow();
 
         resetEmailPassword();
+        captchaController.reset();
       } else {
         ToastServices.error(
           "Error",
           resp?['message'] ?? "Invalid phone or password. Please try again.",
         );
       }
+    } on DioException catch (dioError) {
+      final errorData = dioError.response?.data;
+      if (errorData != null &&
+          errorData is Map &&
+          (errorData['captchaRequired'] == true ||
+              (errorData['error']?.toString().toLowerCase().contains("captcha") ?? false) ||
+              (errorData['message']?.toString().toLowerCase().contains("captcha") ?? false))) {
+        final String msg = errorData['message'] ?? errorData['error'] ?? "Captcha verification required.";
+        ToastServices.error("Error", msg);
+        hideLoadingDialog();
+        loaderDismissed = true;
+        await Future.delayed(const Duration(milliseconds: 600));
+        captchaController.showCaptchaDialog(
+          context: LocalStorageKeyStrings.appNavKey.currentContext!,
+          onCompleted: (_) => verifyPhonePasswordLogin(),
+        );
+        return;
+      }
+      final errorMessage = errorData?['error'] ?? errorData?['message'] ?? dioError.message ?? "Something went wrong. Please try again.";
+      ToastServices.error("Error", errorMessage);
     } catch (err) {
       log("Error verifying phone/password: $err");
-      String errorMessage = err.toString();
-      ToastServices.error("Error", errorMessage);
+      String errorStr = err.toString().toLowerCase();
+      if (errorStr.contains("captcha")) {
+         hideLoadingDialog();
+         loaderDismissed = true;
+         await Future.delayed(const Duration(milliseconds: 600));
+         captchaController.showCaptchaDialog(
+            context: LocalStorageKeyStrings.appNavKey.currentContext!,
+            onCompleted: (_) => verifyPhonePasswordLogin(),
+          );
+          return;
+      }
+      ToastServices.error("Error", err.toString().replaceFirst("Exception: ", ""));
     } finally {
-      hideLoadingDialog();
+      if (!loaderDismissed) hideLoadingDialog();
     }
   }
 
