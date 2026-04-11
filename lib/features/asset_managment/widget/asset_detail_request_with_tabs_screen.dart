@@ -179,65 +179,62 @@ class _AssetRequestDetailWithTabsScreenState
           backgroundColor: AppColors.backgroundColor,
           body: Padding(
             padding: EdgeInsets.only(
-              top: MediaQuery.of(context).padding.top,
+              top: MediaQuery.of(context).padding.bottom,
             ),
             child: Column(
               children: [
                 Container(
                   color: AppColors.parentBgColor,
-                  child: SafeArea(
-                    bottom: false,
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(20.0),
-                          child: Row(
-                            children: [
-                              InkWell(
-                                onTap: () {
-                                  LocalStorageKeyStrings
-                                      .appNavKey.currentContext
-                                      ?.pop();
-                                  newAssetsController.fetchAssetRequests;
-                                  newAssetsController.getAllAssetCategories();
-                                },
-                                child: const Icon(
-                                  Icons.arrow_back_outlined,
-                                  color: AppColors.white,
-                                  size: 22,
-                                ),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(20.0),
+                        child: Row(
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                LocalStorageKeyStrings
+                                    .appNavKey.currentContext
+                                    ?.pop();
+                                newAssetsController.fetchAssetRequests;
+                                newAssetsController.getAllAssetCategories();
+                              },
+                              child: const Icon(
+                                Icons.arrow_back_outlined,
+                                color: AppColors.white,
+                                size: 22,
                               ),
-                              12.width,
-                              Expanded(
-                                child: dashboardTitle(),
-                              ),
-                            ],
-                          ),
-                        ),
-                        TabBar(
-                          controller: _tabController,
-                          indicatorColor: AppColors.white,
-                          indicatorWeight: 3,
-                          labelColor: AppColors.white,
-                          unselectedLabelColor: AppColors.white.withValues(alpha:0.6),
-                          labelStyle: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          unselectedLabelStyle:
-                              AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.normal,
-                          ),
-                          tabs: [
-                            const Tab(text: 'Request Details'),
-                            const Tab(text: 'Workflow'),
-                            if (showManagerTab)
-                              const Tab(text: 'Manager Action'),
+                            ),
+                            12.width,
+                            Expanded(
+                              child: dashboardTitle(),
+                            ),
                           ],
                         ),
-                      ],
-                    ),
+                      ),
+                      TabBar(
+                        controller: _tabController,
+                        indicatorColor: AppColors.white,
+                        indicatorWeight: 3,
+                        labelColor: AppColors.white,
+                        unselectedLabelColor: AppColors.white.withValues(alpha:0.6),
+                        labelStyle: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        unselectedLabelStyle:
+                            AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.normal,
+                        ),
+                        tabs: [
+                          const Tab(text: 'Request Details'),
+                          const Tab(text: 'Workflow'),
+                          if (showManagerTab)
+                            const Tab(text: 'Manager Action'),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
                 Expanded(

@@ -317,7 +317,7 @@ PrimaryElevatedButton(
     await Future.wait([
       controller.getAssetUsersData(),
       controller.getAssetsNames(
-        controller.currentPage, 
+        1, 
         controller.pageAssetSize,
         isRefresh: true,
       ),
