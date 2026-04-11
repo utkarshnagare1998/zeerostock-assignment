@@ -31,7 +31,7 @@ abstract class INewAssetCheckoutRepo {
   Future<AssetRequestDetailsModel?> getAssetDetailsData(
       {required String clientId, required String requestId});
   Future<GetAllocationQauntityResponseModel> getAllocationQuantityDetails(
-      {required String clientId, required String asstesTypeId});
+      {required String clientId, required String asstesTypeId, required String userId});
   Future<AssetCategoryResponceModel?> getAssetCategoryDetails(
       {required String clientId, required String assetTypeId});
   Future<GetCheckoutsByIdResponse?> getCheckoutbyCheckoutId(
@@ -137,10 +137,13 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
   }
   @override
   Future<GetAllocationQauntityResponseModel> getAllocationQuantityDetails(
-      {required String clientId, required String asstesTypeId}) async {
+      {required String clientId,
+      required String asstesTypeId,
+      required String userId}) async {
     try {
       final response = await _service.getRequest(
         "/auth/api/asset-request-detail/client/$clientId/asset_type/$asstesTypeId/allocation-qauntity",
+        queryParameters: {'user_id': userId},
       );
       return GetAllocationQauntityResponseModel.fromJson(response);
     } catch (e) {

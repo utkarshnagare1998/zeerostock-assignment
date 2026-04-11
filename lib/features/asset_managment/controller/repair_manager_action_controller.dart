@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:intl/intl.dart';
+import 'package:office_book_app/utils/date_conversion.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/logger_service.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
@@ -359,7 +360,7 @@ class RepairManagerActionController extends GetxController {
           if (selectedEstimateTime != null) {
             final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
             estimateTimeController.text =
-                dateFormatter.format(selectedEstimateTime!);
+                DateTimeConversion.formatBackendDateWithIST(selectedEstimateTime.toString());
           }
         }
 
@@ -426,12 +427,18 @@ class RepairManagerActionController extends GetxController {
                 uniqueIdentifier = assetId;
               }
 
+              final assetTypeName = (asset.categorySubType != null &&
+                      asset.categorySubType.toString().isNotEmpty &&
+                      asset.categorySubType.toString() != 'null')
+                  ? '${asset.categoryName} - ${asset.categorySubType}'
+                  : asset.categoryName;
+
               uniqueAssets[assetId] = {
                 "id": assetId,
                 "name": uniqueIdentifier,
                 "enable": true,
-                "categoryId": asset.id ,
-                "assetName": asset.categoryName ,
+                "categoryId": asset.id,
+                "assetName": assetTypeName,
               };
             }
           }
@@ -541,13 +548,8 @@ class RepairManagerActionController extends GetxController {
     }
 
     final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-    final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
 
     if (clientId == null) {
-      return;
-    }
-
-    if (userId == null) {
       return;
     }
 
@@ -555,53 +557,61 @@ class RepairManagerActionController extends GetxController {
     update([repairManagerActionKey]);
 
     try {
-      LoggerService.info('Loading unique identifiers for asset category: $assetcategoryId');
+      LoggerService.info('Loading unique identifiers for asset category: $assetcategoryId, userId: ${requestDetails.userId}');
       assetAllocationResponseModel = await _assetRepo.getAssetAllocationsByRequestId(
-              assetCategoryId: assetcategoryId.toString(),
-              clientId: clientId,
-              page: 1,
-              limit: 100,
+        assetCategoryId: assetcategoryId.toString(),
+        clientId: clientId,
+        page: 1,
+        limit: 100,
         status: 'allocated',
-        userId: userId.toString(),
+        userId: requestDetails.userId,
       );
 
       uniqueIdentifierDropdownItems.clear();
 
       if (assetAllocationResponseModel != null &&
-          (assetAllocationResponseModel!.data as List).isNotEmpty) {
+          assetAllocationResponseModel!.data.isNotEmpty) {
         final Map<String, Map<String, dynamic>> uniqueAssets = {};
 
         for (var datum in assetAllocationResponseModel!.data) {
-          if (datum.userId != userId.toString()) {
-            continue;
-          }
-
           final asset = datum.asset;
-          String uniqueIdentifier;
-          if (asset.uniqueIdentifier.toString().isNotEmpty) {
-            uniqueIdentifier = asset.uniqueIdentifier.trim();
+
+          String displayName;
+          if ((asset.uniqueIdentifier?.isNotEmpty ?? false) &&
+              asset.uniqueIdentifier!.trim() != 'null') {
+            displayName = asset.uniqueIdentifier!.trim();
           } else if (asset.serialNumber != null &&
               asset.serialNumber.toString().trim().isNotEmpty &&
               asset.serialNumber.toString().trim() != 'null') {
-            uniqueIdentifier = asset.serialNumber.toString().trim();
+            displayName = asset.serialNumber.toString().trim();
           } else {
-            uniqueIdentifier = datum.assetId;
+            displayName = datum.assetId;
           }
+
+          final assetCat = asset.assetCategory;
+          final assetTypeName = assetCat == null
+              ? datum.assetId
+              : ((assetCat.subType?.toString().isNotEmpty ?? false) &&
+                      assetCat.subType.toString() != 'null')
+                  ? '${assetCat.name} - ${assetCat.subType}'
+                  : assetCat.name;
 
           if (!uniqueAssets.containsKey(datum.assetId)) {
             uniqueAssets[datum.assetId] = {
               "id": datum.assetId,
-              "name": uniqueIdentifier,
+              "name": displayName,
               "enable": true,
-              "categoryId": asset.assetCategory.assetCategoryId,
-              "assetName": asset.assetCategory.name ,
+              "categoryId": assetCat?.assetCategoryId ?? "",
+              "assetName": assetTypeName,
             };
           }
-                }
+        }
 
         uniqueIdentifierDropdownItems = uniqueAssets.values.toList();
+        LoggerService.info('Loaded ${uniqueIdentifierDropdownItems.length} unique identifiers');
+      } else {
+        LoggerService.info('No allocation data found for unique identifiers');
       }
-
     } catch (e) {
       uniqueIdentifierDropdownItems.clear();
     } finally {
@@ -613,7 +623,7 @@ class RepairManagerActionController extends GetxController {
   void setEstimateTime(DateTime date) {
     selectedEstimateTime = date;
     final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
-    estimateTimeController.text = dateFormatter.format(date);
+    estimateTimeController.text = DateTimeConversion.formatBackendDateWithIST(date.toString());
     update([repairManagerActionKey]);
   }
 
@@ -693,7 +703,8 @@ class RepairManagerActionController extends GetxController {
 
       final Map<String, dynamic> data = {
         "asset_request_id": requestId,
-        "asset_id": selectedAssets.length > 1 ? selectedAssets : (selectedAssets.isNotEmpty ? selectedAssets.first : ""),
+        "asset_id": selectedAssets,
+        "asset_ids": selectedAssets,
         "description": issueDescriptionController.text.trim(),
         "estimate_time": estimateTimeStr,
         "estimate_cost": estimateCostController.text.trim().isEmpty
@@ -704,7 +715,8 @@ class RepairManagerActionController extends GetxController {
         "warranty_status": selectedWarrantyStatus ?? "unknown",
         "assigned_to": selectedTechnicianId ?? "",
         "reason": "",
-        "status": "in_progress"
+        "status": "in_progress",
+        "request_type": "repair"
       };
 
       final response = await _managerActionRepo.repairAssetRequestDetail(

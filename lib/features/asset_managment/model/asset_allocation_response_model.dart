@@ -85,25 +85,25 @@ class Datum {
     });
 
     factory Datum.fromJson(Map<String, dynamic> json) => Datum(
-        id: json["id"],
-        assetId: json["asset_id"],
-        clientId: json["client_id"],
-        userId: json["user_id"],
-        assetRequestId: json["asset_request_id"],
-        assignedDate: DateTime.parse(json["assigned_date"]),
+        id: json["id"]?.toString() ?? "",
+        assetId: json["asset_id"]?.toString() ?? "",
+        clientId: json["client_id"]?.toString() ?? "",
+        userId: json["user_id"]?.toString() ?? "",
+        assetRequestId: json["asset_request_id"]?.toString() ?? "",
+        assignedDate: json["assigned_date"] != null ? DateTime.tryParse(json["assigned_date"]) ?? DateTime.now() : DateTime.now(),
         returnDate: json["return_date"],
-        isActive: json["is_active"],
-        isDeleted: json["is_deleted"],
+        isActive: json["is_active"] ?? false,
+        isDeleted: json["is_deleted"] ?? false,
         metadata: json["metadata"],
-        notes: json["notes"],
+        notes: json["notes"]?.toString() ?? "",
         imageUrl: json["image_url"],
-        status: json["status"],
-        createdBy: json["created_by"],
-        updatedBy: json["updated_by"],
-        createdAt: DateTime.parse(json["created_at"]),
-        updatedAt: DateTime.parse(json["updated_at"]),
-        asset: Asset.fromJson(json["asset"]),
-        user: User.fromJson(json["user"]),
+        status: json["status"]?.toString() ?? "",
+        createdBy: json["created_by"]?.toString() ?? "",
+        updatedBy: json["updated_by"]?.toString() ?? "",
+        createdAt: json["created_at"] != null ? DateTime.tryParse(json["created_at"]) ?? DateTime.now() : DateTime.now(),
+        updatedAt: json["updated_at"] != null ? DateTime.tryParse(json["updated_at"]) ?? DateTime.now() : DateTime.now(),
+        asset: json["asset"] != null ? Asset.fromJson(json["asset"]) : Asset(status: "", serialNumber: null, uniqueIdentifier: "", createdAt: DateTime.now(), updatedAt: DateTime.now(), assetCategory: AssetCategory(assetCategoryId: "", name: "", code: "", isActive: true, subType: null, allowAssetCheckout: false)),
+        user: json["user"] != null ? User.fromJson(json["user"]) : User(firstName: "", middleName: null, lastName: "", email: ""),
         presignedImageUrl: json["presigned_image_url"],
     );
 
@@ -132,12 +132,12 @@ class Datum {
 }
 
 class Asset {
-    String status;
+    String? status;
     dynamic serialNumber;
-    String uniqueIdentifier;
-    DateTime createdAt;
-    DateTime updatedAt;
-    AssetCategory assetCategory;
+    String? uniqueIdentifier;
+    DateTime? createdAt;
+    DateTime? updatedAt;
+    AssetCategory? assetCategory;
 
     Asset({
         required this.status,
@@ -151,19 +151,19 @@ class Asset {
     factory Asset.fromJson(Map<String, dynamic> json) => Asset(
         status: json["status"],
         serialNumber: json["serial_number"],
-        uniqueIdentifier: json["unique_identifier"],
-        createdAt: DateTime.parse(json["created_at"]),
-        updatedAt: DateTime.parse(json["updated_at"]),
-        assetCategory: AssetCategory.fromJson(json["asset_category"]),
+        uniqueIdentifier: json["unique_identifier"]?.toString(),
+        createdAt: json["created_at"] != null ? DateTime.tryParse(json["created_at"]) : null,
+        updatedAt: json["updated_at"] != null ? DateTime.tryParse(json["updated_at"]) : null,
+        assetCategory: json["asset_category"] != null ? AssetCategory.fromJson(json["asset_category"]) : null,
     );
 
     Map<String, dynamic> toJson() => {
         "status": status,
         "serial_number": serialNumber,
         "unique_identifier": uniqueIdentifier,
-        "created_at": createdAt.toIso8601String(),
-        "updated_at": updatedAt.toIso8601String(),
-        "asset_category": assetCategory.toJson(),
+        "created_at": createdAt?.toIso8601String(),
+        "updated_at": updatedAt?.toIso8601String(),
+        "asset_category": assetCategory?.toJson(),
     };
 }
 
