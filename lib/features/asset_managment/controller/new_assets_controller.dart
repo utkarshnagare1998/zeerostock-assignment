@@ -176,7 +176,7 @@ void onInit() {
   searchQuery = '';
   
   getAllAssetCategories();
-  getAssetsNames(currentPage, pageAssetSize, isRefresh: true);
+  getAssetsNames(1, pageAssetSize, isRefresh: true);
   super.onInit();
 }
 
@@ -553,6 +553,7 @@ Future<void> getAssetUsersData({String? search}) async {
     fetchedQuantity = null;
     selectedUserId = null;
     selectedUserName = null;
+    currentPage = 1;
     userSearchController.clear();
   }
 

@@ -19,13 +19,13 @@ class AssetAllocationResponseModel {
     });
 
     factory AssetAllocationResponseModel.fromJson(Map<String, dynamic> json) => AssetAllocationResponseModel(
-        success: json["success"],
-        message: json["message"],
-        data: List<Datum>.from(json["data"].map((x) => Datum.fromJson(x))),
-        totalRecord: json["total_record"],
-        totalPages: json["total_pages"],
-        page: json["page"],
-        limit: json["limit"],
+        success: json["success"] ?? false,
+        message: json["message"]?.toString() ?? "",
+        data: json["data"] == null ? [] : List<Datum>.from(json["data"].map((x) => Datum.fromJson(x))),
+        totalRecord: json["total_record"] ?? json["totalRecord"] ?? 0,
+        totalPages: json["total_pages"] ?? json["totalPages"] ?? 0,
+        page: json["page"] ?? 1,
+        limit: json["limit"] ?? 10,
     );
 
     Map<String, dynamic> toJson() => {
@@ -149,11 +149,11 @@ class Asset {
     });
 
     factory Asset.fromJson(Map<String, dynamic> json) => Asset(
-        status: json["status"],
+        status: json["status"]?.toString(),
         serialNumber: json["serial_number"],
-        uniqueIdentifier: json["unique_identifier"]?.toString(),
-        createdAt: json["created_at"] != null ? DateTime.tryParse(json["created_at"]) : null,
-        updatedAt: json["updated_at"] != null ? DateTime.tryParse(json["updated_at"]) : null,
+        uniqueIdentifier: (json["unique_identifier"] ?? json["uniqueIdentifier"])?.toString(),
+        createdAt: json["created_at"] != null ? DateTime.tryParse(json["created_at"].toString()) : null,
+        updatedAt: json["updated_at"] != null ? DateTime.tryParse(json["updated_at"].toString()) : null,
         assetCategory: json["asset_category"] != null ? AssetCategory.fromJson(json["asset_category"]) : null,
     );
 
@@ -185,12 +185,12 @@ class AssetCategory {
     });
 
     factory AssetCategory.fromJson(Map<String, dynamic> json) => AssetCategory(
-        assetCategoryId: json["asset_category_id"],
-        name: json["name"],
-        code: json["code"],
-        isActive: json["is_active"],
+        assetCategoryId: json["asset_category_id"]?.toString() ?? "",
+        name: json["name"]?.toString() ?? "",
+        code: json["code"]?.toString() ?? "",
+        isActive: json["is_active"] ?? true,
         subType: json["sub_type"],
-        allowAssetCheckout: json["allow_asset_checkout"],
+        allowAssetCheckout: json["allow_asset_checkout"] ?? false,
     );
 
     Map<String, dynamic> toJson() => {

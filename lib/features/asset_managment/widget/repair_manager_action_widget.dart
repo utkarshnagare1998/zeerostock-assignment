@@ -411,6 +411,7 @@ Widget _buildTechnicianField(
           maxLines: 3,
           readOnly: isReadOnly,
           border: true,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
               return "Issue Description is required";
@@ -765,6 +766,7 @@ Widget _buildTechnicianField(
               controller: controller.estimateTimeController,
               hintText: 'Select date',
               readOnly: true,
+              textColor: isReadOnly ? AppColors.textGreyColor : AppColors.white,
               suffixIcon: const Icon(
                 Icons.calendar_today,
                 color: AppColors.textGreyColor,

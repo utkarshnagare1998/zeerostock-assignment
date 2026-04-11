@@ -77,7 +77,7 @@ Widget build(BuildContext context) {
         return GetBuilder<ReplacementManagerActionController>(
           id: controller.replacementManagerActionKey,
           builder: (ctrl) {
-            if (newAssetsCtrl.isLoadingDetails || ctrl.isLoadingReplacementData) {
+            if (newAssetsCtrl.isLoadingDetails || ctrl.isLoadingReplacementData || (ctrl.requestId == widget.requestId && ctrl.dataLoadKey == 0 && ctrl.hasExistingData)) {
               return const Center(
                 child: CircularProgressIndicator(
                   color: AppColors.parentBgColor,
@@ -394,44 +394,12 @@ Widget _buildUniqueIdentifierDropdown(
 
   String? validSelectedValue = selectedAssetId;
   
-  if (controller.uniqueIdentifierDropdownItems.isEmpty) {
-    validSelectedValue = null;
-  } else if (validSelectedValue != null && controller.uniqueIdentifierDropdownItems.isNotEmpty) {
+  if (validSelectedValue != null && controller.uniqueIdentifierDropdownItems.isNotEmpty) {
     final itemExists = controller.uniqueIdentifierDropdownItems.any(
       (item) => item['id']?.toString() == validSelectedValue.toString(),
     );
     if (!itemExists) {
-      if (controller.repairData != null && controller.repairData!.detail.asset.isNotEmpty) {
-        final asset = controller.repairData!.detail.asset.firstWhere(
-          (asset) => asset.id == validSelectedValue,
-          orElse: () => controller.repairData!.detail.asset.first,
-        );
-        final existingItem = controller.uniqueIdentifierDropdownItems.firstWhere(
-          (item) => item['id']?.toString() == validSelectedValue,
-          orElse: () => {},
-        );
-        if (existingItem.isEmpty) {
-          String uniqueIdentifier;
-          if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.isNotEmpty) {
-            uniqueIdentifier = asset.uniqueIdentifier.trim();
-          } else if (asset.serialNumber != null &&
-              asset.serialNumber.toString().trim().isNotEmpty &&
-              asset.serialNumber.toString().trim() != 'null') {
-            uniqueIdentifier = asset.serialNumber.toString().trim();
-          } else {
-            uniqueIdentifier = asset.id;
-          }
-          controller.uniqueIdentifierDropdownItems.add({
-            "id": asset.id,
-            "name": uniqueIdentifier,
-            "enable": true,
-            "categoryId": "",
-            "assetName": asset.categoryName,
-          });
-        }
-      } else {
         validSelectedValue = null;
-      }
     }
   }
 
