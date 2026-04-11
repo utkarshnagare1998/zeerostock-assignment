@@ -408,14 +408,17 @@ class LoginController extends GetxController {
             (resp["message"]?.toString().toLowerCase().contains("captcha") ?? false) ||
             (resp["error"]?.toString().toLowerCase().contains("captcha") ?? false)) {
           final String msg = resp["message"] ?? resp["error"] ?? "Captcha Required.";
+          captchaController.reset();          
           ToastServices.error("Error", msg);
           hideLoadingDialog();
           loaderDismissed = true;
-          await Future.delayed(const Duration(milliseconds: 600));
-          captchaController.showCaptchaDialog(
-            context: LocalStorageKeyStrings.appNavKey.currentContext!,
-            onCompleted: (_) => verifyOtp(),
-          );
+          if (!msg.toLowerCase().contains("otp") && !msg.toLowerCase().contains("invalid")) {
+            await Future.delayed(const Duration(milliseconds: 600));
+            captchaController.showCaptchaDialog(
+              context: LocalStorageKeyStrings.appNavKey.currentContext!,
+              onCompleted: (_) => verifyOtp(),
+            );
+          }
           return;
         }
 
@@ -441,13 +444,19 @@ class LoginController extends GetxController {
               (errorData['error']?.toString().toLowerCase().contains("captcha") ?? false) ||
               (errorData['message']?.toString().toLowerCase().contains("captcha") ?? false))) {
         final String msg = errorData['message'] ?? errorData['error'] ?? "Captcha Required.";
+        
+        captchaController.reset();
+        
+        ToastServices.error("Error", msg);
         hideLoadingDialog();
         loaderDismissed = true;
-        await Future.delayed(const Duration(milliseconds: 600));
-        captchaController.showCaptchaDialog(
-          context: LocalStorageKeyStrings.appNavKey.currentContext!,
-          onCompleted: (_) => verifyOtp(),
-        );
+        if (!msg.toLowerCase().contains("otp") && !msg.toLowerCase().contains("invalid")) {
+          await Future.delayed(const Duration(milliseconds: 600));
+          captchaController.showCaptchaDialog(
+            context: LocalStorageKeyStrings.appNavKey.currentContext!,
+            onCompleted: (_) => verifyOtp(),
+          );
+        }
         return;
       }
 
@@ -457,6 +466,7 @@ class LoginController extends GetxController {
       LoggerService.log("Error verifying OTP: $e");
       String errorStr = e.toString().toLowerCase();
       if (errorStr.contains("captcha")) {
+         captchaController.reset();
          hideLoadingDialog();
          loaderDismissed = true;
          await Future.delayed(const Duration(milliseconds: 600));
@@ -736,14 +746,18 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
         resp is Map<String, dynamic> &&
           (resp["captchaRequired"] == true || resp["message"] == "captchaToken required")) {
         final String msg = resp["message"] ?? "Captcha verification required.";
+        captchaController.reset(); 
+        
         ToastServices.error("Error", msg);
         hideLoadingDialog();
         loaderDismissed = true;
-        await Future.delayed(const Duration(milliseconds: 600));
-        captchaController.showCaptchaDialog(
-          context: LocalStorageKeyStrings.appNavKey.currentContext!,
-          onCompleted: (_) => verifyEmailPassword(),
-        );
+        if (!msg.toLowerCase().contains("password") && !msg.toLowerCase().contains("invalid")) {
+          await Future.delayed(const Duration(milliseconds: 600));
+          captchaController.showCaptchaDialog(
+            context: LocalStorageKeyStrings.appNavKey.currentContext!,
+            onCompleted: (_) => verifyEmailPassword(),
+          );
+        }
         return;
       }
 
@@ -772,14 +786,17 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
               (errorData['error']?.toString().toLowerCase().contains("captcha") ?? false) ||
               (errorData['message']?.toString().toLowerCase().contains("captcha") ?? false))) {
         final String msg = errorData['message'] ?? errorData['error'] ?? "Captcha verification required.";
+        captchaController.reset();       
         ToastServices.error("Error", msg);
         hideLoadingDialog();
         loaderDismissed = true;
-        await Future.delayed(const Duration(milliseconds: 600));
-        captchaController.showCaptchaDialog(
-          context: LocalStorageKeyStrings.appNavKey.currentContext!,
-          onCompleted: (_) => verifyEmailPassword(),
-        );
+if (!msg.toLowerCase().contains("password") && !msg.toLowerCase().contains("invalid")) {
+          await Future.delayed(const Duration(milliseconds: 600));
+          captchaController.showCaptchaDialog(
+            context: LocalStorageKeyStrings.appNavKey.currentContext!,
+            onCompleted: (_) => verifyEmailPassword(),
+          );
+        }
         return;
       }
       final errorMessage = errorData?['error'] ?? errorData?['message'] ?? dioError.message ?? "Something went wrong. Please try again.";
@@ -789,6 +806,7 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
       log("Error verifying email/password: $err");
       String errorStr = err.toString().toLowerCase();
       if (errorStr.contains("captcha")) {
+         captchaController.reset();
          hideLoadingDialog();
          loaderDismissed = true;
          await Future.delayed(const Duration(milliseconds: 600));
@@ -857,14 +875,18 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
            (resp["message"]?.toString().toLowerCase().contains("captcha") ?? false) ||
            (resp["error"]?.toString().toLowerCase().contains("captcha") ?? false))) {
         final String msg = resp["message"] ?? resp["error"] ?? "Captcha Required.";
+  captchaController.reset(); 
+        
         ToastServices.error("Error", msg);
         hideLoadingDialog();
         loaderDismissed = true;
-        await Future.delayed(const Duration(milliseconds: 600));
-        captchaController.showCaptchaDialog(
-          context: LocalStorageKeyStrings.appNavKey.currentContext!,
-          onCompleted: (_) => verifyPhonePasswordLogin(),
-        );
+if (!msg.toLowerCase().contains("password") && !msg.toLowerCase().contains("invalid")) {
+          await Future.delayed(const Duration(milliseconds: 600));
+          captchaController.showCaptchaDialog(
+            context: LocalStorageKeyStrings.appNavKey.currentContext!,
+            onCompleted: (_) => verifyPhonePasswordLogin(),
+          );
+        }
         return;
       }
       if (resp != null && resp is Map<String, dynamic> && resp.containsKey("access_token")) {
@@ -892,14 +914,19 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
               (errorData['error']?.toString().toLowerCase().contains("captcha") ?? false) ||
               (errorData['message']?.toString().toLowerCase().contains("captcha") ?? false))) {
         final String msg = errorData['message'] ?? errorData['error'] ?? "Captcha verification required.";
+        
+        captchaController.reset();
+        
         ToastServices.error("Error", msg);
         hideLoadingDialog();
         loaderDismissed = true;
-        await Future.delayed(const Duration(milliseconds: 600));
-        captchaController.showCaptchaDialog(
-          context: LocalStorageKeyStrings.appNavKey.currentContext!,
-          onCompleted: (_) => verifyPhonePasswordLogin(),
-        );
+ if (!msg.toLowerCase().contains("password") && !msg.toLowerCase().contains("invalid")) {
+          await Future.delayed(const Duration(milliseconds: 600));
+          captchaController.showCaptchaDialog(
+            context: LocalStorageKeyStrings.appNavKey.currentContext!,
+            onCompleted: (_) => verifyPhonePasswordLogin(),
+          );
+        }
         return;
       }
       final errorMessage = errorData?['error'] ?? errorData?['message'] ?? dioError.message ?? "Something went wrong. Please try again.";
@@ -908,6 +935,7 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
       log("Error verifying phone/password: $err");
       String errorStr = err.toString().toLowerCase();
       if (errorStr.contains("captcha")) {
+         captchaController.reset();
          hideLoadingDialog();
          loaderDismissed = true;
          await Future.delayed(const Duration(milliseconds: 600));
