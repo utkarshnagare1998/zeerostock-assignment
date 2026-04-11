@@ -86,11 +86,12 @@ class _RetiredManagerActionWidgetState
                           ? 'N/A'
                           : ctrl.assetCategoryName),
                   20.height,
-                  _buildReadOnlyField(
-                      'Unique Identifier',
-                      ctrl.uniqueIdentifier.isEmpty
-                          ? 'N/A'
-                          : ctrl.uniqueIdentifier),
+_buildReadOnlyField(
+  'Unique Identifier',
+  ctrl.uniqueIdentifiers.isEmpty
+      ? '--'
+      : ctrl.uniqueIdentifiers.join(', '),
+),
                   20.height,
 
                   Column(
@@ -109,6 +110,7 @@ class _RetiredManagerActionWidgetState
                         hintText: 'Enter asset condition',
                         border: true,
                         maxLines: 3,
+                        readOnly: !ctrl.isEditable,
                       ),
                     ],
                   ),
@@ -136,16 +138,19 @@ class _RetiredManagerActionWidgetState
                         hintText: 'Enter reason',
                         maxLines: 4,
                         border: true,
+                        readOnly: !ctrl.isEditable,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
                             return 'Reason is required';
                           }
                           return null;
                         },
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
                       ),
                     ],
                   ),
                   30.height,
+                  if (!ctrl.isSaved && !ctrl.isSaving)
                   SizedBox(
                     width: double.infinity,
                     child: PrimaryElevatedButton(
@@ -203,7 +208,7 @@ class _RetiredManagerActionWidgetState
         ),
         8.height,
         GestureDetector(
-          onTap: ctrl.isSaving
+          onTap: !ctrl.isEditable
               ? null
               : () async {
                   await ctrl.pickImage(context);
@@ -230,7 +235,7 @@ class _RetiredManagerActionWidgetState
                           fit: BoxFit.cover,
                         ),
                       ),
-                      if (!ctrl.isSaving)
+                      if (ctrl.isEditable)
                         Positioned(
                           top: 8,
                           right: 8,

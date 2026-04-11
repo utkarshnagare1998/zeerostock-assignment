@@ -222,8 +222,14 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
   }) {
     String? displayImageUrl;
     if (isReadOnly && controller.allocationData != null) {
-      displayImageUrl = controller.allocationData!.data.presignedImageUrl ??
-          controller.allocationData!.data.imageUrl;
+      final String? presignedUrl = controller.allocationData!.data.presignedImageUrl?.toString();
+      final String? imgUrl = controller.allocationData!.data.imageUrl?.toString();
+      
+      if (presignedUrl != null && presignedUrl.trim().isNotEmpty && presignedUrl.trim() != 'null') {
+        displayImageUrl = presignedUrl;
+      } else if (imgUrl != null && imgUrl.trim().isNotEmpty && imgUrl.trim() != 'null') {
+        displayImageUrl = imgUrl;
+      }
     }
 
     return Column(
@@ -254,17 +260,20 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
             child: isReadOnly && displayImageUrl != null
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: CachedNetworkImage(
-                      imageUrl: displayImageUrl,
+                    child: Image.network(
+                      displayImageUrl,
                       width: double.infinity,
                       height: 150,
                       fit: BoxFit.cover,
-                      placeholder: (context, url) => const Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.parentBgColor,
-                        ),
-                      ),
-                      errorWidget: (context, url, error) {
+                      loadingBuilder: (context, child, loadingProgress) {
+                        if (loadingProgress == null) return child;
+                        return const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.parentBgColor,
+                          ),
+                        );
+                      },
+                      errorBuilder: (context, error, stackTrace) {
                         return Container(
                           color: AppColors.cardBackgroundColor,
                           child: const Icon(
@@ -716,6 +725,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
             ? null
             : () async {
                 await controller.saveAllocations();
+                await newAssetsController.getAssetRequestDetails(widget.requestId);
               },
         buttonColor: AppColors.parentBgColor,
         borderRadius: 10,
@@ -727,7 +737,16 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
   Widget _buildAllocationInfoView(NewAssetManagerActionController controller) {
     final allocation = controller.allocationData!.data;
     final DateFormat dateFormatter = DateFormat('MM/dd/yyyy');
-    final displayImageUrl = allocation.presignedImageUrl ?? allocation.imageUrl;
+    
+    String? displayImageUrl;
+    final String? presignedUrl = allocation.presignedImageUrl?.toString();
+    final String? imgUrl = allocation.imageUrl?.toString();
+    
+    if (presignedUrl != null && presignedUrl.trim().isNotEmpty && presignedUrl.trim() != 'null') {
+      displayImageUrl = presignedUrl;
+    } else if (imgUrl != null && imgUrl.trim().isNotEmpty && imgUrl.trim() != 'null') {
+      displayImageUrl = imgUrl;
+    }
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
@@ -754,7 +773,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
             ),
           ),
           12.height,
-          if (displayImageUrl != null || displayImageUrl != null)
+          if (displayImageUrl != null)
             Container(
               height: 120,
               width: 120,
@@ -764,15 +783,18 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
-                child: CachedNetworkImage(
-                  imageUrl: displayImageUrl.toString(),
+                child: Image.network(
+                  displayImageUrl,
                   fit: BoxFit.cover,
-                  placeholder: (context, url) => const Center(
-                    child: CircularProgressIndicator(
-                      color: AppColors.parentBgColor,
-                    ),
-                  ),
-                  errorWidget: (context, url, error) {
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.parentBgColor,
+                      ),
+                    );
+                  },
+                  errorBuilder: (context, error, stackTrace) {
                     return Container(
                       color: AppColors.cardBackgroundColor,
                       child: const Icon(
@@ -969,7 +991,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
   }
 
   Widget _buildAllocationImage(dynamic imageUrl) {
-    if (imageUrl == null || imageUrl.toString().isEmpty) {
+    if (imageUrl == null || imageUrl.toString().trim().isEmpty || imageUrl.toString().trim() == 'null') {
       return const SizedBox.shrink();
     }
 
@@ -996,20 +1018,23 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: CachedNetworkImage(
-              imageUrl: imageUrl.toString(),
+            child: Image.network(
+              imageUrl.toString(),
               fit: BoxFit.cover,
-              placeholder: (context, url) => const Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.parentBgColor,
-                ),
-              ),
-              errorWidget: (context, url, error) => Center(
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return const Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.parentBgColor,
+                  ),
+                );
+              },
+              errorBuilder: (context, error, stackTrace) => Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                  const   Icon(
-                      Icons.error_outline,
+                      Icons.broken_image,
                       color: AppColors.textGreyColor,
                       size: 40,
                     ),
@@ -1018,7 +1043,7 @@ class _AllocationScreenWidgetState extends State<NewAssetManagerActionWidget> {
                       'Failed to load image',
                       style: AppTextStyle.mediumNormalText.copyWith(
                         color: AppColors.textGreyColor,
-                        fontSize: 12,
+                        fontSize: 14,
                       ),
                     ),
                   ],

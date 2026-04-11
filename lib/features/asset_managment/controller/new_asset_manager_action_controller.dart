@@ -486,7 +486,7 @@ class NewAssetManagerActionController extends GetxController {
         "notes": notesController.text
             .trim(),
         "return_date": null,
-        "user_id": userId,
+        "user_id": requestDetails.userId,
       };
 
       final response = await _allocateAssetsRepo.assignAsset(

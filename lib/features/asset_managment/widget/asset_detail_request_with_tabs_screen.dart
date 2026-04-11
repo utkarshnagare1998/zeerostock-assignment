@@ -76,35 +76,36 @@ class _AssetRequestDetailWithTabsScreenState
     super.initState();
     _hasManagerPermission = bottomNavBarController.hasPermissionAction("ASRT", "allocate");
     
-    // Stable tab length: 2 for checkout, 3 for non-checkout with manager permission, else 2.
-    final int tabLength = widget.isCheckout ? 2 : (_hasManagerPermission ? 3 : 2);
+    final int tabLength = widget.isCheckout ? 2 : (_hasManagerPermission && managerController.areAllLevelsCompleted() ? 3 : 2);
     _tabController = TabController(length: tabLength, vsync: this);
 
-    _tabController.addListener(() {
-      if (_tabController.indexIsChanging) {
-        expandedLevels.clear();
-        assetcontroller.update([assetcontroller.assetsKey]);
-
-        if (!widget.isCheckout && _tabController.previousIndex == 2 && _hasManagerPermission) {
-          try {
-            final retiredController = Get.find<RetiredManagerActionController>();
-            retiredController.clearData();
-            final replacementController = Get.find<ReplacementManagerActionController>();
-            replacementController.clearData();
-            final returnController = Get.find<ReturnManagerActionController>();
-            returnController.clearData();
-            final repairController = Get.find<RepairManagerActionController>();
-            repairController.clearData();
-            final newController = Get.find<NewAssetManagerActionController>();
-            newController.clearData();
-          } catch (e) {
-            // Silently fail if controllers are not found
-          }
-        }
-      }
-    });
+    _tabController.addListener(_handleTabChange);
 
     _fetchData();
+  }
+
+  void _handleTabChange() {
+    if (_tabController.indexIsChanging) {
+      expandedLevels.clear();
+      assetcontroller.update([assetcontroller.assetsKey]);
+
+      if (!widget.isCheckout && _tabController.previousIndex == 2 && _hasManagerPermission) {
+        try {
+          final retiredController = Get.find<RetiredManagerActionController>();
+          retiredController.clearData();
+          final replacementController = Get.find<ReplacementManagerActionController>();
+          replacementController.clearData();
+          final returnController = Get.find<ReturnManagerActionController>();
+          returnController.clearData();
+          final repairController = Get.find<RepairManagerActionController>();
+          repairController.clearData();
+          final newController = Get.find<NewAssetManagerActionController>();
+          newController.clearData();
+        } catch (e) {
+          // Silently fail if controllers are not found
+        }
+      }
+    }
   }
 
   void _fetchData() async {
@@ -159,71 +160,81 @@ class _AssetRequestDetailWithTabsScreenState
       builder: (controller) {
         final bool showManagerTab =
             !widget.isCheckout &&
-            _hasManagerPermission;
+            _hasManagerPermission &&
+            managerController.areAllLevelsCompleted();
+
+        final int expectedTabLength = widget.isCheckout ? 2 : (showManagerTab ? 3 : 2);
+        if (_tabController.length != expectedTabLength) {
+          final int currentIndex = _tabController.index;
+          _tabController.dispose();
+          _tabController = TabController(
+            length: expectedTabLength,
+            vsync: this,
+            initialIndex: currentIndex < expectedTabLength ? currentIndex : 0,
+          );
+          _tabController.addListener(_handleTabChange);
+        }
 
         return Scaffold(
           backgroundColor: AppColors.backgroundColor,
           body: Padding(
             padding: EdgeInsets.only(
-              top: MediaQuery.of(context).padding.top,
+              top: MediaQuery.of(context).padding.bottom,
             ),
             child: Column(
               children: [
                 Container(
                   color: AppColors.parentBgColor,
-                  child: SafeArea(
-                    bottom: false,
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(20.0),
-                          child: Row(
-                            children: [
-                              InkWell(
-                                onTap: () {
-                                  LocalStorageKeyStrings
-                                      .appNavKey.currentContext
-                                      ?.pop();
-                                  newAssetsController.fetchAssetRequests;
-                                  newAssetsController.getAllAssetCategories();
-                                },
-                                child: const Icon(
-                                  Icons.arrow_back_outlined,
-                                  color: AppColors.white,
-                                  size: 22,
-                                ),
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(20.0),
+                        child: Row(
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                LocalStorageKeyStrings
+                                    .appNavKey.currentContext
+                                    ?.pop();
+                                newAssetsController.fetchAssetRequests;
+                                newAssetsController.getAllAssetCategories();
+                              },
+                              child: const Icon(
+                                Icons.arrow_back_outlined,
+                                color: AppColors.white,
+                                size: 22,
                               ),
-                              12.width,
-                              Expanded(
-                                child: dashboardTitle(),
-                              ),
-                            ],
-                          ),
-                        ),
-                        TabBar(
-                          controller: _tabController,
-                          indicatorColor: AppColors.white,
-                          indicatorWeight: 3,
-                          labelColor: AppColors.white,
-                          unselectedLabelColor: AppColors.white.withValues(alpha:0.6),
-                          labelStyle: AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          unselectedLabelStyle:
-                              AppTextStyle.mediumNormalText.copyWith(
-                            fontSize: 14,
-                            fontWeight: FontWeight.normal,
-                          ),
-                          tabs: [
-                            const Tab(text: 'Request Details'),
-                            const Tab(text: 'Workflow'),
-                            if (showManagerTab)
-                              const Tab(text: 'Manager Action'),
+                            ),
+                            12.width,
+                            Expanded(
+                              child: dashboardTitle(),
+                            ),
                           ],
                         ),
-                      ],
-                    ),
+                      ),
+                      TabBar(
+                        controller: _tabController,
+                        indicatorColor: AppColors.white,
+                        indicatorWeight: 3,
+                        labelColor: AppColors.white,
+                        unselectedLabelColor: AppColors.white.withValues(alpha:0.6),
+                        labelStyle: AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        unselectedLabelStyle:
+                            AppTextStyle.mediumNormalText.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.normal,
+                        ),
+                        tabs: [
+                          const Tab(text: 'Request Details'),
+                          const Tab(text: 'Workflow'),
+                          if (showManagerTab)
+                            const Tab(text: 'Manager Action'),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
                 Expanded(
@@ -500,14 +511,14 @@ class _AssetRequestDetailWithTabsScreenState
                 title: 'Requested by',
                 children: [
                   _buildDetailRow('Name',
-                      '${request.user.firstName } ${request.user.middleName ?? ''} ${request.user.lastName }'
+                      '${request.requestedBy.firstName } ${request.requestedBy.middleName ?? ''} ${request.requestedBy.lastName }'
                               .trim()
                               .isEmpty
                           ? 'N/A'
-                          : '${request.user.firstName } ${request.user.middleName ?? ''} ${request.user.lastName }'
+                          : '${request.requestedBy.firstName } ${request.requestedBy.middleName ?? ''} ${request.requestedBy.lastName }'
                               .trim().replaceAll(RegExp(r'\s+'), ' ')),
-                  _buildDetailRow('Email', request.user.email),
-                  _buildDetailRow('Phone', request.user.phone ),
+                  _buildDetailRow('Email', request.requestedBy.email),
+                  _buildDetailRow('Phone', request.requestedBy.phone ),
                 ],
               ),
               20.height,

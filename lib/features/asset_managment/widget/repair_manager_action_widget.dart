@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../utils/constants/app_colors.dart';
@@ -107,22 +108,33 @@ Widget build(BuildContext context) {
 
         final item = requestDetails.items.first;
         final assetCategory = item.assetCategory;
-        final assetTypeName = (assetCategory.subType != null && assetCategory.subType.toString().isNotEmpty)
+        final fallbackAssetTypeName = (assetCategory.subType != null && assetCategory.subType.toString().isNotEmpty)
             ? '${assetCategory.name} - ${assetCategory.subType}'
             : assetCategory.name;
+        String assetTypeName = fallbackAssetTypeName;
+        if (ctrl.uniqueIdentifierDropdownItems.isNotEmpty) {
+          final firstItem = ctrl.uniqueIdentifierDropdownItems.first;
+          final allocationAssetName = firstItem['assetName']?.toString() ?? '';
+          if (allocationAssetName.isNotEmpty) {
+            assetTypeName = allocationAssetName;
+          }
+        }
 
-        final repairStatus = ctrl.repairRequestStatus?.toLowerCase().trim() ?? '';
         final requestStatus = requestDetails.status.toLowerCase().trim();
+        final repairStatus = ctrl.repairRequestStatus?.toLowerCase().trim() ?? '';
 
-        final hasRepairData = ctrl.repairData != null && ctrl.hasExistingData;
+        final hasRepairData = ctrl.hasExistingData;
         
-        final isRepaired = hasRepairData && 
-            (repairStatus == 'repaired' || requestStatus == 'repaired');
+        final isRepaired = repairStatus == 'repaired' || requestStatus == 'repaired';
         
-        final isInProgress = hasRepairData && 
-            (repairStatus == 'in_progress' || repairStatus == 'inprogress');
+        final isInProgress = repairStatus == 'in_progress' || 
+                           repairStatus == 'inprogress' || 
+                           repairStatus == 'in progress' ||
+                           requestStatus == 'in_progress' ||
+                           requestStatus == 'inprogress' ||
+                           requestStatus == 'in progress';
 
-        final isReadOnly = hasRepairData && (isInProgress || isRepaired);
+        final isReadOnly = isRepaired || isInProgress;
 
         return SingleChildScrollView(
           padding: const EdgeInsets.all(20.0),
@@ -166,11 +178,11 @@ Widget build(BuildContext context) {
                 30.height,
                 if (isRepaired)
                   const SizedBox.shrink()
-                else if (hasRepairData && (isInProgress || isRepaired))
+                else if (isInProgress)
                   _buildMarkAsRepairedButton(ctrl)
                 else
                   _buildSaveButton(ctrl),
-                  20.height
+                20.height
               ],
             ),
           ),
@@ -289,31 +301,31 @@ Widget _buildTechnicianField(
           controller.setTechnicianVisibility(true);
           controller.onTechnicianSearchChanged(val);
         },
-        suffixIcon: controller.selectedTechnicianId != null && !isReadOnly
-            ? GestureDetector(
-                onTap: () {
-                  controller.technicianSearchController.clear();
-                  controller.setTechnician(null);
-                  controller.loadAssetUsers();
-                  controller.update([controller.repairManagerActionKey]);
-                },
-                child: const Icon(
-                  Icons.close,
-                  color: AppColors.white,
-                  size: 20,
-                ),
-              )
-            : GestureDetector(
-                onTap: isReadOnly ? null : () {
-                  controller.toggleTechnicianVisibility();
-                },
-                child: Icon(
-                  controller.isTechnicianListVisible
-                      ? Icons.keyboard_arrow_up
-                      : Icons.keyboard_arrow_down,
-                  color: AppColors.white,
-                ),
-              ),
+        suffixIcon: (!isReadOnly && controller.selectedTechnicianId != null)
+    ? GestureDetector(
+        onTap: () {
+          controller.technicianSearchController.clear();
+          controller.setTechnician(null);
+          controller.loadAssetUsers();
+          controller.update([controller.repairManagerActionKey]);
+        },
+        child: const Icon(
+          Icons.close,
+          color: AppColors.white,
+          size: 20,
+        ),
+      )
+    : GestureDetector(
+        onTap: isReadOnly ? null : () {
+          controller.toggleTechnicianVisibility();
+        },
+        child: Icon(
+          controller.isTechnicianListVisible
+              ? Icons.keyboard_arrow_up
+              : Icons.keyboard_arrow_down,
+          color: AppColors.white,
+        ),
+      ),
       ),
       if (controller.isTechnicianListVisible && !isReadOnly)
         Container(
@@ -399,6 +411,7 @@ Widget _buildTechnicianField(
           maxLines: 3,
           readOnly: isReadOnly,
           border: true,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
               return "Issue Description is required";
@@ -745,7 +758,7 @@ Widget _buildTechnicianField(
               controller: controller.estimateTimeController,
               hintText: 'Select date',
               readOnly: true,
-              textColor: AppColors.white,
+              textColor: isReadOnly ? AppColors.textGreyColor : AppColors.white,
               suffixIcon: const Icon(
                 Icons.calendar_today,
                 color: AppColors.textGreyColor,

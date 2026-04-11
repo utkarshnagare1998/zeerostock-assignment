@@ -77,7 +77,7 @@ Widget build(BuildContext context) {
         return GetBuilder<ReplacementManagerActionController>(
           id: controller.replacementManagerActionKey,
           builder: (ctrl) {
-            if (newAssetsCtrl.isLoadingDetails || ctrl.isLoadingReplacementData) {
+            if (newAssetsCtrl.isLoadingDetails || ctrl.isLoadingReplacementData || (ctrl.requestId == widget.requestId && ctrl.dataLoadKey == 0 && ctrl.hasExistingData)) {
               return const Center(
                 child: CircularProgressIndicator(
                   color: AppColors.parentBgColor,
@@ -394,44 +394,12 @@ Widget _buildUniqueIdentifierDropdown(
 
   String? validSelectedValue = selectedAssetId;
   
-  if (controller.uniqueIdentifierDropdownItems.isEmpty) {
-    validSelectedValue = null;
-  } else if (validSelectedValue != null && controller.uniqueIdentifierDropdownItems.isNotEmpty) {
+  if (validSelectedValue != null && controller.uniqueIdentifierDropdownItems.isNotEmpty) {
     final itemExists = controller.uniqueIdentifierDropdownItems.any(
       (item) => item['id']?.toString() == validSelectedValue.toString(),
     );
     if (!itemExists) {
-      if (controller.repairData != null && controller.repairData!.detail.asset.isNotEmpty) {
-        final asset = controller.repairData!.detail.asset.firstWhere(
-          (asset) => asset.id == validSelectedValue,
-          orElse: () => controller.repairData!.detail.asset.first,
-        );
-        final existingItem = controller.uniqueIdentifierDropdownItems.firstWhere(
-          (item) => item['id']?.toString() == validSelectedValue,
-          orElse: () => {},
-        );
-        if (existingItem.isEmpty) {
-          String uniqueIdentifier;
-          if (asset.uniqueIdentifier != null && asset.uniqueIdentifier.isNotEmpty) {
-            uniqueIdentifier = asset.uniqueIdentifier.trim();
-          } else if (asset.serialNumber != null &&
-              asset.serialNumber.toString().trim().isNotEmpty &&
-              asset.serialNumber.toString().trim() != 'null') {
-            uniqueIdentifier = asset.serialNumber.toString().trim();
-          } else {
-            uniqueIdentifier = asset.id;
-          }
-          controller.uniqueIdentifierDropdownItems.add({
-            "id": asset.id,
-            "name": uniqueIdentifier,
-            "enable": true,
-            "categoryId": "",
-            "assetName": asset.categoryName,
-          });
-        }
-      } else {
         validSelectedValue = null;
-      }
     }
   }
 
@@ -467,7 +435,7 @@ Widget _buildUniqueIdentifierDropdown(
           return null;
         }
         if (value == null || value.toString().isEmpty) {
-          return "Asset Selection is required";
+          return "Asset Unique Identifier is required";
         }
         return null;
       },
@@ -834,7 +802,7 @@ Widget _buildAllocationAssetsField(
     children: [
       RichText(
         text: TextSpan(
-          text: 'Assets ',
+          text: 'Asset Unique Identifier ',
           style: AppTextStyle.mediumNormalText.copyWith(
             fontSize: 14,
             color: AppColors.textGreyColor,
@@ -857,12 +825,43 @@ Widget _buildAllocationAssetsField(
         ...allocations.map((allocation) {
           String uniqueIdentifier = 'Unknown';
           try {
+            String? currentAssetId;
             if (allocation is Map<String, dynamic>) {
-               final asset = allocation['asset'];
-               if (asset != null) {
-                 final uid = asset['unique_identifier']?.toString().trim() ?? '';
-                 final serial = asset['serial_number']?.toString().trim() ?? '';
-                 final id = asset['id']?.toString().trim() ?? '';
+              currentAssetId = allocation['asset_id']?.toString() ?? allocation['asset']?['id']?.toString();
+            } else {
+              currentAssetId = allocation.assetId?.toString() ?? allocation.asset?.id?.toString();
+            }
+
+            if (controller.assetAllocationResponseModel != null && currentAssetId != null) {
+              final datum = controller.assetAllocationResponseModel!.data.firstWhereOrNull(
+                (d) => d.assetId == currentAssetId
+              );
+              if (datum != null && datum.asset.uniqueIdentifier!.isNotEmpty) {
+                uniqueIdentifier = datum.asset.uniqueIdentifier!.trim();
+              }
+            }
+
+            if (uniqueIdentifier == 'Unknown') {
+              if (allocation is Map<String, dynamic>) {
+                 final asset = allocation['asset'];
+                 if (asset != null) {
+                   final uid = asset['unique_identifier']?.toString().trim() ?? '';
+                   final serial = asset['serial_number']?.toString().trim() ?? '';
+                   final id = asset['id']?.toString().trim() ?? '';
+                   
+                   if (uid.isNotEmpty && uid != 'null') {
+                     uniqueIdentifier = uid;
+                   } else if (serial.isNotEmpty && serial != 'null') {
+                     uniqueIdentifier = serial;
+                   } else if (id.isNotEmpty && id != 'null') {
+                     uniqueIdentifier = id;
+                   }
+                 }
+              } else {
+                 final asset = allocation.asset;
+                 final uid = asset?.uniqueIdentifier?.toString().trim() ?? '';
+                 final serial = asset?.serialNumber?.toString().trim() ?? '';
+                 final id = asset?.id?.toString().trim() ?? '';
                  
                  if (uid.isNotEmpty && uid != 'null') {
                    uniqueIdentifier = uid;
@@ -871,23 +870,10 @@ Widget _buildAllocationAssetsField(
                  } else if (id.isNotEmpty && id != 'null') {
                    uniqueIdentifier = id;
                  }
-               }
-            } else {
-               final asset = allocation.asset;
-               final uid = asset?.uniqueIdentifier?.toString().trim() ?? '';
-               final serial = asset?.serialNumber?.toString().trim() ?? '';
-               final id = asset?.id?.toString().trim() ?? '';
-               
-               if (uid.isNotEmpty && uid != 'null') {
-                 uniqueIdentifier = uid;
-               } else if (serial.isNotEmpty && serial != 'null') {
-                 uniqueIdentifier = serial;
-               } else if (id.isNotEmpty && id != 'null') {
-                 uniqueIdentifier = id;
-               }
+              }
             }
           } catch (e) {
-            LoggerService.error('Error extracting asset identifier: $e');
+            LoggerService.error('Error extracting asset identifier from model: $e');
           }
           
           return Padding(
@@ -1068,7 +1054,7 @@ Widget _buildAllocationAssetDropdown(
           : "Select Unique Identifier",
       validator: (value) {
         if (value == null || value.toString().isEmpty) {
-          return "Asset Selection is required";
+          return "Asset Unique Identifier is required";
         }
         return null;
       },

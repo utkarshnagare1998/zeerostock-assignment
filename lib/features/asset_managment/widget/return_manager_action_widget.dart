@@ -419,47 +419,19 @@ class _ReturnManagerActionWidgetState extends State<ReturnManagerActionWidget> {
           ),
         ),
         8.height,
-        Container(
-          constraints: const BoxConstraints(
-            minHeight: 100,
-            maxHeight: 200,
-          ),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: AppColors.greyTextColor,
-              width: 1.2,
-            ),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: TextFormField(
-            controller: controller.reasonController,
-            maxLines: null,
-            readOnly: isReadOnly,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: isReadOnly ? AppColors.textGreyColor : AppColors.white,
-              fontSize: 14,
-            ),
-
-            decoration: InputDecoration(
-              hintText: 'Reason',
-              hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor,
-                fontSize: 14,
-              ),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              errorBorder: InputBorder.none,
-              focusedErrorBorder: InputBorder.none,
-              contentPadding: const EdgeInsets.all(12),
-            ),
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return "Reason is required";
-              }
-              return null;
-            },
-          ),
+        CustomTextField(
+          controller: controller.reasonController,
+          hintText: 'Reason',
+          maxLines: 4,
+          readOnly: isReadOnly,
+          border: true,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          validator: (value) {
+            if (value == null || value.trim().isEmpty) {
+              return "Reason is required";
+            }
+            return null;
+          },
         ),
       ],
     );
@@ -477,41 +449,12 @@ class _ReturnManagerActionWidgetState extends State<ReturnManagerActionWidget> {
           ),
         ),
         8.height,
-        Container(
-          constraints: const BoxConstraints(
-            minHeight: 100,
-            maxHeight: 200,
-          ),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: AppColors.greyTextColor,
-              width: 1.2,
-            ),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: TextFormField(
-            controller: controller.assetConditionController,
-            maxLines: null,
-            readOnly: isReadOnly,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: isReadOnly ? AppColors.textGreyColor : AppColors.white,
-              fontSize: 14,
-            ),
-
-            decoration: InputDecoration(
-              hintText: 'Asset Condition',
-              hintStyle: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.textGreyColor,
-                fontSize: 14,
-              ),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              errorBorder: InputBorder.none,
-              focusedErrorBorder: InputBorder.none,
-              contentPadding: const EdgeInsets.all(12),
-            ),
-          ),
+        CustomTextField(
+          controller: controller.assetConditionController,
+          hintText: 'Asset Condition',
+          maxLines: 4,
+          readOnly: isReadOnly,
+          border: true,
         ),
       ],
     );

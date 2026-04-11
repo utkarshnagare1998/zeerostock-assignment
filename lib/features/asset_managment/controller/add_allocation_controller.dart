@@ -198,7 +198,7 @@ class AddAllocationController extends GetxController {
         "notes": notesController.text.trim().isEmpty
             ? null
             : notesController.text.trim(),
-        "user_id": userId,
+        "user_id": userId
       };
 
       LoggerService.log("Payload Data: $assignAllocationData");

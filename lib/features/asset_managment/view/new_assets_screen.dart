@@ -245,7 +245,9 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        assetPermissions ? "Asset Requests" : "Checkout Requests",
+                        assetPermissions
+                            ? "Asset Requests"
+                            : "Checkout Requests",
                         style: AppTextStyle.mediumHeader.copyWith(
                           fontSize: 18,
                           color: AppColors.white,
@@ -263,8 +265,8 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                       if (assetPermissions)
                         _buildAssetRequestTab(controller, bottomNavController),
                       if (checkoutPermissions)
-                        _buildCheckoutRequestTab(
-                            checkoutController, controller, bottomNavController),
+                        _buildCheckoutRequestTab(checkoutController, controller,
+                            bottomNavController),
                     ],
                   ),
                 ),
@@ -296,9 +298,10 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
     );
   }
 
-  Widget _buildAssetRequestTab(NewAssetsController controller , BottomNavBarController bottomNavController) {
-     final bool canManageAssets = bottomNavController
-                              .hasPermissionAction('MAR', 'create');
+  Widget _buildAssetRequestTab(NewAssetsController controller,
+      BottomNavBarController bottomNavController) {
+    final bool canManageAssets =
+        bottomNavController.hasPermissionAction('MAR', 'create');
     return Padding(
       padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
       child: Column(
@@ -306,23 +309,28 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
         children: [
           12.width,
           canManageAssets
-              ? PrimaryElevatedButton(
-                  label: "Raise Request",
-            onPressed: 
-            () async {
-                    LocalStorageKeyStrings.appNavKey.currentContext
-                        ?.push(AppRoutes.assignAssetScreen);
-                    controller.getAssetsNames(
-                        controller.currentPage, controller.pageAssetSize,
-                        isRefresh: true);
-                  },
-            
-                  buttonColor: AppColors.parentBgColor,
-                  fontSize: 14,
-                  borderRadius: 12,
-                  iconPath: AppImages.coreArrowRight,
-                  showIcon: true,
-                )
+              ? 
+PrimaryElevatedButton(
+  label: "Raise Request",
+  onPressed: () async {
+    controller.clearData();
+    await Future.wait([
+      controller.getAssetUsersData(),
+      controller.getAssetsNames(
+        1, 
+        controller.pageAssetSize,
+        isRefresh: true,
+      ),
+    ]);
+    LocalStorageKeyStrings.appNavKey.currentContext
+        ?.push(AppRoutes.assignAssetScreen);
+  },
+  buttonColor: AppColors.parentBgColor,
+  fontSize: 14,
+  borderRadius: 12,
+  iconPath: AppImages.coreArrowRight,
+  showIcon: true,
+)
               : const SizedBox.shrink(),
           10.height,
           Expanded(
@@ -335,7 +343,9 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
               child: GetBuilder<NewAssetsController>(
                 id: controller.assetRequestKey,
                 builder: (_) {
-                  if (controller.isLoading && (controller.assetRequestList.isEmpty || !controller.initialLoaded)) {
+                  if (controller.isLoading &&
+                      (controller.assetRequestList.isEmpty ||
+                          !controller.initialLoaded)) {
                     return const Center(
                       child: CircularProgressIndicator(
                         color: AppColors.parentBgColor,
@@ -372,11 +382,13 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                       final assetRequest = controller.assetRequestList[index];
 
                       return Container(
-    key: ValueKey('asset_${assetRequest.assetRequestId}_$index'),
+                        key: ValueKey(
+                            'asset_${assetRequest.assetRequestId}_$index'),
                         margin: const EdgeInsets.only(bottom: 10),
                         child: InkWell(
                           onTap: () async {
-        final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+                            final clientId = GetStorage()
+                                .read(LocalStorageKeyStrings.clientId);
                             context.push(
                               AppRoutes.assetRequestDetailWithTabsScreen,
                               extra: {
@@ -387,15 +399,20 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                           },
                           child: AddNewAssetCard(
                             assetName: assetRequest.items.isNotEmpty
-            ? assetRequest.items.first.assetCategory.subType != null &&
-                    assetRequest.items.first.assetCategory.subType!.isNotEmpty
+                                ? assetRequest.items.first.assetCategory
+                                                .subType !=
+                                            null &&
+                                        assetRequest.items.first.assetCategory
+                                            .subType!.isNotEmpty
                                     ? "${assetRequest.items.first.assetCategory.name} - "
                                         "${assetRequest.items.first.assetCategory.subType}"
-                : assetRequest.items.first.assetCategory.name ?? 'Unknown'
+                                    : assetRequest
+                                            .items.first.assetCategory.name ??
+                                        'Unknown'
                                 : 'Unknown',
                             status: assetRequest.status ?? 'Unknown',
                             priority: assetRequest.priority ?? 'Low',
-                            requestType: assetRequest.requestType.name ,
+                            requestType: assetRequest.requestType.name,
                             assetRequest: assetRequest,
                             showEditDeleteButtons: true,
                           ),
@@ -412,10 +429,12 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
     );
   }
 
-  Widget _buildCheckoutRequestTab(AssetCheckoutController checkoutController,
-      NewAssetsController controller , BottomNavBarController bottomNavController) {
-         final bool canManageAssets = bottomNavController
-                              .hasPermissionAction('ASCH', 'create');
+  Widget _buildCheckoutRequestTab(
+      AssetCheckoutController checkoutController,
+      NewAssetsController controller,
+      BottomNavBarController bottomNavController) {
+    final bool canManageAssets =
+        bottomNavController.hasPermissionAction('ASCH', 'create');
     return Padding(
       padding: const EdgeInsets.only(left: 20.0, right: 20.0, top: 5),
       child: Column(
@@ -423,7 +442,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
         children: [
           canManageAssets
               ? Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     PrimaryElevatedButton(
                       label: "Add Checkout",
@@ -453,7 +472,9 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
               child: GetBuilder<AssetCheckoutController>(
                 id: checkoutController.assetCheckoutKey,
                 builder: (_) {
-                  if (checkoutController.isLoading && (checkoutController.checkoutList.isEmpty || !checkoutController.initialLoaded)) {
+                  if (checkoutController.isLoading &&
+                      (checkoutController.checkoutList.isEmpty ||
+                          !checkoutController.initialLoaded)) {
                     return const Center(
                       child: CircularProgressIndicator(
                         color: AppColors.parentBgColor,
@@ -492,7 +513,8 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                         margin: const EdgeInsets.only(bottom: 10),
                         child: InkWell(
                           onTap: () {
-                            final clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+                            final clientId = GetStorage()
+                                .read(LocalStorageKeyStrings.clientId);
                             context.push(
                               AppRoutes.assetRequestDetailWithTabsScreen,
                               extra: {
@@ -514,12 +536,15 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
                             validFrom: checkout.validFrom,
                             validTill: checkout.validTill,
                             userName: checkout.user.firstName != null
-                                ? [checkout.user.firstName, checkout.user.middleName?.toString(), checkout.user.lastName]
+                                ? [
+                                    checkout.user.firstName,
+                                    checkout.user.middleName?.toString(),
+                                    checkout.user.lastName
+                                  ]
                                     .where((e) => e != null && e.isNotEmpty)
                                     .join(' ')
                                 : '-',
                             checkoutRequest: checkout,
-                          
                             showEditDeleteButtons: true,
                           ),
                         ),

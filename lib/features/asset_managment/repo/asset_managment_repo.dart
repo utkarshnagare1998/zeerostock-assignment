@@ -5,10 +5,11 @@ import '../../../../utils/dependency_locator.dart';
 import '../../../../utils/logger_service.dart';
 import '../../../../utils/networks/network_service.dart';
 import '../model/asset_response_model.dart';
-import '../model/asset_user_response_model.dart';
-import '../model/asset_allocation_response_model.dart';
-import '../model/get_asset_user_response.dart';
-import '../model/my_asset_response_model.dart';
+import '../model/asset_user_response_model.dart' hide Datum;
+import '../model/asset_allocation_response_model.dart' hide Datum;
+import '../model/get_asset_user_response.dart' hide Datum;
+import '../model/my_asset_response_model.dart' hide Datum;
+import '../model/get_users_data_response_model.dart';
 
 abstract class IAssetRepo {
   Future<AssetResponse?> getAllAssetMappings({
@@ -40,6 +41,9 @@ abstract class IAssetRepo {
   });
   Future<GetAssetUserResponse?> getAssetUsers(
   {required String clientId, int page = 1, int limit = 100, Map<String, dynamic>? data});
+
+  Future<GetUsersDataResponseModel?> getAssetUsersData(
+  {required String clientId, int page = 1, int limit = 10, Map<String, dynamic>? data});
 
    Future<MyAssetResponseModel?> myAssetList(
       {required String clientId, required int page, required int limit , required String userId , String? status,String? search});
@@ -109,6 +113,33 @@ class AssetRepo implements IAssetRepo {
       return null;
     }
   }
+@override
+Future<GetUsersDataResponseModel?> getAssetUsersData({
+  required String clientId,
+  int page = 1,
+  int limit = 10,
+  Map<String, dynamic>? data,
+}) async {
+  try {
+    final response = await _service.getRequest(
+      "/auth/api/users/client/$clientId/asset/users",
+      queryParameters: {
+        'page': page.toString(),
+        'limit': '100',
+        'status': 'active',
+        'excludeCandidate': 'false',
+        if (data != null)
+          ...data.map((key, value) => MapEntry(key, value.toString())),
+      },
+    );
+
+    if (response == null) return null;
+    return GetUsersDataResponseModel.fromJson(response);
+  } catch (e) {
+    LoggerService.log("getAssetUsersData error: $e");
+    return null;
+  }
+}
 
   @override
   Future<List<dynamic>> fetchAssets(
@@ -175,7 +206,8 @@ class AssetRepo implements IAssetRepo {
         'limit': limit,
         'asset_category_id': assetCategoryId,
         'status': status,
-        if (userId != null && userId.isNotEmpty) 'user_id': userId,
+         'user_id': userId,
+
       };
 
       final response = await _service.postRequest(

@@ -15,6 +15,8 @@ import '../model/asset_list_response.dart' as asset_list;
 import '../model/asset_request_response.dart' as asset_request;
 import '../model/asset_request_details_model.dart' as asset_details;
 import '../model/get_asset_allocation_response_model.dart' as asset_data;
+import '../repo/asset_managment_repo.dart';
+import '../model/get_users_data_response_model.dart' as user_model;
 import '../repo/new_asset_management_repo.dart';
 import 'asset_filter_controller.dart';
 import 'assets_requiest_controller.dart';
@@ -30,6 +32,7 @@ class NewAssetsController extends GetxController {
 
 // Loading states
   bool isLoading = false;
+  bool isUserLoading = false;
   bool isPaginating = false;
   bool initialLoaded = false;
 
@@ -50,6 +53,9 @@ class NewAssetsController extends GetxController {
   String? selectedRequestType = 'new';
   int? selectedQuantity;
   String? editingRequestId; 
+  String? selectedUserId;
+  String? selectedUserName;
+  List<user_model.Datum> userList = [];
 List<String> requestTypeList = ['new', 'return', 'replacement', 'repair', 'retired'];
 
 List<Map<String, String>> get requestTypeDropdownItems {
@@ -79,11 +85,13 @@ List<Map<String, String>> get requestTypeDropdownItems {
       TextEditingController();
   final TextEditingController quantityController = TextEditingController(text: "1");
   final TextEditingController searchController = TextEditingController();
+  final TextEditingController userSearchController = TextEditingController();
   Timer? _debounce;
 
   bool isAssetListVisible = false;
   bool isPriorityListVisible = false;
   bool isRequestTypeListVisible = false;
+  bool isUserListVisible = false;
 
   void toggleVisibility(String field) {
     if (field == 'asset') {
@@ -92,6 +100,8 @@ List<Map<String, String>> get requestTypeDropdownItems {
       isPriorityListVisible = !isPriorityListVisible;
     } else if (field == 'requestType') {
       isRequestTypeListVisible = !isRequestTypeListVisible;
+    } else if (field == 'user') {
+      isUserListVisible = !isUserListVisible;
     }
     update([listKey]);
   }
@@ -106,6 +116,9 @@ List<Map<String, String>> get requestTypeDropdownItems {
       changed = true;
     } else if (field == 'requestType' && isRequestTypeListVisible != visible) {
       isRequestTypeListVisible = visible;
+      changed = true;
+    } else if (field == 'user' && isUserListVisible != visible) {
+      isUserListVisible = visible;
       changed = true;
     }
     if (changed) update([listKey]);
@@ -122,6 +135,13 @@ List<Map<String, String>> get requestTypeDropdownItems {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () {
       getAssetsNames(1, pageAssetSize, search: query, isRefresh: true);
+    });
+  }
+
+  void onUserSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      getAssetUsersData(search: query);
     });
   }
 
@@ -151,11 +171,12 @@ List<Map<String, String>> get requestTypeDropdownItems {
 
   @override
 void onInit() {
+  getAssetUsersData(); 
   searchController.clear();
   searchQuery = '';
   
   getAllAssetCategories();
-  getAssetsNames(currentPage, pageAssetSize, isRefresh: true);
+  getAssetsNames(1, pageAssetSize, isRefresh: true);
   super.onInit();
 }
 
@@ -175,6 +196,7 @@ void onInit() {
 
   final INewAssetManagementRepo _assetRepo = NewAssetManagementRepo();
   final INewAssetCheckoutRepo checkoutRepo = NewAssetCheckoutRepo();
+  final AssetRepo oldAssetRepo = AssetRepo();
 
   List<Map<String, dynamic>> get getAssetList {
     if (assetsIdByName.isEmpty) {
@@ -185,6 +207,18 @@ void onInit() {
     return assetsIdByName.entries
         .map((e) => {'id': e.key, 'name': e.value})
         .toList();
+  }
+
+  List<Map<String, dynamic>> get getUserListForDropdown {
+    if (userList.isEmpty) {
+      return [
+        {"id": "NA", "name": "No users available", "enable": false}
+      ];
+    }
+    return userList.map((user) {
+      String name = "${user.firstName ?? ''} ${user.lastName ?? ''}".trim();
+      return {'id': user.id, 'name': name};
+    }).toList();
   }
 
   List<Map<String, String>> get retiredAssetDropdownItems {
@@ -389,7 +423,51 @@ void onInit() {
       ToastServices.error("Error", "Failed to load asset names");
     }
   }
+Future<void> getAssetUsersData({String? search}) async {
+  try {
+    isUserLoading = true;
+    update([listKey]);
 
+    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+
+    if (clientId == null || clientId.isEmpty) {
+      LoggerService.log("ClientId is null in getAssetUsersData");
+      isUserLoading = false;
+      update([listKey]);
+      return;
+    }
+
+    final Map<String, dynamic> data = {
+      if (search != null && search.isNotEmpty) 'k': search,
+    };
+
+    final response = await oldAssetRepo.getAssetUsersData(
+      clientId: clientId,
+      page: 1,
+      limit: 100,
+      data: data,
+    );
+
+    if (response != null && response.data.isNotEmpty) {
+      userList = response.data;
+      LoggerService.log("Loaded ${userList.length} users");
+    } else {
+     
+      if (search == null || search.isEmpty) {
+        userList = [];
+      }
+      LoggerService.log("No users returned from API");
+    }
+
+    isUserLoading = false;
+    update([listKey]);
+  } catch (e) {
+    isUserLoading = false;
+    userList = [];
+    update([listKey]);
+    LoggerService.log("EXCEPTION in getAssetUsersData: $e");
+  }
+}
   Future<void> createAssetRequest() async {
   try {
     String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
@@ -412,7 +490,7 @@ void onInit() {
       'resolution_notes': resolutionNotesController.text.trim().isEmpty
           ? "N/A"
           : resolutionNotesController.text.trim(),
-          "requester_id": GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
+     "user_id": selectedUserId ?? GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
     };
     
     // Check if we need to add unique identifier logic for retired
@@ -474,6 +552,10 @@ void onInit() {
     retiredAssetsList.clear();
     selectedRetiredAssetId = null;
     fetchedQuantity = null;
+    selectedUserId = null;
+    selectedUserName = null;
+    currentPage = 1;
+    userSearchController.clear();
   }
 
   Color getCheckoutStatusColor(String? status) {
@@ -592,15 +674,23 @@ void onInit() {
 
       final String? clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId);
+      final String? userId = selectedUserId ??
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
 
       if (clientId == null || clientId.isEmpty) {
         ToastServices.error("Error", "Client ID not found");
         return;
       }
 
+      if (userId == null || userId.isEmpty) {
+        ToastServices.error("Error", "User ID not found");
+        return;
+      }
+
       final response = await checkoutRepo.getAllocationQuantityDetails(
         clientId: clientId,
         asstesTypeId: asstesTypeId,
+        userId: userId,
       );
 
       if (response.data != null) {
@@ -692,7 +782,8 @@ void onInit() {
       }
       
       data['client_id'] = clientId;
-      data['requester_id'] = userId;
+      data['requester_id'] = data['requester_id'] ?? userId;
+      data['user_id'] = data['user_id'] ?? userId;
       
       final response = await _assetRepo.updateAssetRequest(
         requestId: requestId,
