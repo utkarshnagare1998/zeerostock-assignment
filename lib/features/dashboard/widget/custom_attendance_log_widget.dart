@@ -556,10 +556,10 @@ class CustomAttendanceLogWidget extends StatelessWidget {
             ),
             GetBuilder<CalendarController>(
               builder: (controller) {
-                final selectedDate = controller.selectedDate;
-                final status = controller.getShiftStatus(selectedDate).trim().toUpperCase();
+                final DateTime logDate = DateTime.tryParse(date) ?? controller.selectedDate;
+                final status = controller.getShiftStatus(logDate).trim().toUpperCase();
 
-                final attendanceData = controller.getAttendanceForDate(selectedDate);
+                final attendanceData = controller.getAttendanceForDate(logDate);
 
                 final bool hasUserAction = historyLogs.isNotEmpty ||
                     (attendanceData?.inTime != null) ||
@@ -567,7 +567,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                     (attendanceData?.breaks != null && attendanceData!.breaks!.isNotEmpty) ||
                     (attendanceData?.workPeriods != null && attendanceData!.workPeriods!.isNotEmpty);
 
-                final isSunday = selectedDate.weekday == DateTime.sunday;
+                final isSunday = logDate.weekday == DateTime.sunday;
                 final isCompOff = status == 'CO';
                 final isCompOffPending = status == 'COMP_OFF_PENDING';
 
@@ -578,7 +578,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 try {
                   if (Get.isRegistered<HolidayController>()) {
                     final HolidayController holidayController = Get.find<HolidayController>();
-                    final DateTime dayOnly = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
+                    final DateTime dayOnly = DateTime(logDate.year, logDate.month, logDate.day);
                     for (final h in holidayController.allHolidays) {
                       final DateTime? hDate = h.date == null
                           ? null
@@ -596,14 +596,14 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 if (!isWeeklyOffCurrent && hasUserAction && isSunday) {
                   isWeeklyOffOriginal = true;
                 } else if (!isWeeklyOffCurrent && hasUserAction) {
-                  final String monthKey = "${selectedDate.year}-${selectedDate.month.toString().padLeft(2, '0')}";
+                  final String monthKey = "${logDate.year}-${logDate.month.toString().padLeft(2, '0')}";
                   final monthAttendance = controller.getAttendanceDataForMonth(monthKey);
                   if (monthAttendance != null && monthAttendance.attendances != null) {
-                    final weekday = selectedDate.weekday;
+                    final weekday = logDate.weekday;
                     int woCountForThisWeekday = 0;
                     int totalCountForThisWeekday = 0;
 
-                    for (var att in monthAttendance.attendances!) {
+                     for (var att in monthAttendance.attendances!) {
                       if (att.dateInIsoFormat != null) {
                         try {
                           final attDate = DateTime.parse(att.dateInIsoFormat!);
@@ -626,7 +626,9 @@ class CustomAttendanceLogWidget extends StatelessWidget {
 
                 bool shouldShowButton = false;
 
-                if (isSunday && hasUserAction) {
+                if (attendanceData?.isWeeklyOff == true && hasUserAction) {
+                  shouldShowButton = true;
+                } else if (isSunday && hasUserAction) {
                   shouldShowButton = true;
                 }
                 else if (isWeeklyOffCurrent || (isWeeklyOffOriginal && hasUserAction)) {
@@ -656,7 +658,7 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                       }
 
                       CommonBottomSheet.show(
-                        body: CompOffApplySheet(selectedDate: selectedDate),
+                        body: CompOffApplySheet(selectedDate: logDate),
                         constraints: BoxConstraints(
                           maxWidth: MediaQuery.of(context).size.width,
                           maxHeight: MediaQuery.of(context).size.height,
