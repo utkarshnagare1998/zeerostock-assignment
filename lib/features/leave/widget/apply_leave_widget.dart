@@ -220,7 +220,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
-                                                selectedShift?.shiftType ??
+                                                selectedShift?.shiftType?.capitalizeEachWord() ??
                                                     'Select Shift',
                                                 style: AppTextStyle
                                                     .mediumNormalText
@@ -902,7 +902,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            shift.shiftType ?? 'Unknown',
+                            (shift.shiftType ?? 'Unknown').capitalizeEachWord(),
                             style: AppTextStyle.mediumNormalText.copyWith(
                               color: isSelected
                                   ? AppColors.parentBgColor

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../../utils/themes/app_text_style.dart';
 import './assets_alloketed.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../model/assets_approved_requiest_model.dart' as approved;
 import '../../../utils/extension/sized_box_extension.dart';
 
-import '../../../utils/themes/app_text_style.dart';
+import 'package:get/get.dart';
+import '../controller/assets_requiest_controller.dart';
 
 class AllocatedAssetCard extends StatelessWidget {
   final AllocatedAsset asset;
@@ -110,7 +112,7 @@ class AllocatedAssetCard extends StatelessWidget {
             
             // Request Type
             if (asset.requestType != null && asset.requestType!.isNotEmpty)
-              _buildInfoRow( "Request Type", asset.requestType!),
+              _buildInfoRow( "Request Type", Get.find<AssetsController>().capFirst(asset.requestType!)),
           ],
         ),
       ),
@@ -187,7 +189,7 @@ class AllocatedAssetCard extends StatelessWidget {
             ),
           ),
           Text(
-            status.capitalizeFirst(),
+            Get.find<AssetsController>().capFirst(status),
             style:  AppTextStyle.largeNormalText.copyWith(
               fontSize: 14,
               color: textColor,
@@ -233,7 +235,7 @@ class AllocatedAssetCard extends StatelessWidget {
             ),
           ),
           Text(
-            priority.toUpperCase(),
+            Get.find<AssetsController>().capFirst(priority),
             style:  AppTextStyle.largeNormalText.copyWith(fontSize: 13, color: textColor,fontWeight: FontWeight.bold),
           ),
         ],

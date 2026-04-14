@@ -249,7 +249,7 @@ Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  displayName,
+                                  displayName.capitalizeEachWord(),
                                   style: AppTextStyle.mediumNormalText.copyWith(
                                     color: AppColors.white,
                                     fontSize: 15,

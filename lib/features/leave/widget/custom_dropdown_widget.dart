@@ -124,7 +124,7 @@ final bool showCount = widget.controller.isDropdownOpen;
         children: [
           Expanded(
             child: Text(
-              left,
+              left.capitalizeEachWord(),
               overflow: TextOverflow.ellipsis,
               style: AppTextStyle.hintStyle.copyWith(
                 color: AppColors.whiteColor,
@@ -272,7 +272,7 @@ final bool showCount = widget.controller.isDropdownOpen;
                   children: [
                     Expanded(
                       child: Text(
-                        left,
+                        left.capitalizeEachWord(),
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyle.mediumNormalText.copyWith(
                           color: widget.disabled ? AppColors.white.withValues(alpha:0.5) : AppColors.white,

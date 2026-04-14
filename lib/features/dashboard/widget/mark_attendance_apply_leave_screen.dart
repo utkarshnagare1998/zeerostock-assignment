@@ -252,8 +252,8 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                                         16,
                                                                     vertical:
                                                                         12),
-                                                                child: Text(
-                                                                  name,
+                                                              child: Text(
+                                                                  name.capitalizeEachWord(),
                                                                   style: const TextStyle(
                                                                       color: Colors
                                                                           .white),
@@ -362,7 +362,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                                                                   .isShiftsLoading
                                                               ? 'Loading shifts...'
                                                               : (selectedShift
-                                                                      ?.shiftType ??
+                                                                      ?.shiftType!.capitalizeEachWord() ??
                                                                   'Select Shift'),
                                                           style: AppTextStyle
                                                               .mediumNormalText
@@ -991,7 +991,7 @@ class MarkAttendanceApplyLeaveScreen extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
-                            shift.shiftType ?? 'Unknown',
+                            (shift.shiftType ?? 'Unknown').capitalizeEachWord(),
                             style: AppTextStyle.mediumNormalText.copyWith(
                               color: isSelected
                                   ? AppColors.parentBgColor

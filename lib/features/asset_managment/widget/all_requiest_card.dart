@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import '../../../utils/extension/sized_box_extension.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
+import '../controller/assets_requiest_controller.dart';
 import '../model/get_all_requiest_model.dart' as allreq;
 import '../model/asset_request_response.dart' as assetResp;
 import 'assets_alloketed.dart';
@@ -204,7 +206,7 @@ class GetAllAssetCard extends StatelessWidget {
         ),
         Expanded(
           child: Text(
-            priority.toUpperCase(),
+            Get.find<AssetsController>().capFirst(priority),
             style: AppTextStyle.largeNormalText.copyWith(
               color: priorityColor,
               fontSize: 13,
@@ -315,15 +317,15 @@ class GetAllAssetCard extends StatelessWidget {
   String? _getRequestType() {
     // Prioritize the pre-computed string from GetAllocatedAsset
     if (asset.requestType != null && asset.requestType!.isNotEmpty) {
-      return asset.requestType;
+      return Get.find<AssetsController>().capFirst(asset.requestType!);
     }
 
     if (assetRequestResponse != null) {
-      return assetResp.requestTypeValues.reverse[assetRequestResponse!.requestType];
+      return Get.find<AssetsController>().capFirst(assetResp.requestTypeValues.reverse[assetRequestResponse!.requestType] ?? '');
     }
     
     if (fullRequest != null) {
-      return allreq.requestTypeValues.reverse[fullRequest!.requestType];
+      return Get.find<AssetsController>().capFirst(allreq.requestTypeValues.reverse[fullRequest!.requestType] ?? '');
     }
     
     return null;

@@ -907,7 +907,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
           ),
         ),
         child: Text(
-          shift.shiftType,
+          shift.shiftType.capitalizeEachWord(),
           style: AppTextStyle.smallNormalText.copyWith(
             color: Colors.white70,
             fontSize: 10,
@@ -954,7 +954,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
               return Container(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  shift.shiftType ,
+                  shift.shiftType.capitalizeEachWord(),
                   style: AppTextStyle.smallNormalText.copyWith(
                     color: Colors.white70,
                     fontSize: 10,
@@ -969,7 +969,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                 (shift) => DropdownMenuItem<String>(
                   value: shift.id,
                   child: Text(
-                    shift.shiftType ,
+                    shift.shiftType.capitalizeEachWord(),
                     style: AppTextStyle.smallNormalText.copyWith(
                       color: Colors.white,
                       fontSize: 11,

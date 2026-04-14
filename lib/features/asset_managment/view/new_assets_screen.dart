@@ -56,6 +56,7 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
 
     _tabController =
         TabController(length: tabCount > 0 ? tabCount : 1, vsync: this);
+    _previousTabIndex = _tabController.index;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final NewAssetsController controller = Get.find<NewAssetsController>();
@@ -66,12 +67,10 @@ class _NewAssetsScreenState extends State<NewAssetsScreen>
       controller.searchController.clear();
       checkoutController.searchController.clear();
 
-      if (!controller.initialLoaded) {
-        if (assetPermissions) {
-          controller.getAllAssetCategories();
-        } else if (checkoutPermissions) {
-          checkoutController.refreshData();
-        }
+      if (assetPermissions) {
+        controller.getAllAssetCategories();
+      } else if (checkoutPermissions) {
+        checkoutController.refreshData();
       }
     });
 

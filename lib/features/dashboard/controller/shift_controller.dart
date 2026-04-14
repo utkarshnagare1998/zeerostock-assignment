@@ -191,7 +191,7 @@ class ShiftController extends GetxController {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          s.shiftType ?? 'Unnamed shift',
+                                          (s.shiftType ?? 'Unnamed shift').capitalizeEachWord(),
                                           style: AppTextStyle.mediumNormalText
                                               .copyWith(color: AppColors.white),
                                         ),

@@ -67,7 +67,7 @@ List<Map<String, String>> get requestTypeDropdownItems {
 
       return requestTypeList
           .where((p) => p != 'retired' || hasRetirePermission)
-          .map((p) => {"id": p, "name": p})
+          .map((p) => {"id": p, "name": capFirst(p)})
           .toList();
     }
   } catch (e) {
@@ -76,7 +76,7 @@ List<Map<String, String>> get requestTypeDropdownItems {
   
   return requestTypeList
       .where((p) => p != 'retired') 
-      .map((p) => {"id": p, "name": p})
+      .map((p) => {"id": p, "name": capFirst(p)})
       .toList();
 }
 
@@ -170,15 +170,12 @@ List<Map<String, String>> get requestTypeDropdownItems {
 
 
   @override
-void onInit() {
-  getAssetUsersData(); 
-  searchController.clear();
-  searchQuery = '';
-  
-  getAllAssetCategories();
-  getAssetsNames(1, pageAssetSize, isRefresh: true);
-  super.onInit();
-}
+  void onInit() {
+    getAssetUsersData(); 
+    searchController.clear();
+    searchQuery = '';
+    super.onInit();
+  }
 
   @override
   void dispose() {
@@ -238,7 +235,10 @@ void onInit() {
   }
 
   List<Map<String, String>> get priorityDropdownItems =>
-      priorityList.map((p) => {"id": p, "name": p}).toList();
+      priorityList.map((p) => {"id": p, "name": capFirst(p)}).toList();
+
+  String capFirst(String s) =>
+      s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
 
   Future<void> getAllAssetCategories({String? search}) async {
