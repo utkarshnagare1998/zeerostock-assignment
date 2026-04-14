@@ -46,6 +46,8 @@ class Attendance {
   List<Break>? breaks;
   List<WorkPeriod>? workPeriods;
   bool? isWeeklyOff;
+  String? productiveTrackerHoursFilled;
+  int? productiveTrackerHoursRequired;
   
   Attendance({
     this.id,
@@ -70,7 +72,9 @@ class Attendance {
      this.isHybridOverrideApplied,
     this.breaks,
     this.workPeriods,
-     this.isWeeklyOff,
+    this.isWeeklyOff,
+     this.productiveTrackerHoursFilled,
+     this.productiveTrackerHoursRequired,
   });
 
   factory Attendance.fromJson(Map<String, dynamic> json) => Attendance(
@@ -97,6 +101,8 @@ class Attendance {
     breaks: json["breaks"] == null ? [] : List<Break>.from(json["breaks"]!.map((x) => Break.fromJson(x))),
     workPeriods: json["work_periods"] == null ? [] : List<WorkPeriod>.from(json["work_periods"]!.map((x) => WorkPeriod.fromJson(x))),
     isWeeklyOff: json["is_weekly_off"] == true || json["isWeeklyOff"] == true || json["is_weekly_off"].toString() == 'true' || json["is_weekly_off"] == 1,
+    productiveTrackerHoursFilled: json["productive_tracker_hours_filled"],
+    productiveTrackerHoursRequired: json["productive_tracker_hours_required"],
   );
 
   Map<String, dynamic> toJson() => {
@@ -122,7 +128,9 @@ class Attendance {
     "is_hybrid_override_applied": isHybridOverrideApplied,
     "breaks": breaks == null ? [] : List<dynamic>.from(breaks!.map((x) => x.toJson())),
     "work_periods": workPeriods == null ? [] : List<dynamic>.from(workPeriods!.map((x) => x.toJson())),
-"is_weekly_off": isWeeklyOff,
+    "is_weekly_off": isWeeklyOff,
+    "productive_tracker_hours_filled": productiveTrackerHoursFilled,
+    "productive_tracker_hours_required": productiveTrackerHoursRequired,
   };
   
   // Helper method to check if there are any open work periods

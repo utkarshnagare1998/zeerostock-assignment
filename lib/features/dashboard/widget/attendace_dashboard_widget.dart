@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +21,7 @@ import '../../../features/bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../model/attendance_response_model.dart';
 import 'custom_time_tracker_widget.dart';
 import 'dark_theme_week_calendar_widget.dart';
+import 'productive_hours_card_widget.dart';
 
 class _StatusHalf {
   final String label;
@@ -373,6 +374,30 @@ Row(
                   ],
                 );
               }),
+        ),
+         12.height,
+        GetBuilder<CalendarController>(
+          id: calendarController.calendarWidgetKey,
+          builder: (controller) {
+            final attendance = controller.selectedDateAttendance;
+            if (!controller.isToday(controller.selectedDate) || !dashboardController.hasProductiveHours(attendance)) {
+              return const SizedBox.shrink();
+            }
+
+            final progress = dashboardController.productiveHoursProgress(attendance);
+            final required = dashboardController.productiveHoursRequired(attendance);
+            final filledDisplay = dashboardController.productiveHoursFilledDisplay(attendance);
+            final percentDisplay = dashboardController.productiveHoursPercentDisplay(attendance);
+            final remainingDisplay = dashboardController.productiveHoursRemainingDisplay(attendance);
+
+            return ProductiveHoursCardWidget(
+              progress: progress,
+              filledDisplay: filledDisplay,
+              requiredHours: required,
+              percentDisplay: percentDisplay,
+              remainingDisplay: remainingDisplay,
+            );
+          },
         ),
         20.height,
         GetBuilder<DashboardController>(
