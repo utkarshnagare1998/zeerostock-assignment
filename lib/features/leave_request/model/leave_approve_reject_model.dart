@@ -189,7 +189,8 @@ enum Status {
     APPROVED,
     PENDING,
     REJECTED,
-    CANCELLED
+    CANCELLED,
+    PENDING_FOR_CANCEL
 }
 
 final statusValues = EnumValues({
@@ -198,7 +199,7 @@ final statusValues = EnumValues({
     "rejected": Status.REJECTED,
     "cancelled": Status.CANCELLED,
     "canceled": Status.CANCELLED,
-    "pending_for_cancel": Status.PENDING, // Added just in case
+    "pending_for_cancel": Status.PENDING_FOR_CANCEL,
 });
 
 class User {
