@@ -24,6 +24,9 @@ import '../model/workflow_trigger_response_model.dart';
 import 'asset_filter_controller.dart';
 
 class AssetsController extends GetxController {
+  String capFirst(String s) =>
+      s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
   /// Observables
   var pendingRequests = <AssetRequest>[].obs;
   var allocatedAssets = <AllocatedAsset>[].obs;

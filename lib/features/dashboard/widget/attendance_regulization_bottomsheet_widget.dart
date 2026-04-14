@@ -2060,7 +2060,7 @@ if (picked != null) {
                                               MainAxisAlignment.spaceBetween,
                                           children: [
                                             Text(
-                                              shift.shiftType ?? 'Unknown',
+                                              (shift.shiftType ?? 'Unknown').capitalizeEachWord(),
                                               style: AppTextStyle
                                                   .mediumNormalText
                                                   .copyWith(
@@ -2111,7 +2111,7 @@ if (picked != null) {
                                   .firstWhere((shift) =>
                                       shift.id?.toString() ==
                                       shiftCtrl.selectedShiftForRegularization)
-                                  .shiftType ??
+                                  .shiftType?.capitalizeEachWord() ??
                               'Unknown'
                           : 'Select Shift',
                       style: AppTextStyle.mediumNormalText.copyWith(

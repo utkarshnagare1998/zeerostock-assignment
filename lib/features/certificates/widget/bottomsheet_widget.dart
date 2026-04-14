@@ -135,7 +135,7 @@ class BottomsheetWidget extends StatelessWidget {
                                 children: [
                                   Expanded(
                                     child: Text(
-                                      certificate.certificateName ?? 'Unknown',
+                                      _capitalizeName(certificate.certificateName),
                                       style: AppTextStyle.smallNormalText.copyWith(
                                         color: AppColors.white,
                                         fontSize: 14,
@@ -422,3 +422,15 @@ class BottomsheetWidget extends StatelessWidget {
     );
   }
 }
+
+String _capitalizeName(String? raw) {
+  if (raw == null || raw.trim().isEmpty) return 'Unknown';
+  return raw
+      .replaceAll('_', ' ')
+      .replaceAll('-', ' ')
+      .split(' ')
+      .where((w) => w.isNotEmpty)
+      .map((w) => w[0].toUpperCase() + w.substring(1).toLowerCase())
+      .join(' ');
+}
+

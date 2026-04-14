@@ -90,10 +90,10 @@ class AssetRequestCard extends StatelessWidget {
               _buildInfoRow("Quantity", request.quantity.toString()),
             if (request.quantity != null && request.priority.isNotEmpty) 4.height,
             if (request.priority.isNotEmpty)
-              _buildInfoRow("Priority", request.priority),
+              _buildInfoRow("Priority", assetController.capFirst(request.priority)),
             if (request.priority.isNotEmpty && request.requestType != null && request.requestType!.isNotEmpty) 4.height,
             if (request.requestType != null && request.requestType!.isNotEmpty)
-              _buildInfoRow("Request Type", request.requestType!),
+              _buildInfoRow("Request Type", assetController.capFirst(request.requestType!)),
 
             const SizedBox(height: 10),
 

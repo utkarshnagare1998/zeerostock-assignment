@@ -64,10 +64,10 @@ void initState() {
       assetSearchController.text = initialName;
     }
     if (controller.selectedPriority != null) {
-      prioritySearchController.text = controller.selectedPriority!;
+      prioritySearchController.text = controller.capFirst(controller.selectedPriority ?? '');
     }
     if (controller.selectedRequestType != null) {
-      requestTypeSearchController.text = controller.selectedRequestType!;
+      requestTypeSearchController.text = controller.capFirst(controller.selectedRequestType ?? '');
     }
     if (controller.selectedUserName != null) {
       userSearchController.text = controller.selectedUserName!;
@@ -77,7 +77,7 @@ void initState() {
     });
   } else {
     controller.clearData();
-    requestTypeSearchController.text = controller.selectedRequestType ?? 'new';
+    requestTypeSearchController.text = controller.capFirst(controller.selectedRequestType ?? 'new');
     Future.delayed(Duration.zero, () {
       if (controller.userList.isEmpty) {
         controller.getAssetUsersData();

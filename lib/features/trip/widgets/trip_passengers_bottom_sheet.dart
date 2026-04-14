@@ -161,10 +161,11 @@ class TripPassengersBottomSheet extends StatelessWidget {
                                   return Padding(
                                     padding: const EdgeInsets.only(bottom: 10),
                                     child: PassengerTileWidget(
-                                      name:
-                                          "${user.firstName} ${user.lastName}".trim().isNotEmpty
-                                              ? "${user.firstName} ${user.lastName}".trim()
-                                              : 'Unknown',
+                                      name: (user.firstName != null || user.lastName != null)
+                                          ? "${user.firstName ?? ''} ${user.lastName ?? ''}"
+                                              .trim()
+                                              .capitalizeEachWord()
+                                          : 'Unknown',
                                       location: location,
                                       imageUrl: '',
                                       isOnboarded: isOnboarded,
