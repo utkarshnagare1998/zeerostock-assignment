@@ -23,7 +23,7 @@ class ProductiveHoursCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isCompleted = progress >= 1.0;
-    final Color accentColor = isCompleted ? const Color(0xFF4CAF50) : const Color(0xFF6C9FE8);
+    final Color accentColor = isCompleted ? const Color(0xFF6C9FE8) : const Color(0xFF6C9FE8);
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
@@ -128,7 +128,6 @@ class ProductiveHoursCardWidget extends StatelessWidget {
               ),
             ],
           ),
-          if (!isCompleted) ...[
             2.height,
             Align(
               alignment: Alignment.centerLeft,
@@ -141,7 +140,6 @@ class ProductiveHoursCardWidget extends StatelessWidget {
                 ),
               ),
             ),
-          ],
         ],
       ),
     );

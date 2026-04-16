@@ -62,21 +62,20 @@ class DashboardController extends GetxController {
   int productiveHoursRequired(Attendance? attendance) =>
       attendance?.productiveTrackerHoursRequired ?? 0;
 
-  double productiveHoursFilled(Attendance? attendance) {
-    final filled = attendance?.productiveTrackerHoursFilled;
-    if (filled != null && filled.isNotEmpty) {
-      try {
-        final parts = filled.split(':');
-        if (parts.length == 3) {
-          final h = int.tryParse(parts[0]) ?? 0;
-          final m = int.tryParse(parts[1]) ?? 0;
-          final s = int.tryParse(parts[2]) ?? 0;
-          return h + m / 60.0 + s / 3600.0;
-        }
-      } catch (_) {}
-    }
-    return 0.0;
+ double productiveHoursFilled(Attendance? attendance) {
+  final filled = attendance?.productiveTrackerHoursFilled;
+  if (filled != null && filled.isNotEmpty) {
+    try {
+      final parts = filled.split(':');
+      if (parts.length >= 2) {
+        final h = int.tryParse(parts[0]) ?? 0;
+        final m = int.tryParse(parts[1]) ?? 0;
+        return h + m / 60.0;
+      }
+    } catch (_) {}
   }
+  return 0.0;
+}
 
   double productiveHoursProgress(Attendance? attendance) {
     final req = productiveHoursRequired(attendance);
