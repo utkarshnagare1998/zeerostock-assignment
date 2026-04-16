@@ -54,6 +54,60 @@ class DashboardController extends GetxController {
     "2023-03-15": "pending",
   };
 
+  bool hasProductiveHours(Attendance? attendance) {
+    final req = attendance?.productiveTrackerHoursRequired;
+    return req != null && req > 0;
+  }
+
+  int productiveHoursRequired(Attendance? attendance) =>
+      attendance?.productiveTrackerHoursRequired ?? 0;
+
+  double productiveHoursFilled(Attendance? attendance) {
+    final filled = attendance?.productiveTrackerHoursFilled;
+    if (filled != null && filled.isNotEmpty) {
+      try {
+        final parts = filled.split(':');
+        if (parts.length == 3) {
+          final h = int.tryParse(parts[0]) ?? 0;
+          final m = int.tryParse(parts[1]) ?? 0;
+          final s = int.tryParse(parts[2]) ?? 0;
+          return h + m / 60.0 + s / 3600.0;
+        }
+      } catch (_) {}
+    }
+    return 0.0;
+  }
+
+  double productiveHoursProgress(Attendance? attendance) {
+    final req = productiveHoursRequired(attendance);
+    if (req <= 0) return 0.0;
+    return (productiveHoursFilled(attendance) / req).clamp(0.0, 1.0);
+  }
+
+  double productiveHoursPercentage(Attendance? attendance) =>
+      productiveHoursProgress(attendance) * 100;
+
+  double productiveHoursRemaining(Attendance? attendance) {
+    final req = productiveHoursRequired(attendance);
+    if (req <= 0) return 0.0;
+    return (req - productiveHoursFilled(attendance)).clamp(0.0, req.toDouble());
+  }
+
+  String _formatDuration(double totalHours) {
+    int h = totalHours.toInt();
+    int m = ((totalHours - h) * 60).round();
+    return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
+  }
+
+  String productiveHoursFilledDisplay(Attendance? attendance) =>
+      _formatDuration(productiveHoursFilled(attendance));
+
+  String productiveHoursRemainingDisplay(Attendance? attendance) =>
+      _formatDuration(productiveHoursRemaining(attendance));
+
+  String productiveHoursPercentDisplay(Attendance? attendance) =>
+      '${productiveHoursPercentage(attendance).toStringAsFixed(0)}%';
+
   Future<void> handlePunchIn(BuildContext context) async {
     if (isPunchInLoading) return;
     

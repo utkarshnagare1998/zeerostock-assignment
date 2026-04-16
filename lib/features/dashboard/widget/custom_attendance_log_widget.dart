@@ -27,6 +27,7 @@ import 'custom_in_out_row_history_widget.dart';
 import 'custom_time_tracker_widget.dart';
 import '../../holiday_calendar/controller/holiday_calendar_controller.dart';
 import '../controller/break_adjustment_controller.dart';
+import 'productive_hours_card_widget.dart';
 
 class ColorPair {
   final Color left;
@@ -543,7 +544,35 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                 );
               }),
         ),
-        39.height,
+        GetBuilder<CalendarController>(
+          id: calendarController.calendarWidgetKey,
+          builder: (controller) {
+            final attendance = controller.selectedDateAttendance;
+            if (controller.isToday(controller.selectedDate) || !dashboardController.hasProductiveHours(attendance)) {
+              return const SizedBox.shrink();
+            }
+
+            final progress = dashboardController.productiveHoursProgress(attendance);
+            final required = dashboardController.productiveHoursRequired(attendance);
+            final filledDisplay = dashboardController.productiveHoursFilledDisplay(attendance);
+            final percentDisplay = dashboardController.productiveHoursPercentDisplay(attendance);
+            final remainingDisplay = dashboardController.productiveHoursRemainingDisplay(attendance);
+
+            return Column(
+              children: [
+                12.height,
+                ProductiveHoursCardWidget(
+                  progress: progress,
+                  filledDisplay: filledDisplay,
+                  requiredHours: required,
+                  percentDisplay: percentDisplay,
+                  remainingDisplay: remainingDisplay,
+                ),
+              ],
+            );
+          },
+        ),
+        20.height,
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
