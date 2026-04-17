@@ -14,6 +14,7 @@ import '../../../utils/networks/toast_services/toast_services.dart';
 import '../model/attendance_response_model.dart';
 import '../repo/dashboard_repo.dart';
 import '../widget/month_year_picker_dialog_widget.dart';
+import 'dashboard_controller.dart';
 
 class CalendarController extends GetxController {
   // Keys for rebuilding specific widgets
@@ -540,6 +541,14 @@ class CalendarController extends GetxController {
         }
 
         update([calendarWidgetKey]);
+        
+        if (Get.isRegistered<DashboardController>()) {
+          final dashCtrl = Get.find<DashboardController>();
+          dashCtrl.update([
+            DashboardController.punchInKey,
+            dashCtrl.dashboardUiChangeKey
+          ]);
+        }
       }
     } catch (e) {
       ToastServices.error("Error", "Error Fetching Attendance Data");

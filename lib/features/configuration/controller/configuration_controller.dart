@@ -8,13 +8,18 @@ import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/dependency_locator.dart';
 import '../repo/configuration_repo.dart';
 import '../model/configuration_model.dart';
+import '../model/hrms_configuration_response_model.dart';
 
 class ConfigurationController extends GetxController {
   final String configurationListKey = 'configurationListKey';
+  static const String hrmsConfigurationKey = 'hrmsConfigurationKey';
 
   bool isLoading = true;
   ConfigurationsModel? _configurationsModel;
   ConfigurationsModel? get configurationsModel => _configurationsModel;
+
+  bool isHrmsConfigLoading = false;
+  HrmsConfigurationResponseModel? hrmsConfigurationData;
 
 
   String _currentDateFormat = 'dd-MM-yyyy';
@@ -32,6 +37,7 @@ final IConfigurationRepo configurationRepo = getIt<IConfigurationRepo>();
  
   Future<void> initializeConfiguration() async {
     await getAllConfigurations();
+    await fetchHrmsConfiguration();
   }
 
   Future<void> refreshData() async {
@@ -177,4 +183,30 @@ final IConfigurationRepo configurationRepo = getIt<IConfigurationRepo>();
        LoggerService.log('🔄 Date format manually refreshed to: $dartFormat');
     }
   }
+
+  Future<void> fetchHrmsConfiguration({int page = 1, int limit = 10}) async {
+    try {
+      final clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      final  userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId.toString());
+
+      isHrmsConfigLoading = true;
+      update([hrmsConfigurationKey]);
+
+      hrmsConfigurationData = await configurationRepo.getHrmsConfiguration(
+        clientId: clientId,
+        userId: userId,
+        page: page,
+        limit: limit,
+      );
+
+    } catch (e) {
+      LoggerService.log(' Error in fetchHrmsConfiguration: $e');
+    } finally {
+      isHrmsConfigLoading = false;
+      update([hrmsConfigurationKey]);
+    }
+  }
 }
+
+
+

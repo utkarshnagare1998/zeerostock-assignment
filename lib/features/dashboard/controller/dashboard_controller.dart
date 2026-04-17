@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:get_storage/get_storage.dart';
+import '../../profile/model/profile_user_model.dart' hide Shift;
+import '../../configuration/model/hrms_configuration_response_model.dart';
 import './shift_controller.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/extension/sized_box_extension.dart';
@@ -23,6 +26,7 @@ import '../model/shift_response_model.dart';
 import 'calendar_controller.dart';
 import '../../profile/controller/profile_controller.dart';
 import '../../employeepip/repo/employee_pip_repo.dart';
+import '../../configuration/controller/configuration_controller.dart';
 import '../../../utils/logger_service.dart';
 
 class DashboardController extends GetxController {
@@ -62,20 +66,20 @@ class DashboardController extends GetxController {
   int productiveHoursRequired(Attendance? attendance) =>
       attendance?.productiveTrackerHoursRequired ?? 0;
 
- double productiveHoursFilled(Attendance? attendance) {
-  final filled = attendance?.productiveTrackerHoursFilled;
-  if (filled != null && filled.isNotEmpty) {
-    try {
-      final parts = filled.split(':');
+  double productiveHoursFilled(Attendance? attendance) {
+    final filled = attendance?.productiveTrackerHoursFilled;
+    if (filled != null && filled.isNotEmpty) {
+      try {
+        final parts = filled.split(':');
       if (parts.length >= 2) {
-        final h = int.tryParse(parts[0]) ?? 0;
-        final m = int.tryParse(parts[1]) ?? 0;
+          final h = int.tryParse(parts[0]) ?? 0;
+          final m = int.tryParse(parts[1]) ?? 0;
         return h + m / 60.0;
-      }
-    } catch (_) {}
+        }
+      } catch (_) {}
+    }
+    return 0.0;
   }
-  return 0.0;
-}
 
   double productiveHoursProgress(Attendance? attendance) {
     final req = productiveHoursRequired(attendance);
@@ -205,6 +209,69 @@ class DashboardController extends GetxController {
     });
 
     userFocusNode.addListener(_userFocusListener);
+    setLocaleIdentifier("en_IN");
+    update([dashboardUiChangeKey]);
+  }
+
+  Map<String, String> resolvedAddresses = {};
+
+  String getAddress(dynamic lat, dynamic lng) {
+    if (lat == null || lng == null) return "";
+    
+    final double? latitude = double.tryParse(lat.toString());
+    final double? longitude = double.tryParse(lng.toString());
+    
+    if (latitude == null || longitude == null || (latitude == 0 && longitude == 0)) {
+      return "";
+    }
+
+    final String key = "${latitude.toStringAsFixed(5)},${longitude.toStringAsFixed(5)}";
+    if (resolvedAddresses.containsKey(key)) {
+      return resolvedAddresses[key]!;
+    }
+
+    resolvedAddresses[key] = "Fetching...";
+    _resolveAddress(latitude, longitude);
+    return "Fetching...";
+  }
+
+  Future<void> _resolveAddress(double lat, double lng) async {
+    final String key = "${lat.toStringAsFixed(5)},${lng.toStringAsFixed(5)}";
+    int retryCount = 0;
+    bool success = false;
+
+    while (retryCount < 3 && !success) {
+      try {
+        if (retryCount > 0) {
+          await Future.delayed(Duration(milliseconds: 500 * retryCount));
+        }
+
+        final List<Placemark> placemarks = await placemarkFromCoordinates(lat, lng);
+        if (placemarks.isNotEmpty) {
+          final Placemark place = placemarks.first;
+          final List<String> parts = [
+            place.subLocality ?? "",
+            place.locality ?? "",
+            place.administrativeArea ?? "",
+            place.country ?? "",
+          ].where((e) => e.isNotEmpty).toList();
+
+          final String locationStr = parts.join(', ');
+          resolvedAddresses[key] = locationStr.isEmpty ? "$lat, $lng" : locationStr;
+          success = true;
+        } else {
+          resolvedAddresses[key] = "$lat, $lng";
+          success = true;
+        }
+      } catch (e) {
+        retryCount++;
+        LoggerService.log("Geocoding attempt $retryCount failed for $lat, $lng: $e");
+        if (retryCount >= 3) {
+          resolvedAddresses[key] = "${lat.toStringAsFixed(4)}, ${lng.toStringAsFixed(4)}";
+        }
+      }
+    }
+    update();
     update([dashboardUiChangeKey]);
   }
 
@@ -607,6 +674,23 @@ Future<void> fetchPipAndHostelPermission() async {
         "latitude": null,
         "longitude": null,
       };  
+      final String normalizedAction = action.toLowerCase().trim();
+      if (normalizedAction == 'break' || normalizedAction == 'resumed' || normalizedAction == 'resume') {
+        try {
+          final attendance = calendarController.selectedDateAttendance;
+          if (attendance != null) {
+            final firstPeriod = (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) ? attendance.workPeriods!.first : null;
+            final prevLat = attendance.remoteLatitude ?? firstPeriod?.punchInLatitude;
+            final prevLng = attendance.remoteLongitude ?? firstPeriod?.punchInLongitude;
+            if (prevLat != null && prevLng != null) {
+              data["latitude"] = prevLat.toString();
+              data["longitude"] = prevLng.toString();
+            }
+          }
+        } catch (e) {
+          LoggerService.log('Error pre-populating location: $e');
+        }
+      }
 
     if (shiftId != null && shiftId.isNotEmpty) {
         data["shift_id"] = shiftId;
@@ -620,22 +704,15 @@ Future<void> fetchPipAndHostelPermission() async {
       final mappings = user?.userMappings;
       final userHrmsConfiguration = user?.userHrmsConfiguration;
       final userMapping = (mappings != null && mappings.isNotEmpty) ? mappings.first : null;
-
-      final bool isRemote = (userHrmsConfiguration?.isRemote == true || userMapping?.isRemote == "true" || userMapping?.isRemote == 1) ||
-          (GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true);
-      final bool isGeofencing = (userHrmsConfiguration?.isGeofencing ?? false);
-      final bool shouldRequireLocation = isGeofencing && !isRemote;
-      final mappingLocation = userMapping?.location;
-      if (mappingLocation?.latitude != null && mappingLocation?.longitude != null) {
-        data["latitude"] = mappingLocation!.latitude!.toString();
-        data["longitude"] = mappingLocation.longitude!.toString();
-      } else if (shouldRequireLocation) {
-        final Position? position = await LocationUtilityHelper().getCurrentLocation();
-        if (position == null) {
-          return false;
-        }
-        data["latitude"] = position.latitude.toString();
-        data["longitude"] = position.longitude.toString();
+      final bool attachedLocation = await _attachAttendanceLocation(
+        data: data,
+        action: action,
+        userHrmsConfiguration: userHrmsConfiguration,
+        userMapping: userMapping,
+        useMappedLocationForOfficeGeofencing: true,
+      );
+      if (!attachedLocation) {
+        return false;
       }
 
       switch (action.toLowerCase().trim()) {
@@ -769,19 +846,14 @@ Future<void> fetchPipAndHostelPermission() async {
       final mappings = user?.userMappings;
       final userHrmsConfiguration = user?.userHrmsConfiguration;
       final userMapping = (mappings != null && mappings.isNotEmpty) ? mappings.first : null;
-
-      final bool isRemote = (userHrmsConfiguration?.isRemote == true  || userMapping?.isRemote == "true" || userMapping?.isRemote == 1) ||
-          (GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true);
-      final bool isGeofencing = (userHrmsConfiguration?.isGeofencing ?? false);
-      final bool shouldRequireLocation = isGeofencing && !isRemote;
-
-      if (shouldRequireLocation) {
-        final Position? position = await LocationUtilityHelper().getCurrentLocation();
-        if (position == null) {
-          return false;
-        }
-        data["latitude"] = position.latitude.toString();
-        data["longitude"] = position.longitude.toString();
+      final bool attachedLocation = await _attachAttendanceLocation(
+        data: data,
+        action: "punch_out",
+        userHrmsConfiguration: userHrmsConfiguration,
+        userMapping: userMapping,
+      );
+      if (!attachedLocation) {
+        return false;
       }
 
       final res = await dashboardRepo.puntchInOut(data: data, clientID: clientID);
@@ -894,4 +966,90 @@ Future<void> fetchPipAndHostelPermission() async {
 
     return attendance.outTime ?? latestPeriodOut;
   }
+
+  Future<bool> _attachAttendanceLocation({
+    required Map<String, dynamic> data,
+    required String action,
+    required UserHrmsConfiguration? userHrmsConfiguration,
+    required UserMapping? userMapping,
+    bool useMappedLocationForOfficeGeofencing = false,
+  }) async {
+    final String normalizedAction = action.toLowerCase().trim();
+    
+    final bool isLocationAction =
+        normalizedAction == 'punch_in' || 
+        normalizedAction == 'punch_out' || 
+        normalizedAction == 'break' || 
+        normalizedAction == 'resumed' ||
+        normalizedAction == 'resume';
+
+    if (!isLocationAction) {
+      return true;
+    }
+
+    final hrmsConfig = _getHrmsConfiguration();
+    
+    final bool isUserRemote = (userHrmsConfiguration?.isRemote == true) || 
+                              (userMapping?.isRemote == true) ||
+                              (userMapping?.workType?.toLowerCase().contains('remote') ?? false);
+    final List<String> configAttendanceTypes = (hrmsConfig?.attendanceType ?? []);
+
+    final bool isRemoteType =
+        isUserRemote ||
+        configAttendanceTypes.any((e) {
+          final type = e.toLowerCase().trim();
+          return type == 'remote' || type == 'remotewithgeofencing' || type.contains('remote');
+        });
+
+    final bool isGeofenceConfigured = (hrmsConfig?.allowRemoteWithGeofencing == true) || 
+                                     (userHrmsConfiguration?.isGeofencing == true) ||
+                                     (userMapping?.isGeofencing == true);
+                                     
+    final bool isRemoteConfigured = isRemoteType || (userHrmsConfiguration?.isRemote == true);
+
+    if (isGeofenceConfigured || isRemoteConfigured) {
+      final Position? position = await LocationUtilityHelper().getCurrentLocation();
+      if (position != null) {
+        data["latitude"] = position.latitude.toString();
+        data["longitude"] = position.longitude.toString();
+        LoggerService.log('SET SUCCESS: ${data["latitude"]}, ${data["longitude"]}');
+        return true;
+      } else {
+        if (normalizedAction != 'punch_in' && normalizedAction != 'punch_out') {
+           return true; 
+        }
+        return false; 
+      }
+    }
+
+    final bool isOfficeGeofencing = (userHrmsConfiguration?.isGeofencing == true || userMapping?.isGeofencing == true);
+    if (isOfficeGeofencing && !isRemoteType) {
+       final mappingLocation = userMapping?.location;
+       if (useMappedLocationForOfficeGeofencing &&
+           mappingLocation?.latitude != null &&
+           mappingLocation?.longitude != null) {
+         data["latitude"] = mappingLocation!.latitude!.toString();
+         data["longitude"] = mappingLocation.longitude!.toString();
+         return true;
+       }
+
+       final Position? position = await LocationUtilityHelper().getCurrentLocation();
+       if (position == null) {
+         return false;
+       }
+       data["latitude"] = position.latitude.toString();
+       data["longitude"] = position.longitude.toString();
+       return true;
+    }
+
+    return true;
+  }
+
+  Config? _getHrmsConfiguration() {
+    if (!Get.isRegistered<ConfigurationController>()) {
+      return null;
+    }
+    return Get.find<ConfigurationController>().hrmsConfigurationData?.config;
+  }
 }
+

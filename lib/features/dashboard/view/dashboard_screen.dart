@@ -291,6 +291,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             'color': const Color(0xFF1CE55A),
             'status': "punch_in",
             'statusIndex': punchInCount,
+            'latitude': period.punchInLatitude,
+            'longitude': period.punchInLongitude,
           });
         }
  
@@ -317,6 +319,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             'color':const Color(0xFFE5801C),
             'status': "punch_out",
             'statusIndex': punchOutCount,
+            'latitude': period.punchOutLatitude,
+            'longitude': period.punchOutLongitude,
           });
         }
       }
@@ -339,6 +343,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             'color': const Color(0xFFE5DD1C),
             'status': "break",
             'statusIndex': breakStartCount,
+            'latitude': breakItem.breakLatitude,
+            'longitude': breakItem.breakLongitude,
           });
         }
  
@@ -351,6 +357,8 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
             'color': const Color(0xFF1CE55A),
             'status': "resume",
             'statusIndex': breakEndCount,
+            'latitude': breakItem.resumeLatitude,
+            'longitude': breakItem.resumeLongitude,
           });
         }
       }
@@ -463,13 +471,34 @@ class DashboardScreen extends StatelessWidget with BackNavigationHandler {
  
     // Convert to HistoryLogModel list without numeric suffixes
     List<HistoryLogModel> logs = [];
+    final firstPeriod = (attendance.workPeriods != null && attendance.workPeriods!.isNotEmpty) ? attendance.workPeriods!.first : null;
+    final fallbackLat = attendance.remoteLatitude ?? firstPeriod?.punchInLatitude;
+    final fallbackLng = attendance.remoteLongitude ?? firstPeriod?.punchInLongitude;
+
     for (var event in allEvents) {
-      final isRemote = GetStorage().read(LocalStorageKeyStrings.isRemoteLocation) == true;
-      final location = isRemote ? "Remote" : "Office";
+      String locationName = "";
+      
+      final String status = (event['status'] ?? "").toString().toLowerCase();
+      dynamic lat = event['latitude'];
+      dynamic lng = event['longitude'];
+
+      bool isInvalid(dynamic val) => val == null || val.toString().trim().isEmpty || val.toString() == "0" || val.toString() == "0.0";
+
+      if (status != 'punch_out' && status != 'out') {
+        if (isInvalid(lat) || isInvalid(lng)) {
+          lat = fallbackLat;
+          lng = fallbackLng;
+        }
+      }
+
+      if (!isInvalid(lat) && !isInvalid(lng)) {
+        locationName = dashboardController.getAddress(lat, lng);
+      }
+      
       logs.add(
         HistoryLogModel(
           buttonText: event['buttonText'],
-          location: '',
+          location: locationName,
           time: DateTimeConversion.formatIsoTime(event['time'].toString()),
           buttonColor: event['color'],
           onTap: () {},

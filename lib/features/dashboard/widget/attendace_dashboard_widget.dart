@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
@@ -380,7 +380,20 @@ Row(
           id: calendarController.calendarWidgetKey,
           builder: (controller) {
             final attendance = controller.selectedDateAttendance;
-            if (!controller.isToday(controller.selectedDate) || !dashboardController.hasProductiveHours(attendance)) {
+            
+            final userHrmsConfiguration = profileController
+                .profileUserDataResponse?.user?.userHrmsConfiguration;
+
+            final userMapping = (profileController.profileUserDataResponse?.user?.userMappings != null && 
+                                profileController.profileUserDataResponse!.user!.userMappings!.isNotEmpty) 
+                                ? profileController.profileUserDataResponse!.user!.userMappings!.first : null;
+            
+            final bool isOfficeIpAddressBased = (userHrmsConfiguration?.isOfficeIpAddressBased == true ||
+                                                userHrmsConfiguration?.isOfficeIpAddressBased == "true" ||
+                                                userHrmsConfiguration?.isOfficeIpAddressBased == 1) ||
+                                                (userMapping?.isOfficeIpAddressBased == true);
+
+            if (!isOfficeIpAddressBased || !controller.isToday(controller.selectedDate) || !dashboardController.hasProductiveHours(attendance)) {
               return const SizedBox.shrink();
             }
 
@@ -400,9 +413,12 @@ Row(
           },
         ),
         20.height,
-        GetBuilder<DashboardController>(
-          id: DashboardController.punchInKey,
-          builder: (controller) {
+        GetBuilder<CalendarController>(
+          id: calendarController.calendarWidgetKey,
+          builder: (calendarCtrl) {
+            return GetBuilder<DashboardController>(
+              id: DashboardController.punchInKey,
+              builder: (controller) {
             final attendance = calendarController.selectedDateAttendance;
 
             if (attendance?.workPeriods != null) {
@@ -817,8 +833,8 @@ Row(
                             ),
                     ],
                   ],
-                ),
-              ),
+                )));
+              },
             );
           },
         ),

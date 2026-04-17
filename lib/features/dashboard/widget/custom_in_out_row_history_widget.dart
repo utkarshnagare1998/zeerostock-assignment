@@ -27,51 +27,65 @@ class CustomInOutRowHistoryWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 15),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
             title,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: buttonColor,
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+                style: AppTextStyle.mediumNormalText.copyWith(
+                  color: buttonColor,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
           SizedBox(
             width: 85,
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Text(
+                 mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Text(
                   buttonText,
-                  style: AppTextStyle.mediumNormalText.copyWith(
-                    color: buttonColor,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                5.width,
-                if (showAdjustmentIcon) ...[
-                  InkWell(
-                    onTap: onAdjustmentTap,
-                    child: Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: const BoxDecoration(
-                        color: AppColors.parentBgColor,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.add,
-                        color: AppColors.white,
-                        size: 20,
-                      ),
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: buttonColor,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
+                    5.width,
+                if (showAdjustmentIcon) ...[
+                    InkWell(
+                      onTap: onAdjustmentTap,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: const BoxDecoration(
+                          color: AppColors.parentBgColor,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.add,
+                          color: AppColors.white,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
-            ),
+              ),
+          )],
           ),
+          if (location.isNotEmpty) ...[
+            4.height,
+            Text(
+              location,
+              style: AppTextStyle.smallNormalText.copyWith(
+                color: AppColors.textGreyColor,
+                fontSize: 14, 
+              ),
+            ),
+          ],
         ],
       ),
     );
