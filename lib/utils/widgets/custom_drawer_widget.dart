@@ -658,15 +658,15 @@ final bool isManager =
                                   context, AppRoutes.myApprovalResignationRequestScreen);
                             },
                           ),
-                            if (_hasModule(logic, 'Exam'))
-                          EnhancedDrawerItem(
-                            permissionCode: "EXR",
-                            title: "Result",
-                            icon: Icons.calendar_month_outlined,
-                            onTap: () {
-                              _navigateAndPop(context, AppRoutes.resultScreen);
-                            },
-                          ),
+                          //   if (_hasModule(logic, 'Exam'))
+                          // EnhancedDrawerItem(
+                          //   permissionCode: "EXR",
+                          //   title: "Result",
+                          //   icon: Icons.calendar_month_outlined,
+                          //   onTap: () {
+                          //     _navigateAndPop(context, AppRoutes.resultScreen);
+                          //   },
+                          // ),
 
                         // Daily Check IN/OUT
                         if (_hasModule(logic, 'Asset Management'))

@@ -838,7 +838,8 @@ class CustomAttendanceLogWidget extends StatelessWidget {
                     location: log.location,
                     onTap: log.onTap,
                     title: _formatLogTimeToHoursMinutes(log.time),
-                    showAdjustmentIcon: isBreakLog && hasResumeAfter && bottomNavController.hasPermissionAction('BA', 'create'),
+                    showAdjustmentIcon: isBreakLog && hasResumeAfter && bottomNavController.hasPermissionAction('BA', 'create')&&
+                        !calendarController.isToday(calendarController.selectedDate),
                     onAdjustmentTap: () {
                       final istBreakTime = log.rawTime != null
                           ? TimeOfDay.fromDateTime(
