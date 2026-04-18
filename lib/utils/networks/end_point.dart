@@ -137,6 +137,7 @@ class EndPoint {
 
   // --- Config, Planner, Exam & Payroll ---
   static const String getConfigurationUrl = '$_apiPath/configuration/client/';
+  static const String hrmsConfigurationUrl = '$_apiPath/hrms-configuration/client/';
   static const String getAllNoticesUrl = '$_apiPath/notices/client/';
   static const String dateFormatDeviceCheck = '$_apiPathNoSlash/auth/device/'; 
   static const String getAppVersionCheckUrl = '$_apiPath/app/version';

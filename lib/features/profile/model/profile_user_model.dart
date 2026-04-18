@@ -138,12 +138,12 @@ class UserHrmsConfiguration {
         id: json["id"]?.toString(),
         userId: json["user_id"]?.toString(),
         clientId: json["client_id"]?.toString(),
-        isMachinePunch: json["is_machine_punch"] == true,
-        isGeofencing: json["is_geofencing"] == true,
-        isIpAddressBased: json["is_ip_address_based"] == true,
-        isOfficeIpAddressBased: json["is_office_ip_address_based"] == true,
-        isRemote: json["is_remote"] == true,
-        isRemoteTracker: json["is_remote_tracker"] == true,
+        isMachinePunch: json["is_machine_punch"] == true || json["is_machine_punch"] == "true" || json["is_machine_punch"].toString() == "1",
+        isGeofencing: json["is_geofencing"] == true || json["is_geofencing"] == "true" || json["is_geofencing"].toString() == "1",
+        isIpAddressBased: json["is_ip_address_based"] == true || json["is_ip_address_based"] == "true" || json["is_ip_address_based"].toString() == "1",
+        isOfficeIpAddressBased: json["is_office_ip_address_based"] == true || json["is_office_ip_address_based"] == "true" || json["is_office_ip_address_based"].toString() == "1",
+        isRemote: json["is_remote"] == true || json["is_remote"] == "true" || json["is_remote"].toString() == "1",
+        isRemoteTracker: json["is_remote_tracker"] == true || json["is_remote_tracker"] == "true" || json["is_remote_tracker"].toString() == "1",
     );
 
     Map<String, dynamic> toJson() => {
@@ -224,11 +224,11 @@ class UserMapping {
         role: json["role"] == null ? null : Role.fromJson(json["role"]),
         managers:
             json["managers"] == null ? null : Managers.fromJson(json["managers"]),
-        isMachinePunch: json["is_machine_punch"] == true,
-        isGeofencing: json["is_geofencing"] == true,
-        isIpAddressBased: json["is_ip_address_based"] == true,
-        isOfficeIpAddressBased: json["is_office_ip_address_based"] == true,
-        isRemote: json["is_remote"] == true,
+        isMachinePunch: json["is_machine_punch"] == true || json["is_machine_punch"] == "true" || json["is_machine_punch"].toString() == "1",
+        isGeofencing: json["is_geofencing"] == true || json["is_geofencing"] == "true" || json["is_geofencing"].toString() == "1",
+        isIpAddressBased: json["is_ip_address_based"] == true || json["is_ip_address_based"] == "true" || json["is_ip_address_based"].toString() == "1",
+        isOfficeIpAddressBased: json["is_office_ip_address_based"] == true || json["is_office_ip_address_based"] == "true" || json["is_office_ip_address_based"].toString() == "1",
+        isRemote: json["is_remote"] == true || json["is_remote"] == "true" || json["is_remote"].toString() == "1",
         userAvailability:
             int.tryParse(json["user_availability"]?.toString() ?? ""),
         userShift: json["user_shift"] == null

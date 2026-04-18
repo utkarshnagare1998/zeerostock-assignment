@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import '../../configuration/controller/configuration_controller.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
@@ -259,12 +260,83 @@ class CustomAttendanceLogWidget extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                DateTimeConversion.formatDateDynamic(date),
-                style: AppTextStyle.mediumNormalText.copyWith(
-                    color: AppColors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    DateTimeConversion.formatDateDynamic(date),
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold),
+                  ),
+                  GetBuilder<CalendarController>(
+                    id: calendarController.calendarWidgetKey,
+                    builder: (controller) {
+                      final attendance = controller.selectedDateAttendance;
+                      if (attendance == null) return const SizedBox.shrink();
+                      
+                      final configController = Get.isRegistered<ConfigurationController>()
+                          ? Get.find<ConfigurationController>()
+                          : null;
+                      final allowRemoteWithGeofence = configController?.hrmsConfigurationData?.config.allowRemoteWithGeofencing ?? false;
+                      
+                      String? typeString;
+                      bool isRemote = false;
+                      if (attendance.workPeriods?.isNotEmpty ?? false) {
+                        for (var p in attendance.workPeriods!) {
+                          if (p.punchInAttendanceType?.toLowerCase() == 'remote' || 
+                              p.punchOutAttendanceType?.toLowerCase() == 'remote') {
+                            isRemote = true;
+                            typeString = p.punchInAttendanceType ?? p.punchOutAttendanceType;
+                            break;
+                          }
+                        }
+                      }
+                      
+                      if (!isRemote) return const SizedBox.shrink();
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          4.height,
+                          Row(
+                            children: [
+                              if (allowRemoteWithGeofence && attendance.remoteLatitude != null) ...[
+                                const Icon(Icons.location_on, color: AppColors.textGreyColor, size: 14),
+                                4.width,
+                                Flexible(
+                                  child: GetBuilder<DashboardController>(
+                                    builder: (dashCtrl) {
+                                      return Text(
+                                        dashCtrl.getAddress(attendance.remoteLatitude, attendance.remoteLongitude),
+                                        style: AppTextStyle.smallNormalText.copyWith(
+                                          color: AppColors.textGreyColor,
+                                          fontSize: 12,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      );
+                                    }
+                                  ),
+                                ),
+                                8.width,
+                              ],
+                              Text(
+                                typeString ?? "--",
+                                style: AppTextStyle.smallNormalText.copyWith(
+                                  color: AppColors.parentBgColor,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      );
+                    }
+                  ),
+                ],
               ),
             ),
             8.width,

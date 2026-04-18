@@ -3,6 +3,8 @@ import '../../../utils/networks/network_service.dart';
 import '../../../utils/dependency_locator.dart';
 import '../../../utils/networks/end_point.dart';
 import '../model/configuration_model.dart';
+import '../model/hrms_configuration_response_model.dart';
+
 
 abstract class IConfigurationRepo {
   Future<ConfigurationsModel?> getAllConfigurations({
@@ -13,6 +15,13 @@ abstract class IConfigurationRepo {
   Future<String?> getConfigurationValue({required String clientId, required String configurationType});
   Future<String?> getDateFormat({required String clientId});
   Future<String?> getCurrency({required String clientId});
+  Future<HrmsConfigurationResponseModel?> getHrmsConfiguration({
+    required String clientId,
+    required String userId,
+    int page = 1,
+    int limit = 10,
+  });
+
 }
 
 class ConfigurationRepo implements IConfigurationRepo {
@@ -97,5 +106,30 @@ class ConfigurationRepo implements IConfigurationRepo {
       clientId: clientId, 
       configurationType: 'CURRENCY'
     );
+  }
+
+  @override
+  Future<HrmsConfigurationResponseModel?> getHrmsConfiguration({
+    required String clientId,
+    required String userId,
+    int page = 1,
+    int limit = 10,
+  }) async {
+
+    try {
+
+      final response = await _service.getRequest(
+        "${EndPoint.hrmsConfigurationUrl}$clientId/user/$userId",
+        queryParameters: {
+          "page": page.toString(),
+          "limit": limit.toString(),
+        }
+      );
+      
+      return response != null ? HrmsConfigurationResponseModel.fromJson(response) : null;
+
+    } catch (e) {
+      return null;
+    }
   }
 }
