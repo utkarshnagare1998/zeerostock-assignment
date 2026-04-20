@@ -156,7 +156,7 @@ class NewAssetCheckoutRepo implements INewAssetCheckoutRepo {
     try {
       Map<String, dynamic> data = {
         'asset_category_id': assetTypeId,
-        "status": "available"
+        //"status": "available"
       };
       final response = await _service.postRequest(
         "auth/api/asset/client/$clientId/assets",

@@ -236,11 +236,28 @@ class AddNewAssetCard extends StatelessWidget {
         controller.selectedPriority = 'low';
       }
 
-      String requestType = assetRequest.requestType.name.toLowerCase() ;
+      String requestType = assetRequest.requestType.name.toLowerCase();
       if (controller.requestTypeList.contains(requestType)) {
         controller.selectedRequestType = requestType;
       } else {
         controller.selectedRequestType = 'new';
+      }
+
+      String? retiredAssetId;
+      if (requestType == 'retired') {
+        final fullRequest = await controller.getAssetRequestDetails(assetRequest.assetRequestId ?? '');
+        if (fullRequest != null && fullRequest.details.isNotEmpty) {
+           retiredAssetId = fullRequest.details.first.asset.id;
+        } else {
+           retiredAssetId = assetRequest.details.isNotEmpty
+            ? assetRequest.details.first.asset?.id
+            : assetRequest.asset?.id;
+        }
+
+        if (controller.selectedAssetId != null) {
+          await controller.getAssetCategoryDetails(controller.selectedAssetId!,
+              initialId: retiredAssetId);
+        }
       }
 
       controller.descriptionController.text = assetRequest.description ?? '';

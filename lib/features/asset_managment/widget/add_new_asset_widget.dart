@@ -74,6 +74,12 @@ void initState() {
     }
     Future.delayed(Duration.zero, () {
       controller.getAssetUsersData();
+      if (controller.selectedRequestType == 'retired' &&
+          controller.selectedAssetId != null &&
+          controller.retiredAssetsList.isEmpty) {
+        controller.getAssetCategoryDetails(controller.selectedAssetId!,
+            initialId: controller.selectedRetiredAssetId);
+      }
     });
   } else {
     controller.clearData();
@@ -442,7 +448,9 @@ void initState() {
                                                             controller
                                                                 .getAssetCategoryDetails(
                                                                     controller
-                                                                        .selectedAssetId!);
+                                                                        .selectedAssetId!,
+                                                                    initialId: controller
+                                                                        .selectedRetiredAssetId);
                                                           }
                                                         } else if (controller
                                                                 .selectedRequestType !=
@@ -668,7 +676,9 @@ void initState() {
                                                   controller
                                                       .getAssetCategoryDetails(
                                                           controller
-                                                              .selectedAssetId!);
+                                                              .selectedAssetId!,
+                                                          initialId: controller
+                                                              .selectedRetiredAssetId);
                                                 }
                                               } else if (controller
                                                       .selectedAssetId !=
@@ -1019,6 +1029,7 @@ void initState() {
         'asset_category_id': controller.selectedAssetId,
         'client_id': clientId,
         'requester_id': controller.selectedUserId ?? requesterId,
+        'user_id': controller.selectedUserId ?? requesterId,
         'description': controller.descriptionController.text.trim(),
         'priority': controller.selectedPriority,
         'request_type': controller.selectedRequestType,
@@ -1028,6 +1039,10 @@ void initState() {
                 ? "N/A"
                 : controller.resolutionNotesController.text.trim(),
       };
+
+      if (controller.selectedRequestType == 'retired' && controller.selectedRetiredAssetId != null) {
+        updateData['asset_id'] = controller.selectedRetiredAssetId;
+      }
 
       bool success = await controller.updateAssetRequest(requestId, updateData);
 
