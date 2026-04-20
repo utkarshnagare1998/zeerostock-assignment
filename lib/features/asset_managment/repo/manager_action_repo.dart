@@ -17,6 +17,8 @@ abstract class IManagerActionRepo {
   Future<Map<String, dynamic>> markAssetAsRepaired({
     required String clientId,
     required String requestId,
+    String? assetId,
+    String? requesterId,
   });
 
   Future<bool> createAllocation(Map<String, dynamic>? data, String clientId);
@@ -80,12 +82,16 @@ class ManagerActionRepo implements IManagerActionRepo {
   Future<Map<String, dynamic>> markAssetAsRepaired({
     required String clientId,
     required String requestId,
+    String? assetId,
+    String? requesterId,
   }) async {
     try {
       final response = await _service.putRequest(
         "/auth/api/asset-request/client/$clientId/request/$requestId",
         body: {
           "status": "repaired",
+          if (assetId != null) "asset_id": assetId,
+          if (requesterId != null) "requester_id": requesterId,
         },
       );
       return {

@@ -219,10 +219,11 @@ List<Map<String, String>> get requestTypeDropdownItems {
   }
 
   List<Map<String, String>> get retiredAssetDropdownItems {
-     return retiredAssetsList
-        .where((e) => e.uniqueIdentifier != null && e.uniqueIdentifier!.isNotEmpty)
-        .map((e) => {"id": e.uniqueIdentifier!, "name": e.uniqueIdentifier!})
-        .toList();
+    return retiredAssetsList.map((e) {
+      String name = e.uniqueIdentifier ?? e.serialNumber?.toString() ?? e.id ?? 'Unknown Asset';
+      if (name.isEmpty || name == 'null') name = e.id ?? 'Unknown Asset';
+      return {"id": e.id ?? '', "name": name};
+    }).toList();
   }
 
 
@@ -480,6 +481,9 @@ Future<void> getAssetUsersData({String? search}) async {
     isCreating = true;
     update([applyButtonKey]);
 
+    final String? loggedInUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    final String targetUserId = selectedUserId ?? loggedInUserId ?? '';
+
     final Map<String, dynamic> assetRequest = {
       'asset_category_id': selectedAssetId,
       'client_id': clientId,
@@ -490,8 +494,13 @@ Future<void> getAssetUsersData({String? search}) async {
       'resolution_notes': resolutionNotesController.text.trim().isEmpty
           ? "N/A"
           : resolutionNotesController.text.trim(),
-     "user_id": selectedUserId ?? GetStorage().read(LocalStorageKeyStrings.loggedInUserId),
+      "user_id": targetUserId,
+      "requester_id": targetUserId,
     };
+
+    if (selectedRequestType == 'retired' && selectedRetiredAssetId != null) {
+      assetRequest['asset_id'] = selectedRetiredAssetId;
+    }
     
     // Check if we need to add unique identifier logic for retired
     // if (selectedRequestType == 'retired' && selectedRetiredAssetId != null) {
@@ -733,10 +742,14 @@ Future<void> getAssetUsersData({String? search}) async {
     }
   }
 
-  Future<void> getAssetCategoryDetails(String assetTypeId) async {
+  Future<void> getAssetCategoryDetails(String assetTypeId, {String? initialId}) async {
     retiredAssetsList.clear();
-    selectedRetiredAssetId = null;
-    update([listKey]); 
+    if (initialId == null) {
+      selectedRetiredAssetId = null;
+    } else {
+      selectedRetiredAssetId = initialId;
+    }
+    update([listKey]);
 
     try {
       isLoadingDetails = true;

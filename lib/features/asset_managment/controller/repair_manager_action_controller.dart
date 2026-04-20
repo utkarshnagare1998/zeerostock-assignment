@@ -727,17 +727,26 @@ class RepairManagerActionController extends GetxController {
     if (response["success"] == true) {
       repairRequestStatus = "in_progress";
       hasExistingData = true;
-      
+
       update([repairManagerActionKey]);
-      
+
+      final String? assetId = selectedAssets.isNotEmpty ? selectedAssets.first?.toString() : null;
+      final String? requesterId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+      await _managerActionRepo.markAssetAsRepaired(
+        clientId: clientId,
+        requestId: requestId!,
+        assetId: assetId,
+        requesterId: requesterId,
+      );
+
       await newAssetsController.getAssetRequestDetails(requestId!);
-      
+
       await loadRepairData(forceReload: true);
-      
+
       hideLoadingDialog();
       isSaving = false;
       update([repairManagerActionKey]);
-      
+
       ToastServices.success('Success',
           response["message"] ?? 'Repair request saved successfully');
     } else {
@@ -773,9 +782,19 @@ class RepairManagerActionController extends GetxController {
     showLoadingDialog();
 
     try {
+      final selectedAssets = selectedAssetIds
+          .where((id) => id != null && id.toString().isNotEmpty)
+          .toList();
+      final String? assetId = selectedAssets.isNotEmpty
+          ? selectedAssets.first?.toString()
+          : selectedAssetId;
+      final String? requesterId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+
       final response = await _managerActionRepo.markAssetAsRepaired(
         clientId: clientId,
         requestId: requestId!,
+        assetId: assetId,
+        requesterId: requesterId,
       );
 
       if (response["success"] == true) {

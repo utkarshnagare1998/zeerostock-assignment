@@ -67,6 +67,7 @@ class Request {
   User? user;
   List<Item> items;
   Asset? asset;
+  List<Detail> details;
   int? allocatedCount;
   DateTime? assignedDate;
   DateTime? returnDate;
@@ -89,6 +90,7 @@ class Request {
     this.user,
     required this.items,
     this.asset,
+    required this.details,
     this.allocatedCount,
     this.assignedDate,
     this.returnDate,
@@ -121,6 +123,9 @@ class Request {
           ? []
           : List<Item>.from(json["items"].map((x) => Item.fromJson(x))),
       asset: json["asset"] == null ? null : Asset.fromJson(json["asset"]),
+      details: json["details"] == null
+          ? []
+          : List<Detail>.from(json["details"].map((x) => Detail.fromJson(x))),
       allocatedCount: json["allocated_count"],
       assignedDate: json["assigned_date"] == null
           ? null
@@ -148,6 +153,7 @@ class Request {
         "updated_at": updatedAt?.toIso8601String(),
         "user": user?.toJson(),
         "items": List<dynamic>.from(items.map((x) => x.toJson())),
+        "details": List<dynamic>.from(details.map((x) => x.toJson())),
         "asset": asset?.toJson(),
         "allocated_count": allocatedCount,
         "assigned_date": assignedDate?.toIso8601String(),
@@ -187,6 +193,20 @@ class Asset {
         "id": id,
         "serial_number": serialNumber,
         "unique_identifier": uniqueIdentifier,
+      };
+}
+
+class Detail {
+  Asset? asset;
+
+  Detail({this.asset});
+
+  factory Detail.fromJson(Map<String, dynamic> json) => Detail(
+        asset: json["asset"] == null ? null : Asset.fromJson(json["asset"]),
+      );
+
+  Map<String, dynamic> toJson() => {
+        "asset": asset?.toJson(),
       };
 }
 
