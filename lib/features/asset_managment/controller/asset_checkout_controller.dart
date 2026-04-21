@@ -81,6 +81,8 @@ class AssetCheckoutController extends GetxController {
   String? expandedCheckOutCardId;
   String? expandedUniqueIdCardId;
   String? expandedUserNameCardId;
+  String? expandedInByCardId;
+  String? expandedOutByCardId;
 
   DateTime? selectedLogDate;
   DateTime? selectedLogEndDate;
@@ -114,6 +116,8 @@ class AssetCheckoutController extends GetxController {
     expandedCheckOutCardId = null;
     expandedUniqueIdCardId = null;
     expandedUserNameCardId = null;
+    expandedInByCardId = null;
+    expandedOutByCardId = null;
     isCheckIn = false;
     ischeckout = false;
     uniqueid = false;
@@ -1379,6 +1383,34 @@ class AssetCheckoutController extends GetxController {
       expandedCheckInCardId = null;
       expandedCheckOutCardId = null;
       expandedUniqueIdCardId = null;
+    }
+    update([assetWidgetKey, assetCheckoutKey]);
+  }
+
+  void inByFun(String cardId) {
+    if (expandedInByCardId == cardId) {
+      expandedInByCardId = null;
+    } else {
+      expandedInByCardId = cardId;
+      expandedCheckInCardId = null;
+      expandedCheckOutCardId = null;
+      expandedUniqueIdCardId = null;
+      expandedUserNameCardId = null;
+      expandedOutByCardId = null;
+    }
+    update([assetWidgetKey, assetCheckoutKey]);
+  }
+
+  void outByFun(String cardId) {
+    if (expandedOutByCardId == cardId) {
+      expandedOutByCardId = null;
+    } else {
+      expandedOutByCardId = cardId;
+      expandedCheckInCardId = null;
+      expandedCheckOutCardId = null;
+      expandedUniqueIdCardId = null;
+      expandedUserNameCardId = null;
+      expandedInByCardId = null;
     }
     update([assetWidgetKey, assetCheckoutKey]);
   }

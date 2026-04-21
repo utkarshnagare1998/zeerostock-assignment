@@ -29,6 +29,8 @@ class AssetInOutDetailCard extends StatelessWidget {
       builder: (controller) {
         final bool isUserNameExpanded =
             controller.expandedUserNameCardId == cardId;
+        final bool isInByExpanded = controller.expandedInByCardId == cardId;
+        final bool isOutByExpanded = controller.expandedOutByCardId == cardId;
         final bool isCheckInExpanded =
             controller.isCheckInExpandedForCard(cardId);
         final bool isCheckOutExpanded =
@@ -92,44 +94,82 @@ class AssetInOutDetailCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                   _buildInfoRow(
-                    "User",
-                    userNameValue,
-                    isExpandable: true,
-                    isExpanded: isUserNameExpanded,
-                    onTap: () => controller.userName(cardId),
-                  ),
+                   Expanded(
+                     child: _buildInfoRow(
+                      "User",
+                      userNameValue,
+                      isExpandable: true,
+                      isExpanded: isUserNameExpanded,
+                      onTap: () => controller.userName(cardId),
+                                       ),
+                   ),
                   16.width,
-                   _buildInfoRow(
-                    "Unique ID",
-                    item.asset?.uniqueIdentifier ?? "-",
-                    isExpandable: true,
-                    isExpanded: isUniqueIdExpanded,
-                    onTap: () => controller.uniqueIdFun(cardId),
-                  ),
+                   Expanded(
+                     child: _buildInfoRow(
+                      "Unique ID",
+                      item.asset?.uniqueIdentifier ?? "-",
+                      isExpandable: true,
+                      isExpanded: isUniqueIdExpanded,
+                      onTap: () => controller.uniqueIdFun(cardId),
+                                       ),
+                   ),
                 ],
               ),
               12.height,
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                   _buildInfoRow(
-                    "Check In",
-                    DateTimeConversion.formatBackendDateTimeWithIST(
-                            item.checkInTime?.toIso8601String()) 
-                        ,
-                    isExpandable: true,
-                    isExpanded: isCheckInExpanded,
-                    onTap: () => controller.checkInFun(cardId),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildInfoRow(
+                          "Check In",
+                          DateTimeConversion.formatBackendDateTimeWithIST(
+                                  item.checkInTime?.toIso8601String()) 
+                              ,
+                          isExpandable: true,
+                          isExpanded: isCheckInExpanded,
+                          onTap: () => controller.checkInFun(cardId),
+                        ),
+                        if (item.inBy.isNotEmpty) ...[
+                          6.height,
+                          _buildInfoRow(
+                            "In By",
+                            item.inBy,
+                            isExpandable: true,
+                            isExpanded: isInByExpanded,
+                            onTap: () => controller.inByFun(cardId),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                   16.width,
-                   _buildInfoRow(
-                    "Check Out",
-                    DateTimeConversion.formatBackendDateTimeWithIST(
-                            item.checkOutTime?.toIso8601String()) ,
-                    isExpandable: true,
-                    isExpanded: isCheckOutExpanded,
-                    onTap: () => controller.checkOutFun(cardId),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildInfoRow(
+                          "Check Out",
+                          DateTimeConversion.formatBackendDateTimeWithIST(
+                                  item.checkOutTime?.toIso8601String()) ,
+                          isExpandable: true,
+                          isExpanded: isCheckOutExpanded,
+                          onTap: () => controller.checkOutFun(cardId),
+                        ),
+                        if (item.outBy.isNotEmpty) ...[
+                          6.height,
+                          _buildInfoRow(
+                            "Out By",
+                            item.outBy,
+                            isExpandable: true,
+                            isExpanded: isOutByExpanded,
+                            onTap: () => controller.outByFun(cardId),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -160,33 +200,47 @@ class AssetInOutDetailCard extends StatelessWidget {
       {bool isExpandable = false,
       bool isExpanded = false,
       VoidCallback? onTap}) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "$label: ",
-            style: AppTextStyle.smallNormalText.copyWith(
-              color: AppColors.white,
-              fontWeight: FontWeight.w500,
-              fontSize: 14,
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "$label: ",
+          style: AppTextStyle.smallNormalText.copyWith(
+            color: AppColors.white,
+            fontWeight: FontWeight.w500,
+            fontSize: 14,
           ),
-          InkWell(
-            onTap: isExpandable ? onTap : null,
-            child: Text(
-              value,
-              maxLines: isExpanded ? null : 1,
-              overflow: isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
-              style: AppTextStyle.smallNormalText.copyWith(
-                color: AppColors.textGreyColor,
-                fontWeight: FontWeight.w500,
-                fontSize: 13,
+        ),
+        InkWell(
+          onTap: isExpandable ? onTap : null,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  value,
+                  maxLines: isExpanded ? null : 1,
+                  overflow:
+                      isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
+                  style: AppTextStyle.smallNormalText.copyWith(
+                    color: AppColors.textGreyColor,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13,
+                  ),
+                ),
               ),
-            ),
+              if (isExpandable && value.length > 20)
+                Padding(
+                  padding: const EdgeInsets.only(left: 4.0),
+                  child: Text(
+                    isExpanded ? "..." : "...",
+                    style: AppTextStyle.smallNormalText.copyWith(
+                        color: AppColors.white, fontWeight: FontWeight.bold),
+                  ),
+                ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
