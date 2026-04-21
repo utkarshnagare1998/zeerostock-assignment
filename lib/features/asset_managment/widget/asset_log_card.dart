@@ -30,6 +30,8 @@ class AssetLogCard extends StatelessWidget {
         final bool isUniqueIdExpanded =
             controller.isUniqueIdExpandedForCard(cardId);
         final bool isUserNameExpanded = controller.expandedUserNameCardId == cardId;
+        final bool isInByExpanded = controller.expandedInByCardId == cardId;
+        final bool isOutByExpanded = controller.expandedOutByCardId == cardId;
         final String userNameValue = [item.user?.firstName, item.user?.middleName?.toString(), item.user?.lastName].where((e) => e != null && e.isNotEmpty).cast<String>().join(' ');
 
         return Container(
@@ -81,45 +83,84 @@ class AssetLogCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                   _buildInfoRow(
-                    "User",
-                    userNameValue,
-                    expandable: true,
-                    isExpanded: isUserNameExpanded,
-                    onToggle: () => controller.userName(cardId),
+                  Expanded(
+                    child: _buildInfoRow(
+                      "User",
+                      userNameValue,
+                      expandable: true,
+                      isExpanded: isUserNameExpanded,
+                      onToggle: () => controller.userName(cardId),
+                    ),
                   ),
-               const   Spacer(),
-                  _buildInfoRow(
-                    "Unique ID",
-                    item.asset?.uniqueIdentifier ?? "N/A",
-                    expandable: true,
-                    isExpanded: isUniqueIdExpanded,
-                    onToggle: () => controller.uniqueIdFun(cardId),
+                  const Spacer(),
+                  Expanded(
+                    child: _buildInfoRow(
+                      "Unique ID",
+                      item.asset?.uniqueIdentifier ?? "N/A",
+                      expandable: true,
+                      isExpanded: isUniqueIdExpanded,
+                      onToggle: () => controller.uniqueIdFun(cardId),
+                    ),
                   ),
                 ],
               ),
               12.height,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildInfoRow(
-                    "Check In",
-                    DateTimeConversion.formatBackendDateTimeWithIST(
-                            item.checkInTime?.toIso8601String()) 
-                        ,
-                    expandable: true,
-                    isExpanded: isCheckInExpanded,
-                    onToggle: () => controller.checkInFun(cardId),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildInfoRow(
+                          "Check In",
+                          DateTimeConversion.formatBackendDateTimeWithIST(
+                                  item.checkInTime?.toIso8601String()) 
+                              ,
+                          expandable: true,
+                          isExpanded: isCheckInExpanded,
+                          onToggle: () => controller.checkInFun(cardId),
+                        ),
+                        if (item.inBy.isNotEmpty) ...[
+                          6.height,
+                          _buildInfoRow(
+                            "In By",
+                            item.inBy,
+                            expandable: true,
+                            isExpanded: isInByExpanded,
+                            onToggle: () => controller.inByFun(cardId),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                   const Spacer(),
-                  _buildInfoRow(
-                    "Check Out",
-                    DateTimeConversion.formatBackendDateTimeWithIST(
-                            item.checkOutTime?.toIso8601String()) 
-                        ,
-                    expandable: true,
-                    isExpanded: isCheckOutExpanded,
-                    onToggle: () => controller.checkOutFun(cardId),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildInfoRow(
+                          "Check Out",
+                          DateTimeConversion.formatBackendDateTimeWithIST(
+                                  item.checkOutTime?.toIso8601String()) 
+                              ,
+                          expandable: true,
+                          isExpanded: isCheckOutExpanded,
+                          onToggle: () => controller.checkOutFun(cardId),
+                        ),
+                        if (item.outBy.isNotEmpty) ...[
+                          6.height,
+                          _buildInfoRow(
+                            "Out By",
+                            item.outBy,
+                            expandable: true,
+                            isExpanded: isOutByExpanded,
+                            onToggle: () => controller.outByFun(cardId),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -153,40 +194,44 @@ class AssetLogCard extends StatelessWidget {
     bool isExpanded = false,
     VoidCallback? onToggle,
   }) {
-    return Expanded(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            "$label: ",
-            style: AppTextStyle.smallNormalText.copyWith(
-                color: AppColors.white,
-                fontWeight: FontWeight.w500,
-              fontSize: 14
-            ),
-          ),
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          "$label: ",
+          style: AppTextStyle.smallNormalText.copyWith(
+              color: AppColors.white,
+              fontWeight: FontWeight.w500,
+              fontSize: 14),
+        ),
+        GestureDetector(
+          onTap: expandable ? onToggle : null,
+          child: Row(
             children: [
               Expanded(
-                child: GestureDetector(
-                  onTap: expandable ? onToggle : null,
-                  child: Text(
-                    value,
-                    maxLines: expandable && isExpanded ? null : 1,
-                    overflow: expandable && isExpanded
-                        ? TextOverflow.visible
-                        : TextOverflow.ellipsis,
-                    style: AppTextStyle.smallNormalText.copyWith(
-                        color: AppColors.textGreyColor,
-                      fontSize: 13
-                    ),
-                  ),
+                child: Text(
+                  value,
+                  maxLines: expandable && isExpanded ? null : 1,
+                  overflow: expandable && isExpanded
+                      ? TextOverflow.visible
+                      : TextOverflow.ellipsis,
+                  style: AppTextStyle.smallNormalText.copyWith(
+                      color: AppColors.textGreyColor, fontSize: 13),
                 ),
               ),
+              if (expandable && value.length > 20)
+                Padding(
+                  padding: const EdgeInsets.only(left: 4.0),
+                  child: Text(
+                    isExpanded ? "..." : "...",
+                    style: AppTextStyle.smallNormalText.copyWith(
+                        color: AppColors.white, fontWeight: FontWeight.bold),
+                  ),
+                ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

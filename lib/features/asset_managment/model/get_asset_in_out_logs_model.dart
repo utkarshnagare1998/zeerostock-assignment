@@ -57,6 +57,8 @@ class Datum {
     DateTime? updatedAt;
     Asset? asset;
     User? user;
+    String inBy;
+    String outBy;
 
     Datum({
         required this.id,
@@ -76,6 +78,8 @@ class Datum {
         this.updatedAt,
         this.asset,
         this.user,
+        required this.inBy,
+        required this.outBy,
     });
 
     factory Datum.fromJson(Map<String, dynamic> json) => Datum(
@@ -96,6 +100,8 @@ class Datum {
         updatedAt: json["updated_at"] != null ? DateTime.tryParse(json["updated_at"]) : null,
         asset: json["asset"] != null ? Asset.fromJson(json["asset"]) : null,
         user: json["user"] != null ? User.fromJson(json["user"]) : null,
+        inBy: json["in_by"] ?? "",
+        outBy: json["out_by"] ?? "",
     );
 
     Map<String, dynamic> toJson() => {
@@ -116,6 +122,8 @@ class Datum {
         "updated_at": updatedAt?.toIso8601String(),
         "asset": asset?.toJson(),
         "user": user?.toJson(),
+        "in_by": inBy,
+        "out_by": outBy,
     };
 }
 
