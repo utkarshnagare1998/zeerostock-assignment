@@ -197,22 +197,22 @@ class AddNewAssetCard extends StatelessWidget {
               description!.toLowerCase() != 'null' &&
               description != '--') ...[
             const Divider(color: AppColors.textGreyColor),
-          Text(
-            'Description :',
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 15,
-              color: AppColors.white,
+            Text(
+              'Description :',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 15,
+                color: AppColors.white,
+              ),
             ),
-          ),
-          Text(
-            description!,
-            maxLines: 4,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              fontSize: 13,
-              color: AppColors.textGreyColor,
-              overflow: TextOverflow.ellipsis,
+            Text(
+              description!,
+              maxLines: 4,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                fontSize: 13,
+                color: AppColors.textGreyColor,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-          ),
         ]]),
       ),
     );
@@ -247,11 +247,11 @@ class AddNewAssetCard extends StatelessWidget {
       if (requestType == 'retired') {
         final fullRequest = await controller.getAssetRequestDetails(assetRequest.assetRequestId ?? '');
         if (fullRequest != null && fullRequest.details.isNotEmpty) {
-           retiredAssetId = fullRequest.details.first.asset.id;
+          retiredAssetId = fullRequest.details.first.asset.id;
         } else {
-           retiredAssetId = assetRequest.details.isNotEmpty
-            ? assetRequest.details.first.asset?.id
-            : assetRequest.asset?.id;
+          retiredAssetId = assetRequest.details.isNotEmpty
+              ? assetRequest.details.first.asset?.id
+              : assetRequest.asset?.id;
         }
 
         if (controller.selectedAssetId != null) {
@@ -269,6 +269,7 @@ class AddNewAssetCard extends StatelessWidget {
           .toString();
 
       controller.selectedUserId = assetRequest.user?.id;
+      controller.originalRequesterId = assetRequest.requesterId;
       controller.selectedUserName = [
         assetRequest.user?.firstName ?? '',
         assetRequest.user?.lastName ?? ''
