@@ -38,7 +38,7 @@ class NewAssetsController extends GetxController {
 
   // Pagination properties
   int currentPage = 1;
-  int assetNamesPage = 1; 
+  int assetNamesPage = 1;
   int pageSize = 10;
   int pageAssetSize = 1000;
   int totalRecords = 0;
@@ -52,33 +52,34 @@ class NewAssetsController extends GetxController {
   String? selectedPriority;
   String? selectedRequestType = 'new';
   int? selectedQuantity;
-  String? editingRequestId; 
+  String? editingRequestId;
   String? selectedUserId;
+  String? originalRequesterId;
   String? selectedUserName;
   List<user_model.Datum> userList = [];
 List<String> requestTypeList = ['new', 'return', 'replacement', 'repair', 'retired'];
 
-List<Map<String, String>> get requestTypeDropdownItems {
-  try {
-    if (Get.isRegistered<BottomNavBarController>()) {
-      final bottomNavController = Get.find<BottomNavBarController>();
-      bool hasRetirePermission =
-          bottomNavController.hasPermissionAction('MAR', 'retire');
+  List<Map<String, String>> get requestTypeDropdownItems {
+    try {
+      if (Get.isRegistered<BottomNavBarController>()) {
+        final bottomNavController = Get.find<BottomNavBarController>();
+        bool hasRetirePermission =
+            bottomNavController.hasPermissionAction('MAR', 'retire');
 
-      return requestTypeList
-          .where((p) => p != 'retired' || hasRetirePermission)
-          .map((p) => {"id": p, "name": capFirst(p)})
-          .toList();
+        return requestTypeList
+            .where((p) => p != 'retired' || hasRetirePermission)
+            .map((p) => {"id": p, "name": capFirst(p)})
+            .toList();
+      }
+    } catch (e) {
+      LoggerService.log("Error checking retire permission: $e");
     }
-  } catch (e) {
-    LoggerService.log("Error checking retire permission: $e");
+
+    return requestTypeList
+        .where((p) => p != 'retired')
+        .map((p) => {"id": p, "name": capFirst(p)})
+        .toList();
   }
-  
-  return requestTypeList
-      .where((p) => p != 'retired') 
-      .map((p) => {"id": p, "name": capFirst(p)})
-      .toList();
-}
 
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController resolutionNotesController =
@@ -147,7 +148,7 @@ List<Map<String, String>> get requestTypeDropdownItems {
 
   void clearSearch() {
     searchController.clear();
-    getAllAssetCategories(); 
+    getAllAssetCategories();
   }
 
   // Lists
@@ -166,12 +167,12 @@ List<Map<String, String>> get requestTypeDropdownItems {
   List<String> priorityList = ['low', 'medium', 'high', 'urgent'];
   String? quantityApiError;
   int? fetchedQuantity;
-    String searchQuery = '';
+  String searchQuery = '';
 
 
   @override
   void onInit() {
-    getAssetUsersData(); 
+    getAssetUsersData();
     searchController.clear();
     searchQuery = '';
     super.onInit();
@@ -424,94 +425,94 @@ List<Map<String, String>> get requestTypeDropdownItems {
       ToastServices.error("Error", "Failed to load asset names");
     }
   }
-Future<void> getAssetUsersData({String? search}) async {
-  try {
-    isUserLoading = true;
-    update([listKey]);
+  Future<void> getAssetUsersData({String? search}) async {
+    try {
+      isUserLoading = true;
+      update([listKey]);
 
-    String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
 
-    if (clientId == null || clientId.isEmpty) {
-      LoggerService.log("ClientId is null in getAssetUsersData");
+      if (clientId == null || clientId.isEmpty) {
+        LoggerService.log("ClientId is null in getAssetUsersData");
+        isUserLoading = false;
+        update([listKey]);
+        return;
+      }
+
+      final Map<String, dynamic> data = {
+        if (search != null && search.isNotEmpty) 'k': search,
+      };
+
+      final response = await oldAssetRepo.getAssetUsersData(
+        clientId: clientId,
+        page: 1,
+        limit: 100,
+        data: data,
+      );
+
+      if (response != null && response.data.isNotEmpty) {
+        userList = response.data;
+        LoggerService.log("Loaded ${userList.length} users");
+      } else {
+     
+        if (search == null || search.isEmpty) {
+          userList = [];
+        }
+        LoggerService.log("No users returned from API");
+      }
+
       isUserLoading = false;
       update([listKey]);
-      return;
+    } catch (e) {
+      isUserLoading = false;
+      userList = [];
+      update([listKey]);
+      LoggerService.log("EXCEPTION in getAssetUsersData: $e");
     }
-
-    final Map<String, dynamic> data = {
-      if (search != null && search.isNotEmpty) 'k': search,
-    };
-
-    final response = await oldAssetRepo.getAssetUsersData(
-      clientId: clientId,
-      page: 1,
-      limit: 100,
-      data: data,
-    );
-
-    if (response != null && response.data.isNotEmpty) {
-      userList = response.data;
-      LoggerService.log("Loaded ${userList.length} users");
-    } else {
-     
-      if (search == null || search.isEmpty) {
-        userList = [];
-      }
-      LoggerService.log("No users returned from API");
-    }
-
-    isUserLoading = false;
-    update([listKey]);
-  } catch (e) {
-    isUserLoading = false;
-    userList = [];
-    update([listKey]);
-    LoggerService.log("EXCEPTION in getAssetUsersData: $e");
   }
-}
   Future<void> createAssetRequest() async {
-  try {
-    String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-    if (selectedAssetId == null) {
-      ToastServices.error('Error', 'Please Select a asset name');
-      return;
-    }
+    try {
+      String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
+      if (selectedAssetId == null) {
+        ToastServices.error('Error', 'Please Select a asset name');
+        return;
+      }
 
-    showLoadingDialog();
-    isCreating = true;
-    update([applyButtonKey]);
+      showLoadingDialog();
+      isCreating = true;
+      update([applyButtonKey]);
 
     final String? loggedInUserId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-    final String targetUserId = selectedUserId ?? loggedInUserId ?? '';
+      final String targetUserId = selectedUserId ?? loggedInUserId ?? '';
 
-    final Map<String, dynamic> assetRequest = {
-      'asset_category_id': selectedAssetId,
-      'client_id': clientId,
-      'description': descriptionController.text.trim(),
-      'priority': selectedPriority,
-      'request_type': selectedRequestType ?? 'new',
-      'quantity': selectedQuantity ?? 1,
-      'resolution_notes': resolutionNotesController.text.trim().isEmpty
-          ? "N/A"
-          : resolutionNotesController.text.trim(),
-      "user_id": targetUserId,
-      "requester_id": targetUserId,
-    };
+      final Map<String, dynamic> assetRequest = {
+        'asset_category_id': selectedAssetId,
+        'client_id': clientId,
+        'description': descriptionController.text.trim(),
+        'priority': selectedPriority,
+        'request_type': selectedRequestType ?? 'new',
+        'quantity': selectedQuantity ?? 1,
+        'resolution_notes': resolutionNotesController.text.trim().isEmpty
+            ? "N/A"
+            : resolutionNotesController.text.trim(),
+        "user_id": targetUserId,
+        "requester_id": targetUserId,
+      };
 
-    if (selectedRequestType == 'retired' && selectedRetiredAssetId != null) {
-      assetRequest['asset_id'] = selectedRetiredAssetId;
-    }
-    
-    // Check if we need to add unique identifier logic for retired
-    // if (selectedRequestType == 'retired' && selectedRetiredAssetId != null) {
-    //     assetRequest['unique_identifier'] = selectedRetiredAssetId;
-    //     assetRequest['quantity'] = 1; 
-    // }
+      if (selectedRequestType == 'retired' && selectedRetiredAssetId != null) {
+        assetRequest['asset_id'] = selectedRetiredAssetId;
+      }
 
-    final response = await _assetRepo.createRequest(
-      clientId: clientId,
-      data: assetRequest,
-    );
+      // Check if we need to add unique identifier logic for retired
+      // if (selectedRequestType == 'retired' && selectedRetiredAssetId != null) {
+      //     assetRequest['unique_identifier'] = selectedRetiredAssetId;
+      //     assetRequest['quantity'] = 1;
+      // }
+
+      final response = await _assetRepo.createRequest(
+        clientId: clientId,
+        data: assetRequest,
+      );
 
       if (response["success"] == true) {
         ToastServices.success("Success", response["message"]);
@@ -562,6 +563,7 @@ Future<void> getAssetUsersData({String? search}) async {
     selectedRetiredAssetId = null;
     fetchedQuantity = null;
     selectedUserId = null;
+    originalRequesterId = null;
     selectedUserName = null;
     currentPage = 1;
     userSearchController.clear();
@@ -591,9 +593,9 @@ Future<void> getAssetUsersData({String? search}) async {
         return const Color(0xfffacc15);
       case 'disallocated':
         return const Color(0xfffb923c);
-        case 'resolved':
+      case 'resolved':
         return const Color(0xff22c55e);
-        case 'repaired':
+      case 'repaired':
         return const Color(0xff2dd4bf);
 
       default:
@@ -613,7 +615,7 @@ Future<void> getAssetUsersData({String? search}) async {
       case 'pending':
         return 'Pending';
       case 'in_progress':
-      case 'inprogress': 
+      case 'inprogress':
         return 'In Progress';
       case 'allocated':
         return 'Allocated';
@@ -626,7 +628,7 @@ Future<void> getAssetUsersData({String? search}) async {
       case 'returned':
         return 'Returned';
       case 'pending_approval':
-      case 'pendingapproval': 
+      case 'pendingapproval':
         return 'Pending Approval';
       case 'resolved':
         return 'Resolved';
@@ -708,7 +710,7 @@ Future<void> getAssetUsersData({String? search}) async {
         quantityController.text = qty.toString();
         fetchedQuantity = qty;
         quantityApiError = null;
-        update([applyButtonKey, listKey]); 
+        update([applyButtonKey, listKey]);
       } else {
         selectedQuantity = 1;
         quantityController.text = "1";
@@ -723,15 +725,15 @@ Future<void> getAssetUsersData({String? search}) async {
       if (e is DioException) {
           if (e.response != null && e.response?.data != null && e.response?.data is Map) {
              errorMsg = e.response?.data['message'] ?? e.message ?? "Unknown error";
-          } else {
-             errorMsg = e.message ?? "Unknown error";
-          }
+        } else {
+          errorMsg = e.message ?? "Unknown error";
+        }
       } else {
-          errorMsg = e.toString().replaceAll("Exception:", "").trim();
+        errorMsg = e.toString().replaceAll("Exception:", "").trim();
       }
 
       quantityApiError = errorMsg;
-      
+
       selectedQuantity = 1;
       quantityController.text = "1";
       update([applyButtonKey, listKey]);
@@ -769,9 +771,9 @@ Future<void> getAssetUsersData({String? search}) async {
       );
 
       if (response != null && response.assets != null) {
-         retiredAssetsList = response.assets!;
+        retiredAssetsList = response.assets!;
       }
-      
+
       update([listKey]);
 
     } catch (e) {
@@ -783,27 +785,27 @@ Future<void> getAssetUsersData({String? search}) async {
       update([assetDetailsKey, listKey]);
     }
   }
-  
+
   Future<bool> updateAssetRequest(String requestId, Map<String, dynamic> data) async {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
       String? userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
-      
+
       if (clientId == null || userId == null) {
         ToastServices.error("Error", "Client or user ID not found");
         return false;
       }
-      
+
       data['client_id'] = clientId;
       data['requester_id'] = data['requester_id'] ?? userId;
       data['user_id'] = data['user_id'] ?? userId;
-      
+
       final response = await _assetRepo.updateAssetRequest(
         requestId: requestId,
         clientId: clientId,
         data: data,
       );
-      
+
       if (response["success"] == true) {
         await refreshData();
         ToastServices.success("Success", response["message"] ?? "Asset request updated successfully");
@@ -818,21 +820,21 @@ Future<void> getAssetUsersData({String? search}) async {
       return false;
     }
   }
-  
+
   Future<bool> deleteAssetRequest(String requestId) async {
     try {
       String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
-      
+
       if (clientId == null) {
         ToastServices.error("Error", "Client ID not found");
         return false;
       }
-      
+
       final response = await _assetRepo.deleteAssetRequest(
         clientId: clientId,
         requestId: requestId,
       );
-      
+
       if (response["success"] == true) {
         await refreshData();
         ToastServices.success("Success", response["message"] ?? "Asset request deleted successfully");

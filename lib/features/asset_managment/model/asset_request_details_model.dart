@@ -38,7 +38,7 @@ class Request {
     RequestedBy requestedBy;
     List<Item> items;
     List<Allocation> allocations;
-     List<Detail> details;
+    List<Detail> details;
 
     Request({
         required this.assetRequestId,
@@ -89,7 +89,7 @@ class Request {
         allocations: json["allocations"] == null 
             ? [] 
             : List<Allocation>.from(json["allocations"].map((x) => Allocation.fromJson(x))),
-            details: List<Detail>.from(json["details"].map((x) => Detail.fromJson(x))),
+        details: json["details"] == null ? [] : List<Detail>.from(json["details"].map((x) => Detail.fromJson(x))),
     );
 
     Map<String, dynamic> toJson() => {
@@ -111,7 +111,7 @@ class Request {
         "requested_by": requestedBy.toJson(),
         "items": List<dynamic>.from(items.map((x) => x.toJson())),
         "allocations": List<dynamic>.from(allocations.map((x) => x.toJson())),
-         "details": List<dynamic>.from(details.map((x) => x.toJson())),
+        "details": List<dynamic>.from(details.map((x) => x.toJson())),
     };
 }
 
@@ -161,7 +161,7 @@ class Detail {
     });
 
     factory Detail.fromJson(Map<String, dynamic> json) => Detail(
-        asset: Asset.fromJson(json["asset"]),
+        asset: Asset.fromJson(json["asset"] ?? {}),
     );
 
     Map<String, dynamic> toJson() => {
