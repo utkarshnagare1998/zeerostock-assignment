@@ -173,12 +173,7 @@ class InformationContainerWidget extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (context) => const Scaffold(
-                  backgroundColor: AppColors.backgroundColor,
-                  body: SafeArea(
-                    child: CreateResignationRequestScreen(),
-                  ),
-                ),
+                builder: (context) => const CreateResignationRequestScreen(),
               ),
             );
           },

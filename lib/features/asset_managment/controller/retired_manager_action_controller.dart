@@ -40,8 +40,20 @@ class RetiredManagerActionController extends GetxController {
   List<request_details.Detail> requestDetailsList = [];
   List<String> uniqueIdentifiers = [];
   String assetCategoryName = '';
-    bool isSaved = false; 
-     bool get isEditable => !isSaved && !isSaving;
+  bool isSaved = false;
+  bool get isEditable => !isSaved && !isSaving;
+
+  void _resetFormState() {
+    reasonController.clear();
+    assetConditionController.clear();
+    selectedImageFile = null;
+    _isInitialized = false;
+    requestDetails = null;
+    requestDetailsList.clear();
+    uniqueIdentifiers.clear();
+    assetCategoryName = '';
+    isSaved = false;
+  }
 
   @override
   void onClose() {
@@ -75,6 +87,10 @@ class RetiredManagerActionController extends GetxController {
       return;
     }
 
+    if (this.requestId != requestId) {
+      _resetFormState();
+    }
+
     this.requestId = requestId;
 
     if (_isRequestRetired(requestId)) {
@@ -106,17 +122,11 @@ class RetiredManagerActionController extends GetxController {
       }
 
       requestDetails = response.request;
-      
+
       final reqStatus = requestDetails!.status.toString().trim().toLowerCase();
       if (reqStatus == 'retired') {
         isSaved = true;
         LoggerService.log('Request already retired via status: $reqStatus');
-      }
-
-      final desc = requestDetails!.description?.toString().trim() ?? '';
-      if (desc.isNotEmpty && desc != 'null') {
-        reasonController.text = desc;
-        LoggerService.log('Reason from checkout: $desc');
       }
 
       if (requestDetails!.items.isNotEmpty) {
@@ -191,7 +201,7 @@ class RetiredManagerActionController extends GetxController {
         LoggerService.log('Found confirmed retired status in API, locking UI');
       } else {
         if (isSaved != true) {
-           isSaved = false;
+          isSaved = false;
         }
       }
 
@@ -199,11 +209,6 @@ class RetiredManagerActionController extends GetxController {
       if (reason.isNotEmpty && reason != 'null') {
         reasonController.text = reason;
         LoggerService.log('Reason from repair API: $reason');
-      } else {
-        final reqDesc = detail.assetRequest.description?.toString().trim() ?? '';
-        if (reqDesc.isNotEmpty && reqDesc != 'null') {
-          reasonController.text = reqDesc;
-        }
       }
 
       final condition = detail.condition.trim();
@@ -392,15 +397,8 @@ class RetiredManagerActionController extends GetxController {
   }
 
   void clearData() {
-    reasonController.clear();
-    assetConditionController.clear();
-    selectedImageFile = null;
-    _isInitialized = false;
+    _resetFormState();
     requestId = null;
-    requestDetails = null;
-    uniqueIdentifiers.clear();
-    assetCategoryName = '';
-    isSaved = false;
     update([retiredManagerActionKey]);
   }
 }

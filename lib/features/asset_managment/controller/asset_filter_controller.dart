@@ -59,6 +59,7 @@ class AssetFilterController extends GetxController {
   String? selectedUserId;
   String? selectedUserName;
   bool _isInternalUpdate = false;
+  bool hasLocalChanges = false;
 
   // User list state
   bool isUserListVisible = false;
@@ -142,6 +143,7 @@ class AssetFilterController extends GetxController {
     }
     update();
     update(['user_dropdown_update']);
+    hasLocalChanges = false;
   }
 
   @override
@@ -300,6 +302,7 @@ class AssetFilterController extends GetxController {
   void updateSelectedUser(String? userId, String? userName) {
     selectedUserId = userId;
     selectedUserName = userName;
+    hasLocalChanges = true;
    
     _isInternalUpdate = true;
     if (userName != null && userName.isNotEmpty) {
@@ -316,6 +319,7 @@ class AssetFilterController extends GetxController {
   void clearUser() {
     selectedUserId = null;
     selectedUserName = null;
+    hasLocalChanges = true;
     userSearchController.clear();
     loadUsers(); // Refresh the list of all users
     update(['user_dropdown_update']);
@@ -324,6 +328,7 @@ class AssetFilterController extends GetxController {
   void updateSelectedPriority(String? value) {
     if (value != null) {
       selectedPriority = value;
+      hasLocalChanges = true;
       update();
     }
   }
@@ -331,6 +336,7 @@ class AssetFilterController extends GetxController {
   void updateSelectedRequestType(String? value) {
     if (value != null) {
       selectedRequestType = value;
+      hasLocalChanges = true;
       update();
     }
   }
@@ -338,6 +344,7 @@ class AssetFilterController extends GetxController {
   void updateSelectedStatus(String? value) {
     if (value != null) {
       selectedStatus = value;
+      hasLocalChanges = true;
       update();
     }
   }
@@ -348,10 +355,15 @@ class AssetFilterController extends GetxController {
     selectedStatus = 'all status';
     selectedUserId = null;
     selectedUserName = null;
+    hasLocalChanges = true;
     userSearchController.clear();
     loadUsers(); // Refresh the list of all users from API
     update();
     update(['user_dropdown_update']);
+  }
+
+  void markStateCommitted() {
+    hasLocalChanges = false;
   }
 
   Map<String, dynamic> getAppliedFilters() {
