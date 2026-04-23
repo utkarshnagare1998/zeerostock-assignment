@@ -274,7 +274,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                     color: AppColors.cardBackgroundColor,
                                     border: Border.all(
                                       color:
-                                          Colors.white.withValues(alpha: 0.35),
+                                          AppColors.white.withValues(alpha: 0.35),
                                       width: 1.2,
                                     ),
                                   ),
@@ -284,8 +284,8 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                       user.user.firstName,
                                       user.user.lastName,
                                     ),
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: AppTextStyle.mediumNormalText.copyWith(
+                                      color: AppColors.white,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
@@ -307,7 +307,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                         ].whereType<String>().join(' '),
                                         style:
                                             AppTextStyle.mediumHeader.copyWith(
-                                          color: Colors.white,
+                                          color: AppColors.white,
                                           fontSize: 15,
                                         ),
                                       ),
