@@ -938,7 +938,7 @@ class AssetsController extends GetxController {
       }
 
       if (selectedUser != null && selectedUser!.isNotEmpty) {
-        data["requester_id"] = selectedUser;
+        data["user_id"] = selectedUser;
       }
       
       if (selectedPriority != null && selectedPriority!.isNotEmpty) {

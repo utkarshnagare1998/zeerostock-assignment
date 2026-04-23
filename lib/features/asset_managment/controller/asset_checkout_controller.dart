@@ -65,12 +65,21 @@ class AssetCheckoutController extends GetxController {
   String checkInOutAssetCategorySearchQuery = '';
 
   List<Map<String, String>> filterAssetTypes = [];
-  List<Map<String, String>> filterStatuses = [];
+  static const List<Map<String, String>> defaultFilterStatuses = [
+    {'id': 'rejected', 'name': 'Rejected'},
+    {'id': 'expired', 'name': 'Expired'},
+    {'id': 'approved', 'name': 'Approved'},
+    {'id': 'pending_approval', 'name': 'Pending Approval'},
+  ];
+  List<Map<String, String>> filterStatuses = List<Map<String, String>>.from(
+    defaultFilterStatuses,
+  );
   bool isLoadingFilters = false;
   String? selectedUniqueIdentifier;
   String? selectedAssetIdForIdentifier;
 
   bool isAssetTypeListVisible = false;
+  bool isStatusListVisible = false;
   bool isUniqueIdentifierListVisible = false;
   bool isCheckIn = false;
   bool ischeckout = false;
@@ -968,6 +977,8 @@ class AssetCheckoutController extends GetxController {
     tempSelectedStatus = selectedStatus;
     tempSelectedValidFrom = selectedValidFrom;
     tempSelectedValidTill = selectedValidTill;
+    assetTypeSearchController.text =
+        getCheckoutAssetTypeNameById(tempSelectAssetCategoryId) ?? '';
 
     // Sync shared AssetFilterController for the user dropdown UI
     try {
@@ -992,12 +1003,22 @@ class AssetCheckoutController extends GetxController {
 
   void setAssetType(String? assetType) {
     tempSelectAssetCategoryId = assetType;
+    isStatusListVisible = false;
     update(['checkout_filter_update']);
   }
 
   void setStatus(String? status) {
     tempSelectedStatus = status;
+    isStatusListVisible = false;
     update(['checkout_filter_update']);
+  }
+
+  String _normalizeStatusFilterValue(String? status) {
+    if (status == null) return '';
+    final normalized = status.trim().toLowerCase();
+    if (normalized.isEmpty || normalized == 'select status') return '';
+    if (normalized == 'pending approval') return 'pending_approval';
+    return normalized.replaceAll(' ', '_');
   }
 
   void setValidFrom(DateTime? date) {
@@ -1024,6 +1045,8 @@ class AssetCheckoutController extends GetxController {
     tempSelectedValidTill = null;
 
     searchController.clear();
+    assetTypeSearchController.clear();
+    isStatusListVisible = false;
 
     try {
       if (Get.isRegistered<AssetFilterController>()) {
@@ -1123,6 +1146,14 @@ class AssetCheckoutController extends GetxController {
     return null;
   }
 
+  String? getCheckoutAssetTypeNameById(String? id) {
+    if (id == null) return null;
+    for (final item in filterAssetTypes) {
+      if (item['id'] == id) return item['name'];
+    }
+    return null;
+  }
+
   String? _getCheckInOutAssetCategoryNameById(String? id) {
     return getCheckInOutAssetCategoryNameById(id);
   }
@@ -1150,6 +1181,8 @@ class AssetCheckoutController extends GetxController {
     // or clear it if it's meant to be part of the staging.
     // Let's keep search clearable too as it's part of "Clear All"
     searchController.clear();
+    assetTypeSearchController.clear();
+    isStatusListVisible = false;
 
     // Sync AssetFilterController UI (shared)
     try {
@@ -1181,11 +1214,11 @@ class AssetCheckoutController extends GetxController {
     }
     if (validFrom != null) {
       filters['validFrom'] =
-          DateTimeConversion.formatBackendDateWithIST(validFrom.toString());
+          DateFormat('yyyy-MM-dd').format(validFrom);
     }
     if (validTill != null) {
       filters['validTill'] =
-          DateTimeConversion.formatBackendDateWithIST(validTill.toString());
+          DateFormat('yyyy-MM-dd').format(validTill);
     }
 
     return filters;
@@ -1264,10 +1297,10 @@ class AssetCheckoutController extends GetxController {
     if (isLoadingFilters) return;
 
     try {
-      bool showLoading = filterAssetTypes.isEmpty || filterStatuses.isEmpty;
+      bool showLoading = filterAssetTypes.isEmpty;
       if (showLoading) {
         isLoadingFilters = true;
-        update([checkInOutFilterUpdateKey]);
+        update([checkInOutFilterUpdateKey, 'checkout_filter_update']);
       }
 
       String clientId = GetStorage().read(LocalStorageKeyStrings.clientId);
@@ -1291,7 +1324,7 @@ class AssetCheckoutController extends GetxController {
             }
             typesMap[categoryId] = categoryName;
           }
-                }
+        }
 
         if (typesMap.isNotEmpty) {
           filterAssetTypes = typesMap.entries
@@ -1300,14 +1333,16 @@ class AssetCheckoutController extends GetxController {
 
           LoggerService.log("Extracted ${filterAssetTypes.length} asset types from approved checkouts");
         }
+
+        filterStatuses = List<Map<String, String>>.from(defaultFilterStatuses);
       }
 
       _syncCheckInOutAssetCategoryLabel();
       isLoadingFilters = false;
-      update([checkInOutFilterUpdateKey]);
+      update([checkInOutFilterUpdateKey, 'checkout_filter_update']);
     } catch (e) {
       isLoadingFilters = false;
-      update([checkInOutFilterUpdateKey]);
+      update([checkInOutFilterUpdateKey, 'checkout_filter_update']);
       LoggerService.log("Error in fetchFilterDropdownData: $e");
     }
   }

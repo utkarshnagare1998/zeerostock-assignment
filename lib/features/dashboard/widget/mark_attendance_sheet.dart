@@ -71,7 +71,12 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
     final ProfileController profileController = Get.find<ProfileController>();
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.backgroundColor,
+      bottomNavigationBar: GetBuilder<ProfileController>(
+        id: ProfileController.allUsersWidgetKey,
+        builder: (controller) => _buildBottomActionBar(context, controller),
+      ),
       body: Stack(
         children: [
           Padding(
@@ -80,7 +85,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
               children: [
                 const BackgroundImageWidget(
                   mobileHeightFactor: 0.25,
-                  webHeight: 0.2,
+                  webHeight: 0.16,
                   imagePath: AppImages.dashboardScreenBgImage,
                 ),
                 Expanded(
@@ -88,7 +93,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                     children: [
                       Padding(
                         padding:
-                            const EdgeInsets.only(top: 20, left: 18, right: 18),
+                            const EdgeInsets.only(top: 12, left: 18, right: 18),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -261,23 +266,29 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                             ),
                             child: Row(
                               children: [
-                                Stack(
-                                  children: [
-                                    CircleAvatar(
-                                      backgroundColor:
-                                          AppColors.cardBackgroundColor,
-                                      child: Text(
-                                        profileController.getNanes(
-                                            user.user.firstName,
-                                            user.user.lastName ),
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
+                                Container(
+                                  width: 42,
+                                  height: 42,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: AppColors.cardBackgroundColor,
+                                    border: Border.all(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.35),
+                                      width: 1.2,
                                     ),
-                                   
-                                  ],
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    profileController.getNanes(
+                                      user.user.firstName,
+                                      user.user.lastName,
+                                    ),
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
                                 5.width,
                                 Expanded(
@@ -437,45 +448,70 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                   },
                 ),
               ),
-              GetBuilder<ProfileController>(
-                id: ProfileController.allUsersWidgetKey,
-                builder: (controller) {
-                  final BottomNavBarController bottomNavController =
-                      Get.find<BottomNavBarController>();
-                  // final bool hasMarkedAttendance =
-                  //     controller.bulkAttendance.isNotEmpty;
-                
-                  return Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: () {
-                                controller.bulkAttendance.clear();
-                                controller.update(
-                                    [ProfileController.allUsersWidgetKey]);
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppColors.backgroundColor,
-                              padding: const EdgeInsets.symmetric(vertical: 15),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                side: const BorderSide(
-                                  color: AppColors.textGreyColor,
-                                  width: 1.5,
-                                ),
-                              ),
-                            ),
-                            child: Text(
-                              "Cancel",
-                              style: AppTextStyle.mediumHeader.copyWith(
-                                color: AppColors.white,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 20,
+            right: 20,
+            child: HcNormalAppbarWidget(
+              title: 'Mark Attendance',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBottomActionBar(
+    BuildContext context,
+    ProfileController controller,
+  ) {
+    final BottomNavBarController bottomNavController =
+        Get.find<BottomNavBarController>();
+    final bool canApplyLeave =
+        bottomNavController.hasPermissionAction('HMA', 'apply_leave') ||
+            bottomNavController.hasPermissionAction('HMA', 'AL');
+    final double safeBottom = MediaQuery.of(context).padding.bottom;
+
+    return SafeArea(
+      top: false,
+      bottom: false,
+      child: Container(
+        color: AppColors.backgroundColor,
+        padding: EdgeInsets.fromLTRB(20, 12, 20, safeBottom + 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: ElevatedButton(
+                onPressed: () {
+                  controller.bulkAttendance.clear();
+                  controller.update([ProfileController.allUsersWidgetKey]);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.backgroundColor,
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: const BorderSide(
+                      color: AppColors.textGreyColor,
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+                child: Text(
+                  "Cancel",
+                  style: AppTextStyle.mediumHeader.copyWith(
+                    color: AppColors.white,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+            ),
                         // if (hasMarkedAttendance) ...[
                         //   10.width,
                         //   Expanded(
@@ -516,55 +552,37 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
                                 'HMA', 'apply_leave') ||
                             bottomNavController.hasPermissionAction(
                                 'HMA', 'AL')) ...[
-                          10.width,
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: () async {
-                                final ProfileController profileController =
-                                    Get.find<ProfileController>();
-                                profileController.searchController.clear();
-                                profileController.searchUsers("");
-                                LocalStorageKeyStrings.appNavKey.currentContext!
-                                    .push(AppRoutes.markAttendanceLeaveScreen);
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.parentBgColor,
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 15),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              child: Text(
-                                "Apply Leave",
-                                style: AppTextStyle.mediumHeader.copyWith(
-                                  color: Colors.white,
-                                  fontSize: 14,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
+              10.width,
+              Expanded(
+                child: ElevatedButton(
+                  onPressed: () async {
+                    final ProfileController profileController =
+                        Get.find<ProfileController>();
+                    profileController.searchController.clear();
+                    profileController.searchUsers("");
+                    LocalStorageKeyStrings.appNavKey.currentContext!
+                        .push(AppRoutes.markAttendanceLeaveScreen);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.parentBgColor,
+                    padding: const EdgeInsets.symmetric(vertical: 15),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                  );
-                },
-              ),
-                    ],
+                  ),
+                  child: Text(
+                    "Apply Leave",
+                    style: AppTextStyle.mediumHeader.copyWith(
+                      color: AppColors.white,
+                      fontSize: 14,
+                    ),
                   ),
                 ),
-              ],
-            ),
-          ),
-          Positioned(
-            top: 20,
-            left: 20,
-            right: 20,
-            child: HcNormalAppbarWidget(
-              title: 'Mark Attendance',
-            ),
-          ),
-        ],
+              ),
+            ],
+          ],
+        ),
+        
       ),
     );
   }
@@ -886,8 +904,10 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
     final List<userModel.Shift> uniqueShifts = uniqueShiftsMap.values.toList();
 
     uniqueShifts.sort((a, b) {
-      if (a.isCurrent && !b.isCurrent) return -1;
-      if (!a.isCurrent && b.isCurrent) return 1;
+      final aIsCurrent = a.isCurrent == true;
+      final bIsCurrent = b.isCurrent == true;
+      if (aIsCurrent && !bIsCurrent) return -1;
+      if (!aIsCurrent && bIsCurrent) return 1;
       return 0;
     });
 
@@ -896,7 +916,7 @@ class _MarkAttendanceSheetState extends State<MarkAttendanceSheet> {
 
     if (uniqueShifts.length == 1) {
       final shift = uniqueShifts.first;
-      final bool isCurrent = shift.isCurrent;
+      final bool isCurrent = shift.isCurrent == true;
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(

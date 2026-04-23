@@ -78,7 +78,8 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
 
         checkoutController.searchController.clear();
         checkoutController.clearExpansionStates();
-        checkoutController.clearAllCheckoutFilters();
+        checkoutController.resetAllFilters();
+
 
         if (assetPermissions && checkoutPermissions) {
           if (_tabController.index == 0) {
@@ -1147,7 +1148,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                               ),
                               child: const Icon(
                                 Icons.close_rounded,
-                                color: Colors.white,
+                                color: AppColors.white,
                                 size: 20,
                               ),
                             ),
@@ -1347,7 +1348,9 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
         }
 
         if (isAssetActive) {
-          filterController.syncFiltersFromAssetsController(controller);
+          if (!filterController.hasLocalChanges) {
+            filterController.syncFiltersFromAssetsController(controller);
+          }
           return AssetFilterWidget(
             onApplyFilters: (filters) async {
               await controller.applyAdvancedFilters(
@@ -1357,6 +1360,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
                 requestType: filters['requestType'],
                 status: filters['status'],
               );
+              filterController.markStateCommitted();
             },
             onClose: () {
               filterController.userSearchController.clear();

@@ -7,7 +7,6 @@ import '../../../utils/date_conversion.dart';
 import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/mic/calenadar_helper.dart';
 import '../../../utils/themes/app_text_style.dart';
-import '../../../utils/widgets/title_dropdown_widget/title_dropdown.dart';
 import '../controller/asset_checkout_controller.dart';
 import '../controller/asset_filter_controller.dart';
 
@@ -24,6 +23,7 @@ class CheckoutFilterWidget extends StatelessWidget {
     return GetBuilder<AssetCheckoutController>(
       builder: (controller) {
         return Container(
+          height: MediaQuery.of(context).size.height * 0.72,
           decoration: BoxDecoration(
             color: AppColors.cardBackgroundColor,
             borderRadius: const BorderRadius.vertical(
@@ -31,7 +31,7 @@ class CheckoutFilterWidget extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha:0.3),
+                color: Colors.black.withValues(alpha: 0.3),
                 blurRadius: 20,
                 offset: const Offset(0, -5),
               ),
@@ -46,21 +46,21 @@ class CheckoutFilterWidget extends StatelessWidget {
                 bottom: MediaQuery.of(context).viewInsets.bottom + 20,
               ),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: MainAxisSize.max,
                 children: [
                   Container(
                     width: 40,
                     height: 4,
                     margin: const EdgeInsets.only(bottom: 20),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha:0.3),
+                      color: Colors.white.withValues(alpha: 0.3),
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
-                  
+
                   _buildHeader(context),
                   20.height,
-                  
+
                   Expanded(
                     child: SingleChildScrollView(
                       child: Column(
@@ -78,9 +78,9 @@ class CheckoutFilterWidget extends StatelessWidget {
                       ),
                     ),
                   ),
-                  
+
                   20.height,
-                  
+
                   _buildActionButtons(context, controller),
                 ],
               ),
@@ -149,7 +149,7 @@ class CheckoutFilterWidget extends StatelessWidget {
             // value is the user ID on selection, or empty string on clear
             controller.setUserId(value.isEmpty ? null : value);
           },
-        ); 
+        );
         // return _buildFilterSection(
         //   title: 'Select User',
         //   child: filterCtrl.isLoadingUsers
@@ -222,103 +222,191 @@ class CheckoutFilterWidget extends StatelessWidget {
     return GetBuilder<AssetCheckoutController>(
       id: 'checkout_filter_update',
       builder: (ctrl) {
-        if (ctrl.isLoadingFilters && ctrl.filterAssetTypes.isEmpty) {
-          return _buildFilterSection(
-            title: '',
-            child: _buildLoadingState('Loading types...'),
-          );
-        }
-
         final assetTypes = ctrl.filterAssetTypes;
-        String? validSelectedValue = controller.tempSelectAssetCategoryId;
-        
-        return _buildFilterSection(
-          title: '',
-          child: assetTypes.isEmpty && !ctrl.isLoadingFilters
-              ? Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.backgroundColor,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.textGreyColor.withValues(alpha:0.3),
-                      width: 1,
-                    ),
+        final searchText =
+            ctrl.assetTypeSearchController.text.trim().toLowerCase();
+        final filteredAssetTypes = searchText.isEmpty
+            ? assetTypes
+            : assetTypes
+                .where((item) =>
+                    (item['name'] ?? '').toLowerCase().contains(searchText))
+                .toList();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Select Asset Type',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            8.height,
+            TextFormField(
+              controller: ctrl.assetTypeSearchController,
+              onTap: () {
+                ctrl.isAssetTypeListVisible = true;
+                ctrl.update(['checkout_filter_update']);
+              },
+              onChanged: (_) {
+                ctrl.tempSelectAssetCategoryId = null;
+                ctrl.isAssetTypeListVisible = true;
+                ctrl.update(['checkout_filter_update']);
+              },
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+              ),
+              decoration: InputDecoration(
+                hintText: controller.tempSelectAssetCategoryId == null
+                    ? 'select asset type'
+                    : controller.getCheckoutAssetTypeNameById(
+                          controller.tempSelectAssetCategoryId,
+                        ) ??
+                        ' select asset type',
+                hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                  color: AppColors.textGreyColor,
+                ),
+                fillColor: AppColors.cardBackgroundColor,
+                filled: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: AppColors.textGreyColor.withValues(alpha: 0.3),
                   ),
-                  child: _buildEmptyState(),
-                )
-              : TitleDropdown(
-                  title: "Select Asset Type",
-                  isDence: true,
-                  textStyle: AppTextStyle.largeNormalText
-                      .copyWith(color: AppColors.white),
-                  items: assetTypes,
-                  selectedValue: validSelectedValue,
-                  onChanged: (value) {
-                    controller.setAssetType(value);
-                  },
-                  isTitleRequired: true,
-                  hintTextColor: AppColors.white,
-                  isSearchable: true,
-                  hintText: "Search and select asset type",
                 ),
-        );
-      },
-    );
-  }
-
-
-
-  Widget _buildStatusFilter(AssetCheckoutController controller) {
-    return GetBuilder<AssetCheckoutController>(
-      id: 'checkout_filter_update',
-      builder: (ctrl) {
-        if (ctrl.isLoadingFilters && ctrl.filterStatuses.isEmpty) {
-          return _buildFilterSection(
-            title: '',
-            child: _buildLoadingState('Loading statuses...'),
-          );
-        }
-
-        final statuses = ctrl.filterStatuses;
-        String? validSelectedValue = controller.tempSelectedStatus;
-        
-        return _buildFilterSection(
-          title: '',
-          child: statuses.isEmpty && !ctrl.isLoadingFilters
-              ? TitleDropdown(
-                  title: "Select Status",
-                  isDence: true,
-                  textStyle: AppTextStyle.largeNormalText
-                      .copyWith(color: AppColors.white),
-                  items: const [
-                    {"id": "NA", "name": "No data found", "enable": false}
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: AppColors.textGreyColor.withValues(alpha: 0.3),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: AppColors.parentBgColor,
+                  ),
+                ),
+                suffixIcon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (ctrl.tempSelectAssetCategoryId != null)
+                      IconButton(
+                        icon: const Icon(
+                          Icons.clear,
+                          color: AppColors.white,
+                          size: 20,
+                        ),
+                        onPressed: () {
+                          ctrl.setAssetType(null);
+                          ctrl.assetTypeSearchController.clear();
+                        },
+                      ),
+                    IconButton(
+                      icon: Icon(
+                        ctrl.isAssetTypeListVisible
+                            ? Icons.keyboard_arrow_up_rounded
+                            : Icons.keyboard_arrow_down_rounded,
+                        color: AppColors.white,
+                      ),
+                      onPressed: () {
+                        ctrl.isAssetTypeListVisible =
+                            !ctrl.isAssetTypeListVisible;
+                        ctrl.update(['checkout_filter_update']);
+                      },
+                    ),
                   ],
-                  selectedValue: null,
-                  onChanged: null,
-                  isTitleRequired: true,
-                  hintTextColor: AppColors.white,
-                  isSearchable: false,
-                  hintText: "Search and select status",
-                )
-              : TitleDropdown(
-                  title: "",
-                  isDence: true,
-                  textStyle: AppTextStyle.largeNormalText
-                      .copyWith(color: AppColors.white),
-                  items: statuses,
-                  selectedValue: validSelectedValue,
-                  onChanged: (value) {
-                    controller.setStatus(value);
-                  },
-                  isTitleRequired: true,
-                  hintTextColor: AppColors.white,
-                  isSearchable: true,
-                  hintText: "Search and select status",
                 ),
+              ),
+            ),
+            if (ctrl.isAssetTypeListVisible)
+              Container(
+                constraints: const BoxConstraints(maxHeight: 200),
+                margin: const EdgeInsets.only(top: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.cardBackgroundColor,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.1),
+                  ),
+                 
+                ),
+                child: filteredAssetTypes.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          'Data Not Found',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.textGreyColor,
+                          ),
+                        ),
+                      )
+                    : ListView.builder(
+                        shrinkWrap: true,
+                        padding: EdgeInsets.zero,
+                        itemCount: filteredAssetTypes.length,
+                        itemBuilder: (context, index) {
+                          final item = filteredAssetTypes[index];
+                          final isSelected =
+                              item['id'] == ctrl.tempSelectAssetCategoryId;
+                          return InkWell(
+                            onTap: () {
+                              ctrl.setAssetType(item['id']);
+                              ctrl.assetTypeSearchController.text =
+                                  item['name'] ?? '';
+                              ctrl.isAssetTypeListVisible = false;
+                              ctrl.update(['checkout_filter_update']);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              color: isSelected
+                                  ? AppColors.parentBgColor
+                                      .withValues(alpha: 0.1)
+                                  : AppColors.transparent,
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      item['name'] ?? '',
+                                      style: AppTextStyle.mediumNormalText
+                                          .copyWith(
+                                        color: isSelected
+                                            ? AppColors.parentBgColor
+                                            : AppColors.white,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w600
+                                            : FontWeight.normal,
+                                      ),
+                                    ),
+                                  ),
+                                  if (isSelected)
+                                    const Icon(
+                                      Icons.check_circle,
+                                      color: AppColors.parentBgColor,
+                                      size: 20,
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+          ],
         );
       },
     );
   }
+
+
 
   Widget _buildValidFromFilter(AssetCheckoutController controller, BuildContext context) {
     return GetBuilder<AssetCheckoutController>(
@@ -373,7 +461,187 @@ class CheckoutFilterWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildValidTillFilter(AssetCheckoutController controller, BuildContext context) {
+  Widget _buildStatusFilter(AssetCheckoutController controller) {
+    return GetBuilder<AssetCheckoutController>(
+      id: 'checkout_filter_update',
+      builder: (ctrl) {
+        final visibleStatuses = ctrl.filterStatuses.where((item) {
+          final id = (item['id'] ?? '').trim().toLowerCase();
+          final name = (item['name'] ?? '').trim().toLowerCase();
+          return id.isNotEmpty &&
+              name.isNotEmpty &&
+              id != 'select status' &&
+              name != 'select status';
+        }).toList();
+
+        final selectedStatusName = ctrl.filterStatuses
+            .firstWhereOrNull((item) => item['id'] == ctrl.tempSelectedStatus)?['name'];
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Status',
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            8.height,
+            TextFormField(
+              readOnly: true,
+              onTap: () {
+                ctrl.isStatusListVisible = !ctrl.isStatusListVisible;
+                ctrl.isAssetTypeListVisible = false;
+                ctrl.update(['checkout_filter_update']);
+              },
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+              ),
+              decoration: InputDecoration(
+                hintText: selectedStatusName ?? 'Select status',
+                hintStyle: AppTextStyle.mediumNormalText.copyWith(
+                  color: selectedStatusName != null
+                      ? AppColors.white
+                      : AppColors.textGreyColor,
+                ),
+                fillColor: AppColors.cardBackgroundColor,
+                filled: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: AppColors.textGreyColor.withValues(alpha: 0.3),
+                  ),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(
+                    color: AppColors.textGreyColor.withValues(alpha: 0.3),
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: AppColors.parentBgColor,
+                  ),
+                ),
+                suffixIcon: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (ctrl.tempSelectedStatus != null)
+                      IconButton(
+                        icon: const Icon(
+                          Icons.clear,
+                          color: AppColors.white,
+                          size: 20,
+                        ),
+                        onPressed: () {
+                          ctrl.setStatus(null);
+                        },
+                      ),
+                    IconButton(
+                      icon: Icon(
+                        ctrl.isStatusListVisible
+                            ? Icons.keyboard_arrow_up_rounded
+                            : Icons.keyboard_arrow_down_rounded,
+                        color: AppColors.white,
+                      ),
+                      onPressed: () {
+                        ctrl.isStatusListVisible = !ctrl.isStatusListVisible;
+                        ctrl.isAssetTypeListVisible = false;
+                        ctrl.update(['checkout_filter_update']);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (ctrl.isStatusListVisible)
+              Container(
+                constraints: const BoxConstraints(maxHeight: 200),
+                margin: const EdgeInsets.only(top: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.cardBackgroundColor,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.1),
+                  ),
+                 
+                ),
+                child: visibleStatuses.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Text(
+                          'Data Not Found',
+                          style: AppTextStyle.mediumNormalText.copyWith(
+                            color: AppColors.textGreyColor,
+                          ),
+                        ),
+                      )
+                    : ListView.builder(
+                        shrinkWrap: true,
+                        padding: EdgeInsets.zero,
+                        itemCount: visibleStatuses.length,
+                        itemBuilder: (context, index) {
+                          final item = visibleStatuses[index];
+                          final isSelected =
+                              item['id'] == ctrl.tempSelectedStatus;
+                          return InkWell(
+                            onTap: () => ctrl.setStatus(
+                              (item['id'] ?? '').isEmpty ? null : item['id'],
+                            ),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 12,
+                              ),
+                              color: isSelected
+                                  ? AppColors.parentBgColor.withValues(alpha: 0.1)
+                                  : AppColors.transparent,
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      item['name'] ?? '',
+                                      style: AppTextStyle.mediumNormalText
+                                          .copyWith(
+                                        color: isSelected
+                                            ? AppColors.parentBgColor
+                                            : AppColors.white,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w600
+                                            : FontWeight.normal,
+                                      ),
+                                    ),
+                                  ),
+                                  if (isSelected)
+                                    const Icon(
+                                      Icons.check_circle,
+                                      color: AppColors.parentBgColor,
+                                      size: 20,
+                                    ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildValidTillFilter(
+    AssetCheckoutController controller,
+    BuildContext context,
+  ) {
     return GetBuilder<AssetCheckoutController>(
       id: 'date_filter_update',
       builder: (ctrl) {
@@ -384,12 +652,15 @@ class CheckoutFilterWidget extends StatelessWidget {
               color: AppColors.cardBackgroundColor,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: AppColors.textGreyColor.withValues(alpha:0.3),
+                color: AppColors.textGreyColor.withValues(alpha: 0.3),
                 width: 1,
               ),
             ),
             child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 8,
+              ),
               title: Text(
                 ctrl.tempSelectedValidTill != null
                     ? DateTimeConversion.formatBackendDateWithIST(
@@ -408,7 +679,8 @@ class CheckoutFilterWidget extends StatelessWidget {
                 size: 20,
               ),
               onTap: () async {
-                final DateTime? picked = await CalendarHelper.showCustomCalendar(
+                final DateTime? picked =
+                    await CalendarHelper.showCustomCalendar(
                   context: context,
                   initialDate: ctrl.tempSelectedValidTill ??
                       ctrl.tempSelectedValidFrom ??
@@ -425,45 +697,6 @@ class CheckoutFilterWidget extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-
-  Widget _buildLoadingState(String message) {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Row(
-        children: [
-          const SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                AppColors.parentBgColor,
-              ),
-            ),
-          ),
-          16.width,
-          Text(
-            message,
-            style: AppTextStyle.mediumNormalText.copyWith(
-              color: AppColors.textGreyColor,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-  
-  Widget _buildEmptyState() {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Text(
-        'No data found',
-        style: AppTextStyle.mediumNormalText.copyWith(
-          color: AppColors.textGreyColor,
-        ),
-      ),
     );
   }
 
@@ -498,80 +731,37 @@ class CheckoutFilterWidget extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              backgroundColor: Colors.transparent,
-              side: const BorderSide(color: AppColors.redColor),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              padding: const EdgeInsets.symmetric(vertical: 16),
-            ),
+          child: ElevatedButton.icon(
             onPressed: () {
-              controller.clearAllCheckoutFilters();
+              final filters = controller.getCheckoutFilters();
+              onApplyFilters(filters);
+              LocalStorageKeyStrings.appNavKey.currentState?.pop();
             },
-            child: Text(
-              'Clear All',
-              style: AppTextStyle.mediumNormalText.copyWith(
-                color: AppColors.redColor,
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
+            icon: const Icon(Icons.save, color: AppColors.white),
+            label: const Text('Apply', style: TextStyle(color: AppColors.white)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.parentBgColor,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
               ),
             ),
           ),
         ),
         12.width,
         Expanded(
-          flex: 2,
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  AppColors.parentBgColor,
-                  AppColors.parentBgColor.withValues(alpha:0.8),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.parentBgColor.withValues(alpha:0.4),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
+          child: OutlinedButton.icon(
+            onPressed: controller.clearAllCheckoutFilters,
+            icon: const Icon(Icons.close, color: AppColors.white),
+            label: const Text(
+              'Clear All',
+              style: TextStyle(color: AppColors.white),
             ),
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.transparent,
-                shadowColor: Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 16),
-              ),
-              onPressed: () {
-                final filters = controller.getCheckoutFilters();
-                onApplyFilters(filters);
-                Navigator.pop(context);
-              },
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(
-                    Icons.check_circle_rounded,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                  8.width,
-                  Text(
-                    'Apply Filters',
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.white,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                ],
+            style: OutlinedButton.styleFrom(
+              side: const BorderSide(color: AppColors.textGreyColor),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
               ),
             ),
           ),

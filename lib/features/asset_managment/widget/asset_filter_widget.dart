@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
 import '../controller/asset_filter_controller.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/extension/sized_box_extension.dart';
@@ -20,6 +21,12 @@ class AssetFilterWidget extends StatelessWidget {
     required this.onClearAll,
     this.initialFilters,
   }) : super(key: key);
+
+  String _formatDropdownLabel(String value) {
+    final formatted = value.replaceAll('_', ' ').trim().toLowerCase();
+    if (formatted.isEmpty) return formatted;
+    return formatted[0].toUpperCase() + formatted.substring(1);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +108,7 @@ class AssetFilterWidget extends StatelessWidget {
                             ),
                             child: const Icon(
                               Icons.close_rounded,
-                              color: Colors.white,
+                              color: AppColors.white,
                               size: 20,
                             ),
                           ),
@@ -117,7 +124,7 @@ class AssetFilterWidget extends StatelessWidget {
                     // Priority filter
                     TitleDropdown(
                       title: "Priority",
-                      hintText: "Select priority",
+                      hintText: "All priority",
                       hintTextColor: AppColors.textGreyColor,
                       textStyle: AppTextStyle.mediumNormalText.copyWith(
                         color: AppColors.white,
@@ -127,10 +134,13 @@ class AssetFilterWidget extends StatelessWidget {
                       items: controller.priorities
                           .map((e) => {
                                 'id': e,
-                                'name': e.toUpperCase(),
+                                'name': _formatDropdownLabel(e),
                               })
                           .toList(),
-                      selectedValue: controller.selectedPriority,
+                      selectedValue:
+                          controller.selectedPriority == 'all priority'
+                              ? null
+                              : controller.selectedPriority,
                       onChanged: controller.updateSelectedPriority,
                     ),
                     16.height,
@@ -138,7 +148,7 @@ class AssetFilterWidget extends StatelessWidget {
                     // Request type filter
                     TitleDropdown(
                       title: "Request Type",
-                      hintText: "Select request type",
+                      hintText: "All request type",
                       hintTextColor: AppColors.textGreyColor,
                       textStyle: AppTextStyle.mediumNormalText.copyWith(
                         color: AppColors.white,
@@ -148,18 +158,21 @@ class AssetFilterWidget extends StatelessWidget {
                       items: controller.requestTypes
                           .map((e) => {
                                 'id': e,
-                                'name': e.toUpperCase(),
+                                'name': _formatDropdownLabel(e),
                               })
                           .toList(),
-                      selectedValue: controller.selectedRequestType,
+                      selectedValue:
+                          controller.selectedRequestType == 'all request type'
+                              ? null
+                              : controller.selectedRequestType,
                       onChanged: controller.updateSelectedRequestType,
                     ),
                     16.height,
-                   
+
                     // Status filter
                     TitleDropdown(
                       title: "Status",
-                      hintText: "Select status",
+                      hintText: "All status",
                       hintTextColor: AppColors.textGreyColor,
                       textStyle: AppTextStyle.mediumNormalText.copyWith(
                         color: AppColors.white,
@@ -169,101 +182,62 @@ class AssetFilterWidget extends StatelessWidget {
                       items: controller.statuses
                           .map((e) => {
                                 'id': e,
-                                'name': e
-                                    .replaceAll('_', ' ')
-                                    .toUpperCase(),
+                                'name': _formatDropdownLabel(e),
                               })
                           .toList(),
-                      selectedValue: controller.selectedStatus,
+                      selectedValue: controller.selectedStatus == 'all status'
+                          ? null
+                          : controller.selectedStatus,
                       onChanged: controller.updateSelectedStatus,
                     ),
                     20.height,
-                   
+
                     // Action buttons
                     Row(
                       children: [
                         Expanded(
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              side: const BorderSide(color: AppColors.redColor),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 16,
-                              ),
-                            ),
+                          child: ElevatedButton.icon(
                             onPressed: () {
-                              controller.onClearAll();
-                              onClearAll();
+                              final filters = controller.getAppliedFilters();
+                              onApplyFilters(filters);
+                              LocalStorageKeyStrings.appNavKey.currentState?.pop();
                             },
-                            child: Text(
-                              'Clear All',
-                              style: AppTextStyle.mediumNormalText.copyWith(
-                                color: AppColors.redColor,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
+                            icon: const Icon(Icons.save, color: AppColors.white),
+                            label: const Text(
+                              'Apply',
+                              selectionColor: AppColors.white,
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.parentBgColor,
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
                               ),
                             ),
                           ),
                         ),
                         12.width,
                         Expanded(
-                          flex: 2,
-                          child: Container(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  AppColors.parentBgColor,
-                                  AppColors.parentBgColor.withValues(alpha:0.8),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: AppColors.parentBgColor
-                                      .withValues(alpha:0.4),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              controller.onClearAll();
+                              onClearAll();
+                            },
+                            icon: const Icon(
+                              Icons.close,
+                              color: AppColors.white,
                             ),
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                shadowColor: Colors.transparent,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                ),
+                            label: const Text(
+                              'Clear All',
+                              selectionColor: AppColors.white,
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              side: const BorderSide(
+                                color: AppColors.textGreyColor,
                               ),
-                              onPressed: () {
-                                final filters = controller.getAppliedFilters();
-                                onApplyFilters(filters);
-                                Navigator.of(context).pop();
-                              },
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(
-                                    Icons.check_circle_rounded,
-                                    color: Colors.white,
-                                    size: 20,
-                                  ),
-                                  8.width,
-                                  Text(
-                                    'Apply Filters',
-                                    style: AppTextStyle.mediumNormalText
-                                        .copyWith(
-                                      color: AppColors.white,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                ],
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
                               ),
                             ),
                           ),

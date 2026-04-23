@@ -449,7 +449,7 @@ PrimaryElevatedButton(
                         checkoutController.clearData();
                         await LocalStorageKeyStrings.appNavKey.currentContext
                             ?.push(AppRoutes.addCheckoutScreen);
-                        checkoutController.getAllAssetCheckoutRequest();
+                        await checkoutController.refreshData();
                       },
                       buttonColor: AppColors.parentBgColor,
                       fontSize: 14,
@@ -511,10 +511,10 @@ PrimaryElevatedButton(
                       return Container(
                         margin: const EdgeInsets.only(bottom: 10),
                         child: InkWell(
-                          onTap: () {
+                          onTap: () async {
                             final clientId = GetStorage()
                                 .read(LocalStorageKeyStrings.clientId);
-                            context.push(
+                            await context.push(
                               AppRoutes.assetRequestDetailWithTabsScreen,
                               extra: {
                                 'requestId': checkout.id,
@@ -522,6 +522,7 @@ PrimaryElevatedButton(
                                 'isCheckout': true,
                               },
                             );
+                            await checkoutController.refreshData();
                           },
                           child: AddAssetCheckoutCard(
                             assetName: checkout.asset.assetCategory.subType !=
