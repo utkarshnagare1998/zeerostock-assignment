@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import '../model/regularization_response_model.dart';
 import '../../profile/controller/profile_controller.dart';
@@ -1001,6 +1002,16 @@ Widget _buildHybridWorkContent(LeaveController controller) {
 
 String _displayLeaveType(String? raw) {
   final key = (raw ?? '').toLowerCase().trim();
+
+  final String roleName =
+      GetStorage().read(LocalStorageKeyStrings.roleName)?.toString().toLowerCase() ??
+          '';
+  final bool isCandidate = roleName == 'candidate';
+
+  if (isCandidate && (key == 'unpaid leave' || key == 'unpaid_leave')) {
+    return 'Leave';
+  }
+
   switch (key) {
     case 'unpaid_leave':
       return 'Unpaid Leave';
