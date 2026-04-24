@@ -164,4 +164,8 @@ class EndPoint {
   static const String hybridWorkRequestUrl = '$_apiPath/hybrid-overide-request/client/';
   static const String taskDetailsUrl = '$_apiPath/task';
   static const String paymentProviderGatewayUrl = '$_apiPath/payment-provider';
+
+   // --- Health Check ---
+  static String healthCheckUrl = 'https://$appBaseUrl/health-check';
+
 }
