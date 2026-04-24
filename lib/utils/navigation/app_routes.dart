@@ -86,4 +86,5 @@ class AppRoutes {
   static const String gatePassScreen = '/gatepass';
   static const String createGatePassScreen = '/create-gatepass';
   static const String gatePassRequestScreen = '/gatepass-request';
+  static const String maintenance = '/maintenance';
 }

@@ -46,6 +46,7 @@ import '../../features/trip_details/controller/trip_details_controller.dart';
 import '../../features/trip_details/view/trip_details_screen.dart';
 import '../../features/employeepip/view/employee_pip_screen.dart';
 import '../../features/employeepip/view/employee_pip_task_screen.dart';
+import '../../features/maintenance/maintenance_screen.dart';
 
 import '../../features/asset_managment/controller/asset_draaggable_fab_controller.dart';
 import '../../features/asset_managment/controller/asset_filter_controller.dart';
@@ -353,7 +354,7 @@ class AppRouter {
       GoRoute(
         name: AppRoutes.leaveApplyScreen,
         path: AppRoutes.leaveApplyScreen,
-        pageBuilder: (context, state) {
+           pageBuilder: (context, state) {
           Get.lazyPut<LeaveController>(
             () => LeaveController(),
           );
@@ -526,7 +527,7 @@ class AppRouter {
       GoRoute(
         name: AppRoutes.createGatePassScreen,
         path: AppRoutes.createGatePassScreen,
-          pageBuilder: (context, state) {
+             pageBuilder: (context, state) {
             final gatepass = state.extra as Gatepass?;
             Get.lazyPut<GatepassController>(() => GatepassController());
             return hcCustomTransitionPage(CreateGatepassScreen(
@@ -833,10 +834,10 @@ class AppRouter {
       GoRoute(
         name: AppRoutes.examScreen,
         path: AppRoutes.examScreen,
-          pageBuilder: (context, state) {
+        pageBuilder: (context, state) {
             Get.lazyPut<ExamController>(
                 () => ExamController());
-            return hcCustomTransitionPage(const ExamScreen());
+          return hcCustomTransitionPage(const ExamScreen());
           }),
       GoRoute(
         name: AppRoutes.resultScreen,
@@ -888,7 +889,7 @@ class AppRouter {
         name: AppRoutes.hybridApplyScreen,
         path: AppRoutes.hybridApplyScreen,
         pageBuilder: (context, state) {
-           Get.lazyPut<LeaveController>(() => LeaveController());
+          Get.lazyPut<LeaveController>(() => LeaveController());
           return hcCustomTransitionPage(const ApplyHybridWorkRequestScreen());
         },
       ),
@@ -913,6 +914,13 @@ class AppRouter {
                 requestId: requestId,
                 reason: reason,
               ));
+        },
+      ),
+      GoRoute(
+        name: AppRoutes.maintenance,
+        path: AppRoutes.maintenance,
+        pageBuilder: (context, state) {
+          return hcCustomTransitionPage(const MaintenanceScreen());
         },
       ),
     ],
