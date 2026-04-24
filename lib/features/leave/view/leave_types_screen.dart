@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:go_router/go_router.dart';
 import 'package:office_book_app/utils/constants/local_storage_key_strings.dart';
+import 'package:get_storage/get_storage.dart';
 
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -99,6 +100,16 @@ class LeaveTypesScreen extends StatelessWidget {
 
 String _displayLeaveType(String? raw) {
   final key = (raw ?? '').toLowerCase().trim();
+
+  final String roleName =
+      GetStorage().read(LocalStorageKeyStrings.roleName)?.toString().toLowerCase() ??
+          '';
+  final bool isCandidate = roleName == 'candidate';
+
+  if (isCandidate && (key == 'unpaid leave' || key == 'unpaid_leave')) {
+    return 'Leave';
+  }
+
   switch (key) {
     case 'unpaid_leave':
       return 'Unpaid Leave';
