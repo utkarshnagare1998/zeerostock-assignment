@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:get_storage/get_storage.dart';
 import 'package:go_router/go_router.dart';
 import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/navigation/app_routes.dart';
@@ -143,7 +144,18 @@ void initState() {
     );
   }
 
-  String _formatLeaveType(String raw) {
+  String _formatLeaveType(String raw, {String? requesterRole}) {
+    final String loggedInRole =
+        GetStorage().read(LocalStorageKeyStrings.roleName)?.toString().toLowerCase() ??
+            '';
+    final bool isCandidate = loggedInRole == 'candidate' || 
+                             (requesterRole?.toLowerCase() == 'candidate');
+
+    final normalized = raw.toLowerCase().trim();
+    if (isCandidate && (normalized == 'unpaid leave' || normalized == 'unpaid_leave')) {
+      return 'Leave';
+    }
+
     return raw
         .split('_')
         .map((w) => w.isEmpty ? w : '${w[0].toUpperCase()}${w.substring(1).toLowerCase()}')
@@ -164,7 +176,12 @@ void initState() {
   }
 
   Widget _buildLeaveDetailsCard(LeaveRequest leaveRequest) {
-    final leaveTypeName = _formatLeaveType(leaveRequest.leaveTypeDetails.name);
+    final leaveTypeName = _formatLeaveType(
+      leaveRequest.leaveTypeDetails.name,
+      requesterRole: (leaveRequest.user?.userMapping != null && leaveRequest.user!.userMapping.isNotEmpty)
+          ? leaveRequest.user!.userMapping.first.role.name
+          : null,
+    );
     final fromDate = leaveRequest.leaveFrom != null
         ? DateTimeConversion.formatBackendDateWithIST(leaveRequest.leaveFrom.toString())
         : '-';

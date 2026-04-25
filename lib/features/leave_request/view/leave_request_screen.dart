@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:get_storage/get_storage.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/extension/sized_box_extension.dart';
 import '../../../utils/logger_service.dart';
 
@@ -74,9 +76,20 @@ class _LeaveRequestState extends State<LeaveRequest> {
     return noOfDays.toString();
   }
 
-  String _formatLeaveType(String? leaveType) {
+  String _formatLeaveType(String? leaveType, {String? requesterRole}) {
     if (leaveType == null || leaveType.isEmpty) {
       return "Unknown Leave Type";
+    }
+
+    final String loggedInRole =
+        GetStorage().read(LocalStorageKeyStrings.roleName)?.toString().toLowerCase() ??
+            '';
+    final bool isCandidate = loggedInRole == 'candidate' || 
+                             (requesterRole?.toLowerCase() == 'candidate');
+
+    final normalized = leaveType.toLowerCase().trim();
+    if (isCandidate && (normalized == 'unpaid leave' || normalized == 'unpaid_leave')) {
+      return 'Leave';
     }
     
     final words = leaveType.split(RegExp(r'[\s_-]+'));
@@ -219,7 +232,10 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                             "Unknown User",
                                         lastname: request.user?.lastName ??
                                             "Unknown User",
-                                        leaveType: _formatLeaveType(request.leaveTypeDetails.name),
+                                        leaveType: _formatLeaveType(request.leaveTypeDetails.name, 
+                                            requesterRole: (request.user?.userMapping != null && request.user!.userMapping.isNotEmpty) 
+                                                ? request.user!.userMapping.first.role.name 
+                                                : null),
                                         status: request.status?.name.toLowerCase() ?? "",
                                         fromDate: fromDate,
                                         toDate: toDate,
@@ -260,8 +276,10 @@ class _LeaveRequestState extends State<LeaveRequest> {
                                             ? () {
                                                 EnhancedCancelReasonSheet
                                                     .showCancelSheet(
-                                                  leaveType:
-                                                      _formatLeaveType(request.leaveType),
+                                                  leaveType: _formatLeaveType(request.leaveTypeDetails.name, 
+                                                      requesterRole: (request.user?.userMapping != null && request.user!.userMapping.isNotEmpty) 
+                                                          ? request.user!.userMapping.first.role.name 
+                                                          : null),
                                                   leaveDate:
                                                       request.leaveFrom!,
                                                   addCallBack:

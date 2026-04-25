@@ -1679,7 +1679,10 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                         index: index,
                         firstname: request.user?.firstName ?? "Unknown User",
                         lastname: request.user?.lastName ?? "Unknown User",
-                        leaveType: _formatLeaveType(request.leaveTypeDetails.name),
+                        leaveType: _formatLeaveType(request.leaveTypeDetails.name, 
+                            requesterRole: (request.user?.userMapping != null && request.user!.userMapping.isNotEmpty) 
+                                ? request.user!.userMapping.first.role.name 
+                                : null),
                         status: request.status?.name.toLowerCase() ?? "",
                         fromDate: fromDate,
                         toDate: toDate,
@@ -1711,7 +1714,10 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                             ? () {
                                 final DateTime safeDate = request.leaveFrom ?? request.leaveTill ?? DateTime.now();
                                 EnhancedCancelReasonSheet.showCancelSheet(
-                                  leaveType: _formatLeaveType(request.leaveTypeDetails.name),
+                                  leaveType: _formatLeaveType(request.leaveTypeDetails.name, 
+                                    requesterRole: (request.user?.userMapping != null && request.user!.userMapping.isNotEmpty) 
+                                        ? request.user!.userMapping.first.role.name 
+                                        : null),
                                   leaveDate: safeDate,
                                   leaveFrom: request.leaveFrom ?? safeDate,
                                   leaveTill: request.leaveTill ?? safeDate,
@@ -2546,9 +2552,20 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
     return noOfDays.toString();
   }
 
-  String _formatLeaveType(String? leaveType) {
+  String _formatLeaveType(String? leaveType, {String? requesterRole}) {
     if (leaveType == null || leaveType.isEmpty) {
       return "Unknown Leave Type";
+    }
+
+    final String loggedInRole =
+        GetStorage().read(LocalStorageKeyStrings.roleName)?.toString().toLowerCase() ??
+            '';
+    final bool isCandidate = loggedInRole == 'candidate' || 
+                             (requesterRole?.toLowerCase() == 'candidate');
+
+    final normalized = leaveType.toLowerCase().trim();
+    if (isCandidate && (normalized == 'unpaid leave' || normalized == 'unpaid_leave')) {
+      return 'Leave';
     }
 
     final words = leaveType.split(RegExp(r'[\s_-]+'));

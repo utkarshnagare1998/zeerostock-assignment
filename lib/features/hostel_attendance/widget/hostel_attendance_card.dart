@@ -133,7 +133,7 @@ class HostelAttendanceCard extends StatelessWidget {
                                           }
                                         },
                                         child: Text(
-                                          'ID: ${student.uniqueNo ?? 'N/A'}',
+                                          'ID: ${student.uniqueNo ?? '--'}',
                                           style: AppTextStyle.smallHeader.copyWith(
                                             color: AppColors.hintTextColor,
                                             fontSize: 12,
