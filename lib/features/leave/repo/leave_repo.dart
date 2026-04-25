@@ -132,7 +132,7 @@ class LeaveRepo implements ILeaveRepo {
       throw errorMessage;
     } catch (e) {
       LoggerService.error(" Unexpected Error (applyLeave): $e");
-      throw 'Failed to apply leave. Please try again.';
+      throw e;
     }
   }
 

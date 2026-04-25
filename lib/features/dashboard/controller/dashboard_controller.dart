@@ -428,7 +428,7 @@ class DashboardController extends GetxController {
         profileController.refreshUsers(); 
       } else {
         hideLoadingDialog();
-        ToastServices.error("Error", response['message'] ?? "Failed to apply leave");
+        ToastServices.error("Error", response['message'] ?? "Failed to apply leaveee");
       }
     } catch (e) {
       hideLoadingDialog();
