@@ -1387,10 +1387,16 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
               return GetBuilder<AssetCheckoutController>(
                 id: 'checkout_filter_update',
                 builder: (checkoutCtrl) {
-                  return CheckoutFilterWidget(
-                    onApplyFilters: (filters) async {
-                      await checkoutCtrl.applyCheckoutFilters(filters: filters);
-                    },
+                  return MediaQuery.removeViewInsets(
+                    context: context,
+                    removeBottom: true,
+                    child: CheckoutFilterWidget(
+                      onApplyFilters: (filters) async {
+                        await checkoutCtrl.applyCheckoutFilters(
+                          filters: filters,
+                        );
+                      },
+                    ),
                   );
                 },
               );
@@ -1399,15 +1405,16 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
         }
       },
     ).then((_) {
-      // Reset draft values when bottom sheet is dismissed.
-      _resetAssetFilterDraftState();
+      final didApply = checkoutController.checkoutFilterSheetApplied();
+      final didClear = checkoutController.consumeCheckoutFilterSheetCleared();
+      if (!didApply && !didClear) {
+        checkoutController.discardCheckoutTempFilters();
+      } else {
+        checkoutController.closeCheckoutFilterDropdowns();
+      }
+      filterController.isUserListVisible = false;
+      filterController.update(['user_dropdown_update']);
     });
-  }
-
-  void _resetAssetFilterDraftState() {
-    filterController.syncFiltersFromAssetsController(controller);
-    filterController.isUserListVisible = false;
-    filterController.update(['user_dropdown_update']);
   }
 
   String _getStatusLabel(String status) {

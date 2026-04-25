@@ -22,67 +22,76 @@ class CheckoutFilterWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetBuilder<AssetCheckoutController>(
       builder: (controller) {
-        return Container(
-          height: MediaQuery.of(context).size.height * 0.72,
-          decoration: BoxDecoration(
-            color: AppColors.cardBackgroundColor,
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(28),
+        return WillPopScope(
+          onWillPop: () async {
+            if (MediaQuery.of(context).viewInsets.bottom > 0) {
+              FocusScope.of(context).unfocus();
+              return false;
+            }
+            return true;
+          },
+          child: Container(
+            height: MediaQuery.of(context).size.height * 0.72,
+            decoration: BoxDecoration(
+              color: AppColors.cardBackgroundColor,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.3),
+                  blurRadius: 20,
+                  offset: const Offset(0, -5),
+                ),
+              ],
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.3),
-                blurRadius: 20,
-                offset: const Offset(0, -5),
-              ),
-            ],
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.only(
-                left: 20,
-                right: 20,
-                top: 8,
+            child: SafeArea(
+              child: Padding(
+                padding:  EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  top: 8,
                 bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.max,
-                children: [
-                  Container(
-                    width: 40,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 20),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.3),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-
-                  _buildHeader(context),
-                  20.height,
-
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          _buildUserFilter(controller),
-                          16.height,
-                          _buildAssetTypeFilter(controller),
-                          16.height,
-                          _buildStatusFilter(controller),
-                          16.height,
-                          _buildValidFromFilter(controller, context),
-                          16.height,
-                          _buildValidTillFilter(controller, context),
-                        ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.max,
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 4,
+                      margin: const EdgeInsets.only(bottom: 20),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
-                  ),
 
-                  20.height,
+                    _buildHeader(context, controller),
+                    20.height,
 
-                  _buildActionButtons(context, controller),
-                ],
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            _buildUserFilter(controller),
+                            16.height,
+                            _buildAssetTypeFilter(controller),
+                            16.height,
+                            _buildStatusFilter(controller),
+                            16.height,
+                            _buildValidFromFilter(controller, context),
+                            16.height,
+                            _buildValidTillFilter(controller, context),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    20.height,
+
+                    _buildActionButtons(context, controller),
+                  ],
+                ),
               ),
             ),
           ),
@@ -91,7 +100,10 @@ class CheckoutFilterWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(
+    BuildContext context,
+    AssetCheckoutController controller,
+  ) {
     return Row(
       children: [
         Container(
@@ -117,7 +129,10 @@ class CheckoutFilterWidget extends StatelessWidget {
         ),
         const Spacer(),
         IconButton(
-          onPressed: () => LocalStorageKeyStrings.appNavKey.currentState?.pop(),
+          onPressed: () {
+            controller.closeCheckoutFilterDropdowns();
+            LocalStorageKeyStrings.appNavKey.currentState?.pop();
+          },
           icon: Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
@@ -145,6 +160,7 @@ class CheckoutFilterWidget extends StatelessWidget {
         return UserFilterDropdownWidget(
           controller: filterCtrl,
           title: 'Select User',
+          onOpened: controller.closeCheckoutFilterDropdowns,
           onChanged: (value) {
             // value is the user ID on selection, or empty string on clear
             controller.setUserId(value.isEmpty ? null : value);
@@ -250,10 +266,8 @@ class CheckoutFilterWidget extends StatelessWidget {
                 ctrl.isAssetTypeListVisible = true;
                 ctrl.update(['checkout_filter_update']);
               },
-              onChanged: (_) {
-                ctrl.tempSelectAssetCategoryId = null;
-                ctrl.isAssetTypeListVisible = true;
-                ctrl.update(['checkout_filter_update']);
+              onChanged: (value) {
+                ctrl.onAssetTypeFilterSearchChanged(value);
               },
               style: AppTextStyle.mediumNormalText.copyWith(
                 color: AppColors.white,
@@ -304,7 +318,6 @@ class CheckoutFilterWidget extends StatelessWidget {
                         ),
                         onPressed: () {
                           ctrl.setAssetType(null);
-                          ctrl.assetTypeSearchController.clear();
                         },
                       ),
                     IconButton(
@@ -337,7 +350,8 @@ class CheckoutFilterWidget extends StatelessWidget {
                  
                 ),
                 child: filteredAssetTypes.isEmpty
-                    ? Padding(
+                    ? Container(
+                        width: double.infinity,
                         padding: const EdgeInsets.all(16),
                         child: Text(
                           'Data Not Found',
@@ -357,8 +371,6 @@ class CheckoutFilterWidget extends StatelessWidget {
                           return InkWell(
                             onTap: () {
                               ctrl.setAssetType(item['id']);
-                              ctrl.assetTypeSearchController.text =
-                                  item['name'] ?? '';
                               ctrl.isAssetTypeListVisible = false;
                               ctrl.update(['checkout_filter_update']);
                             },
@@ -424,7 +436,8 @@ class CheckoutFilterWidget extends StatelessWidget {
               ),
             ),
             child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              dense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               title: Text(
                 ctrl.tempSelectedValidFrom != null
                     ? DateTimeConversion.formatBackendDateWithIST(
@@ -657,9 +670,10 @@ class CheckoutFilterWidget extends StatelessWidget {
               ),
             ),
             child: ListTile(
+              dense: true,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
-                vertical: 8,
+                vertical: 4,
               ),
               title: Text(
                 ctrl.tempSelectedValidTill != null
@@ -732,9 +746,10 @@ class CheckoutFilterWidget extends StatelessWidget {
       children: [
         Expanded(
           child: ElevatedButton.icon(
-            onPressed: () {
+            onPressed: () async {
+              controller.markCheckoutFilterSheetApplied();
               final filters = controller.getCheckoutFilters();
-              onApplyFilters(filters);
+              await Future.sync(() => onApplyFilters(filters));
               LocalStorageKeyStrings.appNavKey.currentState?.pop();
             },
             icon: const Icon(Icons.save, color: AppColors.white),
@@ -751,7 +766,10 @@ class CheckoutFilterWidget extends StatelessWidget {
         12.width,
         Expanded(
           child: OutlinedButton.icon(
-            onPressed: controller.clearAllCheckoutFilters,
+            onPressed: () {
+              controller.markCheckoutFilterSheetCleared();
+              controller.clearAllCheckoutFilters();
+            },
             icon: const Icon(Icons.close, color: AppColors.white),
             label: const Text(
               'Clear All',

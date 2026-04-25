@@ -275,6 +275,10 @@ class LeaveController extends GetxController {
     if (stats == null || stats.isEmpty) return [];
 
     final double totalDays = getCalculatedDays();
+    final String roleName =
+        GetStorage().read(LocalStorageKeyStrings.roleName)?.toString().toLowerCase() ??
+            '';
+    final bool isCandidate = roleName == 'candidate';
 
     final filtered = stats.where((leaveConfig) {
       final rawKey = (leaveConfig.leaveType ?? '').toLowerCase().trim();
@@ -289,6 +293,11 @@ class LeaveController extends GetxController {
     return filtered
         .map((leaveConfig) {
           final name = _displayLeaveTypeName(leaveConfig.leaveType);
+
+          if (isCandidate && _isStrictUnpaidLeaveType(leaveConfig.leaveType)) {
+            return name; 
+          }
+
           final remaining = leaveConfig.remaining ?? 0;
           final remainingStr = (remaining % 1 == 0)
               ? remaining.toInt().toString()
@@ -308,10 +317,24 @@ class LeaveController extends GetxController {
     return normalized == 'unpaidleave' || normalized == 'unpaid';
   }
 
+  bool _isStrictUnpaidLeaveType(String? raw) {
+    if (raw == null) return false;
+    final normalized = raw.toLowerCase().trim();
+    return normalized == 'unpaid leave' || normalized == 'unpaid_leave';
+  }
+
   String _displayLeaveTypeName(String? raw) {
     if (raw == null || raw.trim().isEmpty) return '';
 
     final key = raw.trim();
+    final String roleName =
+        GetStorage().read(LocalStorageKeyStrings.roleName)?.toString().toLowerCase() ??
+            '';
+    final bool isCandidate = roleName == 'candidate';
+
+    if (isCandidate && _isStrictUnpaidLeaveType(key)) {
+      return 'Leave';
+    }
 
     if (key.contains(' ')) {
       return key

@@ -58,6 +58,7 @@ class AssetFilterController extends GetxController {
   String selectedStatus = 'all status';
   String? selectedUserId;
   String? selectedUserName;
+  String userSearchDraft = '';
   bool _isInternalUpdate = false;
   bool hasLocalChanges = false;
 
@@ -269,6 +270,7 @@ class AssetFilterController extends GetxController {
 
   void onUserSearchChanged(String query) {
     if (_isInternalUpdate) return;
+    userSearchDraft = query;
 
     // If the query is actually the selected user name, don't trigger a new search
     if (selectedUserName != null && query == selectedUserName) {
@@ -299,9 +301,20 @@ class AssetFilterController extends GetxController {
     update(['user_dropdown_update']);
   }
 
+  void openUserList() {
+    isUserListVisible = true;
+    update(['user_dropdown_update']);
+  }
+
+  void closeUserList() {
+    isUserListVisible = false;
+    update(['user_dropdown_update']);
+  }
+
   void updateSelectedUser(String? userId, String? userName) {
     selectedUserId = userId;
     selectedUserName = userName;
+    userSearchDraft = userName ?? '';
     hasLocalChanges = true;
    
     _isInternalUpdate = true;
@@ -319,6 +332,7 @@ class AssetFilterController extends GetxController {
   void clearUser() {
     selectedUserId = null;
     selectedUserName = null;
+    userSearchDraft = '';
     hasLocalChanges = true;
     userSearchController.clear();
     loadUsers(); // Refresh the list of all users

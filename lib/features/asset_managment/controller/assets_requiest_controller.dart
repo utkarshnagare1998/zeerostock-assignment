@@ -79,7 +79,7 @@ class AssetsController extends GetxController {
     return valueStr;
   }
 
-  String _sanitizeAssetValue(dynamic value) {
+  String _assetValue(dynamic value) {
     final text = _extractEnumValue(value).trim();
     if (text.isEmpty ||
         text == '-' ||
@@ -97,8 +97,8 @@ class AssetsController extends GetxController {
       if (items is List && items.isNotEmpty) {
         final category = _readRawField(items.first, 'assetCategory') ??
             _readRawField(items.first, 'asset_category');
-        final name = _sanitizeAssetValue(_readRawField(category, 'name'));
-        final subType = _sanitizeAssetValue(_readRawField(category, 'subType'));
+        final name = _assetValue(_readRawField(category, 'name'));
+        final subType = _assetValue(_readRawField(category, 'subType'));
         if (name.isNotEmpty && subType.isNotEmpty) {
           return '$name - $subType';
         }
@@ -112,8 +112,8 @@ class AssetsController extends GetxController {
     } catch (_) {}
 
     try {
-      final name = _sanitizeAssetValue(req.assetCategory?.name);
-      final subType = _sanitizeAssetValue(req.assetCategory?.subType);
+      final name = _assetValue(req.assetCategory?.name);
+      final subType = _assetValue(req.assetCategory?.subType);
       if (name.isNotEmpty && subType.isNotEmpty) {
         return '$name - $subType';
       }
@@ -134,8 +134,8 @@ class AssetsController extends GetxController {
             _readRawField(req, 'asset'),
             'asset_category',
           );
-      final name = _sanitizeAssetValue(_readRawField(category, 'name'));
-      final subType = _sanitizeAssetValue(_readRawField(category, 'subType'));
+      final name = _assetValue(_readRawField(category, 'name'));
+      final subType = _assetValue(_readRawField(category, 'subType'));
       if (name.isNotEmpty && subType.isNotEmpty) {
         return '$name - $subType';
       }
@@ -153,8 +153,8 @@ class AssetsController extends GetxController {
         final asset = _readRawField(details.first, 'asset');
         final category = _readRawField(asset, 'assetCategory') ??
             _readRawField(asset, 'asset_category');
-        final name = _sanitizeAssetValue(_readRawField(category, 'name'));
-        final subType = _sanitizeAssetValue(_readRawField(category, 'subType'));
+        final name = _assetValue(_readRawField(category, 'name'));
+        final subType = _assetValue(_readRawField(category, 'subType'));
         if (name.isNotEmpty && subType.isNotEmpty) {
           return '$name - $subType';
         }
@@ -167,7 +167,7 @@ class AssetsController extends GetxController {
       }
     } catch (_) {}
 
-    final description = _sanitizeAssetValue(req.description);
+    final description = _assetValue(req.description);
     if (description.isNotEmpty) {
       return description;
     }
@@ -207,8 +207,8 @@ class AssetsController extends GetxController {
 
   String _formatRawAssetType(dynamic category) {
     if (category == null) return '';
-    final name = _sanitizeAssetValue(_readRawField(category, 'name'));
-    final subType = _sanitizeAssetValue(
+    final name = _assetValue(_readRawField(category, 'name'));
+    final subType = _assetValue(
       _readRawField(category, 'subType') ?? _readRawField(category, 'sub_type'),
     );
 
@@ -274,14 +274,14 @@ class AssetsController extends GetxController {
     } catch (_) {}
 
     try {
-      final uniqueIdentifier = _sanitizeAssetValue(
+      final uniqueIdentifier = _assetValue(
             _readRawField(_readRawField(req, 'asset'), 'uniqueIdentifier'),
           )
           .isNotEmpty
-          ? _sanitizeAssetValue(
+          ? _assetValue(
               _readRawField(_readRawField(req, 'asset'), 'uniqueIdentifier'),
             )
-          : _sanitizeAssetValue(
+          : _assetValue(
               _readRawField(_readRawField(req, 'asset'), 'unique_identifier'),
             );
       if (uniqueIdentifier.isNotEmpty) {
@@ -289,7 +289,7 @@ class AssetsController extends GetxController {
       }
     } catch (_) {}
 
-    final description = _sanitizeAssetValue(req.description);
+    final description = _assetValue(req.description);
     if (description.isNotEmpty) {
       return description;
     }

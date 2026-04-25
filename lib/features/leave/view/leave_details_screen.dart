@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../controller/leave_details_controller.dart';
+import 'package:get_storage/get_storage.dart';
+import '../../../utils/constants/local_storage_key_strings.dart';
 import '../../../utils/constants/app_colors.dart';
 import '../../../utils/date_conversion.dart';
 import '../../../utils/themes/app_text_style.dart';
@@ -365,6 +367,16 @@ class LeaveDetailsScreen extends StatelessWidget {
   String _displayLeaveType(String? raw) {
     if (raw == null) return '-';
     final key = raw.toLowerCase().trim();
+
+    final String roleName =
+        GetStorage().read(LocalStorageKeyStrings.roleName)?.toString().toLowerCase() ??
+            '';
+    final bool isCandidate = roleName == 'candidate';
+
+    if (isCandidate && (key == 'unpaid leave' || key == 'unpaid_leave')) {
+      return 'Leave';
+    }
+
     switch (key) {
       case 'unpaid_leave':
         return 'Unpaid Leave';

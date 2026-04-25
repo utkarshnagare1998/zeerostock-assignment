@@ -134,6 +134,7 @@ class BottomNavBarController extends GetxController {
       iconIndex: 10,
       route: AppRoutes.hostelFees,
       permissionCode: 'HFD',
+      isHostel: true
     ),
     NavigationItem(
       moduleName: 'my_assignment',

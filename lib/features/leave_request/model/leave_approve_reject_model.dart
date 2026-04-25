@@ -209,6 +209,7 @@ class User {
     String? lastName;
     String? phone;
     String? email;
+     List<UserMapping> userMapping;
 
     User({
         this.title,
@@ -217,6 +218,7 @@ class User {
         this.lastName,
         this.phone,
         this.email,
+          required this.userMapping,
     });
 
     factory User.fromJson(Map<String, dynamic> json) => User(
@@ -226,6 +228,7 @@ class User {
         lastName: json["last_name"]?.toString(),
         phone: json["phone"]?.toString(),
         email: json["email"]?.toString(),
+        userMapping: List<UserMapping>.from(json["user_mapping"].map((x) => UserMapping.fromJson(x))),
     );
 
     Map<String, dynamic> toJson() => {
@@ -235,6 +238,26 @@ class User {
         "last_name": lastName,
         "phone": phone,
         "email": email,
+         "user_mapping": List<dynamic>.from(userMapping.map((x) => x.toJson())),
+    };
+}
+class UserMapping {
+    String id;
+    LeaveTypeDetails role;
+
+    UserMapping({
+        required this.id,
+        required this.role,
+    });
+
+    factory UserMapping.fromJson(Map<String, dynamic> json) => UserMapping(
+        id: json["id"],
+        role: LeaveTypeDetails.fromJson(json["role"]),
+    );
+
+    Map<String, dynamic> toJson() => {
+        "id": id,
+        "role": role.toJson(),
     };
 }
 

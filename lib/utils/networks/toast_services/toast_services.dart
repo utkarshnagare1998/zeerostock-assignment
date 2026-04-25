@@ -24,6 +24,8 @@ class ToastServices {
     String? trailingIcon,
     Duration duration = const Duration(seconds: 2),
   }) {
+    String cleanMessage = message.replaceAll(RegExp(r'^Exception\s*[:-]*\s*'), '').trim();
+
     if (LocalStorageKeyStrings.appNavKey.currentContext != null) {
       ScaffoldMessenger.of(LocalStorageKeyStrings.appNavKey.currentContext!)
           .showSnackBar(
@@ -37,7 +39,7 @@ class ToastServices {
           backgroundColor: Colors.transparent,
           content: CustomToastWidget(
             title: title,
-            message: message,
+            message: cleanMessage,
             backgroundColor: backgroundColor,
             textColor: textColor,
             leadingIcon: leadingIcon,
@@ -277,3 +279,4 @@ static void showProgressWithPercentage(String title, int percentage) {
     _disposeNotifiers();
   }
 }
+
