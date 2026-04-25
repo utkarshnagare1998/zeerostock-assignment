@@ -579,36 +579,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     dynamic request,
     int index,
   ) {
-    int? quantity;
-    try {
-      if (request.items != null && request.items.isNotEmpty) {
-        quantity = request.items.fold<int>(0, (sum, item) => sum + (item.quantity ?? 0));
-      }
-    } catch (e) {
-      quantity = null;
-    }
-
-    String assetType = '';
-    try {
-      if (request.items != null && (request.items as List).isNotEmpty) {
-        final item = (request.items as List).first;
-        if (item.assetCategory != null) {
-          assetType = _getStatusAsString(item.assetCategory.name);
-          if (item.assetCategory.subType != null && item.assetCategory.subType.toString().isNotEmpty) {
-            assetType = '$assetType - ${item.assetCategory.subType.toString().toUpperCase()}';
-          }
-        }
-      }
-    } catch (e) {}
-
-    if (assetType.isEmpty) {
-      assetType = _getStatusAsString(request.assetCategory?.name) ;
-      try {
-        if (request.assetCategory?.subType != null && request.assetCategory!.subType.toString().isNotEmpty) {
-          assetType = '$assetType - ${request.assetCategory!.subType.toString().toUpperCase()}';
-        }
-      } catch (e) {}
-    }
+    final AssetRequest assetRequest = controller.pendingRequests[index];
 
     String? approverId;
     try {
@@ -619,16 +590,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       approverId = null;
     }
 
-    final AssetRequest assetRequest = AssetRequest(
-      id: request.assetRequestId ?? '',
-      approverId: approverId,
-      memberName: [_getFirstNameAsString(request.user?.firstName ?? ''), _getLastNameAsString(request.user?.middleName ?? ''), _getLastNameAsString(request.user?.lastName ?? '')].where((e) => e.isNotEmpty).join(' '),
-      assetType: assetType.isEmpty ? 'N/A' : assetType,
-      status: _getStatusAsString(request.status),
-      priority: _getPriorityAsString(request.priority),
-      quantity: quantity,
-      requestType: _getRequestTypeAsString(request.requestType),
-    );
+    final fallbackAssetType = _getAssetTypeNameFromRequest(request);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -683,7 +645,20 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
             remarks: value,
           );
         },
-        request: assetRequest,
+        request: AssetRequest(
+          id: assetRequest.id,
+          approverId: approverId ?? assetRequest.approverId,
+          memberName: assetRequest.memberName,
+          assetType:
+              assetRequest.assetType.trim().isNotEmpty &&
+                      assetRequest.assetType.trim() != '-'
+                  ? assetRequest.assetType
+                  : fallbackAssetType,
+          status: assetRequest.status,
+          priority: assetRequest.priority,
+          quantity: assetRequest.quantity,
+          requestType: assetRequest.requestType,
+        ),
         fullRequest: request,
       ),
     );
@@ -701,39 +676,6 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
       }
     } catch (e) {
       quantity = null;
-    }
-
-    String getAssetTypeName() {
-      try {
-        // Try items first (for GetAllRequiersResponseModel)
-        if (request.items != null && (request.items as List).isNotEmpty) {
-          final item = (request.items as List).first;
-          if (item.assetCategory != null) {
-            String assetName = _getStatusAsString(item.assetCategory.name);
-            if (item.assetCategory.subType != null && item.assetCategory.subType.toString().isNotEmpty) {
-              assetName = '$assetName - ${item.assetCategory.subType.toString().toUpperCase()}';
-            }
-            return assetName;
-          }
-        }
-      } catch (e) {}
-      
-      try {
-        // Try direct assetCategory (for AssetsApprovedRequiersResponseModel)
-        if (request.assetCategory?.name != null) {
-          String name = _getStatusAsString(request.assetCategory.name);
-          return name;
-        }
-      } catch (e) {}
-
-      try {
-        // Try direct assetType (for AllocatedAsset or GetAllocatedAsset)
-        if (request.assetType != null) {
-          return _getStatusAsString(request.assetType);
-        }
-      } catch (e) {}
-
-      return '-';
     }
 
     AllocatedAsset allocatedAsset;
@@ -765,7 +707,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
           _getLastNameAsString(request.user?.middleName),
           _getLastNameAsString(request.user?.lastName)
         ].where((e) => e.isNotEmpty).join(' '),
-        assetType: getAssetTypeName(),
+        assetType: _getAssetTypeNameFromRequest(request),
         status: _getStatusAsString(request.status),
         priority: _getPriorityAsString(request.priority),
         assetRequestId: request.assetRequestId ?? '',
@@ -804,48 +746,6 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
   }
 
   Widget _buildGenericCard(dynamic request) {
-    String getAssetTypeName() {
-      try {
-        if (request.items != null && request.items.isNotEmpty && request.items.first.assetCategory != null) {
-          final category = request.items.first.assetCategory;
-          final nameObj = category.name;
-          String assetName = '';
-
-          if (nameObj == null) {
-            assetName = '-';
-          } else if (nameObj is String) {
-            assetName = nameObj;
-          } else {
-            switch (nameObj.toString()) {
-              case 'Name.LAPTOP':
-                assetName = 'Laptop';
-                break;
-              case 'Name.CHAIR':
-                assetName = 'Chair';
-                break;
-              case 'Name.CHARGER':
-                assetName = 'Charger';
-                break;
-              case 'Name.REMOTE':
-                assetName = 'Remote';
-                break;
-              default:
-                assetName = nameObj.toString();
-            }
-          }
-
-          if (category.subType != null && category.subType!.isNotEmpty) {
-            assetName = '$assetName - ${category.subType!.toUpperCase()}';
-          }
-
-          return assetName;
-        }
-      } catch (e) {
-        print('Error getting asset type: $e');
-      }
-      return '-';
-    }
-
     int? quantity;
     try {
       if (request.items != null && request.items.isNotEmpty) {
@@ -857,7 +757,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
 
     final asset = GetAllocatedAsset(
       memberName: [_getFirstNameAsString(request.user?.firstName), _getLastNameAsString(request.user?.middleName), _getLastNameAsString(request.user?.lastName)].where((e) => e.isNotEmpty).join(' '),
-      assetType: getAssetTypeName(),
+      assetType: _getAssetTypeNameFromRequest(request),
       status: _getStatusAsString(request.status),
       priority: _getPriorityAsString(request.priority),
       quantity: quantity,
@@ -892,6 +792,113 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
     return word[0].toUpperCase() + word.substring(1).toLowerCase();
   }).join(' ');
 }
+
+  String _formatAssetTypeName(dynamic name, dynamic subType) {
+    final rawAssetName = _getStatusAsString(name).trim();
+    final rawSubType = subType?.toString().trim() ?? '';
+    final assetName = (rawAssetName == '-' ||
+            rawAssetName == '--' ||
+            rawAssetName.toLowerCase() == 'unknown')
+        ? ''
+        : rawAssetName;
+    final cleanSubType =
+        (rawSubType == '-' || rawSubType == '--') ? '' : rawSubType;
+
+    if (assetName.isEmpty && cleanSubType.isEmpty) {
+      return '';
+    }
+    if (assetName.isEmpty) {
+      return cleanSubType.toUpperCase();
+    }
+    if (cleanSubType.isEmpty) {
+      return assetName;
+    }
+
+    return '$assetName - ${cleanSubType.toUpperCase()}';
+  }
+
+  String _tryGetFormattedAssetType(dynamic category) {
+    try {
+      if (category is Map) {
+        return _formatAssetTypeName(
+          category['name'],
+          category['sub_type'] ?? category['subType'],
+        );
+      }
+      return _formatAssetTypeName(category?.name, category?.subType);
+    } catch (_) {
+      return '';
+    }
+  }
+
+  String _getAssetTypeNameFromRequest(dynamic request) {
+    final resolvers = <String Function()>[
+      () {
+        if (request.items != null && request.items.isNotEmpty) {
+          return _tryGetFormattedAssetType(request.items.first.assetCategory);
+        }
+        return '';
+      },
+      () => _tryGetFormattedAssetType(request.assetCategory),
+      () => _tryGetFormattedAssetType(request.asset?.assetCategory),
+      () {
+        if (request.asset is Map) {
+          return _tryGetFormattedAssetType(request.asset['asset_category']);
+        }
+        return '';
+      },
+      () {
+        if (request.details != null && request.details.isNotEmpty) {
+          return _tryGetFormattedAssetType(
+            request.details.first.asset?.assetCategory,
+          );
+        }
+        return '';
+      },
+      () {
+        if (request.allocations != null && request.allocations.isNotEmpty) {
+          return _tryGetFormattedAssetType(
+            request.allocations.first.asset?.assetCategory,
+          );
+        }
+        return '';
+      },
+      () {
+        final assetType = _getStatusAsString(request.assetType).trim();
+        if (assetType.isNotEmpty &&
+            assetType != '-' &&
+            assetType.toLowerCase() != 'unknown') {
+          return assetType;
+        }
+        return '';
+      },
+      () {
+        final description = request.description?.toString().trim() ?? '';
+        if (description.isNotEmpty && description != '-') {
+          return description;
+        }
+        return '';
+      },
+      () => request.asset?.uniqueIdentifier?.toString().trim() ?? '',
+      () {
+        if (request.asset is Map) {
+          return request.asset['unique_identifier']?.toString().trim() ?? '';
+        }
+        return '';
+      },
+    ];
+
+    for (final resolver in resolvers) {
+      try {
+        final assetType = resolver();
+        if (assetType.isNotEmpty) {
+          return assetType;
+        }
+      } catch (_) {}
+    }
+
+    return '';
+  }
 
   String _getStatusAsString(dynamic status) {
   if (status == null) return '';
@@ -1363,11 +1370,11 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
               filterController.markStateCommitted();
             },
             onClose: () {
-              filterController.userSearchController.clear();
-              filterController.isUserListVisible = false;
-              filterController.update(['user_dropdown_update']);
+              _resetAssetFilterDraftState();
             },
-            onClearAll: () {},
+            onClearAll: () {
+              controller.clearAllFiltersFromWidget();
+            },
           );
         } else {
           checkoutController.initTempFilters();
@@ -1392,11 +1399,15 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
         }
       },
     ).then((_) {
-      // Clear user search when bottom sheet is dismissed (clicks outside, etc.)
-      filterController.userSearchController.clear();
-      filterController.isUserListVisible = false;
-      filterController.update(['user_dropdown_update']);
+      // Reset draft values when bottom sheet is dismissed.
+      _resetAssetFilterDraftState();
     });
+  }
+
+  void _resetAssetFilterDraftState() {
+    filterController.syncFiltersFromAssetsController(controller);
+    filterController.isUserListVisible = false;
+    filterController.update(['user_dropdown_update']);
   }
 
   String _getStatusLabel(String status) {

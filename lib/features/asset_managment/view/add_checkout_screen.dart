@@ -113,7 +113,9 @@ class _AddCheckoutScreenState extends State<AddCheckoutScreen>
         body: Stack(
           children: [
             Padding(
-              padding:  EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewPadding.bottom,
+              ),
               child: Column(
                 children: [
                   const BackgroundImageWidget(

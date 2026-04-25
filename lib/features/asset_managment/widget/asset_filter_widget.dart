@@ -28,6 +28,22 @@ class AssetFilterWidget extends StatelessWidget {
     return formatted[0].toUpperCase() + formatted.substring(1);
   }
 
+  Widget _buildExclusiveDropdown({
+    required AssetFilterController controller,
+    required Widget child,
+  }) {
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) {
+        if (controller.isUserListVisible) {
+          controller.isUserListVisible = false;
+          controller.update(['user_dropdown_update']);
+        }
+      },
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return GetBuilder<AssetFilterController>(
@@ -122,73 +138,82 @@ class AssetFilterWidget extends StatelessWidget {
                     16.height,
                    
                     // Priority filter
-                    TitleDropdown(
-                      title: "Priority",
-                      hintText: "All priority",
-                      hintTextColor: AppColors.textGreyColor,
-                      textStyle: AppTextStyle.mediumNormalText.copyWith(
-                        color: AppColors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                    _buildExclusiveDropdown(
+                      controller: controller,
+                      child: TitleDropdown(
+                        title: "Priority",
+                        hintText: "All priority",
+                        hintTextColor: AppColors.textGreyColor,
+                        textStyle: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        items: controller.priorities
+                            .map((e) => {
+                                  'id': e,
+                                  'name': _formatDropdownLabel(e),
+                                })
+                            .toList(),
+                        selectedValue:
+                            controller.selectedPriority == 'all priority'
+                                ? null
+                                : controller.selectedPriority,
+                        onChanged: controller.updateSelectedPriority,
                       ),
-                      items: controller.priorities
-                          .map((e) => {
-                                'id': e,
-                                'name': _formatDropdownLabel(e),
-                              })
-                          .toList(),
-                      selectedValue:
-                          controller.selectedPriority == 'all priority'
-                              ? null
-                              : controller.selectedPriority,
-                      onChanged: controller.updateSelectedPriority,
                     ),
                     16.height,
                    
                     // Request type filter
-                    TitleDropdown(
-                      title: "Request Type",
-                      hintText: "All request type",
-                      hintTextColor: AppColors.textGreyColor,
-                      textStyle: AppTextStyle.mediumNormalText.copyWith(
-                        color: AppColors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                    _buildExclusiveDropdown(
+                      controller: controller,
+                      child: TitleDropdown(
+                        title: "Request Type",
+                        hintText: "All request type",
+                        hintTextColor: AppColors.textGreyColor,
+                        textStyle: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        items: controller.requestTypes
+                            .map((e) => {
+                                  'id': e,
+                                  'name': _formatDropdownLabel(e),
+                                })
+                            .toList(),
+                        selectedValue:
+                            controller.selectedRequestType == 'all request type'
+                                ? null
+                                : controller.selectedRequestType,
+                        onChanged: controller.updateSelectedRequestType,
                       ),
-                      items: controller.requestTypes
-                          .map((e) => {
-                                'id': e,
-                                'name': _formatDropdownLabel(e),
-                              })
-                          .toList(),
-                      selectedValue:
-                          controller.selectedRequestType == 'all request type'
-                              ? null
-                              : controller.selectedRequestType,
-                      onChanged: controller.updateSelectedRequestType,
                     ),
                     16.height,
 
                     // Status filter
-                    TitleDropdown(
-                      title: "Status",
-                      hintText: "All status",
-                      hintTextColor: AppColors.textGreyColor,
-                      textStyle: AppTextStyle.mediumNormalText.copyWith(
-                        color: AppColors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
+                    _buildExclusiveDropdown(
+                      controller: controller,
+                      child: TitleDropdown(
+                        title: "Status",
+                        hintText: "All status",
+                        hintTextColor: AppColors.textGreyColor,
+                        textStyle: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        items: controller.statuses
+                            .map((e) => {
+                                  'id': e,
+                                  'name': _formatDropdownLabel(e),
+                                })
+                            .toList(),
+                        selectedValue: controller.selectedStatus == 'all status'
+                            ? null
+                            : controller.selectedStatus,
+                        onChanged: controller.updateSelectedStatus,
                       ),
-                      items: controller.statuses
-                          .map((e) => {
-                                'id': e,
-                                'name': _formatDropdownLabel(e),
-                              })
-                          .toList(),
-                      selectedValue: controller.selectedStatus == 'all status'
-                          ? null
-                          : controller.selectedStatus,
-                      onChanged: controller.updateSelectedStatus,
                     ),
                     20.height,
 
@@ -205,7 +230,7 @@ class AssetFilterWidget extends StatelessWidget {
                             icon: const Icon(Icons.save, color: AppColors.white),
                             label: const Text(
                               'Apply',
-                              selectionColor: AppColors.white,
+                              style: TextStyle(color: AppColors.white),
                             ),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.parentBgColor,
@@ -229,7 +254,7 @@ class AssetFilterWidget extends StatelessWidget {
                             ),
                             label: const Text(
                               'Clear All',
-                              selectionColor: AppColors.white,
+                              style: TextStyle(color: AppColors.white),
                             ),
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(

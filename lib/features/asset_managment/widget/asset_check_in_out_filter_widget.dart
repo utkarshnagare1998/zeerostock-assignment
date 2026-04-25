@@ -19,11 +19,11 @@ class AssetCheckInOutFilterWidget extends StatelessWidget {
       padding:  EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
           child: Container(
             height: MediaQuery.of(context).size.height * 0.72,
-            padding: EdgeInsets.only(
+            padding: const EdgeInsets.only(
               left: 20,
               right: 20,
               top: 20,
-              bottom: MediaQuery.of(context).viewInsets.bottom + 20,
+              bottom: 20,
             ),
             decoration:const BoxDecoration(
               color: AppColors.cardBackgroundColor,

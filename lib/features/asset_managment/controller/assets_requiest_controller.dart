@@ -79,6 +79,251 @@ class AssetsController extends GetxController {
     return valueStr;
   }
 
+  String _sanitizeAssetValue(dynamic value) {
+    final text = _extractEnumValue(value).trim();
+    if (text.isEmpty ||
+        text == '-' ||
+        text == '--' ||
+        text.toLowerCase() == 'unknown' ||
+        text.toLowerCase() == 'null') {
+      return '';
+    }
+    return text;
+  }
+
+  String _formatApprovedAssetType(approved.Request req) {
+    try {
+      final items = _readRawField(req, 'items');
+      if (items is List && items.isNotEmpty) {
+        final category = _readRawField(items.first, 'assetCategory') ??
+            _readRawField(items.first, 'asset_category');
+        final name = _sanitizeAssetValue(_readRawField(category, 'name'));
+        final subType = _sanitizeAssetValue(_readRawField(category, 'subType'));
+        if (name.isNotEmpty && subType.isNotEmpty) {
+          return '$name - $subType';
+        }
+        if (name.isNotEmpty) {
+          return name;
+        }
+        if (subType.isNotEmpty) {
+          return subType;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      final name = _sanitizeAssetValue(req.assetCategory?.name);
+      final subType = _sanitizeAssetValue(req.assetCategory?.subType);
+      if (name.isNotEmpty && subType.isNotEmpty) {
+        return '$name - $subType';
+      }
+      if (name.isNotEmpty) {
+        return name;
+      }
+      if (subType.isNotEmpty) {
+        return subType;
+      }
+    } catch (_) {}
+
+    try {
+      final category = _readRawField(
+            _readRawField(req, 'asset'),
+            'assetCategory',
+          ) ??
+          _readRawField(
+            _readRawField(req, 'asset'),
+            'asset_category',
+          );
+      final name = _sanitizeAssetValue(_readRawField(category, 'name'));
+      final subType = _sanitizeAssetValue(_readRawField(category, 'subType'));
+      if (name.isNotEmpty && subType.isNotEmpty) {
+        return '$name - $subType';
+      }
+      if (name.isNotEmpty) {
+        return name;
+      }
+      if (subType.isNotEmpty) {
+        return subType;
+      }
+    } catch (_) {}
+
+    try {
+      final details = _readRawField(req, 'details');
+      if (details is List && details.isNotEmpty) {
+        final asset = _readRawField(details.first, 'asset');
+        final category = _readRawField(asset, 'assetCategory') ??
+            _readRawField(asset, 'asset_category');
+        final name = _sanitizeAssetValue(_readRawField(category, 'name'));
+        final subType = _sanitizeAssetValue(_readRawField(category, 'subType'));
+        if (name.isNotEmpty && subType.isNotEmpty) {
+          return '$name - $subType';
+        }
+        if (name.isNotEmpty) {
+          return name;
+        }
+        if (subType.isNotEmpty) {
+          return subType;
+        }
+      }
+    } catch (_) {}
+
+    final description = _sanitizeAssetValue(req.description);
+    if (description.isNotEmpty) {
+      return description;
+    }
+
+    return '';
+  }
+
+  dynamic _readRawField(dynamic source, String key) {
+    if (source is Map<String, dynamic>) {
+      return source[key];
+    }
+    if (source is Map) {
+      return source[key];
+    }
+    try {
+      switch (key) {
+        case 'assetCategory':
+          return source?.assetCategory;
+        case 'asset':
+          return source?.asset;
+        case 'items':
+          return source?.items;
+        case 'details':
+          return source?.details;
+        case 'name':
+          return source?.name;
+        case 'subType':
+          return source?.subType;
+        case 'uniqueIdentifier':
+          return source?.uniqueIdentifier;
+        case 'quantity':
+          return source?.quantity;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  String _formatRawAssetType(dynamic category) {
+    if (category == null) return '';
+    final name = _sanitizeAssetValue(_readRawField(category, 'name'));
+    final subType = _sanitizeAssetValue(
+      _readRawField(category, 'subType') ?? _readRawField(category, 'sub_type'),
+    );
+
+    if (name.isNotEmpty && subType.isNotEmpty) {
+      return '$name - $subType';
+    }
+    if (name.isNotEmpty) {
+      return name;
+    }
+    return subType;
+  }
+
+  String _formatPendingAssetType(pending.Request req) {
+    try {
+      final items = _readRawField(req, 'items');
+      if (items is List && items.isNotEmpty) {
+        final firstItem = items.first;
+        final assetType = _formatRawAssetType(
+          _readRawField(firstItem, 'assetCategory') ??
+              _readRawField(firstItem, 'asset_category'),
+        );
+        if (assetType.isNotEmpty) {
+          return assetType;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      final assetType = _formatRawAssetType(_readRawField(req, 'assetCategory'));
+      if (assetType.isNotEmpty) {
+        return assetType;
+      }
+    } catch (_) {}
+
+    try {
+      final assetType = _formatRawAssetType(
+        _readRawField(_readRawField(req, 'asset'), 'assetCategory') ??
+            _readRawField(_readRawField(req, 'asset'), 'asset_category'),
+      );
+      if (assetType.isNotEmpty) {
+        return assetType;
+      }
+    } catch (_) {}
+
+    try {
+      final details = _readRawField(req, 'details');
+      if (details is List && details.isNotEmpty) {
+        final firstDetail = details.first;
+        final assetType = _formatRawAssetType(
+          _readRawField(
+            _readRawField(firstDetail, 'asset'),
+            'assetCategory',
+          ) ??
+              _readRawField(
+                _readRawField(firstDetail, 'asset'),
+                'asset_category',
+              ),
+        );
+        if (assetType.isNotEmpty) {
+          return assetType;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      final uniqueIdentifier = _sanitizeAssetValue(
+            _readRawField(_readRawField(req, 'asset'), 'uniqueIdentifier'),
+          )
+          .isNotEmpty
+          ? _sanitizeAssetValue(
+              _readRawField(_readRawField(req, 'asset'), 'uniqueIdentifier'),
+            )
+          : _sanitizeAssetValue(
+              _readRawField(_readRawField(req, 'asset'), 'unique_identifier'),
+            );
+      if (uniqueIdentifier.isNotEmpty) {
+        return uniqueIdentifier;
+      }
+    } catch (_) {}
+
+    final description = _sanitizeAssetValue(req.description);
+    if (description.isNotEmpty) {
+      return description;
+    }
+
+    return '';
+  }
+
+  int? _extractPendingQuantity(pending.Request req) {
+    try {
+      final items = _readRawField(req, 'items');
+      if (items is List && items.isNotEmpty) {
+        final total = items.fold<int>(0, (sum, item) {
+          final quantity = _readRawField(item, 'quantity');
+          final parsedQuantity =
+              quantity is int ? quantity : int.tryParse(quantity.toString());
+          return sum + (parsedQuantity ?? 0);
+        });
+        if (total > 0) {
+          return total;
+        }
+      }
+    } catch (_) {}
+
+    try {
+      final quantity = _readRawField(_readRawField(req, 'asset'), 'quantity');
+      if (quantity is int) {
+        return quantity;
+      }
+      return int.tryParse(quantity.toString());
+    } catch (_) {}
+
+    return null;
+  }
+
   /// Models
   pending.AssetsPendingRequiersResponseModel?
       _assetsPendingRequiersResponseModel;
@@ -518,10 +763,10 @@ class AssetsController extends GetxController {
                           ? (req.approvers!.first.id ?? '')
                           : '',
                   memberName: [firstNameStr, _extractEnumValue(req.user?.middleName), lastNameStr].where((e) => e.isNotEmpty).join(' '),
-                  assetType: _extractEnumValue(req.assetCategory?.name),
+                  assetType: _formatPendingAssetType(req),
                   status: statusStr,
                   priority: priorityStr,
-                  quantity: req.asset != null ? (req.asset is Map ? req.asset['quantity'] : null) : null,
+                  quantity: _extractPendingQuantity(req),
                   requestType: _extractEnumValue(req.requestType),
                 );
               }).toList() ??
@@ -584,10 +829,10 @@ class AssetsController extends GetxController {
                 ? (req.approvers!.first.id ?? '')
                 : '',
             memberName: [firstNameStr, _extractEnumValue(req.user?.middleName), lastNameStr].where((e) => e.isNotEmpty).join(' '),
-            assetType: _extractEnumValue(req.assetCategory?.name),
+            assetType: _formatPendingAssetType(req),
             status: statusStr,
             priority: priorityStr,
-            quantity: req.asset != null ? (req.asset is Map ? req.asset['quantity'] : null) : null,
+            quantity: _extractPendingQuantity(req),
             requestType: _extractEnumValue(req.requestType),
           );
             })
@@ -668,10 +913,7 @@ class AssetsController extends GetxController {
           String middleNameStr = _extractEnumValue(req.user?.middleName);
           String lastNameStr = _extractEnumValue(req.user?.lastName);
 
-          String assetTypeName = '';
-          if (req.assetCategory != null) {
-            assetTypeName = _extractEnumValue(req.assetCategory?.name);
-          }
+          final assetTypeName = _formatApprovedAssetType(req);
 
           return AllocatedAsset(
             assetType: assetTypeName.isNotEmpty ? assetTypeName : 'Unknown',
@@ -746,10 +988,7 @@ class AssetsController extends GetxController {
           String middleNameStr = _extractEnumValue(req.user?.middleName);
           String lastNameStr = _extractEnumValue(req.user?.lastName);
 
-          String assetTypeName = '';
-          if (req.assetCategory != null) {
-            assetTypeName = _extractEnumValue(req.assetCategory?.name);
-          }
+          final assetTypeName = _formatApprovedAssetType(req);
 
           return AllocatedAsset(
             assetType: assetTypeName.isNotEmpty ? assetTypeName : 'Unknown',
