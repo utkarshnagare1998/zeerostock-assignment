@@ -71,7 +71,7 @@ class AssetRequestCard extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    request.status.toUpperCase(),
+                    request.status.replaceAll('_', ' ').toUpperCase(),
                     style:  AppTextStyle.largeHeader.copyWith(
                       fontSize: 11,
                       color: _getStatusColor(request.status),
