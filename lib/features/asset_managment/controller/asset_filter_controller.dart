@@ -104,13 +104,22 @@ class AssetFilterController extends GetxController {
    
     if (initialFilters!['user'] != null) {
       selectedUserId = initialFilters!['user'];
-      // Find user name from the list
-      final user = users.firstWhereOrNull(
-        (u) => u['id'] == selectedUserId
-      );
-      if (user != null) {
-        selectedUserName = user['name'];
-        userSearchController.text = user['name']!;
+      selectedUserName = initialFilters!['userName'];
+
+      if (selectedUserName != null) {
+        _isInternalUpdate = true;
+        userSearchController.text = selectedUserName!;
+        _isInternalUpdate = false;
+      } else {
+        final user = users.firstWhereOrNull(
+          (u) => u['id'] == selectedUserId
+        );
+        if (user != null) {
+          selectedUserName = user['name'];
+          _isInternalUpdate = true;
+          userSearchController.text = user['name']!;
+          _isInternalUpdate = false;
+        }
       }
     }
   }
@@ -123,25 +132,34 @@ class AssetFilterController extends GetxController {
     } else if (selectedStatus == 'pending') {
       selectedStatus = 'pending_approval';
     }
-    // For other statuses like 'approved', 'rejected', 'in_progress', they already match the keys in statuses list
     
     selectedPriority = assetsCtrl.selectedPriority ?? 'all priority';
     selectedRequestType = assetsCtrl.selectedRequestType ?? 'all request type';
-    selectedUserId = assetsCtrl.selectedUser;
     
-    // Sync user name and search field - use name from AssetsController if available
-    if (selectedUserId != null) {
-       selectedUserName = assetsCtrl.selectedUserName;
-       // If name not in AssetsController, try to find it in local users list
+    final newUserId = assetsCtrl.selectedUser;
+    
+    if (newUserId != null) {
+       selectedUserId = newUserId;
+       
+       if (assetsCtrl.selectedUserName != null) {
+         selectedUserName = assetsCtrl.selectedUserName;
+       }
+       
        if (selectedUserName == null) {
          final user = users.firstWhereOrNull((u) => u['id'] == selectedUserId);
          selectedUserName = user?['name'];
        }
+              _isInternalUpdate = true;
        userSearchController.text = selectedUserName ?? '';
+       _isInternalUpdate = false;
     } else {
+       selectedUserId = null;
        selectedUserName = null;
+       _isInternalUpdate = true;
        userSearchController.clear();
+       _isInternalUpdate = false;
     }
+
     update();
     update(['user_dropdown_update']);
     hasLocalChanges = false;
@@ -251,12 +269,12 @@ class AssetFilterController extends GetxController {
       filteredUsers = [];
     } finally {
       isLoadingUsers = false;
-      
-      // If we have a selectedUserId but no name, try to find it now that list is loaded
-      if (selectedUserId != null && selectedUserName == null) {
+            if (selectedUserId != null && selectedUserName == null) {
         final user = users.firstWhereOrNull((u) => u['id'] == selectedUserId);
         if (user != null) {
           selectedUserName = user['name'];
+          assetsController.selectedUserName = selectedUserName;
+          
           _isInternalUpdate = true;
           userSearchController.text = selectedUserName ?? '';
           _isInternalUpdate = false;
@@ -271,6 +289,7 @@ class AssetFilterController extends GetxController {
   void onUserSearchChanged(String query) {
     if (_isInternalUpdate) return;
     userSearchDraft = query;
+    hasLocalChanges = true;
 
     // If the query is actually the selected user name, don't trigger a new search
     if (selectedUserName != null && query == selectedUserName) {

@@ -1355,9 +1355,7 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
         }
 
         if (isAssetActive) {
-          if (!filterController.hasLocalChanges) {
-            filterController.syncFiltersFromAssetsController(controller);
-          }
+          filterController.syncFiltersFromAssetsController(controller);
           return AssetFilterWidget(
             onApplyFilters: (filters) async {
               await controller.applyAdvancedFilters(
@@ -1369,8 +1367,9 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
               );
               filterController.markStateCommitted();
             },
-            onClose: () {
-              _resetAssetFilterDraftState();
+             onClose: () {
+              filterController.isUserListVisible = false;
+              filterController.update(['user_dropdown_update']);
             },
             onClearAll: () {
               controller.clearAllFiltersFromWidget();
