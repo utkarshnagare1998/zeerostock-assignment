@@ -9,12 +9,14 @@ class UserFilterDropdownWidget extends StatelessWidget {
   final AssetFilterController controller;
   final String? title;
   final ValueChanged<String>? onChanged;
+  final VoidCallback? onOpened;
  
   const UserFilterDropdownWidget({
     Key? key,
     required this.controller,
     this.title,
     this.onChanged,
+    this.onOpened,
   }) : super(key: key);
  
   @override
@@ -87,7 +89,12 @@ class UserFilterDropdownWidget extends StatelessWidget {
                           color: Colors.white,
                           size: 20,
                         ),
-                        onPressed: ctrl.clearUser,
+                        onPressed: () {
+                          ctrl.clearUser();
+                          if (onChanged != null) {
+                            onChanged!('');
+                          }
+                        },
                       ),
                     IconButton(
                       icon: Icon(
@@ -96,14 +103,22 @@ class UserFilterDropdownWidget extends StatelessWidget {
                             : Icons.keyboard_arrow_down_rounded,
                         color: Colors.white,
                       ),
-                      onPressed: ctrl.toggleUserList,
+                      onPressed: () {
+                        if (!ctrl.isUserListVisible) {
+                          onOpened?.call();
+                          ctrl.openUserList();
+                          return;
+                        }
+                        ctrl.closeUserList();
+                      },
                     ),
                   ],
                 ),
               ),
               onTap: () {
                 if (!ctrl.isUserListVisible) {
-                  ctrl.toggleUserList();
+                  onOpened?.call();
+                  ctrl.openUserList();
                 }
               },
             ),
@@ -180,7 +195,7 @@ class UserFilterDropdownWidget extends StatelessWidget {
                                 style: AppTextStyle.mediumNormalText.copyWith(
                                   color: isSelected
                                       ? AppColors.parentBgColor
-                                      : Colors.white,
+                                      :Colors.white,
                                   fontWeight: isSelected
                                       ? FontWeight.w600
                                       : FontWeight.normal,

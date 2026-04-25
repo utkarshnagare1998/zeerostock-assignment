@@ -31,7 +31,9 @@ class CreateResignationRequestScreen extends StatelessWidget {
       body: Stack(
         children: [
           Padding(
-            padding:  EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom,top: MediaQuery.of(context).padding.top,),
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).padding.bottom,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

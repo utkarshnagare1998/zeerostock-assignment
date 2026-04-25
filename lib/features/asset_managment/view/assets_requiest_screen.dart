@@ -1380,10 +1380,16 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
               return GetBuilder<AssetCheckoutController>(
                 id: 'checkout_filter_update',
                 builder: (checkoutCtrl) {
-                  return CheckoutFilterWidget(
-                    onApplyFilters: (filters) async {
-                      await checkoutCtrl.applyCheckoutFilters(filters: filters);
-                    },
+                  return MediaQuery.removeViewInsets(
+                    context: context,
+                    removeBottom: true,
+                    child: CheckoutFilterWidget(
+                      onApplyFilters: (filters) async {
+                        await checkoutCtrl.applyCheckoutFilters(
+                          filters: filters,
+                        );
+                      },
+                    ),
                   );
                 },
               );
@@ -1392,8 +1398,13 @@ class _AssetRequestScreenState extends State<AssetRequestScreen> with WidgetsBin
         }
       },
     ).then((_) {
-      // Clear user search when bottom sheet is dismissed (clicks outside, etc.)
-      filterController.userSearchController.clear();
+      final didApply = checkoutController.checkoutFilterSheetApplied();
+      final didClear = checkoutController.consumeCheckoutFilterSheetCleared();
+      if (!didApply && !didClear) {
+        checkoutController.discardCheckoutTempFilters();
+      } else {
+        checkoutController.closeCheckoutFilterDropdowns();
+      }
       filterController.isUserListVisible = false;
       filterController.update(['user_dropdown_update']);
     });

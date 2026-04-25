@@ -43,16 +43,22 @@ class AssetCheckoutController extends GetxController {
   final FocusNode assetTypeFocusNode = FocusNode();
   final FocusNode uniqueIdentifierFocusNode = FocusNode();
   String? selectedUserId;
+  String? selectedUserName;
   String? selectAssetCategoryId;
   String? selectedStatus;
   DateTime? selectedValidFrom;
   DateTime? selectedValidTill;
 
   String? tempSelectedUserId;
+  String? tempSelectedUserName;
   String? tempSelectAssetCategoryId;
   String? tempSelectedStatus;
   DateTime? tempSelectedValidFrom;
   DateTime? tempSelectedValidTill;
+  bool hasPendingCheckoutFilterChanges = false;
+  String assetTypeSearchDraft = '';
+  bool _didApplyCheckoutFiltersFromSheet = false;
+  bool _didClearCheckoutFiltersFromSheet = false;
 
   List<String> selectedCheckInOutAssetCategoryIds = [];
   DateTime? selectedCheckInOutStartDate;
@@ -972,21 +978,34 @@ class AssetCheckoutController extends GetxController {
   }
 
   void initTempFilters() {
-    tempSelectedUserId = selectedUserId;
-    tempSelectAssetCategoryId = selectAssetCategoryId;
-    tempSelectedStatus = selectedStatus;
-    tempSelectedValidFrom = selectedValidFrom;
-    tempSelectedValidTill = selectedValidTill;
+    if (!hasPendingCheckoutFilterChanges) {
+      tempSelectedUserId = selectedUserId;
+      tempSelectedUserName = selectedUserName;
+      tempSelectAssetCategoryId = selectAssetCategoryId;
+      tempSelectedStatus = selectedStatus;
+      tempSelectedValidFrom = selectedValidFrom;
+      tempSelectedValidTill = selectedValidTill;
+      assetTypeSearchDraft =
+          getCheckoutAssetTypeNameById(tempSelectAssetCategoryId) ?? '';
+    }
     assetTypeSearchController.text =
-        getCheckoutAssetTypeNameById(tempSelectAssetCategoryId) ?? '';
+        assetTypeSearchDraft.isNotEmpty
+            ? assetTypeSearchDraft
+            : getCheckoutAssetTypeNameById(tempSelectAssetCategoryId) ?? '';
+    closeCheckoutFilterDropdowns();
 
     // Sync shared AssetFilterController for the user dropdown UI
     try {
       if (Get.isRegistered<AssetFilterController>()) {
         final filterCtrl = Get.find<AssetFilterController>();
         if (tempSelectedUserId != null) {
-          final user = filterCtrl.users.firstWhereOrNull((u) => u['id'] == tempSelectedUserId);
-          filterCtrl.updateSelectedUser(tempSelectedUserId, user?['name']);
+          final user = filterCtrl.users.firstWhereOrNull(
+            (u) => u['id'] == tempSelectedUserId,
+          );
+          filterCtrl.updateSelectedUser(
+            tempSelectedUserId,
+            user?['name'] ?? tempSelectedUserName,
+          );
         } else {
           filterCtrl.clearUser();
         }
@@ -998,17 +1017,121 @@ class AssetCheckoutController extends GetxController {
 
   void setUserId(String? userId) {
     tempSelectedUserId = userId;
+    tempSelectedUserName = _resolveCheckoutFilterUserName(userId);
+    hasPendingCheckoutFilterChanges = true;
     update(['checkout_filter_update', 'filter_key']);
+  }
+
+  String? _resolveCheckoutFilterUserName(String? userId) {
+    if (userId == null || userId.isEmpty) return null;
+
+    try {
+      if (Get.isRegistered<AssetFilterController>()) {
+        final filterCtrl = Get.find<AssetFilterController>();
+        if (filterCtrl.selectedUserId == userId &&
+            filterCtrl.selectedUserName != null &&
+            filterCtrl.selectedUserName!.isNotEmpty) {
+          return filterCtrl.selectedUserName;
+        }
+
+        final user = filterCtrl.users.firstWhereOrNull((u) => u['id'] == userId);
+        if (user?['name'] != null && user!['name']!.isNotEmpty) {
+          return user['name'];
+        }
+      }
+    } catch (e) {}
+
+    return null;
+  }
+
+  void closeCheckoutFilterDropdowns() {
+    isAssetTypeListVisible = false;
+    isStatusListVisible = false;
+
+    try {
+      if (Get.isRegistered<AssetFilterController>()) {
+        Get.find<AssetFilterController>().closeUserList();
+      }
+    } catch (e) {}
+
+    update(['checkout_filter_update', 'filter_key']);
+  }
+
+  void openAssetTypeDropdown() {
+    isAssetTypeListVisible = true;
+    isStatusListVisible = false;
+
+    try {
+      if (Get.isRegistered<AssetFilterController>()) {
+        Get.find<AssetFilterController>().closeUserList();
+      }
+    } catch (e) {}
+
+    update(['checkout_filter_update']);
+  }
+
+  void toggleAssetTypeDropdown() {
+    final shouldOpen = !isAssetTypeListVisible;
+    isAssetTypeListVisible = shouldOpen;
+    isStatusListVisible = false;
+
+    if (shouldOpen) {
+      try {
+        if (Get.isRegistered<AssetFilterController>()) {
+          Get.find<AssetFilterController>().closeUserList();
+        }
+      } catch (e) {}
+    }
+
+    update(['checkout_filter_update']);
   }
 
   void setAssetType(String? assetType) {
     tempSelectAssetCategoryId = assetType;
+    assetTypeSearchDraft = getCheckoutAssetTypeNameById(assetType) ?? '';
+    if (assetType == null) {
+      assetTypeSearchController.clear();
+    } else {
+      assetTypeSearchController.text = assetTypeSearchDraft;
+    }
+    hasPendingCheckoutFilterChanges = true;
+    isAssetTypeListVisible = false;
     isStatusListVisible = false;
+    update(['checkout_filter_update']);
+  }
+
+  void openStatusDropdown() {
+    isStatusListVisible = true;
+    isAssetTypeListVisible = false;
+
+    try {
+      if (Get.isRegistered<AssetFilterController>()) {
+        Get.find<AssetFilterController>().closeUserList();
+      }
+    } catch (e) {}
+
+    update(['checkout_filter_update']);
+  }
+
+  void toggleStatusDropdown() {
+    final shouldOpen = !isStatusListVisible;
+    isStatusListVisible = shouldOpen;
+    isAssetTypeListVisible = false;
+
+    if (shouldOpen) {
+      try {
+        if (Get.isRegistered<AssetFilterController>()) {
+          Get.find<AssetFilterController>().closeUserList();
+        }
+      } catch (e) {}
+    }
+
     update(['checkout_filter_update']);
   }
 
   void setStatus(String? status) {
     tempSelectedStatus = status;
+    hasPendingCheckoutFilterChanges = true;
     isStatusListVisible = false;
     update(['checkout_filter_update']);
   }
@@ -1023,26 +1146,32 @@ class AssetCheckoutController extends GetxController {
 
   void setValidFrom(DateTime? date) {
     tempSelectedValidFrom = date;
+    hasPendingCheckoutFilterChanges = true;
     update(['date_filter_update']);
   }
 
   void setValidTill(DateTime? date) {
     tempSelectedValidTill = date;
+    hasPendingCheckoutFilterChanges = true;
     update(['date_filter_update']);
   }
 
   void resetAllFilters() {
     selectedUserId = null;
+    selectedUserName = null;
     selectAssetCategoryId = null;
     selectedStatus = null;
     selectedValidFrom = null;
     selectedValidTill = null;
 
     tempSelectedUserId = null;
+    tempSelectedUserName = null;
     tempSelectAssetCategoryId = null;
     tempSelectedStatus = null;
     tempSelectedValidFrom = null;
     tempSelectedValidTill = null;
+    hasPendingCheckoutFilterChanges = false;
+    assetTypeSearchDraft = '';
 
     searchController.clear();
     assetTypeSearchController.clear();
@@ -1171,18 +1300,28 @@ class AssetCheckoutController extends GetxController {
   }
 
   void clearAllCheckoutFilters() {
+    selectedUserId = null;
+    selectedUserName = null;
+    selectAssetCategoryId = null;
+    selectedStatus = null;
+    selectedValidFrom = null;
+    selectedValidTill = null;
+
     tempSelectedUserId = null;
+    tempSelectedUserName = null;
     tempSelectAssetCategoryId = null;
     tempSelectedStatus = null;
     tempSelectedValidFrom = null;
     tempSelectedValidTill = null;
+    hasPendingCheckoutFilterChanges = false;
+    assetTypeSearchDraft = '';
 
     // Do NOT clear searchController here if search is independent of the advanced filter
     // or clear it if it's meant to be part of the staging.
     // Let's keep search clearable too as it's part of "Clear All"
     searchController.clear();
     assetTypeSearchController.clear();
-    isStatusListVisible = false;
+    closeCheckoutFilterDropdowns();
 
     // Sync AssetFilterController UI (shared)
     try {
@@ -1190,6 +1329,41 @@ class AssetCheckoutController extends GetxController {
         Get.find<AssetFilterController>().clearUser();
       }
     } catch (e) {}
+    update(['date_filter_update', 'checkout_filter_update', 'filter_key']);
+  }
+
+  void discardCheckoutTempFilters() {
+    tempSelectedUserId = selectedUserId;
+    tempSelectedUserName = selectedUserName;
+    tempSelectAssetCategoryId = selectAssetCategoryId;
+    tempSelectedStatus = selectedStatus;
+    tempSelectedValidFrom = selectedValidFrom;
+    tempSelectedValidTill = selectedValidTill;
+    hasPendingCheckoutFilterChanges = false;
+    assetTypeSearchDraft =
+        getCheckoutAssetTypeNameById(tempSelectAssetCategoryId) ?? '';
+    assetTypeSearchController.text =
+        assetTypeSearchDraft;
+
+    closeCheckoutFilterDropdowns();
+
+    try {
+      if (Get.isRegistered<AssetFilterController>()) {
+        final filterCtrl = Get.find<AssetFilterController>();
+        if (tempSelectedUserId != null) {
+          final user = filterCtrl.users.firstWhereOrNull(
+            (u) => u['id'] == tempSelectedUserId,
+          );
+          filterCtrl.updateSelectedUser(
+            tempSelectedUserId,
+            user?['name'] ?? tempSelectedUserName,
+          );
+        } else {
+          filterCtrl.clearUser();
+        }
+      }
+    } catch (e) {}
+
     update(['date_filter_update', 'checkout_filter_update', 'filter_key']);
   }
 
@@ -1232,10 +1406,14 @@ class AssetCheckoutController extends GetxController {
 
       // Finalize filters from staging
       selectedUserId = tempSelectedUserId;
+      selectedUserName = tempSelectedUserName;
       selectAssetCategoryId = tempSelectAssetCategoryId;
       selectedStatus = tempSelectedStatus;
       selectedValidFrom = tempSelectedValidFrom;
       selectedValidTill = tempSelectedValidTill;
+      hasPendingCheckoutFilterChanges = false;
+      assetTypeSearchDraft =
+          getCheckoutAssetTypeNameById(tempSelectAssetCategoryId) ?? '';
 
       update([assetCheckoutKey]);
 
@@ -1291,6 +1469,36 @@ class AssetCheckoutController extends GetxController {
       LoggerService.log("Error applying checkout filters: $e");
       ToastServices.error("Error", "Failed to apply checkout filters");
     }
+  }
+
+  void markCheckoutFilterSheetApplied() {
+    _didApplyCheckoutFiltersFromSheet = true;
+    _didClearCheckoutFiltersFromSheet = false;
+  }
+
+  bool checkoutFilterSheetApplied() {
+    final didApply = _didApplyCheckoutFiltersFromSheet;
+    _didApplyCheckoutFiltersFromSheet = false;
+    return didApply;
+  }
+
+  void markCheckoutFilterSheetCleared() {
+    _didClearCheckoutFiltersFromSheet = true;
+    _didApplyCheckoutFiltersFromSheet = false;
+  }
+
+  bool consumeCheckoutFilterSheetCleared() {
+    final didClear = _didClearCheckoutFiltersFromSheet;
+    _didClearCheckoutFiltersFromSheet = false;
+    return didClear;
+  }
+
+  void onAssetTypeFilterSearchChanged(String query) {
+    assetTypeSearchDraft = query;
+    tempSelectAssetCategoryId = null;
+    hasPendingCheckoutFilterChanges = true;
+    isAssetTypeListVisible = true;
+    update(['checkout_filter_update']);
   }
 
   Future<void> fetchFilterDropdownData() async {
