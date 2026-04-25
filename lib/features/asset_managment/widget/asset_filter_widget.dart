@@ -252,9 +252,11 @@ class AssetFilterWidget extends StatelessWidget {
                               Icons.close,
                               color: AppColors.white,
                             ),
-                            label: const Text(
+                            label:  Text(
                               'Clear All',
-                              style: TextStyle(color: AppColors.white),
+                            style: AppTextStyle.mediumNormalText.copyWith(
+                          color: AppColors.white,
+                            )
                             ),
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(
