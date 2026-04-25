@@ -120,13 +120,9 @@ class GatepassRepo implements IGatepassRepo {
     try {
       await _service.postRequest("${EndPoint.getAllGatepassesUrl}$clientId", body: data);
       return true;
-    } on DioException catch (e) {
-      final errorMessage = e.response?.data['error'] ?? 'Something went wrong';
-      LoggerService.error("API Error: $errorMessage");
-      throw errorMessage;
     } catch (e) {
-      LoggerService.error("Unexpected Error: $e");
-      throw 'Failed to create gatepass';
+      LoggerService.error("Error creating gatepass: $e");
+      rethrow;
     }
   }
 
