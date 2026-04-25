@@ -140,6 +140,7 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
                                         controller: controller.startDateController,
                                         hintText: 'Select start date',
                                         readOnly: true,
+                                        textColor: AppColors.white,
                                         suffixIcon: const Icon(
                                           Icons.calendar_today,
                                           color: AppColors.greyTextColor,
@@ -206,6 +207,7 @@ class _CreateGatepassScreenState extends State<CreateGatepassScreen> {
                                         controller: controller.returnDateController,
                                         hintText: 'Select return date',
                                         readOnly: true,
+                                        textColor: AppColors.white,
                                         suffixIcon: const Icon(
                                           Icons.calendar_today,
                                           color: AppColors.greyTextColor,

@@ -514,7 +514,7 @@ class GatepassController extends GetxController {
         ToastServices.error("Error", "Failed to update status");
       }
     } catch (e) {
-      ToastServices.error("Error", "An error occurred");
+      ToastServices.error("Error", e.toString());
     } finally {
       isLoading = false;
       update([workflowViewKey]);
