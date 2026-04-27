@@ -176,11 +176,15 @@ void initState() {
   }
 
   Widget _buildLeaveDetailsCard(LeaveRequest leaveRequest) {
+    final String? requesterRole = (leaveRequest.user?.userMapping != null && leaveRequest.user!.userMapping.isNotEmpty)
+        ? leaveRequest.user!.userMapping.first.role.name
+        : null;
+    final String loggedInRole = GetStorage().read(LocalStorageKeyStrings.roleName)?.toString().toLowerCase() ?? '';
+    final bool isCandidate = loggedInRole == 'candidate' || (requesterRole?.toLowerCase() == 'candidate');
+
     final leaveTypeName = _formatLeaveType(
       leaveRequest.leaveTypeDetails.name,
-      requesterRole: (leaveRequest.user?.userMapping != null && leaveRequest.user!.userMapping.isNotEmpty)
-          ? leaveRequest.user!.userMapping.first.role.name
-          : null,
+      requesterRole: requesterRole,
     );
     final fromDate = leaveRequest.leaveFrom != null
         ? DateTimeConversion.formatBackendDateWithIST(leaveRequest.leaveFrom.toString())
@@ -238,8 +242,11 @@ void initState() {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                Expanded(child: _buildDetailSection('No. of Days', noOfDays)),
-                Expanded(child: _buildDetailSection('Shift', shiftDisplay)),
+                  Expanded(child: _buildDetailSection('No. of Days', noOfDays)),
+                  if (!isCandidate)
+                    Expanded(child: _buildDetailSection('Shift', shiftDisplay)),
+                  if (isCandidate)
+                    const Spacer(),
                 ],
               ),
               12.height,

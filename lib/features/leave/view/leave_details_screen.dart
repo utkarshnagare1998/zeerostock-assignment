@@ -250,13 +250,27 @@ class LeaveDetailsScreen extends StatelessWidget {
                                 ],
                               ),
                             ],
-                            if (request.shift.shiftType.isNotEmpty) ...[
-                              16.height,
-                              _buildDetailField(
-                                label: "Shift",
-                                value: request.shift.shiftType,
-                              ),
-                            ],
+                            Builder(
+                              builder: (context) {
+                                final String roleName = GetStorage().read(LocalStorageKeyStrings.roleName)?.toString().toLowerCase() ?? '';
+                                final bool isCandidate = roleName == 'candidate';
+                                
+                                if (isCandidate || request.shift.shiftType.isEmpty) {
+                                  return const SizedBox.shrink();
+                                }
+                                
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    16.height,
+                                    _buildDetailField(
+                                      label: "Shift",
+                                      value: request.shift.shiftType,
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
                             16.height,
                             _buildDetailField(
                               label: "Reason",

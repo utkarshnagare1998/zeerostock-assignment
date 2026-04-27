@@ -299,6 +299,9 @@ class LeaveController extends GetxController {
           }
 
           final remaining = leaveConfig.remaining ?? 0;
+             if (remaining == 0) {
+        return name.isEmpty ? '' : name;
+      }
           final remainingStr = (remaining % 1 == 0)
               ? remaining.toInt().toString()
               : remaining.toString();
@@ -1583,6 +1586,12 @@ final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
       update(['shiftSelection']);
     }
   }
+  void autoSelectLeaveType() {
+  final names = leaveTypeNames;
+  if (names.length == 1 && selectedLeaveType == null) {
+    selectLeaveType(names.first);
+  }
+}
 
   String? get selectedShiftTiming {
     if (selectedShiftId == null) return null;
@@ -2764,6 +2773,8 @@ final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
       _leaveResponseDataCount = await _leaveRepo.getLeaveRequestCount(
           data: data, clientId: clientId.toString());
       isLoaddingCount = false;
+      autoSelectLeaveType();
+
       update([leaveCountWidgetKey]);
     } catch (e) {
       ToastServices.error(

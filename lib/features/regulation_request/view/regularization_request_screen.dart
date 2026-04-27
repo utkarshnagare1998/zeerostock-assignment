@@ -983,7 +983,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                 margin: const EdgeInsets.symmetric(horizontal: 3),
-                                child: const Center(child: Text("Break-Adj")),
+                                child: const Center(child: Text("Break-Adjustment")),
                               ),
                             ),
                           if (hasHybridPermission)
@@ -999,7 +999,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                 margin: const EdgeInsets.symmetric(horizontal: 3),
-                                child: const Center(child: Text("Invalid")),
+                                child: const Center(child: Text("Invalid Attendance")),
                               ),
                             ),
                         ],
