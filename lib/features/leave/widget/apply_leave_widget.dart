@@ -38,6 +38,7 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
       final shiftCtrl = Get.find<ShiftController>();
       shiftCtrl.fetchShifts();
       controller.autoSelectShift();
+        controller.autoSelectLeaveType();
     });
   }
 
@@ -147,6 +148,11 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                               GetBuilder<LeaveController>(
                                 id: 'shiftSelection',
                                 builder: (controller) {
+                                  final String roleName = GetStorage().read(LocalStorageKeyStrings.roleName)?.toString().toLowerCase() ?? '';
+                                  if (roleName == 'candidate') {
+                                    return const SizedBox.shrink();
+                                  }
+
                                   final shiftCtrl = Get.find<ShiftController>();
                                   if (shiftCtrl.availableShifts.isEmpty) {
                                     return const SizedBox.shrink();
@@ -382,25 +388,72 @@ class _ApplyLeaveWidgetState extends State<ApplyLeaveWidget> {
                               ),
 
                               8.height,
-                              GetBuilder<LeaveController>(
-                                id: LeaveController.uiUpdate,
-                                builder: (controller) {
-                                  return CustomDropdown(
-                                    label: "Select Leave Type",
-                                    id: 'leaveType',
-                                    hint: 'Leave Type',
-                                    items: controller.leaveTypeNames,
-                                    onChanged: controller.selectLeaveType,
-                                    controller: controller,
-                                    border: true,
-                                    errorText:
-                                        controller.leaveTypeError.isNotEmpty
-                                            ? controller.leaveTypeError
-                                            : null,
-                                    disabled: controller.isOnlyReasonEditMode,
-                                  );
-                                },
-                              ),
+                             GetBuilder<LeaveController>(
+  id: LeaveController.uiUpdate,
+  builder: (controller) {
+    if (controller.leaveTypeNames.length == 1) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 7),
+            child: RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: "Leave Type ",
+                    style: AppTextStyle.hintStyle.copyWith(
+                      color: AppColors.textGreyColor,
+                      fontSize: 16,
+                    ),
+                  ),
+                  TextSpan(
+                    text: "*",
+                    style: AppTextStyle.hintStyle.copyWith(
+                      color: AppColors.redColorDark,
+                      fontSize: 19,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: AppColors.textGreyColor.withValues(alpha: 0.4),
+              ),
+            ),
+            child: Text(
+              controller.leaveTypeNames.first,
+              style: AppTextStyle.mediumNormalText.copyWith(
+                color: AppColors.white,
+                fontSize: 16,
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return CustomDropdown(
+      label: "Select Leave Type",
+      id: 'leaveType',
+      hint: 'Leave Type',
+      items: controller.leaveTypeNames,
+      onChanged: controller.selectLeaveType,
+      controller: controller,
+      border: true,
+      errorText: controller.leaveTypeError.isNotEmpty
+          ? controller.leaveTypeError
+          : null,
+      disabled: controller.isOnlyReasonEditMode,
+    );
+  },
+),
                               GetBuilder<LeaveController>(
                                 id: 'leaveAttachment',
                                 builder: (c) {
