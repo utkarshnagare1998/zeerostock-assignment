@@ -20,6 +20,7 @@ import '../model/regulation_request_response_model.dart';
 import '../model/get_break_adjustment_requests.dart';
 import '../../leave/model/get_hybrid_work_approval_request_model.dart';
 import '../model/invalid_attendance_request_model.dart' as invalid_attn;
+import '../model/get_outdoor_duty_my_approval_requests_model.dart' as outdoor_duty;
 import '../repo/regulation_repo.dart';
 
 class RegularizationController extends GetxController {
@@ -44,6 +45,7 @@ class RegularizationController extends GetxController {
     'break-adjustment': 'pending',
     'hybrid-work': 'pending',
     'invalid-attendance': 'pending',
+    'outdoor': 'pending',
   };
 
   String breakAdjustmentSearch = '';
@@ -81,6 +83,9 @@ class RegularizationController extends GetxController {
       } else if (selectedType == 'invalid-attendance') {
         allInvalidAttendanceRequests.clear();
         getAllInvalidAttendanceRequest(page: 1, pageSize: pageSize, reset: true);
+      } else if (selectedType == 'outdoor') {
+        allOutdoorDutyRequests.clear();
+        getAllOutdoorDutyRequest(page: 1, pageSize: pageSize, reset: true);
       }
       update([uiUpdate]);
     });
@@ -108,6 +113,8 @@ class RegularizationController extends GetxController {
         return 'Search hybrid work requests';
       case 'invalid-attendance':
         return 'Search invalidate requests';
+      case 'outdoor':
+        return 'Search outdoor duty requests';
       default:
         return 'Search...';
     }
@@ -142,6 +149,7 @@ class RegularizationController extends GetxController {
   final List<Datum> allBreakAdjustmentRequests = [];
   final List<HybridApprovalRequest> allHybridApprovalRequests = [];
   final List<invalid_attn.Datum> allInvalidAttendanceRequests = [];
+  final List<outdoor_duty.Datum> allOutdoorDutyRequests = [];
 
   final Set<String> _selectedRegularizationIds = {};
   final Set<String> _selectedComOffIds = {};
@@ -682,6 +690,8 @@ class RegularizationController extends GetxController {
       leaveCtrl.setSelectedStatus('pending');
       leaveCtrl.clearSelections(); 
       leaveCtrl.getAllLeaveRequest();
+    } else if (type == 'outdoor') {
+      getAllOutdoorDutyRequest(page: 1, pageSize: pageSize, reset: true);
     } else if (type == 'break-adjustment') {
       getAllBreakAdjustmentRequest(page: 1, pageSize: pageSize, reset: true);
     } else if (type == 'hybrid-work') {
@@ -1408,6 +1418,69 @@ class RegularizationController extends GetxController {
   Future<void> fetchHybridApprovalRequests(int page, int limit) async {
     if (isPaginationLoading || !hasMoreData) return;
     await getAllHybridApprovalRequest(page: page, pageSize: limit);
+  }
+
+  Future<void> getAllOutdoorDutyRequest({
+    required int page,
+    required int pageSize,
+    bool reset = false,
+  }) async {
+    final originalSearchQuery = searchQuery;
+    try {
+      if (page == 1 || reset) {
+        isLoading = true;
+        allOutdoorDutyRequests.clear();
+        totalRequests = 0;
+      } else {
+        isPaginationLoading = true;
+      }
+      update([uiUpdate]);
+
+      String? clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+
+      Map<String, dynamic> queryParams = {
+        "page": page.toString(),
+        "limit": pageSize.toString(),
+      };
+      
+      final String status = getSelectedStatusForTab('outdoor');
+      if (status.toLowerCase() != 'all') {
+        queryParams["status"] = status.toLowerCase(); 
+      }
+
+      if (searchQuery.isNotEmpty) {
+        queryParams["k"] = searchQuery;
+      }
+
+      final response = await _regulationRepo.getOutdoorDutyRequestsData(data: queryParams, clientId: clientId ?? '');
+
+      if (searchQuery != originalSearchQuery && page == 1) {
+        return;
+      }
+
+      if (response != null && response.data.isNotEmpty) {
+        allOutdoorDutyRequests.addAll(response.data);
+        totalRequests = response.pagination.total;
+        hasMoreData = allOutdoorDutyRequests.length < totalRequests;
+        currentPage = page;
+      } else {
+        totalRequests = 0;
+        hasMoreData = false;
+      }
+      resetCardExpansion();
+    } catch (e) {
+      ToastServices.error("Error", "Something went wrong. Please try again later!");
+    } finally {
+      isLoading = false;
+      isPaginationLoading = false;
+      update([uiUpdate]);
+    }
+  }
+
+  Future<void> fetchOutdoorDutyRequests(int page, int limit) async {
+    if (isPaginationLoading || !hasMoreData) return;
+    await getAllOutdoorDutyRequest(page: page, pageSize: limit);
   }
 
   Future<void> updateHybridApprovalStatus(String id, String status, {String? reason}) async {

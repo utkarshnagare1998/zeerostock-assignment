@@ -241,6 +241,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                     final bool hasBAPermission = bottomNavController.hasPermissionAction('BA', 'my_own');
                     final bool hasHWPermission = bottomNavController.hasPermissionAction('HW', 'create');
                     final bool hasINVPPermission = bottomNavController.hasPermissionAction('INVP', 'my_own');
+                    final bool hasODTDPermission = bottomNavController.hasPermissionAction('ODTD', 'create');
 
                     List<Widget> tabWidgets = [
                       _buildTabButton("Leaves", 0, controller.selectedTabIndex, controller.selectTab),
@@ -257,7 +258,9 @@ class LeaveDashboardWidget extends StatelessWidget {
                     if (hasINVPPermission) {
                       tabWidgets.add(_buildTabButton("Invalid Attendance Requests", 5, controller.selectedTabIndex, controller.selectTab));
                     }
-                    tabWidgets.add(_buildTabButton("Outdoor Duty Requests", 6, controller.selectedTabIndex, controller.selectTab));
+                    if (hasODTDPermission) {
+                      tabWidgets.add(_buildTabButton("Outdoor Duty Requests", 6, controller.selectedTabIndex, controller.selectTab));
+                    }
                     bool fewTabs = tabWidgets.length <= 3;
 
                     List<Widget> rowChildren = [];
@@ -1004,6 +1007,7 @@ Widget _buildHybridWorkContent(LeaveController controller) {
   }
 
   Widget _buildOutdoorDutyContent(LeaveController controller) {
+    final BottomNavBarController bottomNavController = Get.find<BottomNavBarController>();
     return GetBuilder<LeaveController>(
       id: LeaveController.outdoorDutyWidgetKey,
       builder: (controller) {
@@ -1015,25 +1019,26 @@ Widget _buildHybridWorkContent(LeaveController controller) {
 
         return Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12.0),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: GestureDetector(
-                  onTap: () {
-                    controller.openApplyOutdoorDuty();
-                  },
-                  child: Text(
-                    "Apply",
-                    style: AppTextStyle.mediumNormalText.copyWith(
-                      color: AppColors.parentBgColor,
-                      fontSize: 15,
-                      fontWeight: FontWeight.bold,
+            if (bottomNavController.hasPermissionAction('ODTD', 'create'))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12.0),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: GestureDetector(
+                    onTap: () {
+                      controller.openApplyOutdoorDuty();
+                    },
+                    child: Text(
+                      "Apply",
+                      style: AppTextStyle.mediumNormalText.copyWith(
+                        color: AppColors.parentBgColor,
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
 
             if (controller.outdoorDutyRequests.isEmpty)
               Expanded(
