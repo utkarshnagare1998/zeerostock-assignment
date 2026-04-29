@@ -711,10 +711,13 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
     final bool hasBreakAdjustmentPermission = bottomNavController.hasPermissionAction('BA', 'read');
     final bool hasHybridPermission = bottomNavController.hasPermissionAction('HW', 'approve');
     final bool hasInvpPermission = bottomNavController.hasPermissionAction('INVP', 'request');
+    final bool hasOutdoorPermission = bottomNavController.hasPermissionAction('ODTD', 'approve');
+    
     int tabLength = 3; 
     if (hasBreakAdjustmentPermission) tabLength++;
     if (hasHybridPermission) tabLength++;
     if (hasInvpPermission) tabLength++;
+    if (hasOutdoorPermission) tabLength++;
 
     final RegularizationController controller = Get.find<RegularizationController>();
     final LeaveRequestController leaveController = Get.find<LeaveRequestController>();
@@ -736,24 +739,33 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
     } else if (initialIndex == 2) {
       leaveController.getAllLeaveRequest(searchQuery: controller.searchQuery);
     } else {
-      int currentIndex = 3;
-      if (hasBreakAdjustmentPermission) {
-        if (initialIndex == currentIndex) {
-          controller.getAllBreakAdjustmentRequest(page: 1, pageSize: controller.pageSize, reset: true);
+      int outdoorIndex = 3;
+      if (hasBreakAdjustmentPermission) outdoorIndex++;
+      if (hasHybridPermission) outdoorIndex++;
+      if (hasInvpPermission) outdoorIndex++;
+
+      if (hasOutdoorPermission && initialIndex == outdoorIndex) {
+        controller.setSelectedType('outdoor');
+      } else {
+        int currentIndex = 3;
+        if (hasBreakAdjustmentPermission) {
+          if (initialIndex == currentIndex) {
+            controller.getAllBreakAdjustmentRequest(page: 1, pageSize: controller.pageSize, reset: true);
+          }
+          currentIndex++;
         }
-        currentIndex++;
-      }
-      if (hasHybridPermission) {
-        if (initialIndex == currentIndex) {
-          controller.getAllHybridApprovalRequest(page: 1, pageSize: controller.pageSize, reset: true);
+        if (hasHybridPermission) {
+          if (initialIndex == currentIndex) {
+            controller.getAllHybridApprovalRequest(page: 1, pageSize: controller.pageSize, reset: true);
+          }
+          currentIndex++;
         }
-        currentIndex++;
-      }
-      if (hasInvpPermission) {
-        if (initialIndex == currentIndex) {
-          controller.getAllInvalidAttendanceRequest(page: 1, pageSize: controller.pageSize, reset: true);
+        if (hasInvpPermission) {
+          if (initialIndex == currentIndex) {
+            controller.getAllInvalidAttendanceRequest(page: 1, pageSize: controller.pageSize, reset: true);
+          }
+          currentIndex++;
         }
-        currentIndex++;
       }
     }
 
@@ -777,6 +789,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
       final bool hasBreakAdjustmentPermission = navController.hasPermissionAction('BA', 'read');
       final bool hasHybridPermission = navController.hasPermissionAction('HW', 'approve');
       final bool hasInvpPermission = navController.hasPermissionAction('INVP', 'request');
+      final bool hasOutdoorPermission = navController.hasPermissionAction('ODTD', 'approve');
 
     // If tab index is changing, immediately clear all selections
     if (_tabController.indexIsChanging) {
@@ -816,24 +829,33 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
         controller.setSelectedType('leaves');
         leaveController.getAllLeaveRequest(searchQuery: controller.searchQuery);
       } else {
-        int currentIndex = 3;
-        if (hasBreakAdjustmentPermission) {
-          if (index == currentIndex) {
-            controller.setSelectedType('break-adjustment');
+        int outdoorIndex = 3;
+        if (hasBreakAdjustmentPermission) outdoorIndex++;
+        if (hasHybridPermission) outdoorIndex++;
+        if (hasInvpPermission) outdoorIndex++;
+
+        if (hasOutdoorPermission && index == outdoorIndex) {
+          controller.setSelectedType('outdoor');
+        } else {
+          int currentIndex = 3;
+          if (hasBreakAdjustmentPermission) {
+            if (index == currentIndex) {
+              controller.setSelectedType('break-adjustment');
+            }
+            currentIndex++;
           }
-          currentIndex++;
-        }
-        if (hasHybridPermission) {
-          if (index == currentIndex) {
-            controller.setSelectedType('hybrid-work');
+          if (hasHybridPermission) {
+            if (index == currentIndex) {
+              controller.setSelectedType('hybrid-work');
+            }
+            currentIndex++;
           }
-          currentIndex++;
-        }
-        if (hasInvpPermission) {
-          if (index == currentIndex) {
-            controller.setSelectedType('invalid-attendance');
+          if (hasInvpPermission) {
+            if (index == currentIndex) {
+              controller.setSelectedType('invalid-attendance');
+            }
+            currentIndex++;
           }
-          currentIndex++;
         }
       }
 
@@ -866,10 +888,13 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
     final bool hasBreakAdjustmentPermission = bottomNavController.hasPermissionAction('BA', 'read');
     final bool hasHybridPermission = bottomNavController.hasPermissionAction('HW', 'approve');
     final bool hasInvpPermission = bottomNavController.hasPermissionAction('INVP', 'request');
+    final bool hasOutdoorPermission = bottomNavController.hasPermissionAction('main', 'approve');
+    
     int tabLength = 3;
     if (hasBreakAdjustmentPermission) tabLength++;
     if (hasHybridPermission) tabLength++;
     if (hasInvpPermission) tabLength++;
+    if (hasOutdoorPermission) tabLength++;
     
     // if (controller.selectedType != 'regularization') {
     //   controller.resetToDefaultTab();
@@ -910,6 +935,13 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                         : controller.selectedType == 'leaves'
                             ? 2
                             : () {
+                                int outdoorIndex = 3;
+                                if (hasBreakAdjustmentPermission) outdoorIndex++;
+                                if (hasHybridPermission) outdoorIndex++;
+                                if (hasInvpPermission) outdoorIndex++;
+
+                                if (hasOutdoorPermission && controller.selectedType == 'outdoor') return outdoorIndex;
+
                                 int idx = 3;
                                 if (hasBreakAdjustmentPermission) {
                                   if (controller.selectedType == 'break-adjustment') return idx;
@@ -1002,6 +1034,14 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                                 child: const Center(child: Text("Invalid Attendance")),
                               ),
                             ),
+                          if (hasOutdoorPermission)
+                          Tab(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                              margin: const EdgeInsets.symmetric(horizontal: 3),
+                              child: const Center(child: Text("Outdoor Duty")),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -1058,6 +1098,11 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 0),
                             child: _buildInvalidAttendanceTab(controller, bottomNavController),
+                          ),
+                          if (hasOutdoorPermission)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 0),
+                            child: _buildOutdoorTab(controller, bottomNavController),
                           ),
                         ],
                       ),
@@ -2102,6 +2147,13 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
                                   pageSize: regCtrl.pageSize,
                                   reset: true,
                                 );
+                              } else if (regCtrl.selectedType == 'outdoor') {
+                                regCtrl.setSelectedStatusForCurrentTab(tempSelection);
+                                await regCtrl.getAllOutdoorDutyRequest(
+                                  page: 1,
+                                  pageSize: regCtrl.pageSize,
+                                  reset: true,
+                                );
                               }
                               if (context.mounted) Navigator.of(context).pop();
                             },
@@ -2522,6 +2574,138 @@ onViewAttachment: (request.leaveAttachmentMapping != null &&
 
 
 
+
+  Widget _buildOutdoorTab(
+      RegularizationController controller, BottomNavBarController bottomNavController) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 15),
+        Expanded(
+          child: GetBuilder<RegularizationController>(
+            id: RegularizationController.uiUpdate,
+            builder: (ctrl) {
+              if (ctrl.isLoading && ctrl.allOutdoorDutyRequests.isEmpty) {
+                return const Center(child: CircularProgressIndicator(color: AppColors.parentBgColor,));
+              }
+
+              if (ctrl.allOutdoorDutyRequests.isEmpty) {
+                return const Center(
+                  child: DataNotFoundButtonWidget(
+                    title: "No outdoor duty requests available",
+                    des: "",
+                    buttonActive: false,
+                  ),
+                );
+              }
+
+              return RefreshIndicator(
+                color: AppColors.parentBgColor,
+                backgroundColor: AppColors.cardBackgroundColor,
+                onRefresh: () async {
+                  await ctrl.getAllOutdoorDutyRequest(
+                    page: 1,
+                    pageSize: ctrl.pageSize,
+                    reset: true,
+                  );
+                },
+                child: PaginationWidget(
+                  key: ValueKey('${ctrl.searchQuery}_${ctrl.currentSelectedStatus}'),
+                  totalRecords: ctrl.totalRequests,
+                  itemCount: ctrl.allOutdoorDutyRequests.length,
+                  fetchData: ctrl.fetchOutdoorDutyRequests,
+                  shimmer: ctrl.isPaginationLoading
+                      ? const Padding(
+                          padding: EdgeInsets.all(16.0),
+                          child: Center(
+                            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+                  noResultFound: const DataNotFoundButtonWidget(
+                    title: "No outdoor duty requests available",
+                    des: "",
+                    buttonActive: false,
+                  ),
+                  itemBuilder: (context, index) {
+                    final request = ctrl.allOutdoorDutyRequests[index];
+                    final startDate = DateTimeConversion.formatDateTimeWithIST(request.workStartDate);
+                    final endDate = DateTimeConversion.formatDateTimeWithIST(request.workEndDate);
+                    
+                    String rawStatus = request.workflowLevelStatus.toLowerCase();
+                    String formattedStatus;
+                    if (rawStatus == 'p' || rawStatus == 'pending') {
+                      formattedStatus = 'Pending';
+                    } else if (rawStatus == 'c' || rawStatus == 'approved') {
+                      formattedStatus = 'Approved';
+                    } else if (rawStatus == 'r' || rawStatus == 'rejected') {
+                      formattedStatus = 'Rejected';
+                    } else if (rawStatus == 'cl' || rawStatus == 'cancelled') {
+                      formattedStatus = 'Cancelled';
+                    } else {
+                      formattedStatus = rawStatus.isNotEmpty 
+                          ? rawStatus[0].toUpperCase() + rawStatus.substring(1)
+                          : 'Unknown';
+                    }
+                    
+                    final isExpanded = ctrl.isCardExpanded(index);
+                    final isCancelExpanded = ctrl.isCancelReasonExpanded(index);
+                    final userName = '${request.user.firstName} ${request.user.lastName}'.trim();
+
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 15.0),
+                      child: RegulationWidget(
+                        index: index,
+                        isExpanded: isExpanded,
+                        onToggle: () => ctrl.toggleCardExpansion(index),
+                        employeeName: userName.isEmpty ? 'Unknown Employee' : userName,
+                        status: formattedStatus,
+                        showStatusInHeader: true,
+                        showDateInHeader: false,
+                        dateLabel: "Start",
+                        date: startDate,
+                        inTimeLabel: "End",
+                        inTime: endDate,
+                        outTime: '',
+                        showInAndOutTime: true,
+                        reason: request.reason.isNotEmpty ? request.reason : "No reason provided",
+                        cancelReason: request.rejectedReason ?? "",
+                        isCancelReasonExpanded: isCancelExpanded,
+                        onCancelReasonToggle: () => ctrl.toggleCancelReasonExpansion(index),
+                        isApproved: formattedStatus.toLowerCase() == 'approved',
+                        onApprove: null,
+                        onReject: null,
+                        totalHours: null,
+                        shiftTotalTime: null,
+                        onTap: () async {
+                          if (request.id.isNotEmpty) {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => HybridWorkflowScreen(
+                                  triggerId: request.id,
+                                  title: 'Outdoor Duty Workflow',
+                                ),
+                              ),
+                            );
+                            ctrl.getAllOutdoorDutyRequest(
+                              page: 1,
+                              pageSize: ctrl.pageSize,
+                              reset: true,
+                            );
+                          }
+                        },
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
 
   String _formatNoOfDays(dynamic noOfDays) {
     if (noOfDays == null) return "0";

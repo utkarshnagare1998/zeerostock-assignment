@@ -11,6 +11,7 @@ import '../model/get_break_adjustment_requests.dart';
 import '../../leave/model/get_my_own_break_attachment_model.dart';
 import '../../leave/model/get_hybrid_work_approval_request_model.dart';
 import '../model/invalid_attendance_request_model.dart';
+import '../model/get_outdoor_duty_my_approval_requests_model.dart';
 
 abstract class IRegulationRepo {
   Future<RegulationRequestResponseModel?> getAllRegulizationRequests({
@@ -64,6 +65,11 @@ abstract class IRegulationRepo {
   });
 
   Future<InvalidAttendanceRequestModel?> getInvalidAttendanceRequestsData({
+    required Map<String, dynamic> data,
+    required String clientId,
+  });
+
+  Future<GetOutdoorDutyMyApprovalRequestsModel?> getOutdoorDutyRequestsData({
     required Map<String, dynamic> data,
     required String clientId,
   });
@@ -282,6 +288,22 @@ class RegulationRepo implements IRegulationRepo {
         queryParameters: data,
       );
       return InvalidAttendanceRequestModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future<GetOutdoorDutyMyApprovalRequestsModel?> getOutdoorDutyRequestsData({
+    required Map<String, dynamic> data,
+    required String clientId,
+  }) async {
+    try {
+      final response = await _service.getRequest(
+        "${EndPoint.outdoorDutyRequestUrl}$clientId/my-approval",
+        queryParameters: data,
+      );
+      return GetOutdoorDutyMyApprovalRequestsModel.fromJson(response);
     } catch (e) {
       return null;
     }
