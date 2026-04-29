@@ -162,6 +162,8 @@ class EndPoint {
   static const String faceDetactionApiUrl = 'search_employee';
   
   static const String hybridWorkRequestUrl = '$_apiPath/hybrid-overide-request/client/';
+  static const String outdoorDutyRequestUrl = '$_apiPath/outdoor-duty-requests/client/';
+  static const String outdoorDutyRequestDetailsUrl = '$_apiPath/outdoor-duty-requests/client/'; 
   static const String taskDetailsUrl = '$_apiPath/task';
   static const String paymentProviderGatewayUrl = '$_apiPath/payment-provider';
 

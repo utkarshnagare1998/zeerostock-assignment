@@ -280,6 +280,7 @@ class CalendarController extends GetxController {
     "HPLHUL": "Paid Leave + Unpaid Leave",
     "FH": "First Half Leave",
     "SH": "Second Half Leave",
+    "ODD": "Outdoor Duty",
   };
 
   String getShiftStatus(DateTime date) {
@@ -602,9 +603,9 @@ class CalendarController extends GetxController {
   /// like HPLHR, HRHPL, HULHR, HRHUL, HULHPL, HPLHUL.
   String getReadableStatus(String raw) {
     if (raw.isEmpty) return '--';
-    if (shiftStatusMap.containsKey(raw)) return shiftStatusMap[raw] ?? '--';
-
     final String upper = raw.toUpperCase();
+    if (shiftStatusMap.containsKey(upper)) return shiftStatusMap[upper] ?? '--';
+
     final halves = _splitCombinedHalves(upper);
     if (halves == null) return '--';
 
@@ -680,6 +681,8 @@ class CalendarController extends GetxController {
       return const Color(0xff7c4dff);
     case 'Weekly Off':
       return const Color(0xffD4C4A8);
+       case 'Outdoor Duty':
+      return const Color(0xffd96a8c);
     default:
       return Colors.grey; 
   }
@@ -749,6 +752,8 @@ Color getColorForStatus(String status, {bool isLate = false}) {
       return const Color(0xff4fc3f7); // Holiday
     case 'co':
       return const Color(0xff7c4dff); // Comp Off
+    case 'odd':
+      return const Color(0xffd96a8c); // Outdoor Duty
     default:
       return Colors.white; // Default / Unknown status
   }

@@ -36,6 +36,9 @@ class AppRoutes {
   static const String leaveApplyScreen = '/leave-apply';
   static const String leaveTypeScreen = '/leave-type';
   static const String hybridApplyScreen = '/hybrid-apply';
+  static const String outdoorDutyApplyScreen = '/outdoor-duty-apply';
+  static const String outdoorDutyCancelScreen = '/outdoor-duty-cancel';
+  static const String outdoorDutyDetailsScreen = '/outdoor-duty-details';
   static const String regularizationRequestScreen = '/regularization-request';
 
   // Asset Management

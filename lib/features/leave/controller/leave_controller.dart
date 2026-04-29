@@ -21,7 +21,8 @@ import '../../../utils/networks/app_interceptor.dart';
 import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/toast_services/toast_services.dart';
 import '../../../utils/widgets/loader/show_loading_dialog.dart';
-import '../../../utils/widgets/loader/show_loading_dialog.dart' as ShowLoadingDialog;
+import '../../../utils/widgets/loader/show_loading_dialog.dart'
+    as ShowLoadingDialog;
 import '../../bottom_nav_bar/bottom_nav_bar_controller.dart';
 import '../../dashboard/controller/calendar_controller.dart';
 import '../../dashboard/controller/shift_controller.dart';
@@ -44,6 +45,7 @@ import '../../leave_request/model/leave_approve_reject_model.dart'
 import '../../leave/model/get_my_own_break_attachment_model.dart'
     as own_break_model;
 import '../../leave/model/get_hybrid_requests_model.dart' as hybrid_model;
+import '../../leave/model/get_outdoor_duty_requests_model.dart' as od_model;
 import '../../regulation_request/repo/regulation_repo.dart';
 import '../model/invalid_attendance_response_model.dart';
 
@@ -63,6 +65,10 @@ class LeaveController extends GetxController {
   static const String hybridWorkWidgetKey = 'hybridWorkWidgetKey';
   static const String invalidAttendanceWidgetKey = 'invalidAttendanceWidgetKey';
   static const String hybridFormKey = 'hybridForm';
+  static const String outdoorDutyFormKey = 'outdoorDutyForm';
+  static const String outdoorDutyCancelFormKey = 'outdoorDutyCancelForm';
+  static const String outdoorDutyWidgetKey = 'outdoorDutyWidgetKey';
+
 
   final TextEditingController reasonController = TextEditingController();
 
@@ -124,7 +130,103 @@ class LeaveController extends GetxController {
   int invalidAttendanceLastFetchedPage = 0;
   bool isFetchingMoreInvalidAttendance = false;
 
+  // Outdoor Duty
+  List<od_model.Datum> outdoorDutyRequests = [];
+  bool isLoadingOutdoorDuty = false;
+  int outdoorDutyTotalItems = 0;
+  int outdoorDutyCurrentPage = 1;
+  int outdoorDutyLastFetchedPage = 0;
+  bool isFetchingMoreOutdoorDuty = false;
+
+  bool isHybridEditMode = false;
+  String? editingHybridId = null;
+  bool isOutdoorDuty = false;
+
+  DateTime? outdoorDutyStartDate;
+  DateTime? outdoorDutyEndDate;
+  String outdoorDutyStartDateError = '';
+  String outdoorDutyEndDateError = '';
+  String outdoorDutyReasonError = '';
+  String outdoorDutyCancelReasonError = '';
+  final TextEditingController outdoorDutyReasonController =
+      TextEditingController();
+  final TextEditingController outdoorDutyCancelReasonController =
+      TextEditingController();
+ 
+
   final IRegulationRepo _regulationRepo = RegulationRepo();
+
+  void showOutdoorDutyDeleteConfirmation(BuildContext context, String id) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return DeleteConfirmationDialog(
+          title: 'Delete Outdoor Duty Request',
+          message: 'Are you sure you want to delete this outdoor duty request?',
+          onCancel: () {
+            LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+          },
+          onConfirm: () {
+            deleteOutdoorDutyRequest(id);
+            LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> openCancelOutdoorDutyRequest(
+      BuildContext context, String requestId) async {
+    try {
+      final String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId) ?? '';
+      final details = await _leaveRepo.getOutdoorDutyDetails(
+          clientId: clientId, requestId: requestId);
+
+      if (details != null && details.data != null) {
+        outdoorDutyStartDate = details.data.workStartDate;
+        outdoorDutyEndDate = details.data.workEndDate;
+        outdoorDutyCancelReasonController.clear();
+
+        update([outdoorDutyCancelFormKey]);
+        context.push(AppRoutes.outdoorDutyCancelScreen, extra: requestId);
+      }
+    } catch (e) {
+      ToastServices.error("Error", "Failed to fetch request details");
+    }
+  }
+
+  Future<void> submitCancelOutdoorDutyRequest(String requestId) async {
+    if (outdoorDutyCancelReasonController.text.trim().isEmpty) {
+      outdoorDutyCancelReasonError = "Please provide a reason for cancellation";
+      update([outdoorDutyCancelFormKey]);
+      return;
+    }
+    outdoorDutyCancelReasonError = '';
+
+    try {
+      final String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId) ?? '';
+      final Map<String, dynamic> data = {
+        'reason': outdoorDutyCancelReasonController.text.trim(),
+        'status': 'CANCELLED',
+      };
+
+      final response = await _leaveRepo.cancelOutdoorDutyRequest(
+          clientId: clientId, requestId: requestId, data: data);
+
+      String? apiMessage;
+      if (response != null && response is Map<String, dynamic>) {
+        apiMessage = response['message']?.toString();
+      }
+
+      ToastServices.success("Success", apiMessage.toString());
+      LocalStorageKeyStrings.appNavKey.currentContext!.pop();
+      await getOutdoorDutyData(isInitial: true);
+    } catch (e) {
+      ToastServices.error("Error", e.toString());
+    }
+  }
 
   bool get isLeaveTypeSelected => selectedLeaveType != null;
 
@@ -142,7 +244,7 @@ class LeaveController extends GetxController {
         reason = reasonController.text.trim();
       },
     );
-     hybridReasonController.addListener(() {
+    hybridReasonController.addListener(() {
       if (hybridReasonController.text.trim().isNotEmpty && hybridReasonError.isNotEmpty) {
         hybridReasonError = '';
         update([hybridFormKey]);
@@ -203,7 +305,7 @@ class LeaveController extends GetxController {
     } else {
       expandedRejectedReasonIndex = index;
     }
-    update([hybridWorkWidgetKey]);
+    update([hybridWorkWidgetKey, outdoorDutyWidgetKey]);
   }
 
   bool isRejectedReasonExpanded(int index) {
@@ -277,7 +379,7 @@ class LeaveController extends GetxController {
     final double totalDays = getCalculatedDays();
     final String roleName =
         GetStorage().read(LocalStorageKeyStrings.roleName)?.toString().toLowerCase() ??
-            '';
+        '';
     final bool isCandidate = roleName == 'candidate';
 
     final filtered = stats.where((leaveConfig) {
@@ -295,13 +397,13 @@ class LeaveController extends GetxController {
           final name = _displayLeaveTypeName(leaveConfig.leaveType);
 
           if (isCandidate && _isStrictUnpaidLeaveType(leaveConfig.leaveType)) {
-            return name; 
+            return name;
           }
 
           final remaining = leaveConfig.remaining ?? 0;
-             if (remaining == 0) {
-        return name.isEmpty ? '' : name;
-      }
+          if (remaining == 0) {
+            return name.isEmpty ? '' : name;
+          }
           final remainingStr = (remaining % 1 == 0)
               ? remaining.toInt().toString()
               : remaining.toString();
@@ -332,7 +434,7 @@ class LeaveController extends GetxController {
     final key = raw.trim();
     final String roleName =
         GetStorage().read(LocalStorageKeyStrings.roleName)?.toString().toLowerCase() ??
-            '';
+        '';
     final bool isCandidate = roleName == 'candidate';
 
     if (isCandidate && _isStrictUnpaidLeaveType(key)) {
@@ -452,6 +554,42 @@ class LeaveController extends GetxController {
   GetManagerResponseModel? get managerResponseModelData =>
       _managerResponseModelData;
 
+  Future<void> deleteOutdoorDutyRequest(String id) async {
+    try {
+      final String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId) ?? '';
+      final response = await _leaveRepo.deleteOutdoorDutyRequest(
+          clientId: clientId, requestId: id,
+          ); 
+
+      String? apiMessage;
+      if (response != null && response is Map<String, dynamic>) {
+        apiMessage = response['message']?.toString();
+      }
+
+      ToastServices.success(
+          "Success", apiMessage ?? "Outdoor duty request deleted successfully");
+      await getOutdoorDutyData(isInitial: true);
+    } catch (e) {
+      ToastServices.error("Error", e.toString());
+    }
+  }
+
+  void openUpdateOutdoorDutyRequest(od_model.Datum data) {
+    clearOutdoorDutyFormData();
+    isOutdoorDuty = true;
+    isHybridEditMode =
+        true;
+    editingHybridId = data.id;
+
+    outdoorDutyStartDate = data.workStartDate;
+    outdoorDutyEndDate = data.workEndDate;
+    outdoorDutyReasonController.text = data.reason ?? '';
+
+    LocalStorageKeyStrings.appNavKey.currentContext!
+        .push(AppRoutes.outdoorDutyApplyScreen);
+  }
+
   List<Map<String, String>> get managerMaps {
     final loginUserId =
         GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
@@ -560,10 +698,10 @@ class LeaveController extends GetxController {
       }
     }
 
-    DateTime initialDate = isStartDate 
-        ? (hybridStartDate ?? tomorrow) 
+    DateTime initialDate = isStartDate
+        ? (hybridStartDate ?? tomorrow)
         : (hybridEndDate ?? (hybridStartDate ?? tomorrow));
-        
+
     if (initialDate.isBefore(firstAllowedDate)) {
       initialDate = firstAllowedDate;
     }
@@ -599,12 +737,10 @@ class LeaveController extends GetxController {
     }
   }
 
-  bool isHybridEditMode = false;
-  String? editingHybridId;
-
   void clearHybridFormData() {
     isHybridEditMode = false;
     editingHybridId = null;
+    isOutdoorDuty = false;
     hybridStartDate = null;
     hybridEndDate = null;
     hybridReasonController.clear();
@@ -612,6 +748,79 @@ class LeaveController extends GetxController {
     hybridEndDateError = '';
     hybridReasonError = '';
     update([hybridWorkWidgetKey, hybridFormKey]);
+  }
+
+  void clearOutdoorDutyFormData() {
+    outdoorDutyStartDate = null;
+    outdoorDutyEndDate = null;
+    outdoorDutyReasonController.clear();
+    outdoorDutyStartDateError = '';
+    outdoorDutyEndDateError = '';
+    outdoorDutyReasonError = '';
+    isHybridEditMode = false;
+    editingHybridId = null;
+    update([outdoorDutyWidgetKey, outdoorDutyFormKey]);
+  }
+
+  void setOutdoorDutyStartDate(DateTime date) {
+    outdoorDutyStartDate = date;
+    outdoorDutyStartDateError = '';
+    update([outdoorDutyFormKey]);
+  }
+
+  void setOutdoorDutyEndDate(DateTime date) {
+    outdoorDutyEndDate = date;
+    outdoorDutyEndDateError = '';
+    update([outdoorDutyFormKey]);
+  }
+
+  Future<void> selectOutdoorDutyDate(
+      BuildContext context, bool isStartDate) async {
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+
+    DateTime firstDate = DateTime(2000);
+    if (!isStartDate && outdoorDutyStartDate != null) {
+      firstDate = outdoorDutyStartDate!;
+    }
+
+    DateTime initialDate = isStartDate
+        ? (outdoorDutyStartDate ?? today)
+        : (outdoorDutyEndDate ?? (outdoorDutyStartDate ?? today));
+
+    if (initialDate.isBefore(firstDate)) {
+      initialDate = firstDate;
+    }
+
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: DateTime(2101),
+      builder: (context, child) {
+        return Theme(
+          data: ThemeData.dark().copyWith(
+            colorScheme: const ColorScheme.dark(
+              primary: AppColors.parentBgColor,
+              surface: AppColors.bottomBarBackColor,
+              onSurface: AppColors.white,
+            ),
+            dialogTheme: const DialogThemeData(
+              backgroundColor: AppColors.backgroundColor,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+
+    if (picked != null) {
+      if (isStartDate) {
+        setOutdoorDutyStartDate(picked);
+      } else {
+        setOutdoorDutyEndDate(picked);
+      }
+    }
   }
 
   void openApplyHybridWork() {
@@ -622,7 +831,7 @@ class LeaveController extends GetxController {
   Future<void> openUpdateHybridWorkRequest(hybrid_model.Datum data) async {
     isHybridEditMode = true;
     editingHybridId = data.id;
-    
+
     hybridStartDate = data.workStartDate;
     hybridEndDate = data.workEndDate;
     hybridReasonController.text = data.reason;
@@ -642,12 +851,12 @@ class LeaveController extends GetxController {
     } catch (e) {
       LoggerService.error("Error fetching hybrid details: $e");
     }
-    
+
     hybridStartDateError = '';
     hybridEndDateError = '';
     hybridReasonError = '';
     update([hybridWorkWidgetKey, hybridFormKey]);
-    
+
     LocalStorageKeyStrings.appNavKey.currentContext!.push(AppRoutes.hybridApplyScreen);
   }
 
@@ -717,7 +926,7 @@ class LeaveController extends GetxController {
         }
         ToastServices.success("Success", successMessage);
       }
-      
+
       clearHybridFormData();
       LocalStorageKeyStrings.appNavKey.currentContext?.pop();
 
@@ -727,10 +936,125 @@ class LeaveController extends GetxController {
     }
   }
 
+  Future<void> submitOutdoorDutyRequest() async {
+    bool isValid = true;
+    if (outdoorDutyStartDate == null) {
+      outdoorDutyStartDateError = 'Please select start date';
+      isValid = false;
+    }
+    if (outdoorDutyEndDate == null) {
+      outdoorDutyEndDateError = 'Please select end date';
+      isValid = false;
+    }
+    if (outdoorDutyReasonController.text.trim().isEmpty) {
+      outdoorDutyReasonError = 'Please enter reason';
+      isValid = false;
+    }
+
+    if (!isValid) {
+      update([outdoorDutyFormKey]);
+      return;
+    }
+
+    try {
+      final String clientId =
+          GetStorage().read(LocalStorageKeyStrings.clientId) ?? '';
+      final String userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId) ?? '';
+      final Map<String, dynamic> data = {
+        'work_start_date':
+            DateFormat('yyyy-MM-dd').format(outdoorDutyStartDate!),
+        'work_end_date': DateFormat('yyyy-MM-dd').format(outdoorDutyEndDate!),
+        'reason': outdoorDutyReasonController.text.trim(),
+        'user_id': userId,
+      };
+
+      final response = isHybridEditMode
+          ? await _leaveRepo.updateOutdoorDutyRequest(
+              clientId: clientId, requestId: editingHybridId!, data: data)
+          : await _leaveRepo.applyOutdoorDuty(data: data, clientId: clientId);
+
+      String successMessage = isHybridEditMode
+          ? "Outdoor duty request updated successfully"
+          : "Outdoor duty request submitted successfully";
+
+      if (response != null &&
+          response is Map<String, dynamic> &&
+          response['message'] != null) {
+        successMessage = response['message'];
+      }
+      ToastServices.success("Success", successMessage);
+
+      clearOutdoorDutyFormData();
+      Navigator.of(LocalStorageKeyStrings.appNavKey.currentContext!).pop();
+      await getOutdoorDutyData(isInitial: true);
+    } catch (e) {
+      ToastServices.error("Error", e.toString());
+    }
+  }
+
   // Edit mode fields
   bool isEditMode = false;
   String? editingLeaveId;
   bool isOnlyReasonEditMode = false;
+
+  Future<void> getOutdoorDutyData({bool isInitial = false}) async {
+    if (isInitial) {
+      outdoorDutyRequests.clear();
+      outdoorDutyCurrentPage = 1;
+      outdoorDutyLastFetchedPage = 0;
+      isLoadingOutdoorDuty = true;
+      update([outdoorDutyWidgetKey]);
+    }
+
+    if (outdoorDutyLastFetchedPage == outdoorDutyCurrentPage) return;
+
+    try {
+      final response = await _leaveRepo.getOutdoorDutyRequests(data: {
+        'page': outdoorDutyCurrentPage.toString(),
+        'limit': '10',
+      });
+
+      if (response != null && response.success == true) {
+        if (isInitial) {
+          outdoorDutyRequests = response.data ?? [];
+        } else {
+          outdoorDutyRequests.addAll(response.data ?? []);
+        }
+        outdoorDutyTotalItems = response.pagination?.total ?? 0;
+        outdoorDutyLastFetchedPage = outdoorDutyCurrentPage;
+      }
+    } catch (e) {
+      LoggerService.error("Error in getOutdoorDutyData: $e");
+    } finally {
+      isLoadingOutdoorDuty = false;
+      update([outdoorDutyWidgetKey]);
+    }
+  }
+
+  Future<void> loadMoreOutdoorDutyRequests() async {
+    if (isFetchingMoreOutdoorDuty ||
+        outdoorDutyRequests.length >= outdoorDutyTotalItems) return;
+
+    isFetchingMoreOutdoorDuty = true;
+    update([outdoorDutyWidgetKey]);
+
+    outdoorDutyCurrentPage++;
+    try {
+      await getOutdoorDutyData();
+    } catch (e) {
+      LoggerService.error("Error in loadMoreOutdoorDutyRequests: $e");
+    } finally {
+      isFetchingMoreOutdoorDuty = false;
+      update([outdoorDutyWidgetKey]);
+    }
+  }
+
+  void openApplyOutdoorDuty() {
+    clearOutdoorDutyFormData();
+    LocalStorageKeyStrings.appNavKey.currentContext!
+        .push(AppRoutes.outdoorDutyApplyScreen);
+  }
 
   // New Half Selection Model
   // 0 = Full Days, 1 = Custom (per-endpoint half selection)
@@ -1375,7 +1699,7 @@ class LeaveController extends GetxController {
     final dateFormat = DateFormat('yyyy-MM-dd');
     final startStr = dateFormat.format(startDate!);
     final endStr = dateFormat.format(endDate!);
-final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
+    final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
     Map<String, dynamic> payload = {
       "leave_from": startStr,
       "leave_till": endStr,
@@ -1587,11 +1911,11 @@ final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
     }
   }
   void autoSelectLeaveType() {
-  final names = leaveTypeNames;
-  if (names.length == 1 && selectedLeaveType == null) {
-    selectLeaveType(names.first);
+    final names = leaveTypeNames;
+    if (names.length == 1 && selectedLeaveType == null) {
+      selectLeaveType(names.first);
+    }
   }
-}
 
   String? get selectedShiftTiming {
     if (selectedShiftId == null) return null;
@@ -2923,87 +3247,90 @@ final userId = GetStorage().read(LocalStorageKeyStrings.loggedInUserId);
       case 5: // Invalid Attendance Requests
         getInvalidAttendanceData(isInitial: true);
         break;
+      case 6: // Outdoor Duty
+        getOutdoorDutyData(isInitial: true);
+        break;
     }
   }
 
-Future<void> getInvalidAttendanceData({bool isInitial = true}) async {
-  try {
-    if (isInitial) {
-      resetCardExpansion();
-      invalidAttendanceCurrentPage = 1;
-      invalidAttendanceLastFetchedPage = 0;
-      invalidAttendanceData.clear();
-      isLoadingInvalidAttendance = true;
-    } else {
-      if (isFetchingMoreInvalidAttendance ||
-          invalidAttendanceData.length >= invalidAttendanceTotalItems) {
-        return;
+  Future<void> getInvalidAttendanceData({bool isInitial = true}) async {
+    try {
+      if (isInitial) {
+        resetCardExpansion();
+        invalidAttendanceCurrentPage = 1;
+        invalidAttendanceLastFetchedPage = 0;
+        invalidAttendanceData.clear();
+        isLoadingInvalidAttendance = true;
+      } else {
+        if (isFetchingMoreInvalidAttendance ||
+            invalidAttendanceData.length >= invalidAttendanceTotalItems) {
+          return;
+        }
+        invalidAttendanceCurrentPage++;
+        isFetchingMoreInvalidAttendance = true;
       }
-      invalidAttendanceCurrentPage++;
-      isFetchingMoreInvalidAttendance = true;
-    }
 
-    update([invalidAttendanceWidgetKey]);
+      update([invalidAttendanceWidgetKey]);
 
-    final Map<String, dynamic> data = {
-      'page': invalidAttendanceCurrentPage.toString(),
-      'limit': '10',
-    };
+      final Map<String, dynamic> data = {
+        'page': invalidAttendanceCurrentPage.toString(),
+        'limit': '10',
+      };
 
     final response = await _leaveRepo.getInvalidAttendanceRequests(data: data);
 
     if (response != null && response.success == true && response.data != null) {
-      if (isInitial) {
-        invalidAttendanceData = response.data!;
-      } else {
-        invalidAttendanceData.addAll(response.data!);
-      }
+        if (isInitial) {
+          invalidAttendanceData = response.data!;
+        } else {
+          invalidAttendanceData.addAll(response.data!);
+        }
       invalidAttendanceTotalItems = response.pagination?.totalItems ?? invalidAttendanceData.length;
-      invalidAttendanceLastFetchedPage = invalidAttendanceCurrentPage;
+        invalidAttendanceLastFetchedPage = invalidAttendanceCurrentPage;
+      }
+
+      isLoadingInvalidAttendance = false;
+      isFetchingMoreInvalidAttendance = false;
+      update([invalidAttendanceWidgetKey]);
+    } catch (e) {
+      isLoadingInvalidAttendance = false;
+      isFetchingMoreInvalidAttendance = false;
+      update([invalidAttendanceWidgetKey]);
+      LoggerService.error("Error fetching invalid attendance data: $e");
     }
-
-    isLoadingInvalidAttendance = false;
-    isFetchingMoreInvalidAttendance = false;
-    update([invalidAttendanceWidgetKey]);
-  } catch (e) {
-    isLoadingInvalidAttendance = false;
-    isFetchingMoreInvalidAttendance = false;
-    update([invalidAttendanceWidgetKey]);
-    LoggerService.error("Error fetching invalid attendance data: $e");
   }
-}
 
-Future<void> loadMoreInvalidAttendance() async {
-  if (invalidAttendanceData.length >= invalidAttendanceTotalItems) {
-    return;
+  Future<void> loadMoreInvalidAttendance() async {
+    if (invalidAttendanceData.length >= invalidAttendanceTotalItems) {
+      return;
+    }
+    await getInvalidAttendanceData(isInitial: false);
   }
-  await getInvalidAttendanceData(isInitial: false);
-}
 
-Future<void> deleteInvalidAttendance(String requestId) async {
-  try {
-    ShowLoadingDialog.showLoadingDialog();
+  Future<void> deleteInvalidAttendance(String requestId) async {
+    try {
+      ShowLoadingDialog.showLoadingDialog();
     String clientId = GetStorage().read(LocalStorageKeyStrings.clientId) ?? '';
-    
-    final bool success = await _leaveRepo.deleteInvalidAttendanceRequest(
-      clientId: clientId,
-      requestId: requestId,
-    );
 
-    ShowLoadingDialog.hideLoadingDialog();
+      final bool success = await _leaveRepo.deleteInvalidAttendanceRequest(
+        clientId: clientId,
+        requestId: requestId,
+      );
 
-    if (success) {
+      ShowLoadingDialog.hideLoadingDialog();
+
+      if (success) {
       ToastServices.success('Success', 'Invalid attendance request deleted successfully');
-      getInvalidAttendanceData(isInitial: true); // Refresh list
-    } else {
-      ToastServices.error('Error', 'Failed to delete request');
+        getInvalidAttendanceData(isInitial: true); // Refresh list
+      } else {
+        ToastServices.error('Error', 'Failed to delete request');
+      }
+    } catch (e) {
+      ShowLoadingDialog.hideLoadingDialog();
+      ToastServices.error('Error', e.toString());
+      LoggerService.error("Error deleting invalid attendance request: $e");
     }
-  } catch (e) {
-    ShowLoadingDialog.hideLoadingDialog();
-    ToastServices.error('Error', e.toString());
-    LoggerService.error("Error deleting invalid attendance request: $e");
   }
-}
 
   Future<void> getBreakAdjustmentData({bool isInitial = true}) async {
     try {
@@ -3104,13 +3431,13 @@ Future<void> deleteInvalidAttendance(String requestId) async {
   void resetToDefaultTab() {
     selectedTabIndex = 0;
     update([
-    leaveRequestWidgetKey,
-    regularizationWidgetKey,
-    compensatoryOffWidgetKey,
-    breakAdjustmentWidgetKey,
-    hybridWorkWidgetKey,
-    invalidAttendanceWidgetKey
-  ]);
+      leaveRequestWidgetKey,
+      regularizationWidgetKey,
+      compensatoryOffWidgetKey,
+      breakAdjustmentWidgetKey,
+      hybridWorkWidgetKey,
+      invalidAttendanceWidgetKey
+    ]);
   }
 
   // Regularization methods
@@ -3247,6 +3574,18 @@ Future<void> deleteInvalidAttendance(String requestId) async {
         break;
       case 2: // Compensatory Off
         await refreshCompensatoryOffData();
+        break;
+      case 3: // Break Adjustment
+        await getBreakAdjustmentData(isInitial: true);
+        break;
+      case 4: // Hybrid Work
+        await getHybridWorkData(isInitial: true);
+        break;
+      case 5: // Invalid Attendance
+        await getInvalidAttendanceData(isInitial: true);
+        break;
+      case 6: // Outdoor Duty
+        await getOutdoorDutyData(isInitial: true);
         break;
     }
   }

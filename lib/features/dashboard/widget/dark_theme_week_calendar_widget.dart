@@ -150,6 +150,10 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
         'color': const Color(0xffDC3545),
         'isSquare': true,
       },
+        {
+        'label': 'Outdoor Duty',
+        'color': const Color(0xffd96a8c),
+      },
     ];
 
     return Container(
@@ -361,7 +365,10 @@ class DarkThemeWeekCalendarWidget extends StatelessWidget {
                   textColor = const Color(0xff3fe817); // Regularize
                 } else if (status.contains("CO")) {
                   textColor = const Color(0xff7c4dff); // Comp Off
-                } else {
+                } else if (status.contains("ODD")) {
+                  textColor = const Color(0xffd96a8c); //Outdoor Duty
+                }
+                 else {
                   textColor = AppColors.textGreyColor; // Default
                 }
               }

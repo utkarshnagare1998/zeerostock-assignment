@@ -10,16 +10,18 @@ import '../../../utils/networks/end_point.dart';
 import '../../../utils/networks/network_service.dart';
 import '../../asset_managment/model/get_manager_id_model.dart';
 import '../model/get_count_response_model.dart';
-import '../model/get_manager_response_model.dart';
-import '../model/hybrid_request_data_model.dart';
+import '../model/get_manager_response_model.dart' hide Datum;
+import '../model/hybrid_request_data_model.dart' hide Datum;
 import '../model/leave_master_model.dart';
 import '../model/get_leave_request_details_model.dart';
 import '../model/leave_request_response_model.dart';
 import '../model/regularization_response_model.dart';
 import '../model/compensatory_off_response_model.dart';
 import '../model/update_leave_request_model.dart';
-import '../model/get_hybrid_requests_model.dart';
+import '../model/get_hybrid_requests_model.dart' hide Datum;
 import '../model/invalid_attendance_response_model.dart';
+import '../model/get_cancel_outdoor_requests_model.dart';
+import '../model/get_outdoor_duty_requests_model.dart';
 
 abstract class ILeaveRepo {
   Future<LeaveMasterResponseModel?> getLeaveData({required Map<String, dynamic> data});
@@ -52,6 +54,21 @@ abstract class ILeaveRepo {
       {required String clientId, required String requestId});
   Future<UpdateLeaveRequestModel?> updateLeave(
       {required String leaveId, required String clientId});
+
+  Future<GetOutdoorDutyRequestsModel?> getOutdoorDutyRequests(
+      {required Map<String, dynamic> data});
+  Future<dynamic> applyOutdoorDuty(
+      {required Map<String, dynamic> data, required String clientId});
+  Future<dynamic> updateOutdoorDutyRequest(
+      {required String clientId, required String requestId, required Map<String, dynamic> data});
+  Future<dynamic> deleteOutdoorDutyRequest(
+      {required String clientId, required String requestId});
+  Future<GetCancelOutdoorDutyRequestsModel?> getOutdoorDutyDetails(
+      {required String clientId, required String requestId});
+  Future<dynamic> cancelOutdoorDutyRequest(
+      {required String clientId, required String requestId, required Map<String, dynamic> data});
+  Future<dynamic> getOutdoorDutyWorkflow(
+      {required String clientId, required String triggerId});
 
   Future<GetLeaveRequestDetailsModel?> fetchLeaveDetails(
       {required String leaveId, required String clientId});
@@ -393,6 +410,143 @@ class LeaveRepo implements ILeaveRepo {
   }
 
   @override
+  Future<GetOutdoorDutyRequestsModel?> getOutdoorDutyRequests({required Map<String, dynamic> data}) async {
+    try {
+      String? clientId = GetStorage().read(LocalStorageKeyStrings.clientId.toString());
+      final String url = "${EndPoint.outdoorDutyRequestUrl}$clientId";
+      
+      final response = await _service.getRequest(
+        url,
+        queryParameters: data,
+      );
+      
+      
+      if (response == null) {
+        return null;
+      }
+      
+      return GetOutdoorDutyRequestsModel.fromJson(response);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future applyOutdoorDuty({required Map<String, dynamic> data, required String clientId}) async {
+    try {
+      final response = await _service.postRequest("${EndPoint.outdoorDutyRequestUrl}$clientId", body: data);
+      return response;
+    } on DioException catch (e) {
+      String errorMessage;
+      if (e.response?.data != null) {
+        final responseData = e.response!.data;
+        if (responseData is Map<String, dynamic>) {
+          errorMessage = responseData['message'] ?? responseData['error'];
+        } else {
+          errorMessage = responseData.toString();
+        }
+      } else {
+        errorMessage = e.message.toString();
+      }
+      throw errorMessage;
+    } catch (e) {
+      throw e.toString();
+    }
+  }
+
+  @override
+  Future updateOutdoorDutyRequest({required String clientId, required String requestId, required Map<String, dynamic> data}) async {
+    try {
+      final response = await _service.putRequest("${EndPoint.outdoorDutyRequestDetailsUrl}$clientId/request/$requestId", body: data);
+      return response;
+    } on DioException catch (e) {
+      String errorMessage;
+      if (e.response?.data != null) {
+        final responseData = e.response!.data;
+        if (responseData is Map<String, dynamic>) {
+          errorMessage = responseData['message'] ?? responseData['error'];
+        } else {
+          errorMessage = responseData.toString();
+        }
+      } else {
+        errorMessage = e.message.toString();
+      }
+      throw errorMessage;
+    } catch (e) {
+      throw e.toString();
+    }
+  }
+
+  @override
+  Future deleteOutdoorDutyRequest({required String clientId, required String requestId}) async {
+    try {
+      final response = await _service.deleteRequest("${EndPoint.outdoorDutyRequestDetailsUrl}$clientId/request/$requestId");
+      return response;
+    } on DioException catch (e) {
+      String errorMessage;
+      if (e.response?.data != null) {
+        final responseData = e.response!.data;
+        if (responseData is Map<String, dynamic>) {
+          errorMessage = responseData['message'] ?? responseData['error'];
+        } else {
+          errorMessage = responseData.toString();
+        }
+      } else {
+        errorMessage = e.message.toString();
+      }
+      throw errorMessage;
+    } catch (e) {
+      throw e.toString();
+    }
+  }
+
+  @override
+  Future<GetCancelOutdoorDutyRequestsModel?> getOutdoorDutyDetails({required String clientId, required String requestId}) async {
+    try {
+      final response = await _service.getRequest("${EndPoint.outdoorDutyRequestDetailsUrl}$clientId/request/$requestId");
+      if (response != null) {
+        return GetCancelOutdoorDutyRequestsModel.fromJson(response);
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future getOutdoorDutyWorkflow({required String clientId, required String triggerId}) async {
+    try {
+      final response = await _service.getRequest("${EndPoint.workflowTriggerUrl}$clientId/trigger/$triggerId");
+      return response;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  @override
+  Future cancelOutdoorDutyRequest({required String clientId, required String requestId, required Map<String, dynamic> data}) async {
+    try {
+      final response = await _service.putRequest("${EndPoint.outdoorDutyRequestDetailsUrl}$clientId/request/$requestId", body: data);
+      return response;
+    } on DioException catch (e) {
+      String errorMessage;
+      if (e.response?.data != null) {
+        final responseData = e.response!.data;
+        if (responseData is Map<String, dynamic>) {
+          errorMessage = responseData['message'] ?? responseData['error'];
+        } else {
+          errorMessage = responseData.toString();
+        }
+      } else {
+        errorMessage = e.message ?? 'Unknown network error';
+      }
+      throw errorMessage;
+    } catch (e) {
+      throw e.toString();
+    }
+  }
+
+  @override
   Future<UpdateLeaveRequestModel?> updateLeave({
     required String leaveId,
     required String clientId
@@ -607,6 +761,7 @@ class LeaveRepo implements ILeaveRepo {
       return null;
     }
   }
+  
 }
 
 class DocumentUploadData {
