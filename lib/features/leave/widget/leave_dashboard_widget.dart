@@ -39,6 +39,7 @@ import '../../regulation_request/controller/regulation_controller.dart';
 import 'custom_hybrid_work_card_widget.dart';
 import 'delete_confirmation_dialog.dart';
 import 'custom_invalid_attendance_card_widget.dart';
+import 'custom_outdoor_duty_card_widget.dart';
 import '../../regulation_request/view/hybrid_workflow_screen.dart';
 
 class LeaveDashboardWidget extends StatelessWidget {
@@ -256,6 +257,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                     if (hasINVPPermission) {
                       tabWidgets.add(_buildTabButton("Invalid Attendance Requests", 5, controller.selectedTabIndex, controller.selectTab));
                     }
+                    tabWidgets.add(_buildTabButton("Outdoor Duty Requests", 6, controller.selectedTabIndex, controller.selectTab));
                     bool fewTabs = tabWidgets.length <= 3;
 
                     List<Widget> rowChildren = [];
@@ -345,8 +347,10 @@ class LeaveDashboardWidget extends StatelessWidget {
         return _buildBreakAdjustmentContent(controller);
       case 4: // Hybrid Work
         return _buildHybridWorkContent(controller);
-      case 5: // Invalid Attendance Requests
+      case 5: // Invalid Attendance
         return _buildInvalidAttendanceContent(controller);
+      case 6: // Outdoor Duty
+        return _buildOutdoorDutyContent(controller);
       default:
         return _buildLeaveContent(controller, profileController);
     }
@@ -994,6 +998,106 @@ Widget _buildHybridWorkContent(LeaveController controller) {
             ),
             shrinkWrap: true,
           ),
+        );
+      },
+    );
+  }
+
+  Widget _buildOutdoorDutyContent(LeaveController controller) {
+    return GetBuilder<LeaveController>(
+      id: LeaveController.outdoorDutyWidgetKey,
+      builder: (controller) {
+        if (controller.isLoadingOutdoorDuty && controller.outdoorDutyRequests.isEmpty) {
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.parentBgColor),
+          );
+        }
+
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12.0),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: GestureDetector(
+                  onTap: () {
+                    controller.openApplyOutdoorDuty();
+                  },
+                  child: Text(
+                    "Apply",
+                    style: AppTextStyle.mediumNormalText.copyWith(
+                      color: AppColors.parentBgColor,
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            if (controller.outdoorDutyRequests.isEmpty)
+              Expanded(
+                child: RefreshIndicator.adaptive(
+                  onRefresh: () async {
+                    await controller.getOutdoorDutyData(isInitial: true);
+                  },
+                  color: AppColors.parentBgColor,
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        30.height,
+                        const DataNotFoundButtonWidget(
+                          buttonActive: false,
+                          title: "No outdoor duty requests available.",
+                          des: "",
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              )
+            else
+              Expanded(
+                child: RefreshIndicator.adaptive(
+                  onRefresh: () async {
+                    await controller.getOutdoorDutyData(isInitial: true);
+                  },
+                  color: AppColors.parentBgColor,
+                  child: PaginationWidget(
+                    totalRecords: controller.outdoorDutyTotalItems,
+                    itemCount: controller.outdoorDutyRequests.length,
+                    pageSize: 10,
+                    fetchData: (page, limit) async {
+                      await controller.loadMoreOutdoorDutyRequests();
+                    },
+                    itemBuilder: (context, index) {
+                      final odData = controller.outdoorDutyRequests[index];
+                      final isExpanded = controller.isCardExpanded(index);
+
+                      return CustomOutdoorDutyCardWidget(
+                        odData: odData,
+                        index: index,
+                        isExpanded: isExpanded,
+                        onToggle: () => controller.toggleCardExpansion(index),
+                        isRejectedReasonExpanded: controller.isRejectedReasonExpanded(index),
+                        onToggleRejectedReason: () => controller.toggleRejectedReasonExpansion(index),
+                        onEdit: () => controller.openUpdateOutdoorDutyRequest(odData),
+                        onDelete: () => controller.showOutdoorDutyDeleteConfirmation(context, odData.id ?? ''),
+                        onCancel: () => controller.openCancelOutdoorDutyRequest(context, odData.id ?? ''),
+                        onTap: () {
+                          context.push(AppRoutes.outdoorDutyDetailsScreen, extra: {
+                            'requestId': odData.id ?? '',
+                            'userName': "${odData.user?.firstName} ${odData.user?.lastName}".trim(),
+                          });
+                        },
+                      );
+                    }, noResultFound:const DataNotFoundButtonWidget(buttonActive: false, des: '',title: 'No Outdoor Duty Requests Found',), shimmer:const CircularProgressIndicator(color: AppColors.parentBgColor,),
+                  ),
+                ),
+              ),
+          ],
         );
       },
     );

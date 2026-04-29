@@ -124,6 +124,9 @@ import '../../features/trip/view/main_trip_screen.dart';
 import '../../features/trip/view/recent_trip_screen.dart';
 import '../../features/visitor/controller/image_upload_controller.dart';
 import '../../features/leave/view/apply_hybrid_work_request_screen.dart';
+import '../../features/leave/view/apply_outdoor_duty_request_screen.dart';
+import '../../features/leave/view/outdoor_duty_details_screen.dart';
+import '../../features/leave/view/cancel_outdoor_duty_screen.dart';
 import '../../features/dashboard/view/invalid_attendance_screen.dart';
 import '../constants/local_storage_key_strings.dart';
 import 'app_routes.dart';
@@ -891,6 +894,36 @@ class AppRouter {
         pageBuilder: (context, state) {
           Get.lazyPut<LeaveController>(() => LeaveController());
           return hcCustomTransitionPage(const ApplyHybridWorkRequestScreen());
+        },
+      ),
+      GoRoute(
+        name: AppRoutes.outdoorDutyApplyScreen,
+        path: AppRoutes.outdoorDutyApplyScreen,
+        pageBuilder: (context, state) {
+          Get.lazyPut<LeaveController>(() => LeaveController());
+          return hcCustomTransitionPage(const ApplyOutdoorDutyRequestScreen());
+        },
+      ),
+      GoRoute(
+        name: AppRoutes.outdoorDutyCancelScreen,
+        path: AppRoutes.outdoorDutyCancelScreen,
+        pageBuilder: (context, state) {
+          final requestId = state.extra as String?;
+          Get.lazyPut<LeaveController>(() => LeaveController());
+          return hcCustomTransitionPage(CancelOutdoorDutyScreen(requestId: requestId ?? ''));
+        },
+      ),
+      GoRoute(
+        name: AppRoutes.outdoorDutyDetailsScreen,
+        path: AppRoutes.outdoorDutyDetailsScreen,
+        pageBuilder: (context, state) {
+          final Map<String, dynamic> extra = state.extra as Map<String, dynamic>;
+          final requestId = extra['requestId'] as String;
+          final userName = extra['userName'] as String;
+          return hcCustomTransitionPage(OutdoorDutyDetailsScreen(
+            requestId: requestId,
+            userName: userName,
+          ));
         },
       ),
       GoRoute(
