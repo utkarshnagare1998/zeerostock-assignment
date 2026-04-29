@@ -962,6 +962,8 @@ class BottomNavBarController extends GetxController {
     LoggerService.log("🔄 Handling group switch");
 
     _clearNavigationData();
+    _bottomNavIndex = 0;
+    _navigationHistory = [0];
 
     _setLoading(true);
 
