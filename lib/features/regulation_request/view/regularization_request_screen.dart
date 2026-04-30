@@ -711,7 +711,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
     final bool hasBreakAdjustmentPermission = bottomNavController.hasPermissionAction('BA', 'read');
     final bool hasHybridPermission = bottomNavController.hasPermissionAction('HW', 'approve');
     final bool hasInvpPermission = bottomNavController.hasPermissionAction('INVP', 'request');
-    final bool hasOutdoorPermission = bottomNavController.hasPermissionAction('ODTD', 'approve');
+    final bool hasOutdoorPermission = bottomNavController.hasPermissionAction('ODTD', 'approve') || bottomNavController.hasPermissionAction('ODTD', 'AP');
     
     int tabLength = 3; 
     if (hasBreakAdjustmentPermission) tabLength++;
@@ -789,7 +789,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
       final bool hasBreakAdjustmentPermission = navController.hasPermissionAction('BA', 'read');
       final bool hasHybridPermission = navController.hasPermissionAction('HW', 'approve');
       final bool hasInvpPermission = navController.hasPermissionAction('INVP', 'request');
-      final bool hasOutdoorPermission = navController.hasPermissionAction('ODTD', 'approve');
+      final bool hasOutdoorPermission = navController.hasPermissionAction('ODTD', 'approve') || navController.hasPermissionAction('ODTD', 'AP');
 
     // If tab index is changing, immediately clear all selections
     if (_tabController.indexIsChanging) {
@@ -888,7 +888,7 @@ class _RegulationRequestScreenState extends State<RegularizationRequestScreen> w
     final bool hasBreakAdjustmentPermission = bottomNavController.hasPermissionAction('BA', 'read');
     final bool hasHybridPermission = bottomNavController.hasPermissionAction('HW', 'approve');
     final bool hasInvpPermission = bottomNavController.hasPermissionAction('INVP', 'request');
-    final bool hasOutdoorPermission = bottomNavController.hasPermissionAction('main', 'approve');
+    final bool hasOutdoorPermission = bottomNavController.hasPermissionAction('ODTD', 'approve') || bottomNavController.hasPermissionAction('ODTD', 'AP');
     
     int tabLength = 3;
     if (hasBreakAdjustmentPermission) tabLength++;
