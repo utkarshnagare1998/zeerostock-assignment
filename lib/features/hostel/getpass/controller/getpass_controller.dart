@@ -237,8 +237,6 @@ class GatepassController extends GetxController {
         LocalStorageKeyStrings.appNavKey.currentContext?.pop();
         await getAllGatepasses();
         clearForm();
-      } else {
-        ToastServices.error('Error', 'Failed to create gatepass');
       }
     } catch (e) {
       ToastServices.error('Error', e.toString());
