@@ -28,7 +28,7 @@ class GroupScreen extends StatelessWidget {
     final ProfileRepo profileRepo = ProfileRepo();
     final NotificationService notificationService = NotificationService();
     final BottomNavBarController bottomNavBarController =
-        BottomNavBarController();
+        Get.find<BottomNavBarController>();
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,

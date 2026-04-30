@@ -570,7 +570,7 @@ Future<void> _autoSelectSingleGroup(dynamic group, dynamic orgnDetails, {bool sk
       showLoadingDialog();
 
       final ProfileRepo profileRepo = ProfileRepo();
-    final BottomNavBarController bottomNavBarController = BottomNavBarController();
+    final BottomNavBarController bottomNavBarController = Get.find<BottomNavBarController>();
     final GroupController controller= GroupController();
     final NotificationService notificationService = NotificationService();
 
