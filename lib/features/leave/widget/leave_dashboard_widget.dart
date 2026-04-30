@@ -241,7 +241,7 @@ class LeaveDashboardWidget extends StatelessWidget {
                     final bool hasBAPermission = bottomNavController.hasPermissionAction('BA', 'my_own');
                     final bool hasHWPermission = bottomNavController.hasPermissionAction('HW', 'create');
                     final bool hasINVPPermission = bottomNavController.hasPermissionAction('INVP', 'my_own');
-                    final bool hasODTDPermission = bottomNavController.hasPermissionAction('ODTD', 'create');
+                    final bool hasODTDPermission =  bottomNavController.hasPermissionAction('ODTD', 'read');
 
                     List<Widget> tabWidgets = [
                       _buildTabButton("Leaves", 0, controller.selectedTabIndex, controller.selectTab),
@@ -1019,7 +1019,7 @@ Widget _buildHybridWorkContent(LeaveController controller) {
 
         return Column(
           children: [
-            if (bottomNavController.hasPermissionAction('ODTD', 'create'))
+            if (bottomNavController.hasPermissionAction('ODTD', 'create') || bottomNavController.hasPermissionAction('ODTD', 'C'))
               Padding(
                 padding: const EdgeInsets.only(bottom: 12.0),
                 child: Align(
