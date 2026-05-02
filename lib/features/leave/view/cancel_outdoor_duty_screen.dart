@@ -138,27 +138,31 @@ class CancelOutdoorDutyScreen extends StatelessWidget {
                 bottom: 20,
                 left: 20,
                 right: 20,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: PrimaryElevatedButton(
-                        label: "Cancel",
-                        onPressed: () => context.pop(),
-                        buttonColor: Colors.transparent,
-                        borderColor: AppColors.textGreyColor,
-                        textColor: AppColors.white,
+                child: SafeArea(
+                  bottom: true,
+                  top: false,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: PrimaryElevatedButton(
+                          label: "Cancel",
+                          onPressed: () => context.pop(),
+                          buttonColor: Colors.transparent,
+                          borderColor: AppColors.textGreyColor,
+                          textColor: AppColors.white,
+                        ),
                       ),
-                    ),
-                    20.width,
-                    Expanded(
-                      child: PrimaryElevatedButton(
-                        label: "Update",
-                        onPressed: () => controller.submitCancelOutdoorDutyRequest(requestId),
-                        buttonColor: AppColors.parentBgColor,
-                        textColor: AppColors.white,
+                      20.width,
+                      Expanded(
+                        child: PrimaryElevatedButton(
+                          label: "Update",
+                          onPressed: () => controller.submitCancelOutdoorDutyRequest(requestId),
+                          buttonColor: AppColors.parentBgColor,
+                          textColor: AppColors.white,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
