@@ -18,15 +18,12 @@ import 'network_service.dart';
 import '../../features/profile/controller/profile_controller.dart';
 import '../constants/app_colors.dart';
 import '../themes/app_text_style.dart';
-import '../navigation/app_routes.dart';
 
 enum RefreshTokenStatus { active, expired, fail, pending }
 
 enum ErrorCheckResults { end, retry, next, renewSession }
 
 class AppInterceptor extends Interceptor {
-  static bool _isHealthCheckInProgress = false;
-
   AppInterceptor(
     this._baseUrl, {
     this.skipUnauthorizedHandler = false,
@@ -110,12 +107,6 @@ class AppInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
-    if (err.response == null || 
-        err.response?.statusCode == 502 || 
-        err.response?.statusCode == 503) {
-      _callHealthCheck();
-    }
-
     if (err.response?.data is Map<String, dynamic>) {
       final data = err.response!.data as Map<String, dynamic>;
       if (data['is_session_expired'] == true) {
@@ -201,46 +192,7 @@ class AppInterceptor extends Interceptor {
       log('Error while refreshing token: $e\n$stack');
       return null;
     }
-  }
-
-  void _callHealthCheck() async {
-    if (_isHealthCheckInProgress) {
-      return;
-    }
-
-    _isHealthCheckInProgress = true;
-    try {
-      final response = await Dio().get(EndPoint.healthCheckUrl);
-      
-      if (response.statusCode == 502 || response.statusCode == 503) {
-        _navigateToMaintenance();
-      }
-    } on DioException catch (e) {
-      if (e.response == null || 
-          e.response?.statusCode == 502 || 
-          e.response?.statusCode == 503) {
-        _navigateToMaintenance();
-      }
-    } catch (e) {
-    } finally {
-      _isHealthCheckInProgress = false;
-    }
-  }
-
-  void _navigateToMaintenance() {
-    final context = LocalStorageKeyStrings.appNavKey.currentContext;
-    if (context != null) {
-      final router = GoRouter.of(context);
-      final currentUri = router.routeInformationProvider.value.uri;
-
-      if (currentUri.path == AppRoutes.maintenance) {
-        return;
-      }
-
-      context.push(AppRoutes.maintenance);
-    }
-  }
-}
+}}
 
 
 logout() async {
