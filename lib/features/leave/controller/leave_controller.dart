@@ -187,6 +187,7 @@ class LeaveController extends GetxController {
         outdoorDutyStartDate = details.data.workStartDate;
         outdoorDutyEndDate = details.data.workEndDate;
         outdoorDutyCancelReasonController.clear();
+        outdoorDutyCancelReasonError = '';
 
         update([outdoorDutyCancelFormKey]);
         context.push(AppRoutes.outdoorDutyCancelScreen, extra: requestId);
@@ -207,9 +208,12 @@ class LeaveController extends GetxController {
     try {
       final String clientId =
           GetStorage().read(LocalStorageKeyStrings.clientId) ?? '';
+      final String userId =
+          GetStorage().read(LocalStorageKeyStrings.loggedInUserId) ?? '';
       final Map<String, dynamic> data = {
         'reason': outdoorDutyCancelReasonController.text.trim(),
-        'status': 'CANCELLED',
+        'status': 'C',
+        'user_id': userId,
       };
 
       final response = await _leaveRepo.cancelOutdoorDutyRequest(
@@ -670,7 +674,7 @@ class LeaveController extends GetxController {
     hybridStartDate = date;
     hybridStartDateError = '';
     if (hybridEndDate != null && hybridEndDate!.isBefore(date)) {
-      hybridEndDate = date;
+      hybridEndDate = null;
     }
     update([hybridWorkWidgetKey, hybridFormKey]);
   }
@@ -765,6 +769,9 @@ class LeaveController extends GetxController {
   void setOutdoorDutyStartDate(DateTime date) {
     outdoorDutyStartDate = date;
     outdoorDutyStartDateError = '';
+    if (outdoorDutyEndDate != null && outdoorDutyEndDate!.isBefore(date)) {
+      outdoorDutyEndDate = null;
+    }
     update([outdoorDutyFormKey]);
   }
 
@@ -1561,8 +1568,8 @@ class LeaveController extends GetxController {
   void setStartDate(DateTime? date) {
     startDate = date;
     refreshingLeaveData(referenceDate: date);
-  if (date != null && (endDate == null || (endDate != null && endDate!.isBefore(date)))) {
-      endDate = date;
+    if (date != null && endDate != null && endDate!.isBefore(date)) {
+      endDate = null;
     }
 
 
@@ -2906,6 +2913,7 @@ class LeaveController extends GetxController {
 
       if (isOnlyReasonEditMode) {
         body = {
+          "leave_type_id": selectedLeaveTypeId?.toString(),
           "leave_type": selectedLeaveTypeKey?.toString(),
           "leave_from": DateFormat('yyyy-MM-dd').format(startDate!),
           "leave_till": DateFormat('yyyy-MM-dd').format(endDate!),
@@ -2930,6 +2938,7 @@ class LeaveController extends GetxController {
       } else {
         double calculatedDays = _calculateDays();
         body = {
+          "leave_type_id": selectedLeaveTypeId?.toString(),
           "leave_type": selectedLeaveTypeKey?.toString(),
           "leave_from": DateFormat('yyyy-MM-dd').format(startDate!),
           "leave_till": DateFormat('yyyy-MM-dd').format(endDate!),
